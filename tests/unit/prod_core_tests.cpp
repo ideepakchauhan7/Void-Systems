@@ -2245,6 +2245,21 @@ static ProdConfig smoke_config(const std::string& tag) {
     cfg.instrument_keys = {cfg.symbol};
     cfg.log_dir = "logs/test_" + tag;
     cfg.metrics_path = "logs/test_" + tag + "/metrics.csv";
+    // ...and isolated ACROSS RUNS, not only within one. logs/ is gitignored and
+    // survives, so on any machine that has run this suite before, the previous
+    // run's journal restored an open order into the next run and
+    // test_strategy_requotes_existing_order_instead_of_hitting_open_cap failed
+    // its `metrics.orders == 1` assertion. The comment below described exactly
+    // that hazard and only the within-run half was handled.
+    //
+    // This matters beyond a flaky test: ops/scripts/upstox_paper_validation.sh
+    // gates the five-session paper run on prod_core_tests, and its `if` guard
+    // suppresses set -e -- so a stale-state failure silently stamps
+    // risk_tests_passed=false into the validation manifest rather than stopping.
+    // test_mft086_control_audit already does this remove_all; smoke_config is
+    // the one place that covers every paper_smoke test at once.
+    std::error_code log_dir_ec;
+    std::filesystem::remove_all(cfg.log_dir, log_dir_ec);
     // Keep each in-process smoke session's persisted state isolated. The test
     // suite creates several TradingSystem instances, and sharing the default
     // runtime journal would restore an earlier test's open order into the next
