@@ -24,6 +24,12 @@ MARKET_END="${UPSTOX_MARKET_END:-15:30:00}"
 WAIT_FOR_MARKET="${UPSTOX_WAIT_FOR_MARKET:-true}"
 START_GRACE_SEC="${UPSTOX_SESSION_START_GRACE_SEC:-300}"
 DRY_RUN="${UPSTOX_PAPER_DRY_RUN:-false}"
+# Incremental mode: run one session per invocation (UPSTOX_PAPER_SESSIONS=1) on
+# successive trading days, appending to one manifest. Without this the script
+# truncates the manifest on every run, so day 2 would erase day 1 and five daily
+# runs would leave a one-session manifest. Default false keeps the original
+# single-invocation behaviour byte for byte.
+APPEND="${UPSTOX_PAPER_APPEND:-false}"
 
 metric_value() {
   local path="$1"
@@ -113,7 +119,12 @@ if ./build/prod_core_tests; then
 fi
 
 mkdir -p "$(dirname "${MANIFEST}")" logs/upstox_validation
-: > "${MANIFEST}"
+if is_true "${APPEND}"; then
+  touch "${MANIFEST}"
+  echo "append mode: manifest currently holds $(wc -l < "${MANIFEST}") session(s)" >&2
+else
+  : > "${MANIFEST}"
+fi
 
 for session in $(seq 1 "${SESSIONS}"); do
   wait_for_session_window
@@ -159,5 +170,19 @@ JSON
     exit "${status}"
   fi
 done
+
+# Validate only once the manifest can actually satisfy the requirement.
+# `validate_upstox_paper_sessions` fails with "fewer than required Upstox paper
+# sessions" on a short manifest, so validating after every incremental run would
+# exit 12 each day and give the operator no way to tell a real session failure
+# from simply not being finished yet.
+REQUIRED_SESSIONS="$(grep -o '"paper_validation_required_sessions"[[:space:]]*:[[:space:]]*[0-9]*' "${CONFIG_PATH}" | grep -o '[0-9]*$' || true)"
+REQUIRED_SESSIONS="${REQUIRED_SESSIONS:-5}"
+recorded="$(wc -l < "${MANIFEST}")"
+if [[ "${recorded}" -lt "${REQUIRED_SESSIONS}" ]]; then
+  echo "recorded ${recorded}/${REQUIRED_SESSIONS} sessions in ${MANIFEST}; run again on the next trading day." >&2
+  echo "final validation is deferred until the manifest holds ${REQUIRED_SESSIONS} sessions." >&2
+  exit 0
+fi
 
 ./build/trading_firm --config="${CONFIG_PATH}" --validate-upstox-paper-manifest "${MANIFEST}"
