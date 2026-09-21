@@ -1023,3 +1023,51 @@ def test_a_gate_the_parent_already_fails_is_not_counted_as_a_contradiction() -> 
     the parent was already being judged on it."""
     assert _check(_gates(era_stability=False, capacity=True),
                   _gates(era_stability=False, capacity=True)) is None
+
+
+def test_an_ineligible_confirmation_is_still_scored_and_still_demotes() -> None:
+    """GATE DEFECT #13 WAS INERT UNDER THE SCOPED-PIT ROUTE (2026-09-21).
+
+    `rank_candidates` used to `continue` past a document the data-quality gate
+    had not admitted, so it never reached `evaluate_gates` and `scored_gates`
+    held no entry for it. `contradicting_confirmations` then read
+    `scored.get(child) -> []`, found nothing broken, and could not fire.
+
+    That is exactly the corpus's real shape: the candidate-scoped PIT gate
+    admits `a2mom_12m1_quintile_longonly` and NOT its confirmation, which has no
+    executable replay of its own. The one gate built to stop promoting a
+    contradicted candidate was silently doing nothing for the only promotable
+    candidate there is.
+
+    Eligibility must decide what may be RECOMMENDED, never what may be OBSERVED
+    about a pair. This pins that an unscored child is a bug, not a pass.
+    """
+    from agents.research.alpha_candidate_ranker import contradicting_confirmations
+    parent = passing_evidence(name="parent")
+    parent_gates = _gates(era_stability=True, capacity=True)
+
+    # The pre-fix behaviour: child absent from `scored` -> no contradiction.
+    assert contradicting_confirmations(
+        parent, parent_gates, {}, {"parent": ["child"]}) is None, (
+        "a child that was never scored cannot contradict -- this is the defect")
+
+    # Post-fix: the child IS scored even though it is ineligible, so it demotes.
+    gate = contradicting_confirmations(
+        parent, parent_gates, {"child": _gates(era_stability=False, capacity=True)},
+        {"parent": ["child"]}, ineligible={"child"})
+    assert gate is not None and gate.name == "confirmation" and not gate.passed
+    assert "era_stability" in gate.detail
+    # and the approver must be able to see the contradicting document was
+    # itself never cleared by the data-quality gate.
+    assert "data-quality blocked" in gate.detail
+
+
+def test_an_eligible_contradiction_is_not_labelled_data_quality_blocked() -> None:
+    """The annotation must mark only genuinely blocked documents, or it is noise
+    on every demotion."""
+    from agents.research.alpha_candidate_ranker import contradicting_confirmations
+    gate = contradicting_confirmations(
+        passing_evidence(name="parent"), _gates(era_stability=True),
+        {"child": _gates(era_stability=False)}, {"parent": ["child"]},
+        ineligible=set())
+    assert gate is not None and "data-quality blocked" not in gate.detail

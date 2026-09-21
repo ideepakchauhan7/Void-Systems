@@ -8,8 +8,9 @@
 **Proposed factory name:** `a2mom_12m1_quintile_longonly`
 
 > **STATUS: NOT READY FOR APPROVAL — DRAFT.** Sections 1–6 are complete and pass.
-> **Section 7 does not.** Of the five original blockers, **B1, B2 and B4 are closed
-> (2026-09-21)**; **B3 and B5 remain open**. Do not sign the Approval table
+> **Section 7 does not.** Of the five original blockers, **B1, B2, B3 and B4 are
+> closed (2026-09-21)**; **B5 alone remains open**, and it is the one that needs
+> live-feed sessions rather than a code change. Do not sign the Approval table
 > until every one is closed. This draft exists so the approver can
 > see exactly what is and is not established, not to invite a signature.
 
@@ -100,8 +101,9 @@ actually did.
   was chosen per name.
 - **Lineage:** the confirmation document sets `study.confirms: a2mom_12m1_quintile_longonly`,
   so under gate defect #11 it is pooled against A2's own trial pool rather than a
-  permissive family-of-one. **NOT VERIFIED IN THIS RUN** — the confirmation was not
-  scored, so no `deflated_sharpe` detail naming the parent was produced. See Blocker B3.
+  permissive family-of-one. **VERIFIED since the B3 fix (2026-09-21)** — the
+  confirmation is now scored, and its `deflated_sharpe` block names the parent it was
+  pooled with.
 - **Result:** net edge **+760.10 bps**, Sharpe **1.430**, 71 observations, selection
   excess **+863.7 bps/yr at t = +2.552** over an equal-weighted hold of *its own*
   1,480-name universe. Era split: early +62.1 bps/mo (t = 1.633), late +58.3 (t = 2.064).
@@ -114,10 +116,12 @@ actually did.
   A2h established the standard errors are near-identical across the two universes
   (36.4/38.0 early, 25.9/28.2 late), so the smaller t reflects a smaller **effect**
   outside the top 500, not a noisier **measurement**.
-- **Scored independently: NO.** When the whole corpus is scored (eligibility filter
-  lifted, scratch copy), the confirmation reads **10/10 `PAPER_TRADE`** in its own
-  right. It is excluded from the live run only because it has no candidate-scoped
-  executable replay. Recorded here as a diagnostic, not as pack evidence.
+- **Scored independently: YES, since 2026-09-21 (B3 fix).** The confirmation is now
+  scored by the ranker even though it remains *ineligible to be ranked* — it has no
+  candidate-scoped executable replay. It reads **10/10** in its own right, so it
+  contradicts nothing and correctly adds no gate to the parent (gate defect #13 is
+  deliberately asymmetric: a clean confirmation banks no free PASS). Before the fix
+  it was not scored at all, so the contradiction check could not have fired had it failed.
 
 ---
 
@@ -296,7 +300,7 @@ Every one must be closed before the Approval table is signed.
 |---|---|---|---|
 | ~~**B1**~~ | ~~The repository has no commits.~~ | — | **CLOSED 2026-09-21.** Initial commit `7086d9fa855ca13ef048d8c9aa7f0415329af83a`. `PAPER_TRADE` reproduced from a clean tree at that commit. `.gitignore` corrected to exclude the 23 GB lake; credential scan clean |
 | ~~**B2**~~ | ~~Two governance artifacts contradict the ranker.~~ | — | **CLOSED 2026-09-21 — the contradiction dissolves on evidence; there was no factual disagreement.** (1) `REPORT.md` (13:06) predates the residual resolution it calls "the next evidence work"; `residual_protocol.json` (13:23) and `residual_audit.json` (13:24) then drove the `raw` book's residuals to **0**, and the governing signal (13:24:39) records `research_clean: 1, blocked: 1`. The body is stale prose, not a competing finding. (2) `residual_audit.promotion_allowed: false` is **not** a candidate verdict: the Founder's own 2026-09-19 approval in `CLAUDE.md` states the scoped gate *"may change a research recommendation, but it does not register a strategy, start paper trading, satisfy MFT-022, or authorize live activation"* — `PAPER_TRADE` is that recommendation, and nothing has been registered. Reconciliation recorded as a dated addendum to `candidate_pit_quality_20260919/REPORT.md` (original body and approval unaltered; the file is not hash-pinned, and the gate was re-run to confirm) |
-| **B3** | **Gate defect #13 is structurally inert on this candidate.** The confirmation has no scoped PIT replay, so it is filtered out before scoring; `contradicting_confirmations()` reads `scored.get(child) → []` and can never fire | Harmless **today** — the confirmation passes all ten gates when scored. But the one gate built to stop promoting a contradicted candidate cannot fire for the only promotable candidate. A future failing confirmation would be silently invisible | Either score ineligible documents for gates while withholding them from ranking, or extend the scoped replay to the confirmation |
+| ~~**B3**~~ | ~~Gate defect #13 is structurally inert on this candidate.~~ | — | **CLOSED 2026-09-21.** `rank_candidates` skipped ineligible documents *before* scoring them, so `contradicting_confirmations` read an empty gate list for the confirmation and could never fire. Fixed by scoring every document and ranking only eligible ones — eligibility decides what may be RECOMMENDED, never what may be OBSERVED about a pair. Verified end to end: perturbing the confirmation's late era to negative moves this candidate **10/10 `PAPER_TRADE` → 10/11 `MORE_RESEARCH`**, and the document was restored with its sha256 re-checked. A blocked child still demotes (failing closed), and the gate detail now marks it `(itself data-quality blocked)` so an approver can see the contradiction came from an unvetted document. 90/90 ranker tests pass; corpus unchanged at 115 documents, 16 families, 1 promotable |
 | ~~**B4**~~ | ~~`RiskGate` caps do not admit the book.~~ **TWO breaches, not three.** `max_gross_exposure` ₹2M < ₹5M book (2.50×); `max_position_qty` 100 < ~139 shares/leg (1.39×). *`max_order_value` was previously listed here in error — ₹47,170 is below the ₹50,000 cap with 6% headroom.* No out-of-scope refusal mechanism exists either | The strategy as sized cannot pass pre-trade risk | **CLOSED 2026-09-21.** MFT-046 record drafted unsigned (`8ac63859`), then **approved in writing by Deepak Chauhan, Founder** and committed signed (`c685a74c`) *before* the config write, as the policy requires. Applied via `ConfigManager.write_risk_limits()`: `max_gross_exposure` ₹2,000,000→₹5,000,000, `max_position_qty` 100→500. Verified — backup `config.yaml.20260921T092025Z.bak` holds the old values, exactly 2 keys and 2 lines changed, still JSON-parseable, book now admitted (₹5M ≤ ₹5M; 138.8 ≤ 500 sh). `daily_loss_limit` deliberately left at ₹15,000 |
 | **B5** | **Section 7 is largely unsatisfied.** 0 of 5 paper sessions; no live-capture DQ; reconciliation, sandbox order-ack and monitoring unevidenced. Slippage is a 2.0 bps assumption with no sweep for this candidate | These are the pack's own hard preconditions | Run the five sessions via `ops/scripts/upstox_paper_validation.sh`; evidence the remaining rows; run a slippage sweep |
 

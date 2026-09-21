@@ -948,6 +948,7 @@ def contradicting_confirmations(
     gates: list[Gate],
     scored: dict[str, list[Gate]],
     confirms_index: dict[str, list[str]],
+    ineligible: set[str] | None = None,
 ) -> Gate | None:
     """GATE DEFECT #13 -- a FAILED CONFIRMATION DOES NOT DEMOTE ITS PARENT (2026-09-16).
 
@@ -975,13 +976,19 @@ def contradicting_confirmations(
     not evidence of promotability on its own.
     """
     passed_here = {gate.name for gate in gates if gate.passed}
+    blocked = ineligible or set()
     contradictions: list[str] = []
     for child_name in confirms_index.get(evidence.name, []):
         child_gates = scored.get(child_name) or []
         broken = sorted({gate.name for gate in child_gates
                          if not gate.passed and gate.name in passed_here})
         if broken:
-            contradictions.append(f"{child_name} fails {', '.join(broken)}")
+            # Say so when the contradicting document is itself data-quality
+            # blocked. It still demotes -- failing closed is this gate set's
+            # rule -- but an approver must be able to see that the
+            # contradiction came from a document that was never itself cleared.
+            note = " (itself data-quality blocked)" if child_name in blocked else ""
+            contradictions.append(f"{child_name}{note} fails {', '.join(broken)}")
     if not contradictions:
         return None
     return Gate("confirmation", False,
@@ -1119,9 +1126,29 @@ def rank_candidates() -> list[dict]:
     ranked: list[dict] = []
     scored_gates: dict[str, list[Gate]] = {}
     pending: list[tuple[CandidateEvidence, dict, list[Gate]]] = []
+    # GATE DEFECT #13 WAS STRUCTURALLY INERT UNDER THE SCOPED-PIT ROUTE (fixed
+    # 2026-09-21). This loop used to `continue` past an ineligible document, so
+    # its gates were never scored and `scored_gates` had no entry for it. A
+    # confirmation is admitted by the candidate-scoped PIT gate only if it has
+    # its own executable replay, and neither A2 confirmation does -- so
+    # `contradicting_confirmations` read `scored.get(child) -> []`, found no
+    # broken gates, and COULD NOT FIRE for the only promotable candidate in the
+    # corpus. The gate built to stop promoting a contradicted candidate was
+    # silently doing nothing.
+    #
+    # Harmless when it was found -- `a2conf_a2mom_12m1_quintile_longonly` passes
+    # all ten gates when scored, so there was no contradiction to miss -- but a
+    # future failing confirmation would have been invisible, which is exactly
+    # the A4b situation gate defect #13 exists to prevent.
+    #
+    # So: score EVERY document, rank only the eligible ones. Eligibility decides
+    # what may be RECOMMENDED, never what may be OBSERVED about a pair. Note the
+    # direction this fails in: a confirmation that is itself data-quality-blocked
+    # can now demote its parent, which is the conservative side and consistent
+    # with this gate set's rule that absence of evidence is failure. The gate
+    # detail says so explicitly, so an approver can see the contradiction came
+    # from a document that is itself blocked.
     for evidence in evidence_list:
-        if evidence.name not in eligible_names:
-            continue
         pool = _resolve_trial_pool(evidence, families, family_of)
         family_sharpes = pool.family_sharpes
         lineage_error = pool.lineage_error
@@ -1151,14 +1178,16 @@ def rank_candidates() -> list[dict]:
             deflated["lineage_error"] = lineage_error
         gates = evaluate_gates(evidence, deflated)
         scored_gates[evidence.name] = gates
-        pending.append((evidence, deflated, gates))
+        if evidence.name in eligible_names:
+            pending.append((evidence, deflated, gates))
 
     # SECOND PASS. A contradiction is a fact about a PAIR of documents, so it
     # cannot be seen while scoring one of them -- every candidate must be scored
     # before any parent can be told what its confirmation found.
     for evidence, deflated, gates in pending:
         contradiction = contradicting_confirmations(
-            evidence, gates, scored_gates, confirms_index)
+            evidence, gates, scored_gates, confirms_index,
+            ineligible=set(scored_gates) - eligible_names)
         if contradiction is not None:
             gates = gates + [contradiction]
         recommendation = recommend(gates)
