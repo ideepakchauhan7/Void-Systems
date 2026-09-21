@@ -179,4 +179,24 @@ ConfigManager().write_risk_limits({
 | **Approved by** | **Deepak Chauhan, Founder** |
 | **Date of approval** | **2026-09-21** |
 | **Applied on** | **2026-09-21**, via `ConfigManager.write_risk_limits()` (see §5) |
-| **Config backup created** | `__BACKUP__` |
+| **Config backup created** | ``runtime/config_backups/config.yaml.20260921T092025Z.bak` (holds the pre-change values ₹2,000,000 / 100)` |
+
+---
+
+## 6. Post-application verification (2026-09-21)
+
+| Check | Result |
+|---|---|
+| Backup created | `runtime/config_backups/config.yaml.20260921T092025Z.bak` |
+| Backup holds OLD values | `max_gross_exposure: 2000000.0`, `max_position_qty: 100` ✅ |
+| `config.yaml` holds NEW values | `max_gross_exposure: 5000000.0`, `max_position_qty: 500` ✅ |
+| Keys changed | **exactly 2** — `max_gross_exposure`, `max_position_qty`; asserted programmatically ✅ |
+| Textual diff | exactly 2 lines (1159, 1164) ✅ |
+| Still strictly JSON-parseable | ✅ (CLAUDE.md: `config.yaml` is JSON-compatible YAML parsed by `nlohmann::json`) |
+| Written via `ConfigManager` | ✅ `write_risk_limits()`, `AGENT_TEST_MODE` confirmed unset (it no-ops writes) |
+| Book now admitted | gross ₹5,000,000 ≤ ₹5,000,000 ✅; 138.8 sh/leg ≤ 500 ✅ |
+| Nothing else enabled | `observe_only: true`, all `strategy_registry` entries `enabled: false`, factory constructs only `ObserveOnlyStrategy` + `paper_smoke` ✅ |
+
+**`runtime/` is gitignored**, so the backup is a local audit artifact and is not
+in version control — as MFT-046 intends (`runtime/config_backups/` is named as
+the authoritative audit source, read from disk during an investigation).

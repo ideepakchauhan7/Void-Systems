@@ -8,8 +8,8 @@
 **Proposed factory name:** `a2mom_12m1_quintile_longonly`
 
 > **STATUS: NOT READY FOR APPROVAL — DRAFT.** Sections 1–6 are complete and pass.
-> **Section 7 does not.** Of the five original blockers, **B1 and B2 are closed
-> (2026-09-21)**; **B3, B4 and B5 remain open**. Do not sign the Approval table
+> **Section 7 does not.** Of the five original blockers, **B1, B2 and B4 are closed
+> (2026-09-21)**; **B3 and B5 remain open**. Do not sign the Approval table
 > until every one is closed. This draft exists so the approver can
 > see exactly what is and is not established, not to invite a signature.
 
@@ -228,19 +228,21 @@ actually did.
   | Cap | Current value | Notional intent | Fit |
   |---|---|---|---|
   | `max_order_value` | **₹50,000** | one full leg at ₹47,170 | **ok (0.94×)** — a full un-sliced leg fits with 6% headroom; each of ~6 child slices is ~₹8,497 |
+  | *(raised 2026-09-21)* | | | *see MFT-046 record below* |
   | `max_symbol_notional` (MFT-038) | **₹100,000** | per-name notional | **ok (0.47×)** — this is the cap that actually bounds per-name rupee risk |
   | `max_single_order_qty` | **25** | four child slices per name | ₹47,170 / ₹339.86 ≈ **139 shares/leg ⇒ ~6 slices**, not 4 |
-  | `max_position_qty` | **100** | per-name position cap | **BREACHED: a 139-share leg exceeds 100** at the median price |
-  | `max_gross_exposure` | **₹2,000,000** | total book | **BREACHED: the book is ₹5,000,000** |
+  | `max_position_qty` | **500** *(raised from 100, MFT-046, 2026-09-21)* | per-name position cap | **ok** — 138.8 sh/leg. Per-name *rupee* risk unchanged, bounded by `max_symbol_notional` ₹100,000 |
+  | `max_gross_exposure` | **₹5,000,000** *(raised from ₹2,000,000, MFT-046, 2026-09-21)* | total book | **ok** — gross equals capital; no leverage authorised |
   | `daily_loss_limit` | **₹15,000** | daily stop | 0.30% of gross; max drawdown in backtest ₹1,590,598 (31.8% of gross) |
 
-  **Two caps do not admit this strategy as sized** — `max_gross_exposure` (2.50×)
-  and `max_position_qty` (1.39×). Raising either is a *loosening* requiring MFT-046:
-  named approval, a dated record under `docs/mft_readiness/evidence/`, and the write
-  applied through `ConfigManager`. **That is a separate approval from this pack and
-  must not be folded into it.** A record is drafted and committed **unsigned** at
-  `docs/mft_readiness/evidence/mft-046-a2mom-risk-limits-2026-09-21.md`; nothing in
-  `config.yaml` has been changed. See Blocker B4.
+  **RESOLVED 2026-09-21.** Both breaching caps were raised under a separate MFT-046
+  approval — **Deepak Chauhan, Founder, 2026-09-21** — recorded at
+  `docs/mft_readiness/evidence/mft-046-a2mom-risk-limits-2026-09-21.md`, signed and
+  committed before the write, applied via `ConfigManager.write_risk_limits()` with a
+  verified backup. **`daily_loss_limit` ₹15,000 was deliberately NOT raised**: at 0.30%
+  of the book against a 31.8% backtested drawdown it may halt the strategy often in
+  paper, and observing that is the point of paper. That approval covers the risk
+  limits only — it does not approve this pack.
 - **`CLAUDE.md`'s own warning applies directly:** a **quantity** cap cannot express a
   **notional** book — 100 shares is ₹63,000 in a ₹629 name and ₹10,000 in a ₹100 one,
   so `max_position_qty` binds hardest exactly where it matters least. This book spans
@@ -267,7 +269,7 @@ actually did.
 | Reconciliation | startup reconciliation + WAL + wall-clock audit (MFT-049/063/064/065) | — | — | **NOT EVIDENCED in this pack.** Not verified by this session |
 | Sandbox order-ack | broker sandbox dry run (MFT-035) | — | — | **NOT EVIDENCED.** MFT-035 recorded as `Blocked` |
 | Monitoring | dashboard + alerting confirmed against PID and `/internal/health`, not log freshness | — | — | **NOT EVIDENCED.** `CLAUDE.md` warns a `WARN` in `live_dashboard.py` reflects agent-log freshness only |
-| Risk gates | all `RiskGate` checks active, none disabled for this strategy | `config.yaml` | 2026-09-21 | **ACTIVE but MIS-SIZED** — see Section 6: three caps do not admit the book |
+| Risk gates | all `RiskGate` checks active, none disabled for this strategy | `config.yaml` | 2026-09-21 | **ACTIVE and correctly sized** — the two breaching caps were raised under MFT-046 (Deepak Chauhan, Founder, 2026-09-21). No check is disabled. `daily_loss_limit` ₹15,000 (0.30%) deliberately retained and may halt the book often in paper |
 
 **SEBI algo registration** — hard **live** prerequisite, independent of code
 readiness and of this pack. Not a blocker on registration into the factory.
@@ -295,7 +297,7 @@ Every one must be closed before the Approval table is signed.
 | ~~**B1**~~ | ~~The repository has no commits.~~ | — | **CLOSED 2026-09-21.** Initial commit `7086d9fa855ca13ef048d8c9aa7f0415329af83a`. `PAPER_TRADE` reproduced from a clean tree at that commit. `.gitignore` corrected to exclude the 23 GB lake; credential scan clean |
 | ~~**B2**~~ | ~~Two governance artifacts contradict the ranker.~~ | — | **CLOSED 2026-09-21 — the contradiction dissolves on evidence; there was no factual disagreement.** (1) `REPORT.md` (13:06) predates the residual resolution it calls "the next evidence work"; `residual_protocol.json` (13:23) and `residual_audit.json` (13:24) then drove the `raw` book's residuals to **0**, and the governing signal (13:24:39) records `research_clean: 1, blocked: 1`. The body is stale prose, not a competing finding. (2) `residual_audit.promotion_allowed: false` is **not** a candidate verdict: the Founder's own 2026-09-19 approval in `CLAUDE.md` states the scoped gate *"may change a research recommendation, but it does not register a strategy, start paper trading, satisfy MFT-022, or authorize live activation"* — `PAPER_TRADE` is that recommendation, and nothing has been registered. Reconciliation recorded as a dated addendum to `candidate_pit_quality_20260919/REPORT.md` (original body and approval unaltered; the file is not hash-pinned, and the gate was re-run to confirm) |
 | **B3** | **Gate defect #13 is structurally inert on this candidate.** The confirmation has no scoped PIT replay, so it is filtered out before scoring; `contradicting_confirmations()` reads `scored.get(child) → []` and can never fire | Harmless **today** — the confirmation passes all ten gates when scored. But the one gate built to stop promoting a contradicted candidate cannot fire for the only promotable candidate. A future failing confirmation would be silently invisible | Either score ineligible documents for gates while withholding them from ranking, or extend the scoped replay to the confirmation |
-| **B4** | **`RiskGate` caps do not admit the book — TWO breaches, not three.** `max_gross_exposure` ₹2M < ₹5M book (2.50×); `max_position_qty` 100 < ~139 shares/leg (1.39×). *`max_order_value` was previously listed here in error — ₹47,170 is below the ₹50,000 cap with 6% headroom.* No out-of-scope refusal mechanism exists either | The strategy as sized cannot pass pre-trade risk | **IN PROGRESS 2026-09-21.** MFT-046 record drafted and committed **UNSIGNED** at `docs/mft_readiness/evidence/mft-046-a2mom-risk-limits-2026-09-21.md` (commit `8ac63859`), proposing ₹2M→₹5M and 100→500. Per MFT-046 the record must exist before the write and an AI session may not sign it, so **`config.yaml` is unchanged**. Closes when a named approver signs and the write is applied via `ConfigManager` |
+| ~~**B4**~~ | ~~`RiskGate` caps do not admit the book.~~ **TWO breaches, not three.** `max_gross_exposure` ₹2M < ₹5M book (2.50×); `max_position_qty` 100 < ~139 shares/leg (1.39×). *`max_order_value` was previously listed here in error — ₹47,170 is below the ₹50,000 cap with 6% headroom.* No out-of-scope refusal mechanism exists either | The strategy as sized cannot pass pre-trade risk | **CLOSED 2026-09-21.** MFT-046 record drafted unsigned (`8ac63859`), then **approved in writing by Deepak Chauhan, Founder** and committed signed (`c685a74c`) *before* the config write, as the policy requires. Applied via `ConfigManager.write_risk_limits()`: `max_gross_exposure` ₹2,000,000→₹5,000,000, `max_position_qty` 100→500. Verified — backup `config.yaml.20260921T092025Z.bak` holds the old values, exactly 2 keys and 2 lines changed, still JSON-parseable, book now admitted (₹5M ≤ ₹5M; 138.8 ≤ 500 sh). `daily_loss_limit` deliberately left at ₹15,000 |
 | **B5** | **Section 7 is largely unsatisfied.** 0 of 5 paper sessions; no live-capture DQ; reconciliation, sandbox order-ack and monitoring unevidenced. Slippage is a 2.0 bps assumption with no sweep for this candidate | These are the pack's own hard preconditions | Run the five sessions via `ops/scripts/upstox_paper_validation.sh`; evidence the remaining rows; run a slippage sweep |
 
 **Two further notes the approver should weigh, which are not blockers:**
