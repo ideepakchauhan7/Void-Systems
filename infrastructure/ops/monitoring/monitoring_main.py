@@ -15,7 +15,7 @@ from agents.shared.firm_management import log_agent  # noqa: E402
 from ops.monitoring.live_dashboard import LiveDashboard  # noqa: E402
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 AGENT = "monitoring_main"
 
 
@@ -28,7 +28,7 @@ class MonitoringOrchestrator:
         port = os.getenv("VOID_SYSTEMS_EXPORTER_PORT", "9108")
         proc = await asyncio.create_subprocess_exec(
             sys.executable,
-            "void-systems/infrastructure/ops/monitoring/prometheus_exporter.py",
+            "infrastructure/ops/monitoring/prometheus_exporter.py",
             "--port",
             port,
             stdout=asyncio.subprocess.DEVNULL,
@@ -42,7 +42,7 @@ class MonitoringOrchestrator:
     async def start_telegram_monitor(self) -> asyncio.subprocess.Process:
         proc = await asyncio.create_subprocess_exec(
             sys.executable,
-            "void-systems/infrastructure/ops/monitoring/telegram_monitor.py",
+            "infrastructure/ops/monitoring/telegram_monitor.py",
             stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.DEVNULL,
             cwd=str(ROOT),
@@ -78,9 +78,9 @@ class MonitoringOrchestrator:
     async def post_market(self) -> None:
         today = __import__("datetime").datetime.now().strftime("%Y%m%d")
         cmds = [
-            [sys.executable, "void-systems/infrastructure/ops/monitoring/latency_heatmap.py", "--date", today],
-            [sys.executable, "void-systems/infrastructure/ops/monitoring/pnl_chart_generator.py", "--chart", "intraday_pnl", "--date", today],
-            [sys.executable, "void-systems/infrastructure/ops/monitoring/pnl_chart_generator.py", "--chart", "drawdown", "--date", today],
+            [sys.executable, "infrastructure/ops/monitoring/latency_heatmap.py", "--date", today],
+            [sys.executable, "infrastructure/ops/monitoring/pnl_chart_generator.py", "--chart", "intraday_pnl", "--date", today],
+            [sys.executable, "infrastructure/ops/monitoring/pnl_chart_generator.py", "--chart", "drawdown", "--date", today],
         ]
         for cmd in cmds:
             proc = await asyncio.create_subprocess_exec(*cmd, cwd=str(ROOT))

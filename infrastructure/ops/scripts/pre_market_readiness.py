@@ -129,7 +129,7 @@ def _instrument_status(key: str, master_by_key: dict[str, dict[str, Any]], today
 
     A row missing entirely from the live master and a row present with a past
     expiry are treated as the SAME failure. Verified against real data
-    (void-systems/docs/mft_readiness/evidence/mft-001-2026-09-08.md): the May-2026 NIFTY
+    (docs/mft_readiness/evidence/mft-001-2026-09-08.md): the May-2026 NIFTY
     option series this desk had configured did not linger in the master with
     a past expiry date -- it rolled off and disappeared, 19 of 23 configured
     keys going straight to "not found". A check that only compared expiry
@@ -277,7 +277,7 @@ def check_disk_headroom(
     tracked as MFT-110; see that item's notes for why -- the live endpoint
     turns out to be a hand-duplicated, incomplete re-implementation that
     never reads MarketDataRecorder at all). A pre-session disk check is the
-    one piece of this problem answerable without touching void-systems/apps/trading-core/.
+    one piece of this problem answerable without touching apps/trading-core/.
 
     `recording_dir` defaults to config.yaml's own market_data_recording_dir
     (the exact directory the recorder will write into). The directory

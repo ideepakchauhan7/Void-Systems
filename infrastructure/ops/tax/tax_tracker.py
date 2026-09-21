@@ -36,7 +36,7 @@ def run_tracker() -> dict:
     year = now.year
     fills = load_internal_fills()
     # MFT-048: costs_for_fills is the canonical cost model (mirrors
-    # void-systems/markets/strategies/costs/india_transaction_costs.h); this used to call
+    # markets/strategies/costs/india_transaction_costs.h); this used to call
     # firm_management.transaction_costs(), a second, hardcoded, drifting rate
     # table. order_key groups by order id so brokerage is charged once per
     # order rather than once per fill; rows with no id are their own order,
@@ -56,7 +56,7 @@ def run_tracker() -> dict:
         elif side_value(row) == "SELL":
             by_product[bucket]["sell_value"] += value
 
-    out_dir = Path("void-systems/research/data/tax")
+    out_dir = Path("research/data/tax")
     out_dir.mkdir(parents=True, exist_ok=True)
     record_path = out_dir / f"tax_records_{year}.csv"
     exists = record_path.exists()
@@ -92,7 +92,7 @@ def run_tracker() -> dict:
             "EQUITY_DELIVERY_STCG_PENDING": "capital_gains_by_holding_period",
         },
     }
-    Path(f"void-systems/intelligence/agents/reports/tax_{now.strftime('%Y%m%d')}.json").write_text(json.dumps(summary, indent=2, default=str) + "\n", encoding="utf-8")
+    Path(f"intelligence/agents/reports/tax_{now.strftime('%Y%m%d')}.json").write_text(json.dumps(summary, indent=2, default=str) + "\n", encoding="utf-8")
     log_agent(AGENT, "INFO", "tax_tracker_complete", record_path=str(record_path), fills=len(fills))
     return summary
 

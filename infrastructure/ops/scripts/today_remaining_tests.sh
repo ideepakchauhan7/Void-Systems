@@ -72,7 +72,7 @@ run_clean_replay() {
   run_expect_rc "clean_replay_acceptance" 0 \
     env VOID_SYSTEMS_USE_LIVE_FEED=false VOID_SYSTEMS_METRICS_PATH="${metrics}" \
     "${BUILD_DIR}/trading_firm" --mode=paper --config="${CONFIG_PATH}" \
-      --replay void-systems/research/data/market_data/prod_replay.jsonl --duration-sec=1 --health-port=0
+      --replay research/data/market_data/prod_replay.jsonl --duration-sec=1 --health-port=0
   "${PYTHON_BIN}" - "${metrics}" "${RESULTS_JSONL}" <<'PY'
 import csv
 import json
@@ -154,7 +154,7 @@ run_upstox_sandbox_order_lifecycle() {
   fi
   VOID_SYSTEMS_TODAY_TEST_RESULTS="${RESULTS_JSONL}" \
     VOID_SYSTEMS_UPSTOX_ORDER_LATENCY_ARTIFACT="${REPORT_DIR}/upstox_order_latency_probe.json" \
-    void-systems/infrastructure/ops/scripts/upstox_sandbox_order_latency_probe.sh
+    infrastructure/ops/scripts/upstox_sandbox_order_latency_probe.sh
 }
 
 run_pre_session() {
@@ -169,7 +169,7 @@ run_pre_session() {
   run_expect_rc "prod_core_destructive_risk_suite" 0 "${BUILD_DIR}/prod_core_tests"
   run_expect_rc "latency_regression_suite" 0 "${BUILD_DIR}/latency_regression"
   VOID_SYSTEMS_AGENT_SELF_TEST_REPORT="${REPORT_DIR}/agent_self_test_remaining.json" \
-    run_expect_rc "agent_self_test_all_44" 0 void-systems/infrastructure/ops/scripts/agent_self_test.sh
+    run_expect_rc "agent_self_test_all_44" 0 infrastructure/ops/scripts/agent_self_test.sh
   run_clean_replay
   run_failure_injection_replays
   run_upstox_sandbox_order_lifecycle

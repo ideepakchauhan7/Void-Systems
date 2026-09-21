@@ -2,9 +2,14 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 
 cd "${REPO_ROOT}"
+
+# Make `agents`, `data` and `ops` importable. The venv has no .pth for this (see
+# void_systems_paths.pth, which was never installed), so without it every script
+# below fails on `import agents`.
+export PYTHONPATH="${REPO_ROOT}/intelligence:${REPO_ROOT}/research:${REPO_ROOT}/infrastructure${PYTHONPATH:+:${PYTHONPATH}}"
 
 timestamp_utc() {
   date -u +%FT%TZ
@@ -70,8 +75,8 @@ pid_is_alive() {
 notify_event() {
   local severity="${1:-INFO}"
   local message="${2:-}"
-  if [[ -x "void-systems/infrastructure/ops/monitoring/alerts/send_alert.sh" ]]; then
-    "void-systems/infrastructure/ops/monitoring/alerts/send_alert.sh" "${severity}" "${message}" "ops" >/dev/null 2>&1 || true
+  if [[ -x "infrastructure/ops/monitoring/alerts/send_alert.sh" ]]; then
+    "infrastructure/ops/monitoring/alerts/send_alert.sh" "${severity}" "${message}" "ops" >/dev/null 2>&1 || true
   fi
 }
 

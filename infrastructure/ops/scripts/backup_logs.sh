@@ -11,7 +11,7 @@ STAMP="$(timestamp_compact)"
 ARCHIVE="${BACKUP_DIR}/void-systems-ops-${STAMP}.tar.gz"
 MANIFEST="${ARCHIVE}.json"
 
-mkdir -p "${BACKUP_DIR}" logs void-systems/research/data/analytics runtime
+mkdir -p "${BACKUP_DIR}" logs research/data/analytics runtime
 
 log_info "creating operations archive ${ARCHIVE}"
 tar \
@@ -20,7 +20,7 @@ tar \
   --exclude="runtime/backups" \
   -czf "${ARCHIVE}" \
   logs \
-  void-systems/research/data/analytics \
+  research/data/analytics \
   runtime
 
 sha256="$(sha256sum "${ARCHIVE}" | awk '{print $1}')"

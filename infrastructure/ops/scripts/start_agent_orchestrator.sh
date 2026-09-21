@@ -49,7 +49,7 @@ env = os.environ.copy()
 env.setdefault("INTERNAL_API_URL", "http://127.0.0.1:18081")
 env.setdefault("VOID_SYSTEMS_MODE", mode)
 process = subprocess.Popen(
-    [sys.executable, "void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py", f"--mode={mode}", *args],
+    [sys.executable, "intelligence/agents/layer10_orchestrator/orchestrator.py", f"--mode={mode}", *args],
     cwd=os.getcwd(),
     env=env,
     stdout=open(log_file, "a", encoding="utf-8"),

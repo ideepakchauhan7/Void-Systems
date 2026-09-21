@@ -11,8 +11,8 @@ mkdir -p "$(dirname "${OUT}")"
 alert() {
   local message="$1"
   printf '%s\n' "${message}" >&2
-  if [[ -x void-systems/infrastructure/ops/monitoring/alerts/send_alert.sh ]]; then
-    void-systems/infrastructure/ops/monitoring/alerts/send_alert.sh WARNING "${message}" latency >/dev/null 2>&1 || true
+  if [[ -x infrastructure/ops/monitoring/alerts/send_alert.sh ]]; then
+    infrastructure/ops/monitoring/alerts/send_alert.sh WARNING "${message}" latency >/dev/null 2>&1 || true
   fi
 }
 

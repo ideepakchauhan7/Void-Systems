@@ -14,7 +14,7 @@ if [[ "${1:-}" == "--test" ]]; then
   export AGENT_TEST_MODE=true
 fi
 LOG="logs/startup_$(TZ=Asia/Kolkata date +%Y%m%d).log"
-mkdir -p logs runtime void-systems/research/data/eod
+mkdir -p logs runtime research/data/eod
 
 log() {
   printf '[%s] %s\n' "$(TZ=Asia/Kolkata date '+%F %T %Z')" "$*" | tee -a "${LOG}"
@@ -81,8 +81,8 @@ check_ntp_sync
 check_disk_space
 
 if [[ "${TEST_MODE}" == "true" ]]; then
-  AGENT_TEST_MODE=true "${PYTHON_BIN}" void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py --test >> "${LOG}" 2>&1
-  AGENT_TEST_MODE=true "${PYTHON_BIN}" void-systems/intelligence/agents/governance/firm_state_agent.py --test >> "${LOG}" 2>&1
+  AGENT_TEST_MODE=true "${PYTHON_BIN}" intelligence/agents/layer10_orchestrator/orchestrator.py --test >> "${LOG}" 2>&1
+  AGENT_TEST_MODE=true "${PYTHON_BIN}" intelligence/agents/governance/firm_state_agent.py --test >> "${LOG}" 2>&1
   log "Startup test complete"
   exit 0
 fi
@@ -126,21 +126,21 @@ async def main():
 asyncio.run(main())
 PY
 
-if ! pgrep -af "void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py --mode=${MODE}" >/dev/null 2>&1; then
-  INTERNAL_API_URL="http://127.0.0.1:${HEALTH_PORT}" nohup "${PYTHON_BIN}" void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py --mode="${MODE}" \
+if ! pgrep -af "intelligence/agents/layer10_orchestrator/orchestrator.py --mode=${MODE}" >/dev/null 2>&1; then
+  INTERNAL_API_URL="http://127.0.0.1:${HEALTH_PORT}" nohup "${PYTHON_BIN}" intelligence/agents/layer10_orchestrator/orchestrator.py --mode="${MODE}" \
     >> logs/full_stack_agents.log 2>&1 &
   echo "$!" > runtime/full_stack_agents.pid
   log "started orchestrator pid=$(cat runtime/full_stack_agents.pid)"
 fi
 
 if [[ "${MODE}" == "paper" && "${VOID_SYSTEMS_START_FULL_UNIVERSE_RECORDER:-true}" == "true" ]]; then
-  if [[ -f "void-systems/research/data/universe/instrument_catalog.sqlite" ]]; then
+  if [[ -f "research/data/universe/instrument_catalog.sqlite" ]]; then
     "${PYTHON_BIN}" -m data.research.all_market_universe \
       --requested-scope=all \
       --batch-size="${VOID_SYSTEMS_FULL_UNIVERSE_BATCH_SIZE:-500}" \
       >> "${LOG}" 2>&1 || log "WARN full-universe batch planning failed"
   fi
-  void-systems/infrastructure/ops/scripts/start_full_universe_batch_recorder.sh \
+  infrastructure/ops/scripts/start_full_universe_batch_recorder.sh \
     --wait-for-market-open \
     --scope="${VOID_SYSTEMS_FULL_UNIVERSE_SCOPE:-all}" \
     --duration-sec="${VOID_SYSTEMS_FULL_UNIVERSE_BATCH_DURATION_SEC:-45}" \
@@ -149,14 +149,14 @@ fi
 
 if [[ "${VOID_SYSTEMS_START_MONITORING:-true}" == "true" ]]; then
   EXPORTER_PORT="${VOID_SYSTEMS_EXPORTER_PORT:-9108}"
-  if ! pgrep -af "void-systems/infrastructure/ops/monitoring/prometheus_exporter.py.*--port ${EXPORTER_PORT}" >/dev/null 2>&1; then
-    INTERNAL_API_URL="http://127.0.0.1:${HEALTH_PORT}" nohup "${PYTHON_BIN}" void-systems/infrastructure/ops/monitoring/prometheus_exporter.py --port "${EXPORTER_PORT}" \
+  if ! pgrep -af "infrastructure/ops/monitoring/prometheus_exporter.py.*--port ${EXPORTER_PORT}" >/dev/null 2>&1; then
+    INTERNAL_API_URL="http://127.0.0.1:${HEALTH_PORT}" nohup "${PYTHON_BIN}" infrastructure/ops/monitoring/prometheus_exporter.py --port "${EXPORTER_PORT}" \
       >> logs/prometheus_exporter.log 2>&1 &
     echo "$!" > runtime/prometheus_exporter.pid
     log "started prometheus exporter pid=$(cat runtime/prometheus_exporter.pid) port=${EXPORTER_PORT}"
   fi
-  if ! pgrep -af "void-systems/infrastructure/ops/monitoring/telegram_monitor.py" >/dev/null 2>&1; then
-    INTERNAL_API_URL="http://127.0.0.1:${HEALTH_PORT}" nohup "${PYTHON_BIN}" void-systems/infrastructure/ops/monitoring/telegram_monitor.py \
+  if ! pgrep -af "infrastructure/ops/monitoring/telegram_monitor.py" >/dev/null 2>&1; then
+    INTERNAL_API_URL="http://127.0.0.1:${HEALTH_PORT}" nohup "${PYTHON_BIN}" infrastructure/ops/monitoring/telegram_monitor.py \
       >> logs/telegram_monitor.log 2>&1 &
     echo "$!" > runtime/telegram_monitor.pid
     log "started telegram monitor pid=$(cat runtime/telegram_monitor.pid)"
@@ -170,11 +170,11 @@ if [[ "${VOID_SYSTEMS_START_MONITORING:-true}" == "true" ]]; then
   done
   if [[ "${VOID_SYSTEMS_START_LIVE_DASHBOARD:-true}" == "true" ]]; then
     log "starting live dashboard foreground"
-    INTERNAL_API_URL="http://127.0.0.1:${HEALTH_PORT}" "${PYTHON_BIN}" void-systems/infrastructure/ops/monitoring/live_dashboard.py --mode="${MODE}"
+    INTERNAL_API_URL="http://127.0.0.1:${HEALTH_PORT}" "${PYTHON_BIN}" infrastructure/ops/monitoring/live_dashboard.py --mode="${MODE}"
   fi
 fi
 
-AGENT_TEST_MODE=true "${PYTHON_BIN}" void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py --test >> "${LOG}" 2>&1 || log "WARN orchestrator test failed"
-AGENT_TEST_MODE=true "${PYTHON_BIN}" void-systems/intelligence/agents/governance/firm_state_agent.py --run-once >> "${LOG}" 2>&1 || log "WARN firm briefing smoke failed"
+AGENT_TEST_MODE=true "${PYTHON_BIN}" intelligence/agents/layer10_orchestrator/orchestrator.py --test >> "${LOG}" 2>&1 || log "WARN orchestrator test failed"
+AGENT_TEST_MODE=true "${PYTHON_BIN}" intelligence/agents/governance/firm_state_agent.py --run-once >> "${LOG}" 2>&1 || log "WARN firm briefing smoke failed"
 
 log "Startup complete"

@@ -28,7 +28,7 @@ report_path = Path(sys.argv[1])
 base_url = sys.argv[2]
 repo = Path.cwd()
 agents = sorted((repo / "agents").glob("layer*_*/**/*_agent.py"))
-orchestrator = repo / "void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py"
+orchestrator = repo / "intelligence/agents/layer10_orchestrator/orchestrator.py"
 
 results = []
 started = time.time_ns()

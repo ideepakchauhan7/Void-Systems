@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
 CORE_PAIRS = [("HDFCBANK", "ICICIBANK"), ("INFY", "TCS")]
-PAIR_PRIORS_PATH = Path("void-systems/research/data/analytics/cointegrated_pairs.json")
+PAIR_PRIORS_PATH = Path("research/data/analytics/cointegrated_pairs.json")
 BASIS_CASH_SYMBOL = "HDFCBANK"
 BASIS_FUTURE_UNDERLYING = "HDFCBANK"
 ETF_SYMBOL = "NIFTYBEES"
@@ -244,7 +244,7 @@ def build_strategy_instrument_keys(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Prepare isolated stat-arb paper validation config.")
     parser.add_argument("--base-config", type=Path, default=Path("config.yaml"))
-    parser.add_argument("--catalog", type=Path, default=Path("void-systems/research/data/universe/instrument_catalog.sqlite"))
+    parser.add_argument("--catalog", type=Path, default=Path("research/data/universe/instrument_catalog.sqlite"))
     parser.add_argument("--api-url", default="http://127.0.0.1:18081")
     parser.add_argument("--run-dir", type=Path)
     parser.add_argument("--duration-sec", type=int, default=7200)
@@ -407,7 +407,7 @@ def main() -> int:
         },
     }
     write_json(run_dir / "manifest.json", manifest)
-    write_json(Path("void-systems/intelligence/agents/signals/stat_arb_paper_session.json"), manifest)
+    write_json(Path("intelligence/agents/signals/stat_arb_paper_session.json"), manifest)
     print(json.dumps(manifest, separators=(",", ":")))
     return 0
 

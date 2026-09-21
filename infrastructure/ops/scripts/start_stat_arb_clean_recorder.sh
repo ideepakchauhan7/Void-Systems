@@ -36,7 +36,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-"${PYTHON_BIN}" void-systems/intelligence/agents/research/stat_arb_capture_profile.py --date "${SESSION_DATE}" --run-once >/dev/null
+"${PYTHON_BIN}" intelligence/agents/research/stat_arb_capture_profile.py --date "${SESSION_DATE}" --run-once >/dev/null
 
 if [[ "${WAIT_FOR_MARKET}" == "true" ]]; then
   WAIT_SECONDS="$("${PYTHON_BIN}" - "${SESSION_DATE}" "${VOID_SYSTEMS_FULL_UNIVERSE_START_HHMM:-09:16}" <<'PY'
@@ -65,9 +65,9 @@ PY
   fi
 fi
 
-exec void-systems/infrastructure/ops/scripts/start_full_universe_batch_recorder.sh \
+exec infrastructure/ops/scripts/start_full_universe_batch_recorder.sh \
   --scope=stat_arb_clean \
-  --batch-root="void-systems/research/data/market_data/recording_batches/${SESSION_DATE}" \
+  --batch-root="research/data/market_data/recording_batches/${SESSION_DATE}" \
   --duration-sec="${VOID_SYSTEMS_STAT_ARB_CAPTURE_DURATION_SEC:-22500}" \
   --max-batches=1 \
   --no-resume \

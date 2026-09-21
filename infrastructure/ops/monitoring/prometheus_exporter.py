@@ -23,9 +23,9 @@ from agents.shared.utils import read_json  # noqa: E402
 
 
 AGENT = "prometheus_exporter"
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 LATENCY_PATHS = [ROOT / "void-systems/core/logs/latency.log", ROOT / "logs/latency.log"]
-ALERT_PATHS = [ROOT / "void-systems/intelligence/agents/logs/alerts.jsonl", ROOT / "logs/alerts.log"]
+ALERT_PATHS = [ROOT / "intelligence/agents/logs/alerts.jsonl", ROOT / "logs/alerts.log"]
 METRIC_DEFS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "pnl_today_gross_inr": ("gauge", "Gross intraday PnL in INR", ()),
     "pnl_today_net_inr": ("gauge", "Net intraday PnL in INR", ()),
@@ -363,7 +363,7 @@ class PrometheusExporter:
         self.sink.set("hft_stale_feed_events_count", _first(risk, "stale_feed_events"))
         self.sink.set("trading_paused", 1.0 if risk.get("paused") else 0.0)
         self.sink.set("risk_locked", 1.0 if risk.get("risk_locked") or risk.get("kill_switch_active") else 0.0)
-        var_report = read_json(ROOT / f"void-systems/intelligence/agents/reports/var_{time.strftime('%Y%m%d')}.json", {}) or {}
+        var_report = read_json(ROOT / f"intelligence/agents/reports/var_{time.strftime('%Y%m%d')}.json", {}) or {}
         self.sink.set("var_95_pct", _first(var_report, "var_95_pct", "historical_var_95_pct"))
         self.sink.set("var_99_pct", _first(var_report, "var_99_pct", "historical_var_99_pct"))
         alerts = []
@@ -440,7 +440,7 @@ class PrometheusExporter:
     async def _collect_agents(self) -> None:
         now = time.time()
         healthy = degraded = failed = 0
-        for path in (ROOT / "void-systems/intelligence/agents/logs").glob("*.jsonl"):
+        for path in (ROOT / "intelligence/agents/logs").glob("*.jsonl"):
             if path.name in {"agents.jsonl", "alerts.jsonl"}:
                 continue
             age = now - path.stat().st_mtime
@@ -455,14 +455,14 @@ class PrometheusExporter:
         self.sink.set("agents_healthy_count", healthy)
         self.sink.set("agents_degraded_count", degraded)
         self.sink.set("agents_failed_count", failed)
-        orchestrator = _tail_jsonl(ROOT / "void-systems/intelligence/agents/logs/orchestrator.jsonl", 5000)
+        orchestrator = _tail_jsonl(ROOT / "intelligence/agents/logs/orchestrator.jsonl", 5000)
         hermes_rows = [r for r in orchestrator if "hermes" in str(r.get("message", "")).lower()]
         self.sink.set("hermes_calls_total", float(len(hermes_rows)))
         self.sink.set("hermes_timeouts_total", float(sum(1 for r in hermes_rows if "timeout" in str(r).lower())))
         latencies = [safe_float(r.get("duration_s") or r.get("latency_s")) for r in hermes_rows if safe_float(r.get("duration_s") or r.get("latency_s")) > 0]
         if latencies:
             self.sink.set("hermes_latency_seconds", latencies[-1])
-        cache_rows = _tail_jsonl(ROOT / "void-systems/intelligence/agents/logs/cache_stats.jsonl", 1)
+        cache_rows = _tail_jsonl(ROOT / "intelligence/agents/logs/cache_stats.jsonl", 1)
         cache = cache_rows[-1] if cache_rows else {}
         self.sink.set("cache_hit_rate_pct", _first(cache, "hit_rate_pct", "hit_rate"))
         self.sink.set("cache_hits_total", _first(cache, "hits"))
@@ -499,9 +499,9 @@ class PrometheusExporter:
         self.sink.set("ntp_offset_ms", _first(health if isinstance(health, dict) else {}, "ntp_offset_ms"))
 
     async def _collect_market(self) -> None:
-        regime = read_json(ROOT / "void-systems/intelligence/agents/signals/market_regime.json", {}) or {}
-        alt = read_json(ROOT / "void-systems/intelligence/agents/signals/alternative_data.json", {}) or {}
-        broker = read_json(ROOT / "void-systems/intelligence/agents/signals/broker_health.json", {}) or {}
+        regime = read_json(ROOT / "intelligence/agents/signals/market_regime.json", {}) or {}
+        alt = read_json(ROOT / "intelligence/agents/signals/alternative_data.json", {}) or {}
+        broker = read_json(ROOT / "intelligence/agents/signals/broker_health.json", {}) or {}
         self.sink.set("vix_level", _first(regime, "vix", "vix_level", default=_first(alt, "vix", "vix_level")))
         self.sink.set("fii_net_inr_today", _first(alt, "fii_net_inr_today", "fii_net"))
         self.sink.set("dii_net_inr_today", _first(alt, "dii_net_inr_today", "dii_net"))
@@ -511,20 +511,20 @@ class PrometheusExporter:
             self.sink.set("feed_connected", 1.0 if connected is True or str(connected).lower() == "true" else 0.0)
 
     async def _collect_research(self) -> None:
-        proposals = list((ROOT / "void-systems/intelligence/agents/proposals").glob("*.json")) if (ROOT / "void-systems/intelligence/agents/proposals").exists() else []
+        proposals = list((ROOT / "intelligence/agents/proposals").glob("*.json")) if (ROOT / "intelligence/agents/proposals").exists() else []
         self.sink.set("alpha_proposals_pending", float(len(proposals)))
-        scope = read_json(ROOT / "void-systems/intelligence/agents/signals/paper_strategy_scope.json", {}) or {}
+        scope = read_json(ROOT / "intelligence/agents/signals/paper_strategy_scope.json", {}) or {}
         scope_count = scope.get("instrument_count")
         if scope_count is None and isinstance(scope.get("instrument_keys"), list):
             scope_count = len(scope["instrument_keys"])
         self.sink.set("alphas_in_paper_trade", safe_float(scope_count))
-        for path in (ROOT / "void-systems/intelligence/agents/reports").glob("daily_*.json"):
+        for path in (ROOT / "intelligence/agents/reports").glob("daily_*.json"):
             report = read_json(path, {}) or {}
             by_strategy = report.get("strategy_metrics") if isinstance(report.get("strategy_metrics"), dict) else {}
             for strategy, metrics in by_strategy.items():
                 self.sink.set("strategy_sharpe_30d", safe_float((metrics or {}).get("sharpe_30d")), strategy=strategy)
         week_ago = time.time() - 7 * 86400
-        backtests = [p for p in (ROOT / "void-systems/research/data/analytics").glob("backtest_*.json") if p.stat().st_mtime >= week_ago]
+        backtests = [p for p in (ROOT / "research/data/analytics").glob("backtest_*.json") if p.stat().st_mtime >= week_ago]
         self.sink.set("backtest_count_week", float(len(backtests)))
 
 

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """MFT-019: archive the alpha-candidate ranker's output as a dated snapshot.
 
-`void-systems/intelligence/agents/research/alpha_candidate_ranker.py` writes its full ranked output to
-`void-systems/intelligence/agents/proposals/ranked_candidates.json` on every run -- but that path is
+`intelligence/agents/research/alpha_candidate_ranker.py` writes its full ranked output to
+`intelligence/agents/proposals/ranked_candidates.json` on every run -- but that path is
 gitignored and overwritten each time, so "107 candidates and 0 promotable"
 has been living only in CLAUDE.md's prose, restated by hand after each
 research entry rather than backed by a committed, dated artifact. This
 script runs the ranker for real (no test-mode shortcuts, no synthetic
 data) and writes a compact, dated summary -- family count and a per-gate
-failure tally, per this task's DoD -- to `void-systems/intelligence/agents/reports/`, which this repo
+failure tally, per this task's DoD -- to `intelligence/agents/reports/`, which this repo
 already force-commits dated snapshots into despite being gitignored for
-ordinary generated output (see `void-systems/intelligence/agents/reports/kill_switch_fire_drill_20260811.md`).
+ordinary generated output (see `intelligence/agents/reports/kill_switch_fire_drill_20260811.md`).
 
 Usage:
-    .venv/bin/python void-systems/infrastructure/ops/scripts/archive_alpha_corpus_snapshot.py
+    .venv/bin/python infrastructure/ops/scripts/archive_alpha_corpus_snapshot.py
 
-Writes void-systems/intelligence/agents/reports/alpha_corpus_snapshot_<YYYYMMDD>.json and prints its
+Writes intelligence/agents/reports/alpha_corpus_snapshot_<YYYYMMDD>.json and prints its
 path. Safe to re-run: each run's date is its own file, so a later day's
 snapshot never overwrites an earlier one.
 """
@@ -46,8 +46,8 @@ def build_snapshot(rows: list[dict]) -> dict:
             "status": "BLOCKED_OR_EMPTY",
             "note": (
                 "rank_candidates() returned no rows -- either data quality "
-                "blocked alpha promotion (see void-systems/intelligence/agents/proposals/ranked_candidates.json "
-                "for the reason) or void-systems/research/data/analytics/backtest_*.json is empty."
+                "blocked alpha promotion (see intelligence/agents/proposals/ranked_candidates.json "
+                "for the reason) or research/data/analytics/backtest_*.json is empty."
             ),
         }
 
@@ -74,16 +74,16 @@ def build_snapshot(rows: list[dict]) -> dict:
         # by gate name regardless of what order they're built in here; the
         # counts themselves are what a reader wants, not the key order.
         "gate_failure_tally": dict(gate_failures),
-        "source": "void-systems/intelligence/agents/research/alpha_candidate_ranker.py::rank_candidates()",
-        "underlying_evidence": "void-systems/research/data/analytics/backtest_*.json",
-        "full_ranked_detail": "void-systems/intelligence/agents/proposals/ranked_candidates.json (gitignored, regenerated every run -- this file is the durable, dated record)",
+        "source": "intelligence/agents/research/alpha_candidate_ranker.py::rank_candidates()",
+        "underlying_evidence": "research/data/analytics/backtest_*.json",
+        "full_ranked_detail": "intelligence/agents/proposals/ranked_candidates.json (gitignored, regenerated every run -- this file is the durable, dated record)",
     }
 
 
 def main() -> int:
     rows = rank_candidates()
     snapshot = build_snapshot(rows)
-    path = write_report(f"void-systems/intelligence/agents/reports/alpha_corpus_snapshot_{snapshot['date']}.json", snapshot)
+    path = write_report(f"intelligence/agents/reports/alpha_corpus_snapshot_{snapshot['date']}.json", snapshot)
     print(str(path))
     return 0
 

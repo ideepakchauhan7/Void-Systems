@@ -15,7 +15,7 @@ from agents.shared.firm_management import log_agent, safe_float  # noqa: E402
 from ops.monitoring.live_dashboard import Live, LiveDashboard  # noqa: E402
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 AGENT = "session_replay"
 
 
@@ -68,8 +68,8 @@ class SessionReplay:
             events.append({"kind": "trade", "payload": row})
         for row in _jsonl(ROOT / "logs/alerts.log"):
             events.append({"kind": "alert", "payload": row})
-        positions = _json(ROOT / f"void-systems/research/data/eod/positions_{date}.json", {})
-        pnl = _json(ROOT / f"void-systems/research/data/eod/pnl_{date}.json", {})
+        positions = _json(ROOT / f"research/data/eod/positions_{date}.json", {})
+        pnl = _json(ROOT / f"research/data/eod/pnl_{date}.json", {})
         events.append({"kind": "positions", "payload": positions, "ts_ns": 0})
         events.append({"kind": "pnl", "payload": pnl, "ts_ns": 0})
         events.sort(key=lambda e: _event_ts(e.get("payload", e), 0))

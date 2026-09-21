@@ -62,14 +62,14 @@ async def collect_metrics() -> dict[str, Any]:
     now_ns = time.time_ns()
     staleness_ms = max(0.0, (now_ns - last_tick) / 1_000_000.0) if last_tick else 0.0
     set_metric("feed_staleness_ms", staleness_ms)
-    set_metric("kill_switch_count", float(len([r for r in read_jsonl("void-systems/intelligence/agents/logs/kill_events.jsonl", limit=1000)])))
+    set_metric("kill_switch_count", float(len([r for r in read_jsonl("intelligence/agents/logs/kill_events.jsonl", limit=1000)])))
     set_metric("risk_breach_count", float(len([r for r in read_jsonl("logs/risk.log", limit=10000) if "breach" in str(r).lower() or r.get("event") == "order_rejected"])))
-    var_report = read_json(f"void-systems/intelligence/agents/reports/var_{time.strftime('%Y%m%d')}.json", {})
+    var_report = read_json(f"intelligence/agents/reports/var_{time.strftime('%Y%m%d')}.json", {})
     set_metric("var_99_pct", safe_float(var_report.get("historical_var_99_pct") or var_report.get("var_99_pct")))
-    hermes_rows = read_jsonl("void-systems/intelligence/agents/logs/orchestrator.jsonl", limit=2000)
+    hermes_rows = read_jsonl("intelligence/agents/logs/orchestrator.jsonl", limit=2000)
     set_metric("hermes_calls_total", float(len([r for r in hermes_rows if "hermes" in str(r.get("message", "")).lower()])))
     set_metric("hermes_latency_s", 0.0)
-    cache = read_jsonl("void-systems/intelligence/agents/logs/cache_stats.jsonl", limit=1)
+    cache = read_jsonl("intelligence/agents/logs/cache_stats.jsonl", limit=1)
     set_metric("cache_hit_rate", safe_float(cache[-1].get("hit_rate")) if cache else 0.0)
     for key, value in _latest_latency().items():
         set_metric(key, value)

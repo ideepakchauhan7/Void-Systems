@@ -401,7 +401,7 @@ def build_parser() -> argparse.ArgumentParser:
     refuse = sub.add_parser("refuse", help="Return a standard safety refusal for mutating requests.")
     refuse.add_argument("request", nargs="*")
     refuse.set_defaults(func=command_refuse)
-    review = sub.add_parser("review", help="Create a redacted OpenClaw review note under void-systems/intelligence/openclaw/reviews.")
+    review = sub.add_parser("review", help="Create a redacted OpenClaw review note under intelligence/openclaw/reviews.")
     review.add_argument("--title", required=True)
     review.add_argument("--body", required=True)
     review.add_argument("--source", default="openclaw")

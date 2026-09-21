@@ -62,7 +62,7 @@ stop_pid_file() {
 
 log_info "capturing final full-stack status before EOD shutdown"
 set +e
-void-systems/infrastructure/ops/scripts/full_stack_paper_status.sh
+infrastructure/ops/scripts/full_stack_paper_status.sh
 status_rc=$?
 set -e
 
@@ -70,7 +70,7 @@ stop_pid_file "agent orchestrator" "runtime/full_stack_agents.pid"
 
 log_info "running canonical EOD shutdown"
 set +e
-VOID_SYSTEMS_EOD_DIR="${REPORT_DIR}" VOID_SYSTEMS_PID_FILE="${EOD_PID_FILE}" void-systems/infrastructure/ops/scripts/eod_shutdown.sh
+VOID_SYSTEMS_EOD_DIR="${REPORT_DIR}" VOID_SYSTEMS_PID_FILE="${EOD_PID_FILE}" infrastructure/ops/scripts/eod_shutdown.sh
 eod_rc=$?
 set -e
 
@@ -218,17 +218,17 @@ set +e
 VOID_SYSTEMS_FULL_STACK_REPORT_DIR="${REPORT_DIR}" \
   VOID_SYSTEMS_TODAY_TEST_RESULTS="${REPORT_DIR}/today_remaining_tests.jsonl" \
   VOID_SYSTEMS_TODAY_TEST_SUMMARY="${REPORT_DIR}/today_remaining_tests_summary.json" \
-  void-systems/infrastructure/ops/scripts/today_remaining_tests.sh --eod | tee "${REPORT_DIR}/today_remaining_tests_eod.out"
+  infrastructure/ops/scripts/today_remaining_tests.sh --eod | tee "${REPORT_DIR}/today_remaining_tests_eod.out"
 today_tests_rc=$?
 set -e
 
 set +e
-"${PYTHON_BIN}" void-systems/infrastructure/ops/scripts/openclaw_bridge.py hermes-report | tee "${REPORT_DIR}/hermes_openclaw_eod_report.out"
+"${PYTHON_BIN}" infrastructure/ops/scripts/openclaw_bridge.py hermes-report | tee "${REPORT_DIR}/hermes_openclaw_eod_report.out"
 hermes_report_rc=$?
 set -e
 
 set +e
-"${PYTHON_BIN}" void-systems/infrastructure/ops/scripts/openclaw_bridge.py review \
+"${PYTHON_BIN}" infrastructure/ops/scripts/openclaw_bridge.py review \
   --title "Full-stack paper EOD ${SESSION_DATE}" \
   --body "Scheduled full-stack paper EOD completed. Trading report: ${EOD_REPORT}. Today tests: ${REPORT_DIR}/today_remaining_tests_summary.json. Hermes/OpenClaw report output: ${REPORT_DIR}/hermes_openclaw_eod_report.out." \
   --source "full_stack_paper_eod" \

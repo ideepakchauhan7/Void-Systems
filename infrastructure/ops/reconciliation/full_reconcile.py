@@ -117,9 +117,9 @@ def _match_key(row: dict[str, Any]) -> str:
 
 
 # MFT-048: this desk's canonical statutory-cost model lives in exactly one
-# place -- void-systems/markets/strategies/costs/india_transaction_costs.h, mirrored in
-# void-systems/research/data/research/india_costs.py and cross-checked against the C++ binary by
-# void-systems/tests/unit/test_india_costs.py. This used to call
+# place -- markets/strategies/costs/india_transaction_costs.h, mirrored in
+# research/data/research/india_costs.py and cross-checked against the C++ binary by
+# tests/unit/test_india_costs.py. This used to call
 # agents.shared.firm_management.transaction_costs(), which hardcoded its own
 # rate table missing the 2026-04-01 F&O STT hike and charging every fill at
 # the equity-intraday rate regardless of instrument -- a second, silently
@@ -208,7 +208,7 @@ def reconcile() -> dict[str, Any]:
         "reconciliation_status": status,
         "action_required": status not in {"clean", "paper_local_only", "local_only"},
     }
-    out = Path(f"void-systems/intelligence/agents/reports/reconciliation_{datetime.now(IST).strftime('%Y%m%d')}.json")
+    out = Path(f"intelligence/agents/reports/reconciliation_{datetime.now(IST).strftime('%Y%m%d')}.json")
     write_report(out, report)
     log_agent(AGENT, "INFO", "full_reconcile_complete", status=status, report=str(out))
     return report
@@ -240,7 +240,7 @@ def main() -> int:
         import asyncio
 
         asyncio.run(_alert(report))
-    print(json.dumps({"ok": True, "status": report["reconciliation_status"], "path": f"void-systems/intelligence/agents/reports/reconciliation_{datetime.now(IST).strftime('%Y%m%d')}.json"}))
+    print(json.dumps({"ok": True, "status": report["reconciliation_status"], "path": f"intelligence/agents/reports/reconciliation_{datetime.now(IST).strftime('%Y%m%d')}.json"}))
     return 0 if args.test or report["reconciliation_status"] in {"clean", "paper_local_only", "local_only"} else 12
 
 

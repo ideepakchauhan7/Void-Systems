@@ -39,7 +39,7 @@ def update_manifest(path: Path, **updates: object) -> None:
         publish_signal = False
     if not publish_signal:
         return
-    Path("void-systems/intelligence/agents/signals/stat_arb_paper_session.json").write_text(
+    Path("intelligence/agents/signals/stat_arb_paper_session.json").write_text(
         json.dumps(data, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )

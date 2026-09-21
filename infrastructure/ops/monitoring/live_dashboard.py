@@ -21,7 +21,7 @@ from agents.shared.firm_management import log_agent, safe_float, safe_int  # noq
 from agents.shared.strategy_capability import is_constructible  # noqa: E402
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 IST = ZoneInfo("Asia/Kolkata")
 AGENT = "live_dashboard"
 
@@ -290,7 +290,7 @@ def discover_internal_api_url(default: str = "http://127.0.0.1:8080") -> str:
     if configured:
         return configured.rstrip("/")
     candidates: list[str] = []
-    session = _json(ROOT / "void-systems/intelligence/agents/signals/stat_arb_paper_session.json", {})
+    session = _json(ROOT / "intelligence/agents/signals/stat_arb_paper_session.json", {})
     if isinstance(session, dict):
         health_url = session.get("health_url")
         if isinstance(health_url, str) and "/internal/health" in health_url:
@@ -366,14 +366,14 @@ class DashboardDataFetcher:
 
     async def tail_latency_log(self) -> None:
         paths = [ROOT / "void-systems/core/logs/latency.log", ROOT / "logs/latency.log"]
-        session = _json(ROOT / "void-systems/intelligence/agents/signals/stat_arb_paper_session.json", {})
+        session = _json(ROOT / "intelligence/agents/signals/stat_arb_paper_session.json", {})
         if isinstance(session, dict) and isinstance(session.get("run_dir"), str):
             paths.insert(0, ROOT / session["run_dir"] / "logs/latency.log")
         self.data["latency"] = _last_json(paths)
 
     async def tail_alerts(self, n: int = 8) -> None:
         rows: list[dict[str, Any]] = []
-        for path in [ROOT / "void-systems/intelligence/agents/logs/alerts.jsonl", ROOT / "logs/alerts.log"]:
+        for path in [ROOT / "intelligence/agents/logs/alerts.jsonl", ROOT / "logs/alerts.log"]:
             file_rows = _tail_jsonl(path, n)
             for row in file_rows:
                 row.setdefault("_source_mtime_s", path.stat().st_mtime if path.exists() else 0)
@@ -383,18 +383,18 @@ class DashboardDataFetcher:
 
     async def read_signals(self) -> None:
         files = [
-            "void-systems/intelligence/agents/signals/market_regime.json",
-            "void-systems/intelligence/agents/signals/regime_strategy_matrix.json",
-            "void-systems/intelligence/agents/signals/cross_asset_signals.json",
-            "void-systems/intelligence/agents/signals/alternative_data.json",
-            "void-systems/intelligence/agents/signals/news_events.json",
-            "void-systems/intelligence/agents/signals/intraday_state.json",
-            "void-systems/intelligence/agents/signals/broker_health.json",
-            "void-systems/intelligence/agents/signals/strategy_lifecycle.json",
-            "void-systems/intelligence/agents/signals/stat_arb_paper_session.json",
-            "void-systems/intelligence/agents/signals/basis_arb_state.json",
-            "void-systems/intelligence/agents/signals/intraday_mr_state.json",
-            "void-systems/intelligence/agents/signals/paper_strategy_scope.json",
+            "intelligence/agents/signals/market_regime.json",
+            "intelligence/agents/signals/regime_strategy_matrix.json",
+            "intelligence/agents/signals/cross_asset_signals.json",
+            "intelligence/agents/signals/alternative_data.json",
+            "intelligence/agents/signals/news_events.json",
+            "intelligence/agents/signals/intraday_state.json",
+            "intelligence/agents/signals/broker_health.json",
+            "intelligence/agents/signals/strategy_lifecycle.json",
+            "intelligence/agents/signals/stat_arb_paper_session.json",
+            "intelligence/agents/signals/basis_arb_state.json",
+            "intelligence/agents/signals/intraday_mr_state.json",
+            "intelligence/agents/signals/paper_strategy_scope.json",
         ]
         for filepath in files:
             path = ROOT / filepath
@@ -461,7 +461,7 @@ class DashboardDataFetcher:
     def _agent_health(self) -> dict[str, Any]:
         now = time.time()
         rows = []
-        for path in (ROOT / "void-systems/intelligence/agents/logs").glob("*.jsonl"):
+        for path in (ROOT / "intelligence/agents/logs").glob("*.jsonl"):
             if path.name in {"agents.jsonl", "alerts.jsonl"}:
                 continue
             age = now - path.stat().st_mtime
@@ -880,14 +880,14 @@ class LiveDashboard:
                 # MFT-079: `coverage` says whether DATA is configured for a
                 # construction (e.g. "at least one pair passed the screen"),
                 # never whether the engine can trade it -- it comes from
-                # void-systems/infrastructure/ops/scripts/prepare_stat_arb_paper_config.py, which computes
+                # infrastructure/ops/scripts/prepare_stat_arb_paper_config.py, which computes
                 # it from instrument availability alone. Rendering it as a
                 # green "ON" (as this used to do unconditionally) claimed
                 # market_making, basis_arb, pairs, intraday_mr and etf_arb
                 # were live strategies; strategy_factory.h has never had any
                 # of them, so is_constructible() is the ground truth checked
                 # here instead. "etf_arb" was dropped from the loop entirely:
-                # no void-systems/intelligence/agents/layer6_strategy/ agent computes it at all, so the
+                # no intelligence/agents/layer6_strategy/ agent computes it at all, so the
                 # flag had nothing genuine behind it even as a data-readiness
                 # signal. If a strategy is ever registered in the factory,
                 # is_constructible() will say so and this panel can show "ON"

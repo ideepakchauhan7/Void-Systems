@@ -13,8 +13,8 @@
 # release tag pointing at it, to keep `git describe` unambiguous per commit.
 #
 # Usage:
-#   void-systems/infrastructure/ops/scripts/cut_release.sh              # create the tag
-#   void-systems/infrastructure/ops/scripts/cut_release.sh --dry-run     # print what would happen, tag nothing
+#   infrastructure/ops/scripts/cut_release.sh              # create the tag
+#   infrastructure/ops/scripts/cut_release.sh --dry-run     # print what would happen, tag nothing
 #
 # Does NOT push the tag anywhere -- pushing is a publishing action and stays
 # a deliberate, separate step (`git push origin <tag>`), not something a

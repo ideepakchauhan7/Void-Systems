@@ -85,7 +85,7 @@ async def run_monitor() -> dict:
         "issues": issues,
         "status": "CRITICAL" if any(i["severity"] == "CRITICAL" for i in issues) else ("WARNING" if issues else "CLEAN"),
     }
-    path = write_report(f"void-systems/intelligence/agents/reports/compliance_{datetime.now(IST).strftime('%Y%m%d')}.json", report)
+    path = write_report(f"intelligence/agents/reports/compliance_{datetime.now(IST).strftime('%Y%m%d')}.json", report)
     log_agent(AGENT, "INFO", "sebi_monitor_complete", status=report["status"], issues=len(issues), report=str(path))
     if not os.getenv("AGENT_TEST_MODE"):
         await telegram_send(f"Compliance {report['status']}: issues={len(issues)} ban_list={len(banned)}", "CRITICAL" if report["status"] == "CRITICAL" else "INFO")

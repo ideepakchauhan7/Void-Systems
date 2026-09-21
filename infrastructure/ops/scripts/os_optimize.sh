@@ -65,7 +65,7 @@ GRUB_LINE="isolcpus=${TRADING_CORES} nohz_full=${TRADING_CORES} rcu_nocbs=${TRAD
 if [[ -f /etc/default/grub ]]; then
   run "cp --update=none /etc/default/grub /etc/default/grub.void-systems.bak 2>/dev/null || cp -n /etc/default/grub /etc/default/grub.void-systems.bak"
   # MFT-112: deliberately NOT switched to .venv/bin/python, unlike every
-  # other void-systems/infrastructure/ops/scripts/*.sh wrapper. This is bare-metal OS/kernel tuning
+  # other infrastructure/ops/scripts/*.sh wrapper. This is bare-metal OS/kernel tuning
   # (GRUB, sysctl, hugepages, IRQ affinity) run once per host, typically
   # as the very first provisioning step -- before this repo's own .venv
   # necessarily exists, and often as a different, unrelated user (root,

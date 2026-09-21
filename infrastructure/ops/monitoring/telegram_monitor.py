@@ -21,7 +21,7 @@ from agents.shared.utils import read_json, write_json  # noqa: E402
 from ops.monitoring.pnl_chart_generator import generate_chart  # noqa: E402
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 IST = ZoneInfo("Asia/Kolkata")
 AGENT = "telegram_monitor"
 ALERT_CONFIG = ROOT / "runtime/monitoring_alert_thresholds.json"
@@ -157,7 +157,7 @@ class MonitoringTelegramFormatter:
         healthy = degraded = failed = 0
         bad: list[str] = []
         now = time.time()
-        for path in (ROOT / "void-systems/intelligence/agents/logs").glob("*.jsonl"):
+        for path in (ROOT / "intelligence/agents/logs").glob("*.jsonl"):
             if path.name in {"agents.jsonl", "alerts.jsonl"}:
                 continue
             age = now - path.stat().st_mtime
@@ -179,8 +179,8 @@ class MonitoringTelegramFormatter:
 
     @staticmethod
     def strategies() -> str:
-        state = read_json(ROOT / "void-systems/intelligence/agents/signals/intraday_state.json", {}) or {}
-        lifecycle = read_json(ROOT / "void-systems/intelligence/agents/signals/strategy_lifecycle.json", {}) or {}
+        state = read_json(ROOT / "intelligence/agents/signals/intraday_state.json", {}) or {}
+        lifecycle = read_json(ROOT / "intelligence/agents/signals/strategy_lifecycle.json", {}) or {}
         strategies = state.get("strategies") or lifecycle.get("strategies") or {}
         lines = [f"STRATEGIES - {now_label()}"]
         if isinstance(strategies, dict) and strategies:
@@ -194,9 +194,9 @@ class MonitoringTelegramFormatter:
 
     @staticmethod
     def signals() -> str:
-        regime = read_json(ROOT / "void-systems/intelligence/agents/signals/market_regime.json", {}) or {}
-        alt = read_json(ROOT / "void-systems/intelligence/agents/signals/alternative_data.json", {}) or {}
-        news = read_json(ROOT / "void-systems/intelligence/agents/signals/news_events.json", {}) or {}
+        regime = read_json(ROOT / "intelligence/agents/signals/market_regime.json", {}) or {}
+        alt = read_json(ROOT / "intelligence/agents/signals/alternative_data.json", {}) or {}
+        news = read_json(ROOT / "intelligence/agents/signals/news_events.json", {}) or {}
         events = news.get("events") if isinstance(news, dict) else []
         if not isinstance(events, list):
             events = []

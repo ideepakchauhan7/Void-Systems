@@ -16,7 +16,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 from agents.shared.firm_management import log_agent, safe_float  # noqa: E402
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 IST = ZoneInfo("Asia/Kolkata")
 AGENT = "latency_heatmap"
 PCTS = ["p50", "p75", "p95", "p99", "p999"]
@@ -71,7 +71,7 @@ def _latency_value(row: dict[str, Any], pct: str) -> float:
     return 0.0
 
 
-def generate_heatmap(date: str | None = None, input_path: str | Path | None = None, output_dir: str | Path = "void-systems/research/data/analytics") -> Path:
+def generate_heatmap(date: str | None = None, input_path: str | Path | None = None, output_dir: str | Path = "research/data/analytics") -> Path:
     date = date or datetime.now(IST).strftime("%Y%m%d")
     latency_path = Path(input_path) if input_path else ROOT / "logs/latency.log"
     rows = _read_latency_rows(latency_path)
@@ -133,7 +133,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Generate post-market latency heatmap.")
     parser.add_argument("--date", default=None)
     parser.add_argument("--input", default=None)
-    parser.add_argument("--output-dir", default="void-systems/research/data/analytics")
+    parser.add_argument("--output-dir", default="research/data/analytics")
     parser.add_argument("--test", action="store_true")
     args = parser.parse_args()
     path = generate_heatmap(args.date, args.input, args.output_dir)

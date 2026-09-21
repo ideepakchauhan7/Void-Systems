@@ -50,7 +50,7 @@ fi
 
 if [[ "${MODE}" == "live" ]]; then
   log_info "running live startup validator"
-  VOID_SYSTEMS_BUILD_DIR="${BUILD_DIR}" VOID_SYSTEMS_CONFIG="${CONFIG_PATH}" void-systems/infrastructure/ops/scripts/pre_live_check.sh
+  VOID_SYSTEMS_BUILD_DIR="${BUILD_DIR}" VOID_SYSTEMS_CONFIG="${CONFIG_PATH}" infrastructure/ops/scripts/pre_live_check.sh
 fi
 
 log_info "starting trading_firm mode=${MODE} health_port=${HEALTH_PORT}"

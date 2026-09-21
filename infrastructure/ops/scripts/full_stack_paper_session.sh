@@ -143,9 +143,9 @@ prepare_paper_strategy_scope() {
     return 0
   fi
   log_info "generating approved trading universe"
-  "${PYTHON_BIN}" void-systems/intelligence/agents/research/instrument_universe_agent.py --run-once --no-openclaw | tee "${REPORT_DIR}/instrument_universe_agent.out"
+  "${PYTHON_BIN}" intelligence/agents/research/instrument_universe_agent.py --run-once --no-openclaw | tee "${REPORT_DIR}/instrument_universe_agent.out"
   log_info "applying paper-only strategy scope from approved universe"
-  "${PYTHON_BIN}" void-systems/intelligence/agents/research/paper_universe_tuner.py \
+  "${PYTHON_BIN}" intelligence/agents/research/paper_universe_tuner.py \
     --source approved \
     --top-n "${PAPER_SCOPE_TOP_N}" \
     --apply-config | tee "${REPORT_DIR}/paper_universe_tuner.out"
@@ -189,10 +189,10 @@ run_build_and_tests() {
   if [[ "${RUN_PYTHON_TESTS}" == "true" ]]; then
     log_info "running Python memory/model smoke tests"
     AGENT_TEST_MODE=true "${PYTHON_BIN}" -m unittest tests.unit.test_memory tests.unit.test_model_router | tee "${REPORT_DIR}/python_agent_tests.out"
-    AGENT_TEST_MODE=true "${PYTHON_BIN}" void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py --mode=paper --test | tee "${REPORT_DIR}/orchestrator_test.out"
+    AGENT_TEST_MODE=true "${PYTHON_BIN}" intelligence/agents/layer10_orchestrator/orchestrator.py --mode=paper --test | tee "${REPORT_DIR}/orchestrator_test.out"
     VOID_SYSTEMS_AGENT_SELF_TEST_REPORT="${REPORT_DIR}/agent_self_test.json" \
       INTERNAL_API_URL="http://127.0.0.1:${HEALTH_PORT}" \
-      void-systems/infrastructure/ops/scripts/agent_self_test.sh | tee "${REPORT_DIR}/agent_self_test.out"
+      infrastructure/ops/scripts/agent_self_test.sh | tee "${REPORT_DIR}/agent_self_test.out"
   fi
 
   log_info "running today remaining pre-session tests"
@@ -200,7 +200,7 @@ run_build_and_tests() {
     VOID_SYSTEMS_HEALTH_PORT="${HEALTH_PORT}" \
     VOID_SYSTEMS_CONFIG="${CONFIG_PATH}" \
     VOID_SYSTEMS_BUILD_DIR="${BUILD_DIR}" \
-    void-systems/infrastructure/ops/scripts/today_remaining_tests.sh --pre-session | tee "${REPORT_DIR}/today_remaining_tests_pre_session.out"
+    infrastructure/ops/scripts/today_remaining_tests.sh --pre-session | tee "${REPORT_DIR}/today_remaining_tests_pre_session.out"
 }
 
 start_background_monitor() {
@@ -227,7 +227,7 @@ start_engine() {
   VOID_SYSTEMS_SESSION_MANIFEST="runtime/full_stack_engine_session.json" \
   VOID_SYSTEMS_BUILD_DIR="${BUILD_DIR}" \
   VOID_SYSTEMS_MORNING_RUN_TESTS=false \
-  void-systems/infrastructure/ops/scripts/morning_start.sh
+  infrastructure/ops/scripts/morning_start.sh
 }
 
 start_monitors() {
@@ -239,7 +239,7 @@ start_monitors() {
         VOID_SYSTEMS_LATENCY_REALTIME_LOG="${REPORT_DIR}/latency_realtime.jsonl" \
         VOID_SYSTEMS_LATENCY_BASELINE_US="${VOID_SYSTEMS_LATENCY_BASELINE_US:-100}" \
         VOID_SYSTEMS_LATENCY_SAMPLE_INTERVAL="${VOID_SYSTEMS_LATENCY_SAMPLE_INTERVAL:-1}" \
-        void-systems/infrastructure/ops/scripts/continuous_latency_monitor.sh
+        infrastructure/ops/scripts/continuous_latency_monitor.sh
 
   start_background_monitor \
     "service healthcheck" \
@@ -248,13 +248,13 @@ start_monitors() {
         VOID_SYSTEMS_HEALTHCHECK_INTERVAL_SEC="${VOID_SYSTEMS_HEALTHCHECK_INTERVAL_SEC:-60}" \
         VOID_SYSTEMS_HEALTHCHECK_STATE="${REPORT_DIR}/healthcheck_state.json" \
         VOID_SYSTEMS_HEALTH_URLS="trading=${base}/healthz,metrics=${base}/metrics,internal=${base}/internal/health" \
-        void-systems/infrastructure/ops/monitoring/healthcheck.sh
+        infrastructure/ops/monitoring/healthcheck.sh
 
   if [[ "${RUN_AGENTS}" == "true" ]]; then
     start_background_monitor \
       "agent orchestrator" \
       "${AGENT_PID}" \
-      env INTERNAL_API_URL="${base}" VOID_SYSTEMS_MODE=paper "${PYTHON_BIN}" void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py --mode=paper
+      env INTERNAL_API_URL="${base}" VOID_SYSTEMS_MODE=paper "${PYTHON_BIN}" intelligence/agents/layer10_orchestrator/orchestrator.py --mode=paper
   else
     log_info "agent orchestrator disabled by VOID_SYSTEMS_RUN_AGENT_ORCHESTRATOR=false"
   fi
@@ -337,5 +337,5 @@ start_monitors
 write_manifest
 
 log_info "full-stack paper session is running"
-log_info "status: void-systems/infrastructure/ops/scripts/full_stack_paper_status.sh"
-log_info "EOD:    void-systems/infrastructure/ops/scripts/full_stack_paper_eod.sh"
+log_info "status: infrastructure/ops/scripts/full_stack_paper_status.sh"
+log_info "EOD:    infrastructure/ops/scripts/full_stack_paper_eod.sh"

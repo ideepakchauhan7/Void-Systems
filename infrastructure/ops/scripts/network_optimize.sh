@@ -106,7 +106,7 @@ run "ethtool -k '${NIC}' 2>/dev/null | grep -E 'tcp-segmentation-offload|generic
 run "ethtool -c '${NIC}' 2>/dev/null | grep -E 'rx-usecs|tx-usecs|rx-frames|tx-frames' || true"
 run "ethtool -g '${NIC}' 2>/dev/null || true"
 
-printf 'Socket-level tuning is applied in void-systems/apps/trading-core/connectivity/NetworkConfig.hpp and Upstox feed/gateway code.\n'
+printf 'Socket-level tuning is applied in apps/trading-core/connectivity/NetworkConfig.hpp and Upstox feed/gateway code.\n'
 if [[ "${APPLY}" == "true" ]]; then
   printf 'Apply complete. Verify NIC settings with ethtool -k/-c/-g and sysctl.\n'
 else

@@ -88,7 +88,7 @@ shift
     echo "waiting ${WAIT_SECONDS}s for market open before full-universe recorder start"
     sleep "${WAIT_SECONDS}"
   fi
-  exec void-systems/infrastructure/ops/scripts/full_universe_batch_recorder.sh "$@"
+  exec infrastructure/ops/scripts/full_universe_batch_recorder.sh "$@"
 '''
 log = open(log_file, "a", encoding="utf-8")
 process = subprocess.Popen(

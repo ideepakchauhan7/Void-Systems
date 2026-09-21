@@ -17,7 +17,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 from agents.shared.firm_management import log_agent, safe_float  # noqa: E402
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 IST = ZoneInfo("Asia/Kolkata")
 AGENT = "pnl_chart_generator"
 
@@ -53,7 +53,7 @@ def _ts(row: dict[str, Any], fallback_idx: int = 0) -> datetime:
 
 
 def _load_intraday_points(date: str) -> tuple[list[datetime], list[float]]:
-    paths = [ROOT / "logs/trades.log", ROOT / f"void-systems/research/data/analytics/session_tests/{date}/latency_realtime.jsonl"]
+    paths = [ROOT / "logs/trades.log", ROOT / f"research/data/analytics/session_tests/{date}/latency_realtime.jsonl"]
     points: list[tuple[datetime, float]] = []
     running = 0.0
     for row in _jsonl(paths[0], 100_000):
@@ -64,7 +64,7 @@ def _load_intraday_points(date: str) -> tuple[list[datetime], list[float]]:
             running += safe_float(row.get("pnl_paise")) / 100.0
         points.append((_ts(row, len(points)), running))
     if not points:
-        report = ROOT / f"void-systems/intelligence/agents/reports/daily_{date}.json"
+        report = ROOT / f"intelligence/agents/reports/daily_{date}.json"
         try:
             data = json.loads(report.read_text())
         except Exception:
@@ -77,7 +77,7 @@ def _load_intraday_points(date: str) -> tuple[list[datetime], list[float]]:
 
 
 def _load_strategy_pnl(date: str) -> dict[str, float]:
-    for path in [ROOT / f"void-systems/intelligence/agents/reports/daily_{date}.json", ROOT / f"void-systems/research/data/analytics/eod/eod_{date}.json"]:
+    for path in [ROOT / f"intelligence/agents/reports/daily_{date}.json", ROOT / f"void-systems/research/data/analytics/eod/eod_{date}.json"]:
         try:
             data = json.loads(path.read_text())
         except Exception:
@@ -103,7 +103,7 @@ def _plot_base(title: str, output: Path) -> Any:
     return fig, ax
 
 
-def generate_chart(chart_type: str = "intraday_pnl", period: str = "1d", date: str | None = None, output_dir: str | Path = "void-systems/research/data/analytics/charts") -> Path:
+def generate_chart(chart_type: str = "intraday_pnl", period: str = "1d", date: str | None = None, output_dir: str | Path = "research/data/analytics/charts") -> Path:
     date = date or datetime.now(IST).strftime("%Y%m%d")
     output = ROOT / output_dir / f"{chart_type}_{period}_{date}.png"
     fig, ax = _plot_base(f"{chart_type.replace('_', ' ').title()} - {date}", output)
@@ -127,7 +127,7 @@ def generate_chart(chart_type: str = "intraday_pnl", period: str = "1d", date: s
             ax.plot(xs, drawdown, color="#fb7185")
             ax.set_ylabel("Drawdown %")
         elif chart_type == "equity_curve":
-            reports = sorted((ROOT / "void-systems/intelligence/agents/reports").glob("daily_*.json"))
+            reports = sorted((ROOT / "intelligence/agents/reports").glob("daily_*.json"))
             xs, ys, total = [], [], 0.0
             for report in reports:
                 try:
@@ -166,7 +166,7 @@ def main() -> int:
     parser.add_argument("--chart", default="intraday_pnl", choices=["intraday_pnl", "strategy_pnl", "equity_curve", "drawdown", "sharpe_rolling"])
     parser.add_argument("--period", default="1d")
     parser.add_argument("--date", default=None)
-    parser.add_argument("--output-dir", default="void-systems/research/data/analytics/charts")
+    parser.add_argument("--output-dir", default="research/data/analytics/charts")
     parser.add_argument("--test", action="store_true")
     args = parser.parse_args()
     path = generate_chart(args.chart, args.period, args.date, args.output_dir)

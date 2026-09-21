@@ -34,7 +34,7 @@ if [[ ! -x "${BUILD_DIR}/trading_firm" ]]; then
   exit 2
 fi
 
-manifest_json="$("${PYTHON_BIN}" void-systems/infrastructure/ops/scripts/prepare_stat_arb_paper_config.py \
+manifest_json="$("${PYTHON_BIN}" infrastructure/ops/scripts/prepare_stat_arb_paper_config.py \
   --api-url "${API_URL}" \
   --duration-sec "${DURATION_SEC}" \
   --health-port "${HEALTH_PORT}" \
@@ -57,7 +57,7 @@ log = open(log_path, "a", encoding="utf-8")
 process = subprocess.Popen(
     [
         sys.executable,
-        "void-systems/infrastructure/ops/scripts/stat_arb_paper_supervisor.py",
+        "infrastructure/ops/scripts/stat_arb_paper_supervisor.py",
         "--binary",
         binary,
         "--config",
@@ -121,7 +121,7 @@ data.update({
     "status": "RUNNING",
 })
 path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-Path("void-systems/intelligence/agents/signals/stat_arb_paper_session.json").write_text(
+Path("intelligence/agents/signals/stat_arb_paper_session.json").write_text(
     json.dumps(data, indent=2, sort_keys=True) + "\n",
     encoding="utf-8",
 )

@@ -20,8 +20,8 @@ require_file "${CONFIG_PATH}"
 
 if [[ "${PREPARE_PAPER_SCOPE}" == "true" ]]; then
   log_info "preparing paper strategy scope from approved universe"
-  "${PYTHON_BIN}" void-systems/intelligence/agents/research/instrument_universe_agent.py --run-once --no-openclaw
-  "${PYTHON_BIN}" void-systems/intelligence/agents/research/paper_universe_tuner.py --source approved --top-n "${PAPER_SCOPE_TOP_N}" --apply-config
+  "${PYTHON_BIN}" intelligence/agents/research/instrument_universe_agent.py --run-once --no-openclaw
+  "${PYTHON_BIN}" intelligence/agents/research/paper_universe_tuner.py --source approved --top-n "${PAPER_SCOPE_TOP_N}" --apply-config
 fi
 
 "${PYTHON_BIN}" - "${CONFIG_PATH}" <<'PY'
@@ -84,7 +84,7 @@ VOID_SYSTEMS_USE_LIVE_FEED=true \
 VOID_SYSTEMS_SUPERVISOR_LOG="${SUPERVISOR_LOG}" \
 VOID_SYSTEMS_SESSION_MANIFEST="${SESSION_MANIFEST}" \
 VOID_SYSTEMS_BUILD_DIR="${BUILD_DIR}" \
-void-systems/infrastructure/ops/scripts/morning_start.sh
+infrastructure/ops/scripts/morning_start.sh
 
 log_info "multi-symbol paper session started health=http://127.0.0.1:${HEALTH_PORT}/internal/health"
-log_info "monitor with: void-systems/infrastructure/ops/scripts/multisymbol_paper_status.sh"
+log_info "monitor with: infrastructure/ops/scripts/multisymbol_paper_status.sh"

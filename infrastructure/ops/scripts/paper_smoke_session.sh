@@ -13,12 +13,12 @@ require_file "config.yaml"
 require_file "${PYTHON_BIN}"
 
 log_info "generating isolated paper_smoke diagnostic config -- config.yaml is never modified"
-"${PYTHON_BIN}" void-systems/infrastructure/ops/scripts/prepare_paper_smoke_config.py \
+"${PYTHON_BIN}" infrastructure/ops/scripts/prepare_paper_smoke_config.py \
   --duration-sec "${DURATION_SEC}" \
   --health-port "${HEALTH_PORT}"
 
-CONFIG_PATH="$("${PYTHON_BIN}" -c 'import json; print(json.load(open("void-systems/intelligence/agents/signals/paper_smoke_session.json"))["config_path"])')"
-LAUNCH_COMMAND="$("${PYTHON_BIN}" -c 'import json; print(json.load(open("void-systems/intelligence/agents/signals/paper_smoke_session.json"))["launch_command"])')"
+CONFIG_PATH="$("${PYTHON_BIN}" -c 'import json; print(json.load(open("intelligence/agents/signals/paper_smoke_session.json"))["config_path"])')"
+LAUNCH_COMMAND="$("${PYTHON_BIN}" -c 'import json; print(json.load(open("intelligence/agents/signals/paper_smoke_session.json"))["launch_command"])')"
 
 log_info "diagnostic config ready: ${CONFIG_PATH}"
 log_info "this script does NOT launch the engine -- running the actual live-feed"

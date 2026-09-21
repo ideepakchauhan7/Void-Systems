@@ -152,7 +152,7 @@ snapshot = {
         "trades_log": file_state(str(log_base / "trades.log")),
         "latency_log": file_state(str(log_base / "latency.log")),
         "errors_log": file_state(str(log_base / "errors.log")),
-        "agent_master_log": file_state("void-systems/intelligence/agents/logs/agents.jsonl"),
+        "agent_master_log": file_state("intelligence/agents/logs/agents.jsonl"),
         "latency_realtime": file_state(str(Path(manifest.get("report_dir", "") or ".") / "latency_realtime.jsonl")),
         "healthcheck_state": file_state(str(Path(manifest.get("report_dir", "") or ".") / "healthcheck_state.json")),
     },

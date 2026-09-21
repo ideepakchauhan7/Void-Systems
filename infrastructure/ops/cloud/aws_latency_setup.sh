@@ -43,4 +43,4 @@ for az in "${REGION}a" "${REGION}b" "${REGION}c"; do
   printf '  curl -w "%%{time_connect} %%{time_appconnect} %%{time_total}\\n" -o /dev/null -s https://api.upstox.com/v3/user/profile\n'
 done
 
-printf 'After instance boot: run void-systems/infrastructure/ops/scripts/os_optimize.sh --apply and void-systems/infrastructure/ops/scripts/network_optimize.sh --apply.\n'
+printf 'After instance boot: run infrastructure/ops/scripts/os_optimize.sh --apply and infrastructure/ops/scripts/network_optimize.sh --apply.\n'

@@ -37,8 +37,8 @@ def _access_token_from_doc(doc: object) -> str | None:
 
 
 def _token_from_file(token_path: Path) -> str | None:
-    """MFT-105: void-systems/intelligence/agents/layer2_connectivity/auth_token_agent.py now writes
-    this file encrypted (matching void-systems/markets/connectivity/upstox/UpstoxAuth.cpp's own
+    """MFT-105: intelligence/agents/layer2_connectivity/auth_token_agent.py now writes
+    this file encrypted (matching markets/connectivity/upstox/UpstoxAuth.cpp's own
     vault scheme). Decrypt when the file is in that format; a file still in
     the pre-fix plaintext shape (mid-migration -- see
     auth_token_agent.py::_load_token_doc's own migration note) is read
@@ -149,7 +149,7 @@ async def run_health() -> dict:
         "health": level,
         "error": error,
     }
-    path = write_report("void-systems/intelligence/agents/signals/broker_health.json", report)
+    path = write_report("intelligence/agents/signals/broker_health.json", report)
     log_agent(AGENT, "INFO", "upstox_health_complete", health=level, report=str(path))
     if level == "RED" and not os.getenv("AGENT_TEST_MODE"):
         await telegram_send(f"Broker health RED: {error or status_code} action={action}", "CRITICAL")

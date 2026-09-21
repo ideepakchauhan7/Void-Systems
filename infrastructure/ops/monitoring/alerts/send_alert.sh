@@ -2,10 +2,15 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../../../.." && pwd)"
 cd "${REPO_ROOT}"
 
-source void-systems/infrastructure/ops/scripts/common.sh
+# Make `agents`, `data` and `ops` importable. The venv has no .pth for this (see
+# void_systems_paths.pth, which was never installed), so without it every script
+# below fails on `import agents`.
+export PYTHONPATH="${REPO_ROOT}/intelligence:${REPO_ROOT}/research:${REPO_ROOT}/infrastructure${PYTHONPATH:+:${PYTHONPATH}}"
+
+source infrastructure/ops/scripts/common.sh
 load_dotenv
 
 SEVERITY="${1:-INFO}"

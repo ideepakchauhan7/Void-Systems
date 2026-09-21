@@ -4,13 +4,13 @@
 config.yaml.
 
 Mirrors the already-established pattern in
-void-systems/infrastructure/ops/scripts/prepare_stat_arb_paper_config.py: load config.yaml, apply a set
+infrastructure/ops/scripts/prepare_stat_arb_paper_config.py: load config.yaml, apply a set
 of overrides for one specific diagnostic, write the derived config under
 runtime/, and record explicitly (in the emitted manifest) that config.yaml
 was not mutated. That script's own generated config carries
 "config_yaml_mutated": False for the same reason.
 
-This deliberately does NOT launch the engine. See void-systems/infrastructure/ops/scripts/paper_smoke_session.sh
+This deliberately does NOT launch the engine. See infrastructure/ops/scripts/paper_smoke_session.sh
 for the thin wrapper that calls this and prints (but does not run) the launch
 command -- actually running a live-feed diagnostic session is MFT-101's
 scope, not this one's.
@@ -42,7 +42,7 @@ def resolve_diagnostic_instrument_key(scope_path: Path, master_path: Path, today
 
     Reuses MFT-002's own _instrument_status() classifier rather than adding a
     third implementation of the absent-vs-expired check this desk already
-    got wrong once (see void-systems/docs/mft_readiness/evidence/mft-001-2026-09-08.md).
+    got wrong once (see docs/mft_readiness/evidence/mft-001-2026-09-08.md).
     Deliberately does NOT hardcode a specific instrument key: a literal like
     "NSE_FO|68407" would itself become exactly the kind of stale artifact
     this plan exists to eliminate the moment that contract expires.
@@ -52,8 +52,8 @@ def resolve_diagnostic_instrument_key(scope_path: Path, master_path: Path, today
     if not isinstance(keys, list) or not keys:
         raise SystemExit(
             f"{scope_path} has no instrument_keys -- regenerate it first "
-            "(void-systems/intelligence/agents/research/instrument_universe_agent.py --run-once, then "
-            "void-systems/intelligence/agents/research/paper_universe_tuner.py)"
+            "(intelligence/agents/research/instrument_universe_agent.py --run-once, then "
+            "intelligence/agents/research/paper_universe_tuner.py)"
         )
     master_doc = read_json(master_path, {})
     rows = master_doc.get("instruments") if isinstance(master_doc, dict) else None
@@ -136,8 +136,8 @@ def main() -> int:
         description="Generate an isolated paper_smoke diagnostic session config. Never modifies config.yaml."
     )
     parser.add_argument("--base-config", type=Path, default=Path("config.yaml"))
-    parser.add_argument("--scope", type=Path, default=Path("void-systems/intelligence/agents/signals/paper_strategy_scope.json"))
-    parser.add_argument("--master", type=Path, default=Path("void-systems/research/data/reference_data/instruments.json"))
+    parser.add_argument("--scope", type=Path, default=Path("intelligence/agents/signals/paper_strategy_scope.json"))
+    parser.add_argument("--master", type=Path, default=Path("research/data/reference_data/instruments.json"))
     parser.add_argument("--run-dir", type=Path)
     parser.add_argument("--duration-sec", type=int, default=1800)
     parser.add_argument("--health-port", type=int, default=18140)
@@ -185,7 +185,7 @@ def main() -> int:
             "max_orders_per_second": cfg["max_orders_per_second"],
         },
     }
-    write_json(Path("void-systems/intelligence/agents/signals/paper_smoke_session.json"), manifest)
+    write_json(Path("intelligence/agents/signals/paper_smoke_session.json"), manifest)
     write_json(run_dir / "manifest.json", manifest)
     print(json.dumps(manifest, separators=(",", ":")))
     return 0

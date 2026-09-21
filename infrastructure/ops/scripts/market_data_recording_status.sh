@@ -8,7 +8,12 @@ set -euo pipefail
 # a deliberately distinct name to avoid colliding with it. Resolved via
 # the script's own location, not the caller's cwd, so PYTHON_BIN is
 # correct regardless of where this is invoked from.
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+
+# Make `agents`, `data` and `ops` importable. The venv has no .pth for this (see
+# void_systems_paths.pth, which was never installed), so without it every script
+# below fails on `import agents`.
+export PYTHONPATH="${REPO_ROOT}/intelligence:${REPO_ROOT}/research:${REPO_ROOT}/infrastructure${PYTHONPATH:+:${PYTHONPATH}}"
 PYTHON_BIN="${REPO_ROOT}/.venv/bin/python"
 
 CONFIG_PATH="${VOID_SYSTEMS_CONFIG_PATH:-config.yaml}"
@@ -22,7 +27,7 @@ import sys
 from pathlib import Path
 
 path = Path(sys.argv[1])
-default = "void-systems/research/data/market_data/live_ticks"
+default = "research/data/market_data/live_ticks"
 if not path.exists():
     print(default)
     raise SystemExit(0)

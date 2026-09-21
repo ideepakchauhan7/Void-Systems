@@ -171,7 +171,7 @@ else
 fi
 
 set +e
-"${PYTHON_BIN}" void-systems/infrastructure/ops/reconciliation/full_reconcile.py --run-once
+"${PYTHON_BIN}" infrastructure/ops/reconciliation/full_reconcile.py --run-once
 reconcile_status=$?
 set -e
 if [[ "${reconcile_status}" -ne 0 ]]; then
@@ -183,7 +183,7 @@ if [[ "${reconcile_status}" -ne 0 ]]; then
 fi
 
 set +e
-"${PYTHON_BIN}" void-systems/intelligence/agents/layer9_operations/reporting_agent.py --test >/dev/null 2>&1
+"${PYTHON_BIN}" intelligence/agents/layer9_operations/reporting_agent.py --test >/dev/null 2>&1
 reporting_status=$?
 set -e
 
@@ -191,7 +191,7 @@ if [[ "${TEST_MODE}" == "true" ]]; then
   backup_status=0
 else
   set +e
-  void-systems/infrastructure/ops/scripts/backup_logs.sh
+  infrastructure/ops/scripts/backup_logs.sh
   backup_status=$?
   set -e
 fi
@@ -201,7 +201,7 @@ if [[ "${backup_status}" -ne 0 ]]; then
 fi
 
 set +e
-"${PYTHON_BIN}" void-systems/intelligence/agents/layer1_infrastructure/log_management_agent.py --test >/dev/null 2>&1
+"${PYTHON_BIN}" intelligence/agents/layer1_infrastructure/log_management_agent.py --test >/dev/null 2>&1
 log_mgmt_status=$?
 set -e
 
@@ -217,8 +217,8 @@ if [[ "${TEST_MODE}" != "true" && -f "${PID_FILE}" ]] && pid_is_alive "$(cat "${
   rm -f "${PID_FILE}"
 fi
 
-if [[ "${TEST_MODE}" != "true" ]] && pgrep -f "void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py" >/dev/null 2>&1; then
-  pkill -TERM -f "void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py" >/dev/null 2>&1 || true
+if [[ "${TEST_MODE}" != "true" ]] && pgrep -f "intelligence/agents/layer10_orchestrator/orchestrator.py" >/dev/null 2>&1; then
+  pkill -TERM -f "intelligence/agents/layer10_orchestrator/orchestrator.py" >/dev/null 2>&1 || true
 fi
 
 capture_post_shutdown "${POST_SHUTDOWN_HEALTH}"
@@ -240,8 +240,8 @@ payload = {
     "backup_status": int(backup),
     "log_management_status": int(log_mgmt),
     "shutdown_complete": True,
-    "positions_snapshot": f"void-systems/research/data/eod/positions_{time.strftime('%Y%m%d')}.json",
-    "pnl_snapshot": f"void-systems/research/data/eod/pnl_{time.strftime('%Y%m%d')}.json",
+    "positions_snapshot": f"research/data/eod/positions_{time.strftime('%Y%m%d')}.json",
+    "pnl_snapshot": f"research/data/eod/pnl_{time.strftime('%Y%m%d')}.json",
     "pre_shutdown_health": pre_health,
     "post_shutdown_health": post_health,
     "engine_offline_expected": True,
