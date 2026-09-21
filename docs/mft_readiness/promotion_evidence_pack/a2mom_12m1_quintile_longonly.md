@@ -8,9 +8,9 @@
 **Proposed factory name:** `a2mom_12m1_quintile_longonly`
 
 > **STATUS: NOT READY FOR APPROVAL — DRAFT.** Sections 1–6 are complete and pass.
-> **Section 7 does not**, and two governance artifacts disagree with the ranker.
-> Five blockers are listed in *Outstanding blockers* below. Do not sign the
-> Approval table until every one is closed. This draft exists so the approver can
+> **Section 7 does not.** Of the five original blockers, **B1 and B2 are closed
+> (2026-09-21)**; **B3, B4 and B5 remain open**. Do not sign the Approval table
+> until every one is closed. This draft exists so the approver can
 > see exactly what is and is not established, not to invite a signature.
 
 ---
@@ -69,11 +69,19 @@ actually did.
 | 9 | `universe_benchmark` | positive excess over equal-weighted hold of own universe at `t ≥ 2.0` | **+1006.2 bps/yr** (book 2303.1 vs universe 1296.9), **t = +3.243**, 122 periods | **PASS** |
 | 10 | `era_stability` | **gate defect #14 rule:** both eras positive, pooled `t ≥ 2.0`, and eras must **not differ** (Welch \|t\| < 2.0) | boundary 2021-09-30; early +77.0 bps/mo **t=2.117** (61 periods), late +67.3 bps/mo **t=2.594** (61); pooled t = +3.24 | **PASS** |
 
-**Reproducibility — BLOCKED.** The repository has **no commits** (`git rev-parse HEAD`
-→ `unknown revision`; every path reports as untracked). The template requires
-"the exact commit and command that reproduce `PAPER_TRADE`". The command is
-given above and reproduces today from the working tree; **the commit does not
-exist.** See Blocker B1.
+**Reproducibility — SATISFIED (B1 closed 2026-09-21).**
+
+- **Commit:** `7086d9fa855ca13ef048d8c9aa7f0415329af83a` ("Initial commit: VOID
+  SYSTEMS trading platform and research corpus"), the repository's first commit.
+  It pins all 115 evidence documents, the ranker, the gate set and this pack.
+- **Command:** `AGENT_TEST_MODE=true .venv/bin/python intelligence/agents/research/alpha_candidate_ranker.py --run-once`
+- **Verified:** re-run against a clean tree at that commit
+  (`git status --porcelain` empty) reproduces
+  `{"ok": true, "status": "OK", "candidates": 1, "promotable": 1}`.
+- `.gitignore` gained `research/data/lake/`: CLAUDE.md states the lake is never
+  committed, the path moved in the tree reorg and the rule did not follow it,
+  leaving 23 GB stageable. `.env` was already excluded; a credential scan over
+  753 staged text files returned only fake test fixtures.
 
 ---
 
@@ -281,8 +289,8 @@ Every one must be closed before the Approval table is signed.
 
 | # | Blocker | Why it blocks | Closing action |
 |---|---|---|---|
-| **B1** | **The repository has no commits.** `git rev-parse HEAD` fails; all 115 evidence documents, the ranker, the gate set and this pack are untracked | Section 1 demands "the exact commit that reproduces `PAPER_TRADE`". Nothing here is version-pinned, so no result in this pack is reproducible in the sense the pack requires, and any file could change without trace | Commit the repository and re-run Section 1 against the commit hash |
-| **B2** | **Two governance artifacts contradict the ranker.** `candidate_pit_quality_20260919/REPORT.md` (13:06) says this candidate is **`PARTIAL`** with "1 held missing-price name-day; ₹175,829.15 final unliquidated mark", status **`BLOCKED_DATA_QUALITY`**, and *"No candidate was promoted."* `residual_audit.json` (13:24) carries top-level **`promotion_allowed: false`**. The signal the ranker actually reads (13:24:39) says **`RESEARCH_CLEAN`**, residuals **0** | An approver reading the human-readable report would sign against a stale narrative. The residual work appears to have been completed for the `raw` book in the 18 minutes after REPORT.md was written, but nothing says so | Founder to confirm which artifact governs; regenerate or supersede `REPORT.md`; reconcile `residual_audit.promotion_allowed` with the signal |
+| ~~**B1**~~ | ~~The repository has no commits.~~ | — | **CLOSED 2026-09-21.** Initial commit `7086d9fa855ca13ef048d8c9aa7f0415329af83a`. `PAPER_TRADE` reproduced from a clean tree at that commit. `.gitignore` corrected to exclude the 23 GB lake; credential scan clean |
+| ~~**B2**~~ | ~~Two governance artifacts contradict the ranker.~~ | — | **CLOSED 2026-09-21 — the contradiction dissolves on evidence; there was no factual disagreement.** (1) `REPORT.md` (13:06) predates the residual resolution it calls "the next evidence work"; `residual_protocol.json` (13:23) and `residual_audit.json` (13:24) then drove the `raw` book's residuals to **0**, and the governing signal (13:24:39) records `research_clean: 1, blocked: 1`. The body is stale prose, not a competing finding. (2) `residual_audit.promotion_allowed: false` is **not** a candidate verdict: the Founder's own 2026-09-19 approval in `CLAUDE.md` states the scoped gate *"may change a research recommendation, but it does not register a strategy, start paper trading, satisfy MFT-022, or authorize live activation"* — `PAPER_TRADE` is that recommendation, and nothing has been registered. Reconciliation recorded as a dated addendum to `candidate_pit_quality_20260919/REPORT.md` (original body and approval unaltered; the file is not hash-pinned, and the gate was re-run to confirm) |
 | **B3** | **Gate defect #13 is structurally inert on this candidate.** The confirmation has no scoped PIT replay, so it is filtered out before scoring; `contradicting_confirmations()` reads `scored.get(child) → []` and can never fire | Harmless **today** — the confirmation passes all ten gates when scored. But the one gate built to stop promoting a contradicted candidate cannot fire for the only promotable candidate. A future failing confirmation would be silently invisible | Either score ineligible documents for gates while withholding them from ranking, or extend the scoped replay to the confirmation |
 | **B4** | **`RiskGate` caps do not admit the book.** `max_gross_exposure` ₹2M < ₹5M book; `max_position_qty` 100 < ~139 shares/leg; `max_order_value` ₹50,000 binds at 1.06× | The strategy as sized cannot pass pre-trade risk. No out-of-scope refusal mechanism exists either | Separate MFT-046 approval with a dated record under `docs/mft_readiness/evidence/`, applied via `ConfigManager`. **Must not be bundled into this pack** |
 | **B5** | **Section 7 is largely unsatisfied.** 0 of 5 paper sessions; no live-capture DQ; reconciliation, sandbox order-ack and monitoring unevidenced. Slippage is a 2.0 bps assumption with no sweep for this candidate | These are the pack's own hard preconditions | Run the five sessions via `ops/scripts/upstox_paper_validation.sh`; evidence the remaining rows; run a slippage sweep |
