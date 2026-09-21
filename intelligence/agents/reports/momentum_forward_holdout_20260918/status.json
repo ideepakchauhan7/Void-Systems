@@ -1,0 +1,21 @@
+{
+  "activation_allowed": false,
+  "alpha_name": "a2mom_12m1_quintile_longonly",
+  "complete_post_cutoff_decisions": 0,
+  "cutoff": "2026-09-17",
+  "generated_at": "2026-09-19T12:50:01.871220+05:30",
+  "latest_panel_date": "2026-09-18",
+  "new_decisions_recorded": 0,
+  "next_action": "Refresh the official NSE PIT panel; rerun this observer after a complete post-cutoff month.",
+  "orders_emitted": 0,
+  "panel_sha256": {
+    "research/data/lake/reference/pit_panel/adjusted_close.npz": "875ff321cd672bfdbf4d8a4d1376b8fefb615f4a6c02f3be896342d26405ab6d",
+    "research/data/lake/reference/pit_panel/entities.jsonl": "d3b93fc31af6dbd999cac4e8639ac86a8aa305339419ac5b9339e11f1eac93c4",
+    "research/data/lake/reference/pit_panel/turnover.npz": "2ea9febb84a38a5e555cc6771f7ee4da0817ecc6155392e3ee4c6bf3530489f9"
+  },
+  "post_cutoff_sessions": 1,
+  "previously_recorded_decisions": 0,
+  "promotion_allowed": false,
+  "source_hashes_verified": true,
+  "status": "ACCUMULATING_FIRST_COMPLETE_MONTH"
+}

@@ -1,0 +1,32 @@
+{
+  "book": {
+    "symbol": "SIM_REPLAY",
+    "bid": 10000,
+    "ask": 10010,
+    "mid": 10005,
+    "last_price": 10005,
+    "bid_qty": 1200,
+    "ask_qty": 800,
+    "seq": 11
+  },
+  "metrics": {
+    "messages": 12,
+    "orders": 0,
+    "fills": 0,
+    "cancels": 0,
+    "amends": 0,
+    "dropped_messages": 0,
+    "reconnects": 0,
+    "book_gaps": 0,
+    "stale_feed_events": 0,
+    "shallow_depth_drops": 0,
+    "malformed_messages": 0,
+    "heartbeats": 1,
+    "kill_switches": 0,
+    "soft_limit_warnings": 0,
+    "feed_inter_tick_gap_us": 10000,
+    "feed_currentts_observations": 0,
+    "feed_currentts_regressions": 0,
+    "rejects_by_reason": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  }
+}

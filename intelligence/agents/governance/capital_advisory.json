@@ -1,0 +1,30 @@
+{
+  "confidence": "medium",
+  "date": "2026-05-22",
+  "market_regime": {
+    "confidence": 70,
+    "disabled_strategies": [],
+    "enabled_strategies": [
+      "market_making",
+      "arbitrage"
+    ],
+    "indicators": {
+      "avg_momentum": 0.0,
+      "avg_volatility": 0.0,
+      "vix": 0.0
+    },
+    "regime": "MEAN_REVERTING",
+    "ts_ns": 1779429199840593169
+  },
+  "new_strategy_trial_budget": 50000.0,
+  "recommended_allocation": {
+    "firm": {
+      "change_reason": "baseline allocation",
+      "current_pct": 40.0,
+      "recommended_pct": 40.0
+    }
+  },
+  "requires_your_approval": true,
+  "reserve_cash_pct": 30.0,
+  "total_capital": 1000000.0
+}

@@ -1,0 +1,55 @@
+{
+  "by_segment": {
+    "NSE_EQ": 5
+  },
+  "date": "20260518",
+  "generated_at": "2026-05-18T09:41:26.112673+05:30",
+  "instrument_count": 5,
+  "instrument_keys": [
+    "NSE_EQ|INE002A01018",
+    "NSE_EQ|INE040A01034",
+    "NSE_EQ|INE009A01021",
+    "NSE_EQ|INE062A01020",
+    "NSE_EQ|INE090A01021"
+  ],
+  "policy": {
+    "alpha_generation_allowed": false,
+    "instrument_count": 5,
+    "live_execution_changed": false,
+    "max_fills_per_minute": 120,
+    "max_open_orders": 16,
+    "mode": "paper_only",
+    "reason": "Reduced from 12 to 5 NSE_EQ symbols after paper fill burst paused the engine; preserves order/fill smoke coverage and avoids paper throttle flooding.",
+    "requires_review": true,
+    "source_mode": "manual_liquid_cash_lite"
+  },
+  "requires_review": true,
+  "source": "codex_session_start_cash_lite",
+  "top_preview": [
+    {
+      "instrument_key": "NSE_EQ|INE002A01018",
+      "segment": "NSE_EQ",
+      "symbol": "RELIANCE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE040A01034",
+      "segment": "NSE_EQ",
+      "symbol": "HDFCBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE009A01021",
+      "segment": "NSE_EQ",
+      "symbol": "INFY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE062A01020",
+      "segment": "NSE_EQ",
+      "symbol": "SBIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE090A01021",
+      "segment": "NSE_EQ",
+      "symbol": "ICICIBANK"
+    }
+  ]
+}

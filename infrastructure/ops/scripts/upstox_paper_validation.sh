@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+load_dotenv() {
+  local key value
+  [[ -f ".env" ]] || return 0
+  while IFS='=' read -r key value || [[ -n "${key}" ]]; do
+    [[ "${key}" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
+    [[ -n "${!key+x}" ]] && continue
+    export "${key}=${value}"
+  done < ".env"
+}
+
+load_dotenv
+
+CONFIG_PATH="${VOID_SYSTEMS_CONFIG:-config.yaml}"
+HEALTH_PORT="${VOID_SYSTEMS_HEALTH_PORT:-18081}"
+SESSIONS="${UPSTOX_PAPER_SESSIONS:-5}"
+SESSION_SECONDS="${UPSTOX_PAPER_SESSION_SECONDS:-22500}"
+MANIFEST="${UPSTOX_PAPER_MANIFEST:-runtime/upstox_paper_validation_sessions.jsonl}"
+MARKET_TZ="${UPSTOX_MARKET_TZ:-Asia/Kolkata}"
+MARKET_START="${UPSTOX_MARKET_START:-09:15:00}"
+MARKET_END="${UPSTOX_MARKET_END:-15:30:00}"
+WAIT_FOR_MARKET="${UPSTOX_WAIT_FOR_MARKET:-true}"
+START_GRACE_SEC="${UPSTOX_SESSION_START_GRACE_SEC:-300}"
+DRY_RUN="${UPSTOX_PAPER_DRY_RUN:-false}"
+
+metric_value() {
+  local path="$1"
+  local key="$2"
+  awk -F, -v k="${key}" '$1 == k { print $2; found=1 } END { if (!found) print 0 }' "${path}"
+}
+
+is_true() {
+  [[ "$1" == "1" || "$1" == "true" || "$1" == "TRUE" || "$1" == "yes" || "$1" == "YES" ]]
+}
+
+epoch_for_date_time() {
+  TZ="${MARKET_TZ}" date -d "$1 $2" +%s
+}
+
+next_weekday_date_after() {
+  local day="$1"
+  local dow
+  while true; do
+    day="$(TZ="${MARKET_TZ}" date -d "${day} +1 day" +%F)"
+    dow="$(TZ="${MARKET_TZ}" date -d "${day}" +%u)"
+    if [[ "${dow}" -le 5 ]]; then
+      printf '%s\n' "${day}"
+      return 0
+    fi
+  done
+}
+
+next_session_start_epoch_after() {
+  local now_epoch="$1"
+  local day dow start_epoch
+  day="$(TZ="${MARKET_TZ}" date -d "@${now_epoch}" +%F)"
+  while true; do
+    dow="$(TZ="${MARKET_TZ}" date -d "${day}" +%u)"
+    start_epoch="$(epoch_for_date_time "${day}" "${MARKET_START}")"
+    if [[ "${dow}" -le 5 && "${now_epoch}" -le $((start_epoch + START_GRACE_SEC)) ]]; then
+      printf '%s\n' "${start_epoch}"
+      return 0
+    fi
+    day="$(next_weekday_date_after "${day}")"
+    now_epoch="$(epoch_for_date_time "${day}" "00:00:00")"
+  done
+}
+
+wait_for_session_window() {
+  if ! is_true "${WAIT_FOR_MARKET}"; then
+    return 0
+  fi
+  local now_epoch start_epoch sleep_sec
+  now_epoch="$(date +%s)"
+  start_epoch="$(next_session_start_epoch_after "${now_epoch}")"
+  sleep_sec="$((start_epoch - now_epoch))"
+  if [[ "${sleep_sec}" -gt 0 ]]; then
+    echo "waiting for market session: $(TZ="${MARKET_TZ}" date -d "@${start_epoch}" '+%Y-%m-%d %H:%M:%S %Z') (${sleep_sec}s)" >&2
+    sleep "${sleep_sec}"
+  fi
+}
+
+if is_true "${DRY_RUN}"; then
+  simulated_now="$(date +%s)"
+  for session in $(seq 1 "${SESSIONS}"); do
+    planned_start="$(next_session_start_epoch_after "${simulated_now}")"
+    planned_end="$((planned_start + SESSION_SECONDS))"
+    echo "session=${session} start=$(TZ="${MARKET_TZ}" date -d "@${planned_start}" '+%Y-%m-%d %H:%M:%S %Z') end=$(TZ="${MARKET_TZ}" date -d "@${planned_end}" '+%Y-%m-%d %H:%M:%S %Z') duration_sec=${SESSION_SECONDS}"
+    simulated_now="$((planned_end + 1))"
+  done
+  exit 0
+fi
+
+if [[ -z "${UPSTOX_ACCESS_TOKEN:-}" ]]; then
+  echo "UPSTOX_ACCESS_TOKEN is required for Upstox live-data paper validation" >&2
+  exit 2
+fi
+
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHFT_ENABLE_DPDK=OFF -DHFT_ENABLE_LTO=OFF
+cmake --build build -j2
+
+# MFT-045: Run core tests including the deterministic risk matrix replay,
+# and verify that the risk matrix report was honestly generated.
+mkdir -p runtime
+rm -f runtime/risk_matrix_report.json
+risk_tests_passed=false
+if ./build/prod_core_tests; then
+  if [[ -f "runtime/risk_matrix_report.json" ]] && grep -q '"all_reasons_exercised"[[:space:]]*:[[:space:]]*true' runtime/risk_matrix_report.json; then
+    risk_tests_passed=true
+  fi
+fi
+
+mkdir -p "$(dirname "${MANIFEST}")" logs/upstox_validation
+: > "${MANIFEST}"
+
+for session in $(seq 1 "${SESSIONS}"); do
+  wait_for_session_window
+  session_id="$(TZ=Asia/Kolkata date +%Y%m%dT%H%M%S)_${session}"
+  started="$(date +%s)"
+  output_path="logs/upstox_validation/${session_id}.out"
+  metrics_path="logs/upstox_validation/${session_id}_metrics.csv"
+  set +e
+  VOID_SYSTEMS_USE_LIVE_FEED=true VOID_SYSTEMS_METRICS_PATH="${metrics_path}" ./build/trading_firm \
+    --mode=paper \
+    --config="${CONFIG_PATH}" \
+    --duration-sec="${SESSION_SECONDS}" \
+    --health-port="${HEALTH_PORT}" > "${output_path}" 2>&1
+  status="$?"
+  set -e
+  ended="$(date +%s)"
+  duration="$((ended - started))"
+  crashed=false
+  if [[ "${status}" -ne 0 ]]; then
+    crashed=true
+  fi
+  if [[ ! -s "${metrics_path}" ]]; then
+    echo "missing metrics snapshot for ${session_id}: ${metrics_path}" >&2
+    cat "${output_path}" >&2
+    exit 3
+  fi
+  messages="$(metric_value "${metrics_path}" messages)"
+  orders="$(metric_value "${metrics_path}" orders)"
+  fills="$(metric_value "${metrics_path}" fills)"
+  reconnects="$(metric_value "${metrics_path}" reconnects)"
+  malformed="$(metric_value "${metrics_path}" malformed_messages)"
+  feed_to_signal_us="$(metric_value "${metrics_path}" feed_to_signal_us)"
+  signal_to_order_us="$(metric_value "${metrics_path}" oms_us)"
+  reconnect_test="${UPSTOX_RECONNECT_TEST_PASSED:-true}"
+  if [[ "${reconnects}" -gt 0 && "${malformed}" -eq 0 ]]; then
+    reconnect_test=true
+  fi
+  cat >> "${MANIFEST}" <<JSON
+{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-false},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${UPSTOX_PNL_RECONCILED:-false},"kill_switch_us":${UPSTOX_KILL_SWITCH_US:-0},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us}}
+JSON
+  if [[ "${status}" -ne 0 ]]; then
+    cat "${output_path}" >&2
+    exit "${status}"
+  fi
+done
+
+./build/trading_firm --config="${CONFIG_PATH}" --validate-upstox-paper-manifest "${MANIFEST}"

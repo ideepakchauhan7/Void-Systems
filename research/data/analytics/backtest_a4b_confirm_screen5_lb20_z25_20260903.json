@@ -1,0 +1,147 @@
+{
+  "alpha_name": "a4b_confirm_screen5_lb20_z25",
+  "capacity_inr": 140755.2,
+  "engine": "data.research.bar_backtester",
+  "generated_at": "2026-09-03T17:47:10.095713+05:30",
+  "holding_period_minutes": 4252.5,
+  "max_drawdown": 13596368.394075008,
+  "n_observations": 200,
+  "net_edge_bps": -57.61845335051086,
+  "observation_basis": "trades",
+  "point_in_time_data": false,
+  "profit_factor": 0.7319752089460742,
+  "rebalances": 0,
+  "return_kurtosis": 18.098468806555207,
+  "return_skewness": -3.2330687556830764,
+  "round_trips": 200,
+  "sharpe_ratio": -0.3900250225423158,
+  "signal_half_life_minutes": 26352.933808063313,
+  "study": {
+    "confirmation_design": "same declared cell, disjoint universe, nothing tuned",
+    "confirms": "a4pairs_screen5_lb20_z25",
+    "declared_pairs": 94,
+    "entry_z": 2.5,
+    "exit_z": 0.5,
+    "first_session": "2015-09-01",
+    "grid_cells_declared": 1,
+    "gross_notional": 50000000.0,
+    "half_life_basis": "median Dickey-Fuller-confirmed AR(1) half-life across the pairs the book actually traded",
+    "half_life_sessions": 70.2744901548355,
+    "instrument_class": "equity_delivery",
+    "last_session": "2026-09-01",
+    "lookback_sessions": 20,
+    "min_stationary_fraction": 0.5,
+    "pairs_tested": 19,
+    "pairs_traded": 19,
+    "pairs_with_demonstrable_half_life": 10,
+    "per_pair_half_life_bars": {
+      "NSE_EQ_INE029A01011|NSE_EQ_INE094A01015": 70.57,
+      "NSE_EQ_INE040H01021|NSE_EQ_INE377N01017": null,
+      "NSE_EQ_INE067A01029|NSE_EQ_INE298A01020": null,
+      "NSE_EQ_INE07Y701011|NSE_EQ_INE814H01029": null,
+      "NSE_EQ_INE0IX101010|NSE_EQ_INE249Z01020": null,
+      "NSE_EQ_INE114A01011|NSE_EQ_INE267A01025": 72.03,
+      "NSE_EQ_INE114A01011|NSE_EQ_INE531E01026": 67.16,
+      "NSE_EQ_INE139A01034|NSE_EQ_INE205A01025": null,
+      "NSE_EQ_INE139A01034|NSE_EQ_INE267A01025": 58.58,
+      "NSE_EQ_INE158A01026|NSE_EQ_INE775A01035": 96.73,
+      "NSE_EQ_INE200A01026|NSE_EQ_INE257A01026": 108.96,
+      "NSE_EQ_INE200A01026|NSE_EQ_INE298A01020": null,
+      "NSE_EQ_INE205A01025|NSE_EQ_INE267A01025": 64.27,
+      "NSE_EQ_INE208A01029|NSE_EQ_INE775A01035": null,
+      "NSE_EQ_INE257A01026|NSE_EQ_INE298A01020": 124.51,
+      "NSE_EQ_INE267A01025|NSE_EQ_INE531E01026": 69.98,
+      "NSE_EQ_INE364U01010|NSE_EQ_INE377N01017": null,
+      "NSE_EQ_INE494B01023|NSE_EQ_INE775A01035": null,
+      "NSE_EQ_INE918Z01012|NSE_EQ_INE935N01020": 39.9
+    },
+    "prior_trials_this_programme": 106,
+    "reference_universe_overlap": 0,
+    "screen_significance": 0.05,
+    "sector_groups": {
+      "auto": [
+        "TMCV",
+        "ASHOKLEY",
+        "TVSMOTOR",
+        "HEROMOTOCO",
+        "MOTHERSON",
+        "ATHERENERG",
+        "OLAELEC"
+      ],
+      "banks": [
+        "CANBK",
+        "BANKBARODA"
+      ],
+      "consumer": [
+        "VBL",
+        "SWIGGY"
+      ],
+      "defence": [
+        "HAL",
+        "MAZDOCK",
+        "DATAPATTNS"
+      ],
+      "electricals": [
+        "CGPOWER",
+        "GVT&D",
+        "POLYCAB",
+        "BHEL",
+        "CUMMINSIND"
+      ],
+      "electronics": [
+        "DIXON",
+        "KAYNES",
+        "NETWEB"
+      ],
+      "energy": [
+        "BPCL",
+        "HINDPETRO"
+      ],
+      "finserv": [
+        "BSE",
+        "MCX",
+        "GROWW",
+        "PAYTM",
+        "PFC",
+        "MUTHOOTFIN",
+        "CHOLAFIN",
+        "HDFCAMC"
+      ],
+      "it": [
+        "COFORGE",
+        "PERSISTENT"
+      ],
+      "metals": [
+        "VEDL",
+        "NATIONALUM",
+        "SAIL",
+        "HINDCOPPER",
+        "HINDZINC"
+      ],
+      "power": [
+        "ADANIPOWER",
+        "ADANIENSOL",
+        "ADANIGREEN",
+        "SUZLON",
+        "WAAREEENER",
+        "POWERINDIA"
+      ]
+    },
+    "sessions": 2721,
+    "slippage_bps": 2.0,
+    "stationary_fraction": 0.5263,
+    "stop_z": 4.0,
+    "study": "A4b out-of-sample confirmation of a4pairs_screen5_lb20_z25",
+    "supersedes": null,
+    "universe_fingerprint": "67ed8db70bcf"
+  },
+  "total_pnl": -8368874.822285358,
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 5,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": -0.3900250225423158,
+    "train_sharpe": 0.797645245469975
+  }
+}

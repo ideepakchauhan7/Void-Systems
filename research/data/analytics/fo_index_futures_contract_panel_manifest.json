@@ -1,0 +1,28 @@
+{
+  "status": "SOURCE_COMPLETE",
+  "promotion_allowed": false,
+  "first_session": "2019-01-01",
+  "last_session": "2025-12-31",
+  "sessions": 1729,
+  "contract_rows": 10374,
+  "schema_sessions": {
+    "legacy": 1359,
+    "contract_history_api": 1,
+    "udiff": 369
+  },
+  "sessions_by_year": {
+    "2019": 244,
+    "2020": 250,
+    "2021": 248,
+    "2022": 248,
+    "2023": 245,
+    "2024": 246,
+    "2025": 248
+  },
+  "panel": "research/data/analytics/fo_index_futures_contract_panel.csv",
+  "limitations": [
+    "Daily closes are not synchronized executable two-leg quotes.",
+    "Reported volume semantics and historical lot sizes require a separate normalization audit.",
+    "No transaction-cost, margin, statistical, paper, or activation gate has passed."
+  ]
+}

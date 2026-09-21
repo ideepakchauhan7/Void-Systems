@@ -1,0 +1,15 @@
+{
+  "agents": {
+    "defaults": {
+      "workspace": "/home/deepak/void-systems/openclaw/workspace",
+      "skills": [
+        "void-systems-status",
+        "void-systems-latency",
+        "void-systems-hermes",
+        "void-systems-reports",
+        "void-systems-log-review",
+        "void-systems-review-notes"
+      ]
+    }
+  }
+}

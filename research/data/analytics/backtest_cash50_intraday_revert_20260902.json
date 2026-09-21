@@ -1,0 +1,37 @@
+{
+  "alpha_name": "cash50_intraday_revert",
+  "capacity_inr": 4292124.47,
+  "engine": "data.research.bar_backtester",
+  "generated_at": "2026-09-02T02:20:12.649126+05:30",
+  "holding_period_minutes": 375.0,
+  "max_drawdown": 881550.6376668671,
+  "n_observations": 1355,
+  "net_edge_bps": -6.531066169020354,
+  "point_in_time_data": false,
+  "profit_factor": 0.7099530765705007,
+  "return_kurtosis": 6.253012745562876,
+  "return_skewness": 0.12317650997324371,
+  "sharpe_ratio": -1.8924060278266628,
+  "study": {
+    "execution_assumption": "market-on-close entry for overnight, market-on-open for intraday",
+    "first_session": "2015-09-01",
+    "grid_cells_declared": 12,
+    "instrument_class": "equity_intraday",
+    "instruments": 50,
+    "last_session": "2026-08-31",
+    "rule": "revert",
+    "segment": "intraday",
+    "sessions": 2720,
+    "slippage_bps": 2.0,
+    "venue": "cash50"
+  },
+  "total_pnl": -820281.6930622896,
+  "walk_forward": {
+    "embargo_bars": 2,
+    "n_splits": 5,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": -1.8924060278266628,
+    "train_sharpe": -0.7630937570504468
+  }
+}

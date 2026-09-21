@@ -1,0 +1,931 @@
+{
+  "by_segment": {
+    "NSE_FO": 23
+  },
+  "date": "2026-09-19",
+  "generated_at": "2026-09-19T12:01:41.027393+05:30",
+  "instrument_count": 23,
+  "instrument_keys": [
+    "NSE_FO|68407",
+    "NSE_FO|68390",
+    "NSE_FO|68391",
+    "NSE_FO|68406",
+    "NSE_FO|68777",
+    "NSE_FO|68534",
+    "NSE_FO|68542",
+    "NSE_FO|68797",
+    "NSE_FO|68553",
+    "NSE_FO|68869",
+    "NSE_FO|68434",
+    "NSE_FO|68610",
+    "NSE_FO|68782",
+    "NSE_FO|68442",
+    "NSE_FO|68650",
+    "NSE_FO|68789",
+    "NSE_FO|68476",
+    "NSE_FO|68755",
+    "NSE_FO|68454",
+    "NSE_FO|68800",
+    "NSE_FO|68805",
+    "NSE_FO|68537",
+    "NSE_FO|68796"
+  ],
+  "option_rules": [
+    {
+      "approval_status": "DYNAMIC_RULE",
+      "available_expiries_sample": [
+        "2026-09-22",
+        "2026-09-29",
+        "2026-10-06",
+        "2026-10-27",
+        "2026-11-23",
+        "2026-12-29"
+      ],
+      "blocks": [
+        "deep_otm_gt_3_strikes",
+        "spread_gt_5_ticks",
+        "fno_ban",
+        "stale_or_missing_feed"
+      ],
+      "instrument_count": 1248,
+      "role": "index_options_atm_window",
+      "rule": "At session start choose nearest weekly/monthly expiry ATM +/- 2 strikes for CE and PE only.",
+      "strike_count": 133,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "underlying": "NIFTY"
+    },
+    {
+      "approval_status": "DYNAMIC_RULE",
+      "available_expiries_sample": [
+        "2026-09-29",
+        "2026-10-27",
+        "2026-11-23",
+        "2026-12-29",
+        "2027-03-30",
+        "2027-06-29"
+      ],
+      "blocks": [
+        "deep_otm_gt_3_strikes",
+        "spread_gt_5_ticks",
+        "fno_ban",
+        "stale_or_missing_feed"
+      ],
+      "instrument_count": 882,
+      "role": "index_options_atm_window",
+      "rule": "At session start choose nearest weekly/monthly expiry ATM +/- 2 strikes for CE and PE only.",
+      "strike_count": 144,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "underlying": "BANKNIFTY"
+    },
+    {
+      "approval_status": "DYNAMIC_RULE",
+      "available_expiries_sample": [
+        "2026-09-29",
+        "2026-10-27",
+        "2026-11-23"
+      ],
+      "blocks": [
+        "deep_otm_gt_3_strikes",
+        "spread_gt_5_ticks",
+        "fno_ban",
+        "stale_or_missing_feed"
+      ],
+      "instrument_count": 414,
+      "role": "index_options_atm_window",
+      "rule": "At session start choose nearest weekly/monthly expiry ATM +/- 2 strikes for CE and PE only.",
+      "strike_count": 98,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "underlying": "FINNIFTY"
+    },
+    {
+      "approval_status": "DYNAMIC_RULE",
+      "available_expiries_sample": [
+        "2026-09-29",
+        "2026-10-27",
+        "2026-11-23"
+      ],
+      "blocks": [
+        "deep_otm_gt_3_strikes",
+        "spread_gt_5_ticks",
+        "fno_ban",
+        "stale_or_missing_feed"
+      ],
+      "instrument_count": 734,
+      "role": "index_options_atm_window",
+      "rule": "At session start choose nearest weekly/monthly expiry ATM +/- 2 strikes for CE and PE only.",
+      "strike_count": 133,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "underlying": "MIDCPNIFTY"
+    }
+  ],
+  "policy": {
+    "approved_universe_policy_version": "2026.05.india_liquidity_v1",
+    "data_quality_activation_allowed": false,
+    "data_quality_classification": "OPS_ONLY",
+    "data_quality_date": "20260520",
+    "exclude_high_stale_rate": 0.35,
+    "include_currency": false,
+    "max_spread_bps": 250.0,
+    "min_ticks": 3,
+    "mode": "paper_only",
+    "no_live_execution_change": true,
+    "paper_scope_can_use_conditional_data_quality": true,
+    "source_mode": "approved_trading_universe",
+    "stale_rate_relaxed_for_paper_recorder_validation": false,
+    "top_n": 23
+  },
+  "requires_review": true,
+  "source": "research/data/universe/approved_trading_universe_latest.json",
+  "top_preview": [
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68407",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 65,
+      "reason": "index_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "index_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "NIFTY FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "NIFTY"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68390",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 30,
+      "reason": "index_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "index_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "BANKNIFTY FUT 29 SEP 26",
+      "tick_size": 0.2,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "BANKNIFTY"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68391",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 60,
+      "reason": "index_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "index_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "FINNIFTY FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "FINNIFTY"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68406",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 120,
+      "reason": "index_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "index_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "MIDCPNIFTY FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "MIDCPNIFTY"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68777",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 500,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "RELIANCE FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "RELIANCE"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68534",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 650,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "HDFCBANK FUT 29 SEP 26",
+      "tick_size": 0.05,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "HDFCBANK"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68542",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 700,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "ICICIBANK FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "ICICIBANK"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68797",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 225,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "TCS FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "TCS"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68553",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 400,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "INFY FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "INFY"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68869",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 3000,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "WIPRO FUT 29 SEP 26",
+      "tick_size": 0.01,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "WIPRO"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68434",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 625,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "AXISBANK FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "AXISBANK"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68610",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 2000,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "KOTAKBANK FUT 29 SEP 26",
+      "tick_size": 0.05,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "KOTAKBANK"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68782",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 750,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "SBIN FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "SBIN"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68442",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 750,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "BAJFINANCE FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "BAJFINANCE"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68650",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 50,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "MARUTI FUT 29 SEP 26",
+      "tick_size": 1.0,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "MARUTI"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68789",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 350,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "SUNPHARMA FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "SUNPHARMA"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68476",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 625,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "DRREDDY FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "DRREDDY"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68755",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 2250,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "ONGC FUT 29 SEP 26",
+      "tick_size": 0.01,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "ONGC"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68454",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 1975,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "BPCL FUT 29 SEP 26",
+      "tick_size": 0.05,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "BPCL"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68800",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 175,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "TITAN FUT 29 SEP 26",
+      "tick_size": 0.5,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "TITAN"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68805",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 50,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "ULTRACEMCO FUT 29 SEP 26",
+      "tick_size": 1.0,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "ULTRACEMCO"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68537",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 700,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "HINDALCO FUT 29 SEP 26",
+      "tick_size": 0.1,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "HINDALCO"
+    },
+    {
+      "approval_status": "CONDITIONAL",
+      "exchange": "NSE",
+      "expiry": "2026-09-29",
+      "instrument_key": "NSE_FO|68796",
+      "isin": "",
+      "liquidity": {
+        "failures": [],
+        "metrics": {
+          "oi_lots": null,
+          "spread_bps": null,
+          "spread_ticks": null,
+          "stale_rate": 0.0,
+          "tick_count": 0.0,
+          "turnover_cr": null
+        },
+        "status": "CONDITIONAL",
+        "warnings": [
+          "liquidity_unverified_no_tick_features"
+        ]
+      },
+      "lot_size": 2750,
+      "reason": "large_cap_stock_future is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+      "role": "large_cap_stock_future",
+      "segment": "NSE_FO",
+      "strike": 0.0,
+      "symbol": "TATASTEEL FUT 29 SEP 26",
+      "tick_size": 0.01,
+      "tier": "TIER_A_CORE",
+      "trade_allowed_today": false,
+      "trade_approved_policy": true,
+      "type": "FUT",
+      "underlying": "TATASTEEL"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "declared_date": "2026-09-18",
+  "status": "DIAGNOSTIC_ONLY_NOT_A_PROMOTION",
+  "promotion_allowed": false,
+  "objective": "Test one fixed portfolio-level volatility overlay on the reconciled raw and risk-adjusted long-only momentum books without changing stock selection.",
+  "signal": "At each monthly decision, use the preceding 63 archived sessions of the causal unscaled base book's daily returns, ending before the decision. Annualized volatility is sample standard deviation times sqrt(252). Exposure is min(1, 0.12 / volatility). Missing, non-finite, non-positive, or fewer than 63 observations means zero exposure. Residual capital remains cash and leverage is forbidden.",
+  "parameters": {
+    "lookback_sessions": 63,
+    "annual_volatility_target": 0.12,
+    "maximum_exposure": 1.0,
+    "calibration_decisions": 36,
+    "cash_rate": 0.0
+  },
+  "control": "For each base strategy and cost scenario, average the first 36 eligible causal overlay exposures. Freeze that value as the constant-exposure control, then start every evaluated book from equal cash on the next monthly decision.",
+  "evaluation": "Compare dynamic overlay, unchanged base, and calibrated constant exposure against the unchanged point-in-time equal-weight universe benchmark on identical post-calibration sessions.",
+  "reconciliation": "Reuse verified successor transitions, conservative 0.25 percent BE participation with 100 bps extra BE slippage, gross dividend receivables released after 30 calendar days, integer shares, current delivery costs, and next-session closes.",
+  "scenarios": [
+    {"name": "next_close_2bps__cap025pct_extra100bps", "execution_delay_sessions": 1, "slippage_bps_per_side": 2, "be_participation": 0.0025, "be_extra_bps": 100},
+    {"name": "next_close_4bps__cap025pct_extra100bps", "execution_delay_sessions": 1, "slippage_bps_per_side": 4, "be_participation": 0.0025, "be_extra_bps": 100}
+  ],
+  "limitations": "This is a retrospective diagnostic on previously examined dates, not a new independent holdout. The global data-quality signal remains PARTIAL. No candidate document, ranker input, strategy registration, configuration, or live control may be changed from this result."
+}

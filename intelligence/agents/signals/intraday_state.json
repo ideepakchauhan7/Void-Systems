@@ -1,0 +1,13 @@
+{
+  "actions": [
+    "No intraday intervention recommended."
+  ],
+  "alert_level": "INFO",
+  "date": "2026-05-22",
+  "dll": 0.0,
+  "pnl": 0.0,
+  "recommendations": {},
+  "regime": "TRENDING_BULL",
+  "source": "intraday_monitor",
+  "updated_at": "2026-05-22T15:34:02.139077+05:30"
+}

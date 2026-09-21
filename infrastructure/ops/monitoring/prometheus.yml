@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+# MFT-084: this container runs with network_mode: host (docker-compose.yaml)
+# so it shares the host's own network namespace directly -- both targets
+# below are loopback addresses now, not docker-bridge DNS names/aliases.
+# trading-engine's internal API bound loopback-only as part of the same
+# change (void-systems/apps/trading-core/engine/InternalAPIServer.h), which is what made the old
+# "trading-engine:8080" bridge-DNS target unreachable in the first place.
+scrape_configs:
+  - job_name: hft_firm_exporter
+    static_configs:
+      - targets: ["127.0.0.1:9108"]
+    scrape_interval: 15s
+
+  - job_name: trading_core
+    static_configs:
+      - targets: ["127.0.0.1:18081"]
+    scrape_interval: 15s

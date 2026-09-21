@@ -1,0 +1,21 @@
+{
+  "declared_date": "2026-09-18",
+  "status": "FROZEN_FORWARD_HOLDOUT",
+  "promotion_allowed": false,
+  "activation_allowed": false,
+  "alpha_name": "a2mom_12m1_quintile_longonly",
+  "cutoff": "2026-09-17",
+  "first_eligible_session": "strictly after 2026-09-17",
+  "decision_rule": "Use only completed month-end decisions strictly after the cutoff. The latest partial month is never a decision. Formation is 12 months, skip is 1 month, construction is equal-weight top quintile, long-only, minimum 30 eligible names, monthly rebalance, no parameter changes.",
+  "capital_inr": 5000000,
+  "data_source": "NSE bhavcopy point-in-time adjusted-close and turnover panels",
+  "output_policy": "Append advisory target weights to decisions.jsonl. Existing decision rows are immutable and any recomputed mismatch fails closed. Emit no order, candidate, ranker, quality, configuration, or strategy-registration change.",
+  "minimum_evidence": "At least 12 complete post-cutoff monthly decisions before an annual summary; profitability still requires the existing statistical, paper, approval, and operational gates.",
+  "frozen_source_sha256": {
+    "research/data/research/momentum_signal.py": "72ca223a6ce3b8eabaea9088087eab0736a6c9b6191f63ec494913b48aeae58f",
+    "research/data/research/momentum_study.py": "eb68a43986ddf6a9e9cc8b9759d9ad2c5dd29bb454a0d1a9556e7fb42c23f27a",
+    "research/data/research/liquid_universe.py": "2a1f24d3d113a1ed711d88dd68566ebe4b243f7e30de4d331492c650b9e6bcda",
+    "research/data/research/pit_panel.py": "da2a1c27ecd13fc37491ccdad94829963fdd1aa9ce1167598d99ba34f4c539f8"
+  },
+  "limitations": "The current verified PIT panel ends before the cutoff, so initialization can only prove the freeze and waiting state. This observer does not fetch data, place orders, or claim performance."
+}

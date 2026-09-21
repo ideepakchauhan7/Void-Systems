@@ -1,0 +1,650 @@
+{
+  "approved_trading_universe": {
+    "activation_policy": {
+      "auto_apply_to_live_execution": false,
+      "deep_otm_options_blocked": true,
+      "default_mode": "paper",
+      "requires_clean_data_quality": true,
+      "requires_fo_ban_clear": true,
+      "requires_spread_lte_ticks": 5.0
+    },
+    "approved_keys": [
+      "NCD_FO|13873"
+    ],
+    "currency": [
+      {
+        "approval_status": "CONDITIONAL",
+        "exchange": "NSE",
+        "expiry": "2026-08-14",
+        "instrument_key": "NCD_FO|13873",
+        "isin": "",
+        "liquidity": {
+          "failures": [],
+          "metrics": {
+            "oi_lots": null,
+            "spread_bps": null,
+            "spread_ticks": null,
+            "stale_rate": 0.0,
+            "tick_count": 0.0,
+            "turnover_cr": null
+          },
+          "status": "CONDITIONAL",
+          "warnings": [
+            "liquidity_unverified_no_tick_features"
+          ]
+        },
+        "lot_size": 1,
+        "reason": "currency_future_signal_or_trade is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+        "role": "currency_future_signal_or_trade",
+        "segment": "NCD_FO",
+        "strike": 0.0,
+        "symbol": "USDINR FUT 14 AUG 26",
+        "tick_size": 0.0025,
+        "tier": "TIER_A_CONDITIONAL",
+        "trade_allowed_today": false,
+        "trade_approved_policy": true,
+        "type": "FUT",
+        "underlying": "USDINR"
+      }
+    ],
+    "index_futures": [],
+    "index_options_dynamic_rules": [
+      {
+        "approval_status": "DYNAMIC_RULE",
+        "available_expiries_sample": [
+          "2026-09-29",
+          "2026-12-29",
+          "2027-03-30",
+          "2027-06-29",
+          "2027-12-28",
+          "2028-06-27"
+        ],
+        "blocks": [
+          "deep_otm_gt_3_strikes",
+          "spread_gt_5_ticks",
+          "fno_ban",
+          "stale_or_missing_feed"
+        ],
+        "instrument_count": 353,
+        "role": "index_options_atm_window",
+        "rule": "At session start choose nearest weekly/monthly expiry ATM +/- 2 strikes for CE and PE only.",
+        "strike_count": 28,
+        "tier": "TIER_A_CORE",
+        "trade_allowed_today": false,
+        "trade_approved_policy": true,
+        "underlying": "NIFTY"
+      },
+      {
+        "approval_status": "DYNAMIC_RULE",
+        "available_expiries_sample": [
+          "2026-09-29",
+          "2026-12-29",
+          "2027-03-30"
+        ],
+        "blocks": [
+          "deep_otm_gt_3_strikes",
+          "spread_gt_5_ticks",
+          "fno_ban",
+          "stale_or_missing_feed"
+        ],
+        "instrument_count": 102,
+        "role": "index_options_atm_window",
+        "rule": "At session start choose nearest weekly/monthly expiry ATM +/- 2 strikes for CE and PE only.",
+        "strike_count": 18,
+        "tier": "TIER_A_CORE",
+        "trade_allowed_today": false,
+        "trade_approved_policy": true,
+        "underlying": "BANKNIFTY"
+      },
+      {
+        "approval_status": "DYNAMIC_RULE",
+        "available_expiries_sample": [],
+        "blocks": [
+          "deep_otm_gt_3_strikes",
+          "spread_gt_5_ticks",
+          "fno_ban",
+          "stale_or_missing_feed"
+        ],
+        "instrument_count": 0,
+        "role": "index_options_atm_window",
+        "rule": "At session start choose nearest weekly/monthly expiry ATM +/- 2 strikes for CE and PE only.",
+        "strike_count": 0,
+        "tier": "TIER_A_CORE",
+        "trade_allowed_today": false,
+        "trade_approved_policy": true,
+        "underlying": "FINNIFTY"
+      },
+      {
+        "approval_status": "DYNAMIC_RULE",
+        "available_expiries_sample": [],
+        "blocks": [
+          "deep_otm_gt_3_strikes",
+          "spread_gt_5_ticks",
+          "fno_ban",
+          "stale_or_missing_feed"
+        ],
+        "instrument_count": 0,
+        "role": "index_options_atm_window",
+        "rule": "At session start choose nearest weekly/monthly expiry ATM +/- 2 strikes for CE and PE only.",
+        "strike_count": 0,
+        "tier": "TIER_A_CORE",
+        "trade_allowed_today": false,
+        "trade_approved_policy": true,
+        "underlying": "MIDCPNIFTY"
+      }
+    ],
+    "large_cap_stock_futures": [],
+    "tier_a_core": []
+  },
+  "artifacts": {
+    "dated_universe": "data/universe/approved_trading_universe_20260812.json",
+    "generated_config": "config/instrument_universe.generated.json",
+    "latest_universe": "data/universe/approved_trading_universe_latest.json",
+    "proposal": "agents/proposals/instrument_universe_changes_20260812.json",
+    "report": "agents/reports/instrument_universe_20260812.json",
+    "signal": "agents/signals/approved_trading_universe.json"
+  },
+  "blocked_universe": {
+    "counts": {
+      "all_options_all_strikes_research_only": 131235,
+      "bse_cash_research_or_cross_exchange_only": 12516,
+      "fo_ban_symbols": 0
+    },
+    "fo_ban_symbols": [],
+    "never_trade_rules": [
+      "Below Nifty 500 market-cap cash names unless explicitly approved after liquidity review.",
+      "F&O banned instruments.",
+      "Deep OTM options beyond ATM +/- 3 strikes.",
+      "Any instrument with spread above 5 ticks or 5 bps.",
+      "SME IPO, penny stock and manipulated/low-liquidity cash names.",
+      "Illiquid sector futures except BANKNIFTY and FINNIFTY.",
+      "BSE cash for direct HFT, except cross-exchange research signals."
+    ]
+  },
+  "data_quality": {
+    "activation_allowed": false,
+    "alpha_allowed": false,
+    "classification": "UNKNOWN",
+    "reason": "No data quality report found",
+    "source_report": null
+  },
+  "generated_at": "2026-08-12T13:46:20.490944+05:30",
+  "hermes_review": {
+    "model_route": "instrument_universe_agent",
+    "status": "REVIEWED",
+    "summary": ""
+  },
+  "hermes_skill_proposal": {
+    "id": "20260812-instrument-universe-governance-playbook",
+    "path": "agents/proposals/hermes_skills/20260812-instrument-universe-governance-playbook/skill.json",
+    "status": "PROPOSED"
+  },
+  "historical_research_only": {
+    "all_broad_fo": 45774,
+    "all_bse_cash": 12516,
+    "all_nse_cash": 9274,
+    "all_options_all_strikes": 131235,
+    "note": "Use for backtests, IV surfaces, breadth and cross-sectional research. Do not route directly to live trading."
+  },
+  "liquidity_thresholds": {
+    "max_bid_ask_spread_bps": 5.0,
+    "max_bid_ask_spread_pct": 0.05,
+    "max_impact_cost_pct": 0.1,
+    "max_spread_ticks": 5.0,
+    "max_stale_rate": 0.25,
+    "min_daily_turnover_cr": 50.0,
+    "min_oi_lots": 1000,
+    "min_tick_count_for_live_activation": 100
+  },
+  "openclaw_review": {
+    "returncode": 0,
+    "status": "OK",
+    "stderr": "",
+    "stdout": "{\n  \"created\": {\n    \"created_ns\": 1786522580627606326,\n    \"decision\": \"OBSERVATION\",\n    \"id\": \"20260812-134620-instrument-universe-review-20260812\",\n    \"json_path\": \"/home/deepak/Event-Street/openclaw/reviews/20260812/134620-instrument-universe-review-20260812.json\",\n    \"markdown_path\": \"/home/deepak/Event-Street/openclaw/reviews/20260812/134620-instrument-universe-review-20260812.md\",\n    \"safety\": {\n      \"config_mutation\": false,\n      \"kill_switch_access\": false,\n      \"review_only\": true,\n      \"trading_mutation\": false\n    },\n    \"source\": \"instrument_universe_agent\",\n    \"tags\": [\n      \"universe,alpha,research,risk\"\n    ],\n    \"title\": \"Instrument Universe Review 20260812\"\n  },\n  \"kind\": \"review\",\n  \"ok\": true,\n  \"safety\": {\n    \"config_write_access\": false,\n    \"kill_switch_access\": false,\n    \"live_order_access\": false,\n    \"mode\": \"openclaw_operator_read_only\",\n    \"mutations_allowed\": false\n  },\n  \"ts_ns\": 1786522580627805971\n}"
+  },
+  "policy_version": "2026.05.india_liquidity_v1",
+  "research_signal_universe": {
+    "commodity_cross_asset": [
+      {
+        "approval_status": "SIGNAL_ONLY",
+        "exchange": "NSE",
+        "expiry": "2026-08-19",
+        "instrument_key": "NSE_COM|141987",
+        "isin": "",
+        "liquidity": {
+          "failures": [],
+          "metrics": {
+            "oi_lots": null,
+            "spread_bps": null,
+            "spread_ticks": null,
+            "stale_rate": 0.0,
+            "tick_count": 0.0,
+            "turnover_cr": null
+          },
+          "status": "CONDITIONAL",
+          "warnings": [
+            "liquidity_unverified_no_tick_features"
+          ]
+        },
+        "lot_size": 1,
+        "reason": "Signal input only; not routed to the HFT execution universe.",
+        "role": "cross_asset_signal",
+        "segment": "NSE_COM",
+        "strike": 0.0,
+        "symbol": "CRUDEOIL FUT 19 AUG 26",
+        "tick_size": 1.0,
+        "tier": "TIER_B_SIGNAL",
+        "trade_allowed_today": false,
+        "trade_approved_policy": false,
+        "type": "FUT",
+        "underlying": "CRUDEOIL"
+      },
+      {
+        "approval_status": "SIGNAL_ONLY",
+        "exchange": "NSE",
+        "expiry": "2026-09-04",
+        "instrument_key": "NSE_COM|130487",
+        "isin": "",
+        "liquidity": {
+          "failures": [],
+          "metrics": {
+            "oi_lots": null,
+            "spread_bps": null,
+            "spread_ticks": null,
+            "stale_rate": 0.0,
+            "tick_count": 0.0,
+            "turnover_cr": null
+          },
+          "status": "CONDITIONAL",
+          "warnings": [
+            "liquidity_unverified_no_tick_features"
+          ]
+        },
+        "lot_size": 1,
+        "reason": "Signal input only; not routed to the HFT execution universe.",
+        "role": "cross_asset_signal",
+        "segment": "NSE_COM",
+        "strike": 0.0,
+        "symbol": "GOLD FUT 04 SEP 26",
+        "tick_size": 1.0,
+        "tier": "TIER_B_SIGNAL",
+        "trade_allowed_today": false,
+        "trade_approved_policy": false,
+        "type": "FUT",
+        "underlying": "GOLD"
+      },
+      {
+        "approval_status": "SIGNAL_ONLY",
+        "exchange": "NSE",
+        "expiry": "2026-09-04",
+        "instrument_key": "NSE_COM|130490",
+        "isin": "",
+        "liquidity": {
+          "failures": [],
+          "metrics": {
+            "oi_lots": null,
+            "spread_bps": null,
+            "spread_ticks": null,
+            "stale_rate": 0.0,
+            "tick_count": 0.0,
+            "turnover_cr": null
+          },
+          "status": "CONDITIONAL",
+          "warnings": [
+            "liquidity_unverified_no_tick_features"
+          ]
+        },
+        "lot_size": 1,
+        "reason": "Signal input only; not routed to the HFT execution universe.",
+        "role": "cross_asset_signal",
+        "segment": "NSE_COM",
+        "strike": 0.0,
+        "symbol": "SILVER FUT 04 SEP 26",
+        "tick_size": 1.0,
+        "tier": "TIER_B_SIGNAL",
+        "trade_allowed_today": false,
+        "trade_approved_policy": false,
+        "type": "FUT",
+        "underlying": "SILVER"
+      },
+      {
+        "approval_status": "SIGNAL_ONLY",
+        "exchange": "NSE",
+        "expiry": "2026-08-26",
+        "instrument_key": "NSE_COM|121773",
+        "isin": "",
+        "liquidity": {
+          "failures": [],
+          "metrics": {
+            "oi_lots": null,
+            "spread_bps": null,
+            "spread_ticks": null,
+            "stale_rate": 0.0,
+            "tick_count": 0.0,
+            "turnover_cr": null
+          },
+          "status": "CONDITIONAL",
+          "warnings": [
+            "liquidity_unverified_no_tick_features"
+          ]
+        },
+        "lot_size": 1,
+        "reason": "Signal input only; not routed to the HFT execution universe.",
+        "role": "cross_asset_signal",
+        "segment": "NSE_COM",
+        "strike": 0.0,
+        "symbol": "NATURALGAS FUT 26 AUG 26",
+        "tick_size": 0.1,
+        "tier": "TIER_B_SIGNAL",
+        "trade_allowed_today": false,
+        "trade_approved_policy": false,
+        "type": "FUT",
+        "underlying": "NATURALGAS"
+      },
+      {
+        "approval_status": "SIGNAL_ONLY",
+        "exchange": "NSE",
+        "expiry": "2026-08-31",
+        "instrument_key": "NSE_COM|122842",
+        "isin": "",
+        "liquidity": {
+          "failures": [],
+          "metrics": {
+            "oi_lots": null,
+            "spread_bps": null,
+            "spread_ticks": null,
+            "stale_rate": 0.0,
+            "tick_count": 0.0,
+            "turnover_cr": null
+          },
+          "status": "CONDITIONAL",
+          "warnings": [
+            "liquidity_unverified_no_tick_features"
+          ]
+        },
+        "lot_size": 1,
+        "reason": "Signal input only; not routed to the HFT execution universe.",
+        "role": "cross_asset_signal",
+        "segment": "NSE_COM",
+        "strike": 0.0,
+        "symbol": "COPPER FUT 31 AUG 26",
+        "tick_size": 0.05,
+        "tier": "TIER_B_SIGNAL",
+        "trade_allowed_today": false,
+        "trade_approved_policy": false,
+        "type": "FUT",
+        "underlying": "COPPER"
+      }
+    ],
+    "currency": [
+      {
+        "approval_status": "CONDITIONAL",
+        "exchange": "NSE",
+        "expiry": "2026-08-14",
+        "instrument_key": "NCD_FO|13873",
+        "isin": "",
+        "liquidity": {
+          "failures": [],
+          "metrics": {
+            "oi_lots": null,
+            "spread_bps": null,
+            "spread_ticks": null,
+            "stale_rate": 0.0,
+            "tick_count": 0.0,
+            "turnover_cr": null
+          },
+          "status": "CONDITIONAL",
+          "warnings": [
+            "liquidity_unverified_no_tick_features"
+          ]
+        },
+        "lot_size": 1,
+        "reason": "currency_future_signal_or_trade is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+        "role": "currency_future_signal_or_trade",
+        "segment": "NCD_FO",
+        "strike": 0.0,
+        "symbol": "USDINR FUT 14 AUG 26",
+        "tick_size": 0.0025,
+        "tier": "TIER_A_CONDITIONAL",
+        "trade_allowed_today": false,
+        "trade_approved_policy": true,
+        "type": "FUT",
+        "underlying": "USDINR"
+      }
+    ],
+    "etf_arb": [
+      {
+        "approval_status": "CONDITIONAL",
+        "exchange": "NSE",
+        "expiry": null,
+        "instrument_key": "NSE_EQ|INF204KB14I2",
+        "isin": "INF204KB14I2",
+        "liquidity": {
+          "failures": [],
+          "metrics": {
+            "oi_lots": null,
+            "spread_bps": null,
+            "spread_ticks": null,
+            "stale_rate": 0.0,
+            "tick_count": 0.0,
+            "turnover_cr": null
+          },
+          "status": "CONDITIONAL",
+          "warnings": [
+            "liquidity_unverified_no_tick_features"
+          ]
+        },
+        "lot_size": 1,
+        "reason": "etf_arb_signal is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+        "role": "etf_arb_signal",
+        "segment": "NSE_EQ",
+        "strike": 0.0,
+        "symbol": "NIFTYBEES",
+        "tick_size": 0.01,
+        "tier": "TIER_B_SIGNAL",
+        "trade_allowed_today": false,
+        "trade_approved_policy": true,
+        "type": "EQ",
+        "underlying": "NIFTYBEES"
+      },
+      {
+        "approval_status": "CONDITIONAL",
+        "exchange": "NSE",
+        "expiry": null,
+        "instrument_key": "NSE_EQ|INF204KB15I9",
+        "isin": "INF204KB15I9",
+        "liquidity": {
+          "failures": [],
+          "metrics": {
+            "oi_lots": null,
+            "spread_bps": null,
+            "spread_ticks": null,
+            "stale_rate": 0.0,
+            "tick_count": 0.0,
+            "turnover_cr": null
+          },
+          "status": "CONDITIONAL",
+          "warnings": [
+            "liquidity_unverified_no_tick_features"
+          ]
+        },
+        "lot_size": 1,
+        "reason": "etf_arb_signal is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+        "role": "etf_arb_signal",
+        "segment": "NSE_EQ",
+        "strike": 0.0,
+        "symbol": "BANKBEES",
+        "tick_size": 0.01,
+        "tier": "TIER_B_SIGNAL",
+        "trade_allowed_today": false,
+        "trade_approved_policy": true,
+        "type": "EQ",
+        "underlying": "BANKBEES"
+      },
+      {
+        "approval_status": "CONDITIONAL",
+        "exchange": "NSE",
+        "expiry": null,
+        "instrument_key": "NSE_EQ|INF732E01045",
+        "isin": "INF732E01045",
+        "liquidity": {
+          "failures": [],
+          "metrics": {
+            "oi_lots": null,
+            "spread_bps": null,
+            "spread_ticks": null,
+            "stale_rate": 0.0,
+            "tick_count": 0.0,
+            "turnover_cr": null
+          },
+          "status": "CONDITIONAL",
+          "warnings": [
+            "liquidity_unverified_no_tick_features"
+          ]
+        },
+        "lot_size": 1,
+        "reason": "etf_arb_signal is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+        "role": "etf_arb_signal",
+        "segment": "NSE_EQ",
+        "strike": 0.0,
+        "symbol": "JUNIORBEES",
+        "tick_size": 0.01,
+        "tier": "TIER_B_SIGNAL",
+        "trade_allowed_today": false,
+        "trade_approved_policy": true,
+        "type": "EQ",
+        "underlying": "JUNIORBEES"
+      },
+      {
+        "approval_status": "CONDITIONAL",
+        "exchange": "NSE",
+        "expiry": null,
+        "instrument_key": "NSE_EQ|INF204KB17I5",
+        "isin": "INF204KB17I5",
+        "liquidity": {
+          "failures": [],
+          "metrics": {
+            "oi_lots": null,
+            "spread_bps": null,
+            "spread_ticks": null,
+            "stale_rate": 0.0,
+            "tick_count": 0.0,
+            "turnover_cr": null
+          },
+          "status": "CONDITIONAL",
+          "warnings": [
+            "liquidity_unverified_no_tick_features"
+          ]
+        },
+        "lot_size": 1,
+        "reason": "etf_arb_signal is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+        "role": "etf_arb_signal",
+        "segment": "NSE_EQ",
+        "strike": 0.0,
+        "symbol": "GOLDBEES",
+        "tick_size": 0.01,
+        "tier": "TIER_B_SIGNAL",
+        "trade_allowed_today": false,
+        "trade_approved_policy": true,
+        "type": "EQ",
+        "underlying": "GOLDBEES"
+      },
+      {
+        "approval_status": "CONDITIONAL",
+        "exchange": "NSE",
+        "expiry": null,
+        "instrument_key": "NSE_EQ|INF732E01037",
+        "isin": "INF732E01037",
+        "liquidity": {
+          "failures": [],
+          "metrics": {
+            "oi_lots": null,
+            "spread_bps": null,
+            "spread_ticks": null,
+            "stale_rate": 0.0,
+            "tick_count": 0.0,
+            "turnover_cr": null
+          },
+          "status": "CONDITIONAL",
+          "warnings": [
+            "liquidity_unverified_no_tick_features"
+          ]
+        },
+        "lot_size": 1,
+        "reason": "etf_arb_signal is structurally relevant but needs live liquidity confirmation: liquidity_unverified_no_tick_features.",
+        "role": "etf_arb_signal",
+        "segment": "NSE_EQ",
+        "strike": 0.0,
+        "symbol": "LIQUIDBEES",
+        "tick_size": 0.01,
+        "tier": "TIER_B_SIGNAL",
+        "trade_allowed_today": false,
+        "trade_approved_policy": true,
+        "type": "EQ",
+        "underlying": "LIQUIDBEES"
+      }
+    ],
+    "sector_indices": [
+      {
+        "role": "sector_rotation_signal",
+        "symbol": "NIFTY IT",
+        "trade_allowed": false
+      },
+      {
+        "role": "sector_rotation_signal",
+        "symbol": "NIFTY PHARMA",
+        "trade_allowed": false
+      },
+      {
+        "role": "sector_rotation_signal",
+        "symbol": "NIFTY AUTO",
+        "trade_allowed": false
+      },
+      {
+        "role": "sector_rotation_signal",
+        "symbol": "NIFTY METAL",
+        "trade_allowed": false
+      },
+      {
+        "role": "sector_rotation_signal",
+        "symbol": "NIFTY ENERGY",
+        "trade_allowed": false
+      },
+      {
+        "role": "sector_rotation_signal",
+        "symbol": "NIFTY FMCG",
+        "trade_allowed": false
+      },
+      {
+        "role": "sector_rotation_signal",
+        "symbol": "NIFTY REALTY",
+        "trade_allowed": false
+      },
+      {
+        "role": "sector_rotation_signal",
+        "symbol": "NIFTY INFRA",
+        "trade_allowed": false
+      }
+    ],
+    "signal_keys": [
+      "NSE_COM|121773",
+      "NSE_COM|122842",
+      "NSE_COM|130487",
+      "NSE_COM|130490",
+      "NSE_COM|141987",
+      "NSE_EQ|INF204KB14I2",
+      "NSE_EQ|INF204KB15I9",
+      "NSE_EQ|INF204KB17I5",
+      "NSE_EQ|INF732E01037",
+      "NSE_EQ|INF732E01045"
+    ]
+  },
+  "summary": {
+    "approved_key_count": 1,
+    "fo_ban_symbol_count": 0,
+    "instrument_master_count": 154397,
+    "option_rule_count": 4,
+    "signal_key_count": 10,
+    "tier_a_count": 0
+  }
+}

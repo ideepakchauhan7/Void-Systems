@@ -1,0 +1,83 @@
+services:
+  # MFT-084: trading-engine's internal API (void-systems/apps/trading-core/engine/InternalAPIServer.h)
+  # now binds loopback-only, since it serves killswitch/pause/resume/
+  # config-reload/order-cancel with no authentication. That broke this
+  # container's own published "8080:8080" mapping and prometheus's
+  # docker-bridge scrape of it -- Docker's bridge networking delivers
+  # both kinds of traffic to the container's non-loopback bridge
+  # interface, which a loopback-only bind never accepts. network_mode:
+  # host (matching prometheus_exporter's existing pattern below) makes
+  # this container share the HOST's actual network namespace, so its own
+  # "127.0.0.1:8080" IS the host's loopback -- reachable from the host
+  # machine directly and from any other host-mode container, and from
+  # nothing else. `ports:` is meaningless under host networking (Docker
+  # ignores it) and removed rather than left as misleading dead config.
+  # See void-systems/docs/mft_readiness/core_edit_authorizations/mft-084.md.
+  trading-engine:
+    build:
+      context: ../../../..
+      dockerfile: void-systems/infrastructure/ops/docker/Dockerfile.trading-engine
+    volumes:
+      - ../../../../logs:/app/logs
+    network_mode: host
+    environment:
+      VOID_SYSTEMS_MODE: paper
+      VOID_SYSTEMS_HEALTH_PORT: "18081"
+    command: ["./build/trading_engine", "--mode=paper", "--config", "config.yaml", "--health-port", "18081"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:18081/healthz"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+
+  # MFT-084: also moved to network_mode: host, for the same reason -- it
+  # needs to reach trading-engine's now-loopback-only internal API, which
+  # a bridge-networked container cannot. Scrapes both trading-engine and
+  # prometheus_exporter (itself already host-mode) over loopback now;
+  # `extra_hosts: host.docker.internal` is no longer needed once this
+  # container is on the host's own network namespace directly.
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    network_mode: host
+    depends_on:
+      trading-engine:
+        condition: service_healthy
+
+  # MFT-084: stays bridge-networked (nothing scrapes INTO grafana from
+  # another container, so it doesn't need the loopback-sharing host
+  # network mode the way trading-engine/prometheus do) -- but prometheus
+  # moving to host mode means it no longer has a docker-bridge DNS name
+  # ("prometheus") for this container to resolve, so this container picks
+  # up the same host-gateway alias prometheus itself used to need, and
+  # its datasource config (grafana_dashboards/provisioning/datasources/
+  # prometheus.yaml) now points at that alias instead.
+  grafana:
+    image: grafana/grafana:11.3.0
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../monitoring/grafana_dashboards/provisioning:/etc/grafana/provisioning:ro
+      - ../monitoring/grafana_dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-void-systems}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/trading_live.json
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - prometheus
+
+  prometheus_exporter:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ../../../..:/app
+    command: ["python3", "void-systems/infrastructure/ops/monitoring/prometheus_exporter.py", "--port", "9108"]
+    network_mode: host
+    restart: unless-stopped
+
+volumes:
+  grafana_data:

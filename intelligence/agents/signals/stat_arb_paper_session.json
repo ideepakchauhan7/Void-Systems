@@ -1,0 +1,80 @@
+{
+  "active_strategy": "stat_arb_basis",
+  "child_pid": null,
+  "config_path": "runtime/stat_arb_paper/20260610_123721/config.json",
+  "duration_sec": 1800,
+  "health_port": 18120,
+  "health_url": "http://127.0.0.1:18120/internal/health",
+  "healthz_url": "http://127.0.0.1:18120/healthz",
+  "instrument_key_count": 2,
+  "instrument_keys": [
+    "NSE_EQ|INE040A01034",
+    "NSE_FO|62593"
+  ],
+  "last_returncode": 0,
+  "metrics_aggregate_csv_path": "runtime/stat_arb_paper/20260610_123721/metrics_aggregate.csv",
+  "metrics_aggregate_path": "runtime/stat_arb_paper/20260610_123721/metrics_aggregate.json",
+  "metrics_run_count": 1,
+  "pairs": [
+    {
+      "beta": 1.0,
+      "initialization_source": "research_prior_unpriced",
+      "lhs": "NSE_EQ|INE040A01034",
+      "lhs_price": 0.0,
+      "lhs_symbol": "HDFCBANK",
+      "mean": 0.0,
+      "paper_only_requires_live_warmup": true,
+      "rhs": "NSE_EQ|INE090A01021",
+      "rhs_price": 0.0,
+      "rhs_symbol": "ICICIBANK",
+      "stdev": 1.0
+    },
+    {
+      "beta": 1.0,
+      "initialization_source": "research_prior_unpriced",
+      "lhs": "NSE_EQ|INE009A01021",
+      "lhs_price": 0.0,
+      "lhs_symbol": "INFY",
+      "mean": 0.0,
+      "paper_only_requires_live_warmup": true,
+      "rhs": "NSE_EQ|INE467B01029",
+      "rhs_price": 0.0,
+      "rhs_symbol": "TCS",
+      "stdev": 1.0
+    }
+  ],
+  "pairs_path": "runtime/stat_arb_paper/20260610_123721/pairs.csv",
+  "pid": 710891,
+  "restarts": 0,
+  "run_dir": "runtime/stat_arb_paper/20260610_123721",
+  "safety": {
+    "config_yaml_mutated": false,
+    "enable_live_execution": false,
+    "execution_reports_enabled": false,
+    "max_gross_exposure": 100000.0,
+    "max_open_orders": 4,
+    "max_order_value": 100000.0,
+    "max_orders_per_second": 2,
+    "mode": "paper",
+    "order_qty": 1,
+    "stat_arb_paper_single_symbol_validation": true,
+    "stat_arb_paper_validation_mode": "paper_micro_lot_single_symbol_risk_safe",
+    "stat_arb_replay_fill_validation": true
+  },
+  "shutdown_snapshot_path": "runtime/stat_arb_paper/20260610_123721/shutdown_snapshot.json",
+  "shutdown_snapshot_phase": "final_completed",
+  "shutdown_snapshot_ts_ns": 1781077052765911586,
+  "started_ns": 1781075253325545089,
+  "status": "COMPLETED",
+  "strategy_coverage": {
+    "basis_arb": true,
+    "cross_instrument": "advisory_overlay_only",
+    "etf_arb": true,
+    "intraday_mr": true,
+    "pairs": true,
+    "regime": "paper_runtime_gate_live_blocked"
+  },
+  "supervisor_pid": 710891,
+  "ts_ns": 1781075241166805884,
+  "updated_ns": 1781077052783091396
+}

@@ -1,0 +1,10 @@
+{
+  "status": "DIAGNOSTIC_ONLY",
+  "promotion_allowed": false,
+  "parent_protocol_sha256": "5041604e5ac35864de64bf73ae5259130ab6be7e776e4f5fe72a877a184d658e",
+  "frozen": "Same weights from original EQ panel, same dates, capital, three cost/timing scenarios. No new candidates.",
+  "valuation_repair": "Fill only missing EQ valuations from unambiguous BE raw observations with independently reconstructed split/bonus factors matching the original EQ scale. BE is never an executable price; no universe expansion.",
+  "cashflows": "Inventory holdings immediately before corporate-action ex-date. Parse only explicit rupee-per-share dividends; do not credit cash, receivables or NAV without payment/entitlement reconciliation. Ambiguous duplicates and fractional eligibility remain unresolved.",
+  "source_exceptions": "AKG rights and RELIANCE demerger are distinct price-return versus adjusted-entitlement bases; do not overwrite exchange prices with vendor values. GEOJITFSL requires dated row comparison.",
+  "remaining_scope": "Unknown mergers, suspensions and other series remain blocked. Terminal zero-recovery sensitivity retained."
+}

@@ -1,0 +1,61 @@
+{
+  "params": {
+    "NSE_EQ|INE009A01021": {
+      "active": true,
+      "ask_skew": -0.0,
+      "bid_skew": -0.0,
+      "optimal_spread_bps": 5.0,
+      "quote_size": 1
+    },
+    "NSE_EQ|INE040A01034": {
+      "active": true,
+      "ask_skew": -0.0,
+      "bid_skew": -0.0,
+      "optimal_spread_bps": 5.0,
+      "quote_size": 1
+    },
+    "NSE_EQ|INE090A01021": {
+      "active": true,
+      "ask_skew": -0.0,
+      "bid_skew": -0.0,
+      "optimal_spread_bps": 5.0,
+      "quote_size": 1
+    },
+    "NSE_EQ|INE467B01029": {
+      "active": true,
+      "ask_skew": -0.0,
+      "bid_skew": -0.0,
+      "optimal_spread_bps": 5.0,
+      "quote_size": 1
+    },
+    "NSE_EQ|INF204KB14I2": {
+      "active": true,
+      "ask_skew": -0.0,
+      "bid_skew": -0.0,
+      "optimal_spread_bps": 5.0,
+      "quote_size": 1
+    },
+    "NSE_FO|66068": {
+      "active": true,
+      "ask_skew": -0.0,
+      "bid_skew": -0.0,
+      "optimal_spread_bps": 5.0,
+      "quote_size": 1
+    },
+    "NSE_FO|66071": {
+      "active": true,
+      "ask_skew": -0.0,
+      "bid_skew": -0.0,
+      "optimal_spread_bps": 5.0,
+      "quote_size": 1
+    },
+    "NSE_FO|66180": {
+      "active": true,
+      "ask_skew": -0.0,
+      "bid_skew": -0.0,
+      "optimal_spread_bps": 5.0,
+      "quote_size": 1
+    }
+  },
+  "ts_ns": 1779444468521886452
+}

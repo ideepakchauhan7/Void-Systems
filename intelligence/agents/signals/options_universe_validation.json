@@ -1,0 +1,162 @@
+{
+  "blockers": [],
+  "candidate_count": 0,
+  "candidate_options": [],
+  "date": "2026-05-20",
+  "date_key": "20260520",
+  "feed_gate": {
+    "blockers": [],
+    "metrics": {
+      "instrument_count": 7,
+      "paper_trade": true,
+      "paused": false,
+      "risk_locked": false,
+      "stale_seconds": 0.219,
+      "tick_count_per_minute": 85346.0
+    },
+    "ok": true,
+    "warnings": []
+  },
+  "fo_ban_symbol_count": 0,
+  "generated_at": "2026-05-20T10:43:49.955621+05:30",
+  "internal_api_url": "http://127.0.0.1:18081",
+  "mode": "review_only",
+  "next_action": "Subscribe paper validation to live index spot or F&O ATM contracts for: NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY",
+  "no_config_mutation": true,
+  "no_order_actions": true,
+  "rule_gate": {
+    "blockers": [],
+    "data_quality": {
+      "activation_allowed": false,
+      "alpha_allowed": false,
+      "classification": "OPS_ONLY",
+      "reason": "Data is useful for recorder/feed operations only, not alpha research.",
+      "source_report": null
+    },
+    "ok": true,
+    "per_rule": {
+      "BANKNIFTY": {
+        "blockers": [],
+        "expiries_sample": [
+          "2026-05-26",
+          "2026-06-30",
+          "2026-07-28"
+        ],
+        "instrument_count": 1210,
+        "ok": true,
+        "strike_count": 221
+      },
+      "FINNIFTY": {
+        "blockers": [],
+        "expiries_sample": [
+          "2026-05-26",
+          "2026-06-30",
+          "2026-07-28"
+        ],
+        "instrument_count": 614,
+        "ok": true,
+        "strike_count": 160
+      },
+      "MIDCPNIFTY": {
+        "blockers": [],
+        "expiries_sample": [
+          "2026-05-26",
+          "2026-06-30",
+          "2026-07-28"
+        ],
+        "instrument_count": 1132,
+        "ok": true,
+        "strike_count": 209
+      },
+      "NIFTY": {
+        "blockers": [],
+        "expiries_sample": [
+          "2026-05-26",
+          "2026-06-02",
+          "2026-06-09"
+        ],
+        "instrument_count": 1872,
+        "ok": true,
+        "strike_count": 163
+      }
+    },
+    "policy": {
+      "auto_apply_to_live_execution": false,
+      "deep_otm_options_blocked": true,
+      "default_mode": "paper",
+      "requires_clean_data_quality": true,
+      "requires_fo_ban_clear": true,
+      "requires_spread_lte_ticks": 5.0
+    },
+    "warnings": [
+      "data_quality_activation_blocked:OPS_ONLY"
+    ]
+  },
+  "spot_sources": {},
+  "status": "WAITING_FOR_LIVE_FO_FEED",
+  "underlyings": {
+    "BANKNIFTY": {
+      "available_expiry_count": 6,
+      "blockers": [
+        "missing_live_index_spot"
+      ],
+      "candidate_count": 0,
+      "candidates": [],
+      "nearest_expiry": "2026-05-26",
+      "spot": null,
+      "spot_source": null,
+      "status": "WAITING_FOR_LIVE_SPOT",
+      "strike_count_nearest_expiry": 220,
+      "underlying": "BANKNIFTY",
+      "warnings": []
+    },
+    "FINNIFTY": {
+      "available_expiry_count": 3,
+      "blockers": [
+        "missing_live_index_spot"
+      ],
+      "candidate_count": 0,
+      "candidates": [],
+      "nearest_expiry": "2026-05-26",
+      "spot": null,
+      "spot_source": null,
+      "status": "WAITING_FOR_LIVE_SPOT",
+      "strike_count_nearest_expiry": 160,
+      "underlying": "FINNIFTY",
+      "warnings": []
+    },
+    "MIDCPNIFTY": {
+      "available_expiry_count": 3,
+      "blockers": [
+        "missing_live_index_spot"
+      ],
+      "candidate_count": 0,
+      "candidates": [],
+      "nearest_expiry": "2026-05-26",
+      "spot": null,
+      "spot_source": null,
+      "status": "WAITING_FOR_LIVE_SPOT",
+      "strike_count_nearest_expiry": 209,
+      "underlying": "MIDCPNIFTY",
+      "warnings": []
+    },
+    "NIFTY": {
+      "available_expiry_count": 18,
+      "blockers": [
+        "missing_live_index_spot"
+      ],
+      "candidate_count": 0,
+      "candidates": [],
+      "nearest_expiry": "2026-05-26",
+      "spot": null,
+      "spot_source": null,
+      "status": "WAITING_FOR_LIVE_SPOT",
+      "strike_count_nearest_expiry": 144,
+      "underlying": "NIFTY",
+      "warnings": []
+    }
+  },
+  "warnings": [
+    "rule_gate:data_quality_activation_blocked:OPS_ONLY"
+  ]
+}

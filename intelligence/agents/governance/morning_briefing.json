@@ -1,0 +1,19 @@
+{
+  "action_description": "None",
+  "action_required": false,
+  "active_strategies": [
+    "market_making",
+    "arbitrage"
+  ],
+  "available_margin": 0.0,
+  "capital_deployed": 0.0,
+  "date": "2026-05-22",
+  "disabled_strategies": [],
+  "hermes_summary": "System health GREEN; risk LOW; concern: None.",
+  "open_positions": 0,
+  "overnight_pnl": 0.0,
+  "pending_proposals": 47,
+  "risk_level": "LOW",
+  "system_health": "GREEN",
+  "top_concern": "None"
+}

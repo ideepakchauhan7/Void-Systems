@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "tests": "38 passed",
+  "original_ledgers_reproduced": 9,
+  "reconciled_ledgers_verified": 9,
+  "cash_orders_cost_turnover_unchanged": true,
+  "cash_or_NAV_dividends_credited": 0,
+  "source_and_actions_hashes": "MATCH",
+  "terminal_zero_recovery_sensitivity": {
+    "next_close_2bps_benchmark": {
+      "book_cagr_pct": 15.539935274399653,
+      "benchmark_cagr_pct": 15.539935274399653,
+      "annualized_mean_monthly_net_excess_pct": 0.0
+    },
+    "next_close_2bps_raw": {
+      "book_cagr_pct": 26.171880340352473,
+      "benchmark_cagr_pct": 15.539935274399653,
+      "annualized_mean_monthly_net_excess_pct": 9.485233334870173
+    },
+    "next_close_2bps_risk_adjusted": {
+      "book_cagr_pct": 24.150841779878252,
+      "benchmark_cagr_pct": 15.539935274399653,
+      "annualized_mean_monthly_net_excess_pct": 7.5663862623256675
+    },
+    "next_close_4bps_benchmark": {
+      "book_cagr_pct": 15.498172682852207,
+      "benchmark_cagr_pct": 15.498172682852207,
+      "annualized_mean_monthly_net_excess_pct": 0.0
+    },
+    "next_close_4bps_raw": {
+      "book_cagr_pct": 26.012534224665096,
+      "benchmark_cagr_pct": 15.498172682852207,
+      "annualized_mean_monthly_net_excess_pct": 9.395944295953624
+    },
+    "next_close_4bps_risk_adjusted": {
+      "book_cagr_pct": 23.97853499911009,
+      "benchmark_cagr_pct": 15.498172682852207,
+      "annualized_mean_monthly_net_excess_pct": 7.465553723114751
+    },
+    "same_close_2bps_benchmark": {
+      "book_cagr_pct": 15.618689218276671,
+      "benchmark_cagr_pct": 15.618689218276671,
+      "annualized_mean_monthly_net_excess_pct": 0.0
+    },
+    "same_close_2bps_raw": {
+      "book_cagr_pct": 27.1692921921475,
+      "benchmark_cagr_pct": 15.618689218276671,
+      "annualized_mean_monthly_net_excess_pct": 10.174204062654093
+    },
+    "same_close_2bps_risk_adjusted": {
+      "book_cagr_pct": 24.983989590104482,
+      "benchmark_cagr_pct": 15.618689218276671,
+      "annualized_mean_monthly_net_excess_pct": 8.122783949328102
+    }
+  }
+}

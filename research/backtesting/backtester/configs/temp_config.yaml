@@ -1,0 +1,18 @@
+{
+  "proposal": {
+    "name": "alpha_test",
+    "sample_trades": [
+      {
+        "pnl": 10
+      },
+      {
+        "pnl": -3
+      },
+      {
+        "pnl": 5
+      }
+    ]
+  },
+  "costs": true,
+  "slippage": 0.05
+}

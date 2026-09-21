@@ -1,0 +1,13 @@
+{
+  "status": "CONDITIONAL_ACCOUNTING_SENSITIVITY_ONLY",
+  "promotion_allowed": false,
+  "declared_date": "2026-09-18",
+  "scope": "Classify all saved successor-run residuals from terminal exchange rows; conditionally recover only the five largest raw next-close/4bps residual names, consistently in all nine books.",
+  "selected_isins": ["INE089C01029", "INE416D01022", "INE989C01038", "INE548A01028", "INE864I01014"],
+  "haircuts": [0.0, 0.01, 0.05],
+  "costs": "Reuse frozen per-scrip delivery sell costs and each parent scenario's slippage, plus the declared haircut. This is a counterfactual cost assumption, not historical fee reconstruction.",
+  "quantity_screen": "Terminal marked value divided by raw terminal close must imply whole shares. Require at most 1 percent of reported terminal daily volume. These arithmetic checks are not liquidity or fill evidence.",
+  "settlement_screen": "At least two archived sessions after the last possible EQ acquisition and no successor grant into the selected name. This is an age screen, not proof of settled demat inventory.",
+  "recovery_assumption": "Assume the screened selected holdings can be sold at the terminal BE close less haircut and costs. Set all other terminal marks to zero. Report conditional cash-equivalent CAGR only; no orders, cash or returns are written back to replay ledgers.",
+  "limits": "No intraday netting, no BE purchases, no claim of execution at a close, no removal of stale holdings from the original books, no new candidate or statistical validation. Historical intermediate BE exits remain unmodeled."
+}

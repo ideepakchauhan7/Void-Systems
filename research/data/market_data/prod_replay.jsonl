@@ -1,0 +1,12 @@
+{"type":"snapshot","symbol":"SIM_REPLAY","seq":1,"ts_ns":1700000001000000000,"bids":[[100.00,1200],[99.95,1150],[99.90,1100],[99.85,1050],[99.80,1000]],"asks":[[100.10,800],[100.15,760],[100.20,720],[100.25,680],[100.30,640]]}
+{"type":"update","symbol":"SIM_REPLAY","seq":2,"ts_ns":1700000001001000000,"side":"buy","price":99.95,"qty":920}
+{"type":"update","symbol":"SIM_REPLAY","seq":3,"ts_ns":1700000001002000000,"side":"sell","price":100.15,"qty":930}
+{"type":"update","symbol":"SIM_REPLAY","seq":4,"ts_ns":1700000001003000000,"side":"buy","price":99.90,"qty":940}
+{"type":"update","symbol":"SIM_REPLAY","seq":5,"ts_ns":1700000001004000000,"side":"sell","price":100.20,"qty":950}
+{"type":"update","symbol":"SIM_REPLAY","seq":6,"ts_ns":1700000001005000000,"side":"buy","price":99.95,"qty":960}
+{"type":"update","symbol":"SIM_REPLAY","seq":7,"ts_ns":1700000001006000000,"side":"sell","price":100.15,"qty":970}
+{"type":"update","symbol":"SIM_REPLAY","seq":8,"ts_ns":1700000001007000000,"side":"buy","price":99.90,"qty":980}
+{"type":"update","symbol":"SIM_REPLAY","seq":9,"ts_ns":1700000001008000000,"side":"sell","price":100.20,"qty":990}
+{"type":"update","symbol":"SIM_REPLAY","seq":10,"ts_ns":1700000001009000000,"side":"buy","price":99.95,"qty":1000}
+{"type":"update","symbol":"SIM_REPLAY","seq":11,"ts_ns":1700000001010000000,"side":"sell","price":100.15,"qty":1010}
+{"type":"heartbeat","symbol":"SIM_REPLAY","seq":12,"ts_ns":1700000001011000000}

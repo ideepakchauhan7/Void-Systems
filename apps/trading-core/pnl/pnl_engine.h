@@ -1,0 +1,277 @@
+// ============================================================================
+// File: core/pnl/pnl_engine.h
+// Purpose: FIFO realized PnL, mark-to-market unrealized PnL, rollups, and drawdown tracking.
+// ============================================================================
+
+#ifndef EVENT_STREET_CORE_PNL_PNL_ENGINE_H
+#define EVENT_STREET_CORE_PNL_PNL_ENGINE_H
+
+#include "apps/trading-core/oms/order_manager.h"
+#include <algorithm>
+#include <cstdlib>
+#include <deque>
+#include <limits>
+#include <mutex>
+#include <string>
+#include <unordered_set>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+namespace hft::prod {
+
+class PositionPnL {
+public:
+    void set_journal(WriteAheadJournal* journal) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        journal_ = journal;
+    }
+
+    void set_brokerage_per_executed_order(NotionalPaise fee_paise) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        brokerage_per_executed_order_paise_ = std::max<NotionalPaise>(0, fee_paise);
+    }
+
+    bool apply_fill(const Fill& fill) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (journal_) {
+            const std::string record = std::string("{\"schema\":\"mft-063-v1\",\"event\":\"pnl_fill\"") +
+                ",\"ts_ns\":" + std::to_string(now_ns()) +
+                ",\"ts_wall_ns\":" + std::to_string(now_wall_ns()) +
+                ",\"client_order_id\":" + std::to_string(fill.client_order_id) +
+                ",\"symbol\":\"" + journal_json_escape(fill.symbol) +
+                "\",\"side\":\"" + to_string(fill.side) +
+                "\",\"qty\":" + std::to_string(fill.qty) +
+                ",\"price\":" + std::to_string(fill.price) +
+                ",\"fill_ts_ns\":" + std::to_string(fill.ts_ns) +
+                ",\"leaves_qty\":" + std::to_string(fill.leaves_qty) + "}";
+            if (!journal_->append(record)) return false;
+        }
+        auto& pos = positions_[fill.symbol];
+        if (brokerage_per_executed_order_paise_ > 0 &&
+            fee_charged_orders_.insert(fill.client_order_id).second) {
+            pos.realized_pnl -= brokerage_per_executed_order_paise_;
+        }
+        const Quantity signed_qty = fill.side == Side::Buy ? fill.qty : -fill.qty;
+        apply_fifo_locked(pos, signed_qty, fill.price, fill.ts_ns);
+        pos.net_qty += signed_qty;
+        pos.last_price = fill.price;
+        recompute_rollups_locked();
+        update_drawdown_locked(current_total_pnl_locked());
+        return true;
+    }
+
+    void apply_fee(const std::string& symbol, NotionalPaise fee_paise) {
+        if (fee_paise <= 0) return;
+        std::lock_guard<std::mutex> lock(mutex_);
+        positions_[symbol].realized_pnl -= fee_paise;
+        recompute_rollups_locked();
+        update_drawdown_locked(current_total_pnl_locked());
+    }
+
+    void mark(const std::string& symbol, PriceTicks mid) {
+        if (mid <= 0) return;
+        std::lock_guard<std::mutex> lock(mutex_);
+        positions_[symbol].last_price = mid;
+        recompute_rollups_locked();
+        update_drawdown_locked(current_total_pnl_locked());
+    }
+
+    Quantity net_qty(const std::string& symbol) const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        auto it = positions_.find(symbol);
+        return it == positions_.end() ? 0 : it->second.net_qty;
+    }
+
+    int64_t realized_pnl() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        int64_t total = 0;
+        for (const auto& [_, pos] : positions_) total += pos.realized_pnl;
+        return total;
+    }
+
+    int64_t unrealized_pnl() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return unrealized_pnl_locked();
+    }
+
+    int64_t total_pnl() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return current_total_pnl_locked();
+    }
+
+    int64_t daily_pnl() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return daily_pnl_;
+    }
+
+    int64_t weekly_pnl() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return weekly_pnl_;
+    }
+
+    int64_t monthly_pnl() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return monthly_pnl_;
+    }
+
+    int64_t max_drawdown() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return max_drawdown_;
+    }
+
+    NotionalPaise gross_exposure() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        NotionalPaise total = 0;
+        for (const auto& [_, pos] : positions_) {
+            total = std::min(std::numeric_limits<NotionalPaise>::max(),
+                             total + safe_notional(pos.last_price, std::llabs(pos.net_qty)));
+        }
+        return total;
+    }
+
+    void reset_daily() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        daily_baseline_ = current_total_pnl_locked();
+        daily_pnl_ = 0;
+    }
+
+    void reset_weekly() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        weekly_baseline_ = current_total_pnl_locked();
+        weekly_pnl_ = 0;
+    }
+
+    void reset_monthly() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        monthly_baseline_ = current_total_pnl_locked();
+        monthly_pnl_ = 0;
+    }
+
+    std::vector<std::pair<std::string, Quantity>> open_positions() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        std::vector<std::pair<std::string, Quantity>> out;
+        for (const auto& [symbol, pos] : positions_) {
+            if (pos.net_qty != 0) out.emplace_back(symbol, pos.net_qty);
+        }
+        return out;
+    }
+
+    // MFT-065: restore positions from journal replay.
+    // Since individual fill prices are not provided in the aggregated journal state,
+    // we create a single synthetic lot with price 0 to restore net quantity.
+    void restore_positions(const std::unordered_map<std::string, Quantity>& recovered_positions) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        positions_.clear();
+        for (const auto& [symbol, qty] : recovered_positions) {
+            if (qty == 0) continue;
+            Position& pos = positions_[symbol];
+            pos.net_qty = qty;
+            pos.lots.push_back({qty, 0, 0});
+        }
+        recompute_rollups_locked();
+        update_drawdown_locked(current_total_pnl_locked());
+    }
+
+    int64_t position_open_ts_ns(const std::string& symbol) const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        auto it = positions_.find(symbol);
+        if (it == positions_.end() || it->second.lots.empty() || it->second.net_qty == 0) return 0;
+        return it->second.lots.front().open_ts_ns;
+    }
+
+    int64_t position_age_ns(const std::string& symbol, int64_t now_ts_ns = 0) const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        auto it = positions_.find(symbol);
+        if (it == positions_.end() || it->second.lots.empty() || it->second.net_qty == 0) return 0;
+        const int64_t open_ts = it->second.lots.front().open_ts_ns;
+        if (open_ts <= 0) return 0;
+        const int64_t current_ts = now_ts_ns > 0 ? now_ts_ns : now_ns();
+        return current_ts > open_ts ? current_ts - open_ts : 0;
+    }
+
+    int64_t position_age_sec(const std::string& symbol, int64_t now_ts_ns = 0) const {
+        return position_age_ns(symbol, now_ts_ns) / 1'000'000'000LL;
+    }
+
+    bool has_holding_time_breach(const std::string& symbol, uint64_t max_holding_time_sec, int64_t now_ts_ns = 0) const {
+        if (max_holding_time_sec == 0) return false;
+        return position_age_sec(symbol, now_ts_ns) >= static_cast<int64_t>(max_holding_time_sec);
+    }
+
+private:
+    struct Lot {
+        Quantity qty = 0;
+        PriceTicks price = 0;
+        int64_t open_ts_ns = 0;
+    };
+
+    struct Position {
+        Quantity net_qty = 0;
+        PriceTicks last_price = 0;
+        int64_t realized_pnl = 0;
+        std::deque<Lot> lots;
+    };
+
+    int64_t unrealized_pnl_locked() const {
+        int64_t total = 0;
+        for (const auto& [_, pos] : positions_) {
+            for (const auto& lot : pos.lots) {
+                const int64_t direction = lot.qty > 0 ? 1 : -1;
+                total += (pos.last_price - lot.price) * std::llabs(lot.qty) * direction;
+            }
+        }
+        return total;
+    }
+
+    int64_t current_total_pnl_locked() const {
+        int64_t total = 0;
+        for (const auto& [_, pos] : positions_) total += pos.realized_pnl;
+        return total + unrealized_pnl_locked();
+    }
+
+    void update_drawdown_locked(int64_t equity) {
+        if (equity > peak_equity_) peak_equity_ = equity;
+        max_drawdown_ = std::max<int64_t>(max_drawdown_, peak_equity_ - equity);
+    }
+
+    void recompute_rollups_locked() {
+        const int64_t total = current_total_pnl_locked();
+        daily_pnl_ = total - daily_baseline_;
+        weekly_pnl_ = total - weekly_baseline_;
+        monthly_pnl_ = total - monthly_baseline_;
+    }
+
+    static void apply_fifo_locked(Position& pos, Quantity signed_qty, PriceTicks price, int64_t fill_ts_ns = 0) {
+        Quantity remaining = signed_qty;
+        while (remaining != 0 && !pos.lots.empty() &&
+               ((remaining > 0) != (pos.lots.front().qty > 0))) {
+            Lot& lot = pos.lots.front();
+            const Quantity close_qty = std::min(std::llabs(remaining), std::llabs(lot.qty));
+            const int64_t direction = lot.qty > 0 ? 1 : -1;
+            pos.realized_pnl += (price - lot.price) * close_qty * direction;
+            lot.qty += direction > 0 ? -close_qty : close_qty;
+            remaining += remaining > 0 ? -close_qty : close_qty;
+            if (lot.qty == 0) pos.lots.pop_front();
+        }
+        if (remaining != 0) pos.lots.push_back({remaining, price, fill_ts_ns > 0 ? fill_ts_ns : now_ns()});
+    }
+
+    mutable std::mutex mutex_;
+    WriteAheadJournal* journal_ = nullptr;
+    std::unordered_map<std::string, Position> positions_;
+    std::unordered_set<OrderId> fee_charged_orders_;
+    NotionalPaise brokerage_per_executed_order_paise_ = 0;
+    int64_t daily_pnl_ = 0;
+    int64_t weekly_pnl_ = 0;
+    int64_t monthly_pnl_ = 0;
+    int64_t daily_baseline_ = 0;
+    int64_t weekly_baseline_ = 0;
+    int64_t monthly_baseline_ = 0;
+    int64_t peak_equity_ = 0;
+    int64_t max_drawdown_ = 0;
+};
+
+} // namespace hft::prod
+
+#endif // EVENT_STREET_CORE_PNL_PNL_ENGINE_H

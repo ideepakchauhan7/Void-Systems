@@ -1,0 +1,9 @@
+{
+  "max_drawdown_paise": 1500000,
+  "max_latency_p99_us": 1000,
+  "max_reconnect_delta": 0,
+  "max_book_gap_delta": 0,
+  "max_stale_feed_delta": 0,
+  "max_dropped_messages_delta": 0,
+  "risk_locked_must_be_zero": true
+}

@@ -1,0 +1,78 @@
+{
+  "interpretation": {},
+  "patterns": [
+    {
+      "confidence": 60,
+      "name": "wide_range",
+      "symbol": "NSE_FO|66068",
+      "vol": 0.01838524896738138
+    },
+    {
+      "confidence": 60,
+      "name": "wide_range",
+      "symbol": "NSE_FO|66091",
+      "vol": 0.020417952288363135
+    },
+    {
+      "confidence": 60,
+      "name": "wide_range",
+      "symbol": "NSE_FO|66095",
+      "vol": 0.02633045506797625
+    },
+    {
+      "confidence": 60,
+      "name": "wide_range",
+      "symbol": "NSE_FO|66107",
+      "vol": 0.029224485356686484
+    },
+    {
+      "confidence": 60,
+      "name": "wide_range",
+      "symbol": "NSE_FO|66180",
+      "vol": 0.020926965540161598
+    },
+    {
+      "confidence": 60,
+      "name": "wide_range",
+      "symbol": "NSE_FO|66187",
+      "vol": 0.023902378369770567
+    },
+    {
+      "confidence": 60,
+      "name": "wide_range",
+      "symbol": "NSE_FO|66217",
+      "vol": 0.013360330908434968
+    },
+    {
+      "confidence": 60,
+      "name": "wide_range",
+      "symbol": "NSE_FO|66255",
+      "vol": 0.01726547723168713
+    },
+    {
+      "confidence": 60,
+      "name": "wide_range",
+      "symbol": "NSE_FO|66290",
+      "vol": 0.022228582215644006
+    },
+    {
+      "confidence": 60,
+      "name": "wide_range",
+      "symbol": "NSE_FO|66363",
+      "vol": 0.017456897980658987
+    },
+    {
+      "confidence": 60,
+      "name": "wide_range",
+      "symbol": "NSE_FO|66389",
+      "vol": 0.011628687392111727
+    },
+    {
+      "confidence": 60,
+      "name": "wide_range",
+      "symbol": "NSE_FO|66397",
+      "vol": 0.029818971222396268
+    }
+  ],
+  "ts_ns": 1779429209896567847
+}

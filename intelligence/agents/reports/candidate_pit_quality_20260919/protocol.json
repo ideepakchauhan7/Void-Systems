@@ -1,0 +1,31 @@
+{
+  "approval": {
+    "name": "Deepak Chauhan",
+    "role": "Founder",
+    "date": "2026-09-19"
+  },
+  "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates",
+  "global_platform_quality_remains_binding": true,
+  "global_quality_path": "intelligence/agents/signals/research_historical_data_quality.json",
+  "validation_path": "intelligence/agents/reports/momentum_validation_20260917/validation.json",
+  "validation_verification_path": "intelligence/agents/reports/momentum_validation_20260917/verification.json",
+  "execution_results_path": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/results.json",
+  "execution_verification_path": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/verification.json",
+  "residual_resolution_path": "intelligence/agents/reports/candidate_pit_quality_20260919/residual_audit.json",
+  "candidates": [
+    {
+      "alpha_name": "a2mom_12m1_quintile_longonly",
+      "evidence_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260916.json",
+      "evidence_end": "2026-09-04",
+      "scenario": "next_close_4bps__cap025pct_extra100bps",
+      "book": "raw"
+    },
+    {
+      "alpha_name": "a2rav_12m1_quintile_longonly",
+      "evidence_path": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260916.json",
+      "evidence_end": "2026-09-04",
+      "scenario": "next_close_4bps__cap025pct_extra100bps",
+      "book": "risk_adjusted"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+FROM ubuntu:24.04
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    pkg-config \
+    libboost-system-dev \
+    libboost-thread-dev \
+    libssl-dev \
+    libprotobuf-dev \
+    protobuf-compiler \
+    nlohmann-json3-dev \
+    zlib1g-dev \
+    ca-certificates \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY . .
+RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHFT_ENABLE_DPDK=OFF -DHFT_ENABLE_LTO=OFF \
+    && cmake --build build -j2
+
+HEALTHCHECK --interval=10s --timeout=2s --retries=3 CMD curl -fsS http://127.0.0.1:18081/healthz || exit 1
+
+CMD ["./build/trading_engine", "--mode=paper", "--config", "config.yaml", "--health-port", "18081"]

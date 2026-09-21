@@ -1,0 +1,10 @@
+{
+  "quote_spread_ticks": [1, 2, 3],
+  "inventory_skew_ticks": [0, 1, 2],
+  "momentum_target_bps": [20.0, 30.0],
+  "momentum_stop_bps": [10.0, 15.0],
+  "stat_arb_entry_z": [2.0, 2.5],
+  "stat_arb_exit_z": [0.4, 0.5],
+  "cash_fut_entry_buffer_bps": [6.0, 8.0, 10.0],
+  "index_arb_threshold_bps": [5.0, 7.5]
+}

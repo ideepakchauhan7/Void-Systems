@@ -1,0 +1,3258 @@
+{
+  "input_sha256": {
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/protocol.json": "5041604e5ac35864de64bf73ae5259130ab6be7e776e4f5fe72a877a184d658e",
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/reconciliation/successors/next_close_2bps_benchmark_daily.csv": "c632dc0acf1e033d56f56083ee4e7d883f29e2bddd925667dd7e6c6079c21155",
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/reconciliation/successors/next_close_2bps_raw_daily.csv": "8ca62590d562287dbe8152876a1cd68fa20408561e4235eef95c958e6c7bb604",
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/reconciliation/successors/next_close_2bps_risk_adjusted_daily.csv": "fbe65173dfb27b7b34174c81ee3c70735c759fe3a4a3a36f0e8c40c76a470947",
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/reconciliation/successors/next_close_4bps_benchmark_daily.csv": "897821a467527c8d3e497848b13c8b5f44913ba8c804adff2cce16ad8abd7cff",
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/reconciliation/successors/next_close_4bps_raw_daily.csv": "771a6ba336e4b0d87e9aff22327362e82d635bb10e698b0e5408574ae7593678",
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/reconciliation/successors/next_close_4bps_risk_adjusted_daily.csv": "d71fa6b11325cf3a233388fd00213e5859062f0cfcc77422e247bcd315fa4f9f",
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/reconciliation/successors/same_close_2bps_benchmark_daily.csv": "df8a7c9c146955d358146e4410086224d2e74521c30a9c26c5fdda837ed8bcf0",
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/reconciliation/successors/same_close_2bps_raw_daily.csv": "3a8df1d9bc2bf8d60d4ffea2c200831921e07162e3bcc18b50b7c384d3a634ea",
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/reconciliation/successors/same_close_2bps_risk_adjusted_daily.csv": "c260e02e22338d7cd87368218787b82ae49ba6d2d83888356187c8b60acd559b",
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/reconciliation/successors/successor_reconciliation.json": "1196c5a22ed296ad1054903d6786979802f9a9e3a9a865ad8c408667bfcc1340",
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/reconciliation/terminal_audit_20260918/audit.py": "e9fb528207bcab70451ebd980c77cefd7aff439ea4043293ffa656d1f2ec7f84",
+    "/home/deepak/void-systems/intelligence/agents/reports/momentum_validation_20260917/reconciliation/terminal_audit_20260918/protocol.json": "a4aa5657bf754c7b7d9669a8990164f042d72cacf0205c1e42c2363ba47176b6",
+    "config.yaml": "5287a402b2d7b1647fb7057f91b514a495304261ee049ab47d38c87872028b3b",
+    "intelligence/agents/proposals/ranked_candidates.json": "6e253d93be37f89b6e39c6f5ae11f322f262c1cb890efcfab9437724a24d9965",
+    "intelligence/agents/requirements.txt": "9292f3b278b09a861c77466b45b0563c064f45c394bf462ea510740a3dd510bc",
+    "intelligence/agents/signals/research_historical_data_quality.json": "4620708f3ad2ffbff788510afd2586dd8600b6ae3e0668068ade01599b08f534",
+    "intelligence/agents/signals/research_historical_data_quality_days_1.json": "b0b7f8456d2da2d62605ecf07db6456731df60284cd272371e168bbfe4b990f6",
+    "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260513.zip": "654ba5c44331e04fa834bf700070d120e30243d7401e629355b88de792545c09",
+    "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260514.zip": "705c2095f5c92b395d0ae81b79fbeb70351cb5dcbf9eb8f2c8dd673cb4eb72f4",
+    "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260624.zip": "34ffaa7a4edb5e6081eca38d15004eac96e1eaf3547ccb45c4bc2713aeedc311",
+    "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260625.zip": "edc4cd4db5206ffe3e1969c8effd1bff9b25d5f4c6854143bc69c8fa0bcb758a",
+    "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260702.zip": "2f762a107cd63db03dd38b8928ccd523119888434267f74ba77537d0a3805940",
+    "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260703.zip": "955df3cc672cd8d51247ee2bba1ee2771747726318403eed6e1ded6a33c2a0d3",
+    "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260803.zip": "55e5eeadfbaf8b25697fc0d4a74abc0cfcb608628eddd136947c4ba5892f4200",
+    "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260804.zip": "b4d316b0775bc4cb2836948a727f4399ad8b0d4880b6d97028277710b46e029e",
+    "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260902.zip": "6647705d6435c19590848e7e457746c59f526131ff8a31d1da633227625754a4",
+    "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260903.zip": "813814c6590ca97e34e4bd547e6e544cfa425a991c5f62fb862945f1efb26bd7",
+    "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260904.zip": "ecda2bca1411bcae37c112fdbb781dee5c7b5e8b4442cff5b329a1a9b6ecc2fe",
+    "research/data/lake/reference/pit_panel/entities.jsonl": "dc505aed384a7e46b3964a4666a481ee24aaca6910546c4aed3d4f3011c0b31a",
+    "research/data/research/india_costs.py": "7a7c8df53329f278a01b7b98dd300badc37281ce0ea289ce0e41d63de9fc6345",
+    "research/data/research/momentum_net_validation.py": "54341d30eb99e5efc53af0d0a423968e2859eb8985731c0ec34797cba90f9a3f"
+  },
+  "promotion_allowed": false,
+  "scenarios": {
+    "next_close_2bps": {
+      "benchmark": {
+        "categories_inr": {
+          "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK": 127866.51999999999,
+          "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW": 216055.81,
+          "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW": 2724.9973333333387
+        },
+        "original_marked_cagr_pct": 16.30697840998232,
+        "other_marks_written_off_in_sensitivity_inr": 221802.86733333342,
+        "positions": [
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 61,
+            "instrument": "NSE_EQ_INE089C01029",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 45682.9,
+            "percent_terminal_volume": 0.020639904718079204,
+            "symbol": "STLTECH",
+            "terminal_rows": [
+              {
+                "close": 748.9,
+                "isin": "INE089C01029",
+                "series": "BE",
+                "symbol": "STLTECH",
+                "turnover_inr": 221332901.6,
+                "volume": 295544.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 37,
+            "instrument": "NSE_EQ_INE416D01022",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 24827.0,
+            "percent_terminal_volume": 0.010641418702437172,
+            "symbol": "BLISSGVS",
+            "terminal_rows": [
+              {
+                "close": 671.0,
+                "isin": "INE416D01022",
+                "series": "BE",
+                "symbol": "BLISSGVS",
+                "turnover_inr": 230043407.45,
+                "volume": 347698.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE886H01027",
+            "last_price_date": "2024-10-15",
+            "marked_value_inr": 21729.600000000002,
+            "symbol": "TV18BRDCST",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE043D01016",
+            "last_price_date": "2024-10-09",
+            "marked_value_inr": 20730.239999999998,
+            "symbol": "IDFC",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 62,
+            "instrument": "NSE_EQ_INE989C01038",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 20571.600000000002,
+            "percent_terminal_volume": 0.0054068101389899035,
+            "symbol": "DIACABS",
+            "terminal_rows": [
+              {
+                "close": 331.8,
+                "isin": "INE989C01038",
+                "series": "BE",
+                "symbol": "DIACABS",
+                "turnover_inr": 380195919.85,
+                "volume": 1146702.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_IN9155A01020",
+            "last_price_date": "2024-08-29",
+            "marked_value_inr": 19984.899999999998,
+            "symbol": "TATAMTRDVR",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 84,
+            "instrument": "NSE_EQ_INE548A01028",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 19440.96,
+            "percent_terminal_volume": 0.0019109801735806991,
+            "symbol": "HFCL",
+            "terminal_rows": [
+              {
+                "close": 231.44,
+                "isin": "INE548A01028",
+                "series": "BE",
+                "symbol": "HFCL",
+                "turnover_inr": 1012860693.07,
+                "volume": 4395650.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE334L01012",
+            "last_price_date": "2024-05-02",
+            "marked_value_inr": 18274.5,
+            "symbol": "UJJIVAN",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE763G01038",
+            "last_price_date": "2025-03-21",
+            "marked_value_inr": 17924.0,
+            "symbol": "ISEC",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE493A01027",
+            "last_price_date": "2024-01-12",
+            "marked_value_inr": 17584.8,
+            "symbol": "TATACOFFEE",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE274G01010",
+            "last_price_date": "2025-10-27",
+            "marked_value_inr": 15369.060000000001,
+            "symbol": "DHANI",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 2,
+            "instrument": "NSE_EQ_INE864I01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 14322.0,
+            "percent_terminal_volume": 0.0008992118408215199,
+            "symbol": "MTARTECH",
+            "terminal_rows": [
+              {
+                "close": 7161.0,
+                "isin": "INE864I01014",
+                "series": "BE",
+                "symbol": "MTARTECH",
+                "turnover_inr": 1578958408.0,
+                "volume": 222417.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE312H01016",
+            "last_price_date": "2023-02-16",
+            "marked_value_inr": 11703.550000000001,
+            "symbol": "INOXLEISUR",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE722A01011",
+            "last_price_date": "2022-11-28",
+            "marked_value_inr": 11530.8,
+            "symbol": "SHRIRAMCIT",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE988K01017",
+            "last_price_date": "2023-02-02",
+            "marked_value_inr": 11308.199999999999,
+            "symbol": "EQUITAS",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE285B01017",
+            "last_price_date": "2023-04-28",
+            "marked_value_inr": 11253.5,
+            "symbol": "SPICEJET",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE001A01036",
+            "last_price_date": "2023-07-12",
+            "marked_value_inr": 10897.2,
+            "symbol": "HDFC",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE018I01017",
+            "last_price_date": "2022-11-22",
+            "marked_value_inr": 10301.55,
+            "symbol": "MINDTREE",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE974H01013",
+            "last_price_date": "2021-05-17",
+            "marked_value_inr": 9262.75,
+            "symbol": "MEGH",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE752P01024",
+            "last_price_date": "2022-10-24",
+            "marked_value_inr": 5108.4,
+            "symbol": "FRETAIL",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE455F01025",
+            "last_price_date": "2026-03-17",
+            "marked_value_inr": 3092.7599999999998,
+            "symbol": "JPASSOCIAT",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "instrument": "NSE_EQ_INE036A01016",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 3022.06,
+            "symbol": "RELINFRA",
+            "terminal_rows": [
+              {
+                "close": 57.02,
+                "isin": "INE036A01016",
+                "series": "BE",
+                "symbol": "RELINFRA",
+                "turnover_inr": 11157485.48,
+                "volume": 198794.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE150B01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 1010.45,
+            "symbol": "ALKYLAMINE",
+            "terminal_rows": [
+              {
+                "close": 2020.9,
+                "isin": "INE150B01039",
+                "series": "EQ",
+                "symbol": "ALKYLAMINE",
+                "turnover_inr": 198998907.2,
+                "volume": 97864.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE111A01017",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 254.0,
+            "symbol": "CONCOR",
+            "terminal_rows": [
+              {
+                "close": 508.0,
+                "isin": "INE111A01025",
+                "series": "EQ",
+                "symbol": "CONCOR",
+                "turnover_inr": 559654862.65,
+                "volume": 1107962.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE791I01019",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 232.0333333333251,
+            "symbol": "BRIGADE",
+            "terminal_rows": [
+              {
+                "close": 696.1,
+                "isin": "INE791I01019",
+                "series": "EQ",
+                "symbol": "BRIGADE",
+                "turnover_inr": 1402448960.65,
+                "volume": 1980508.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE025B01017",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 230.19999999999428,
+            "symbol": "GOLDIAM",
+            "terminal_rows": [
+              {
+                "close": 345.3,
+                "isin": "INE025B01025",
+                "series": "EQ",
+                "symbol": "GOLDIAM",
+                "turnover_inr": 114813773.5,
+                "volume": 332390.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE200M01013",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 203.8000000000116,
+            "symbol": "VBL",
+            "terminal_rows": [
+              {
+                "close": 407.6,
+                "isin": "INE200M01039",
+                "series": "EQ",
+                "symbol": "VBL",
+                "turnover_inr": 1693655647.95,
+                "volume": 4144842.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE269A01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 190.16666666667209,
+            "symbol": "SONATSOFTW",
+            "terminal_rows": [
+              {
+                "close": 285.25,
+                "isin": "INE269A01021",
+                "series": "EQ",
+                "symbol": "SONATSOFTW",
+                "turnover_inr": 236872673.5,
+                "volume": 830434.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE006I01046",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 165.8777777777772,
+            "symbol": "ASTRAL",
+            "terminal_rows": [
+              {
+                "close": 1492.9,
+                "isin": "INE006I01046",
+                "series": "EQ",
+                "symbol": "ASTRAL",
+                "turnover_inr": 984779588.8,
+                "volume": 658868.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE491A01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 157.33999999999776,
+            "symbol": "CUB",
+            "terminal_rows": [
+              {
+                "close": 236.01,
+                "isin": "INE491A01021",
+                "series": "EQ",
+                "symbol": "CUB",
+                "turnover_inr": 628595752.93,
+                "volume": 2621193.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE036D01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 69.77000000000595,
+            "symbol": "KARURVYSYA",
+            "terminal_rows": [
+              {
+                "close": 348.85,
+                "isin": "INE036D01028",
+                "series": "EQ",
+                "symbol": "KARURVYSYA",
+                "turnover_inr": 334808901.35,
+                "volume": 955056.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE242A01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 68.8,
+            "symbol": "IOC",
+            "terminal_rows": [
+              {
+                "close": 137.6,
+                "isin": "INE242A01010",
+                "series": "EQ",
+                "symbol": "IOC",
+                "turnover_inr": 587580873.31,
+                "volume": 4277697.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE949H01023",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 62.4,
+            "symbol": "MANINFRA",
+            "terminal_rows": [
+              {
+                "close": 124.8,
+                "isin": "INE949H01023",
+                "series": "EQ",
+                "symbol": "MANINFRA",
+                "turnover_inr": 219252774.58,
+                "volume": 1748780.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE095N01015",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 43.3,
+            "symbol": "NBCC",
+            "terminal_rows": [
+              {
+                "close": 86.6,
+                "isin": "INE095N01031",
+                "series": "EQ",
+                "symbol": "NBCC",
+                "turnover_inr": 221150446.46,
+                "volume": 2548390.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE752E01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 29.555555555552615,
+            "symbol": "POWERGRID",
+            "terminal_rows": [
+              {
+                "close": 266.0,
+                "isin": "INE752E01010",
+                "series": "EQ",
+                "symbol": "POWERGRID",
+                "turnover_inr": 2120572391.7,
+                "volume": 7967122.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE0FS801015",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 7.304000000001661,
+            "symbol": "MSUMI",
+            "terminal_rows": [
+              {
+                "close": 36.52,
+                "isin": "INE0FS801015",
+                "series": "EQ",
+                "symbol": "MSUMI",
+                "turnover_inr": 440018643.31,
+                "volume": 12064648.0
+              }
+            ]
+          }
+        ],
+        "selected_BE_mark_inr": 124844.46,
+        "selected_percent_of_residual": 36.01483414293009,
+        "sensitivities": [
+          {
+            "conditional_cagr_pct": 15.91227509076334,
+            "conditional_terminal_cash_equivalent_inr": 11489657.446222654,
+            "gross_inr": 124844.45999999999,
+            "haircut": 0.0,
+            "net_inr": 124453.97656881277,
+            "sell_cost_inr": 390.48343118722283
+          },
+          {
+            "conditional_cagr_pct": 15.910042453695583,
+            "conditional_terminal_cash_equivalent_inr": 11488410.546456967,
+            "gross_inr": 123596.0154,
+            "haircut": 0.01,
+            "net_inr": 123207.07680312466,
+            "sell_cost_inr": 388.9385968753505
+          },
+          {
+            "conditional_cagr_pct": 15.901109911804067,
+            "conditional_terminal_cash_equivalent_inr": 11483422.947394213,
+            "gross_inr": 118602.237,
+            "haircut": 0.05,
+            "net_inr": 118219.47774037214,
+            "sell_cost_inr": 382.75925962786164
+          }
+        ],
+        "total_residual_inr": 346647.32733333344,
+        "zero_recovery_cagr_pct": 15.688444669813052
+      },
+      "raw": {
+        "categories_inr": {
+          "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK": 1138335.692,
+          "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW": 77420.42,
+          "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW": 737.960000000007
+        },
+        "original_marked_cagr_pct": 28.144869157875195,
+        "other_marks_written_off_in_sensitivity_inr": 78194.03199999989,
+        "positions": [
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 538,
+            "instrument": "NSE_EQ_INE089C01029",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 402908.2,
+            "percent_terminal_volume": 0.18203719243158378,
+            "symbol": "STLTECH",
+            "terminal_rows": [
+              {
+                "close": 748.9,
+                "isin": "INE089C01029",
+                "series": "BE",
+                "symbol": "STLTECH",
+                "turnover_inr": 221332901.6,
+                "volume": 295544.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 321,
+            "instrument": "NSE_EQ_INE416D01022",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 215391.0,
+            "percent_terminal_volume": 0.09232149739141439,
+            "symbol": "BLISSGVS",
+            "terminal_rows": [
+              {
+                "close": 671.0,
+                "isin": "INE416D01022",
+                "series": "BE",
+                "symbol": "BLISSGVS",
+                "turnover_inr": 230043407.45,
+                "volume": 347698.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 540,
+            "instrument": "NSE_EQ_INE989C01038",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 179172.0,
+            "percent_terminal_volume": 0.04709157217829916,
+            "symbol": "DIACABS",
+            "terminal_rows": [
+              {
+                "close": 331.8,
+                "isin": "INE989C01038",
+                "series": "BE",
+                "symbol": "DIACABS",
+                "turnover_inr": 380195919.85,
+                "volume": 1146702.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 761,
+            "instrument": "NSE_EQ_INE548A01028",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 176125.84,
+            "percent_terminal_volume": 0.017312570382082285,
+            "symbol": "HFCL",
+            "terminal_rows": [
+              {
+                "close": 231.44,
+                "isin": "INE548A01028",
+                "series": "BE",
+                "symbol": "HFCL",
+                "turnover_inr": 1012860693.07,
+                "volume": 4395650.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 23,
+            "instrument": "NSE_EQ_INE864I01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 164703.0,
+            "percent_terminal_volume": 0.01034093616944748,
+            "symbol": "MTARTECH",
+            "terminal_rows": [
+              {
+                "close": 7161.0,
+                "isin": "INE864I01014",
+                "series": "BE",
+                "symbol": "MTARTECH",
+                "turnover_inr": 1578958408.0,
+                "volume": 222417.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE974H01013",
+            "last_price_date": "2021-05-17",
+            "marked_value_inr": 51705.5,
+            "symbol": "MEGH",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE455F01025",
+            "last_price_date": "2026-03-17",
+            "marked_value_inr": 25714.92,
+            "symbol": "JPASSOCIAT",
+            "terminal_rows": []
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE134E01011",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 266.70000000000005,
+            "symbol": "PFC",
+            "terminal_rows": [
+              {
+                "close": 355.6,
+                "isin": "INE134E01011",
+                "series": "EQ",
+                "symbol": "PFC",
+                "turnover_inr": 6784877905.9,
+                "volume": 19206290.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE274J01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 244.15,
+            "symbol": "OIL",
+            "terminal_rows": [
+              {
+                "close": 488.3,
+                "isin": "INE274J01014",
+                "series": "EQ",
+                "symbol": "OIL",
+                "turnover_inr": 616213591.55,
+                "volume": 1259478.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE491A01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 157.33999999999105,
+            "symbol": "CUB",
+            "terminal_rows": [
+              {
+                "close": 236.01,
+                "isin": "INE491A01021",
+                "series": "EQ",
+                "symbol": "CUB",
+                "turnover_inr": 628595752.93,
+                "volume": 2621193.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE036D01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 69.77000000001587,
+            "symbol": "KARURVYSYA",
+            "terminal_rows": [
+              {
+                "close": 348.85,
+                "isin": "INE036D01028",
+                "series": "EQ",
+                "symbol": "KARURVYSYA",
+                "turnover_inr": 334808901.35,
+                "volume": 955056.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "instrument": "NSE_EQ_INE266F01018",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 35.6520000000081,
+            "symbol": "APTECHT",
+            "terminal_rows": [
+              {
+                "close": 89.13,
+                "isin": "INE266F01018",
+                "series": "BE",
+                "symbol": "APTECHT",
+                "turnover_inr": 11550891.02,
+                "volume": 128869.0
+              }
+            ]
+          }
+        ],
+        "selected_BE_mark_inr": 1138300.04,
+        "selected_percent_of_residual": 93.57218141873528,
+        "sensitivities": [
+          {
+            "conditional_cagr_pct": 28.05492914661505,
+            "conditional_terminal_cash_equivalent_inr": 20141607.421411328,
+            "gross_inr": 1138300.04,
+            "haircut": 0.0,
+            "net_inr": 1136655.4993575097,
+            "sell_cost_inr": 1644.5406424902876
+          },
+          {
+            "conditional_cagr_pct": 28.042097958121914,
+            "conditional_terminal_cash_equivalent_inr": 20130238.50641775,
+            "gross_inr": 1126917.0396,
+            "haircut": 0.01,
+            "net_inr": 1125286.5843639346,
+            "sell_cost_inr": 1630.4552360653845
+          },
+          {
+            "conditional_cagr_pct": 27.990713523595147,
+            "conditional_terminal_cash_equivalent_inr": 20084762.846443452,
+            "gross_inr": 1081385.038,
+            "haircut": 0.05,
+            "net_inr": 1079810.9243896343,
+            "sell_cost_inr": 1574.1136103657727
+          }
+        ],
+        "total_residual_inr": 1216494.072,
+        "zero_recovery_cagr_pct": 26.74154498317407
+      },
+      "risk_adjusted": {
+        "categories_inr": {
+          "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK": 1088261.586,
+          "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW": 237245.9,
+          "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW": 383.6899999999524
+        },
+        "original_marked_cagr_pct": 26.60863921575325,
+        "other_marks_written_off_in_sensitivity_inr": 237647.41599999974,
+        "positions": [
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 520,
+            "instrument": "NSE_EQ_INE089C01029",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 389428.0,
+            "percent_terminal_volume": 0.17594672874428174,
+            "symbol": "STLTECH",
+            "terminal_rows": [
+              {
+                "close": 748.9,
+                "isin": "INE089C01029",
+                "series": "BE",
+                "symbol": "STLTECH",
+                "turnover_inr": 221332901.6,
+                "volume": 295544.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 305,
+            "instrument": "NSE_EQ_INE416D01022",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 204655.0,
+            "percent_terminal_volume": 0.0877198028173875,
+            "symbol": "BLISSGVS",
+            "terminal_rows": [
+              {
+                "close": 671.0,
+                "isin": "INE416D01022",
+                "series": "BE",
+                "symbol": "BLISSGVS",
+                "turnover_inr": 230043407.45,
+                "volume": 347698.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 513,
+            "instrument": "NSE_EQ_INE989C01038",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 170213.4,
+            "percent_terminal_volume": 0.0447369935693842,
+            "symbol": "DIACABS",
+            "terminal_rows": [
+              {
+                "close": 331.8,
+                "isin": "INE989C01038",
+                "series": "BE",
+                "symbol": "DIACABS",
+                "turnover_inr": 380195919.85,
+                "volume": 1146702.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 719,
+            "instrument": "NSE_EQ_INE548A01028",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 166405.36,
+            "percent_terminal_volume": 0.016357080295291936,
+            "symbol": "HFCL",
+            "terminal_rows": [
+              {
+                "close": 231.44,
+                "isin": "INE548A01028",
+                "series": "BE",
+                "symbol": "HFCL",
+                "turnover_inr": 1012860693.07,
+                "volume": 4395650.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_IN9155A01020",
+            "last_price_date": "2024-08-29",
+            "marked_value_inr": 162953.8,
+            "symbol": "TATAMTRDVR",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 22,
+            "instrument": "NSE_EQ_INE864I01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 157542.0,
+            "percent_terminal_volume": 0.009891330249036719,
+            "symbol": "MTARTECH",
+            "terminal_rows": [
+              {
+                "close": 7161.0,
+                "isin": "INE864I01014",
+                "series": "BE",
+                "symbol": "MTARTECH",
+                "turnover_inr": 1578958408.0,
+                "volume": 222417.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE312H01016",
+            "last_price_date": "2023-02-16",
+            "marked_value_inr": 74292.1,
+            "symbol": "INOXLEISUR",
+            "terminal_rows": []
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE274J01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 244.15,
+            "symbol": "OIL",
+            "terminal_rows": [
+              {
+                "close": 488.3,
+                "isin": "INE274J01014",
+                "series": "EQ",
+                "symbol": "OIL",
+                "turnover_inr": 616213591.55,
+                "volume": 1259478.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE036D01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 139.5399999999524,
+            "symbol": "KARURVYSYA",
+            "terminal_rows": [
+              {
+                "close": 348.85,
+                "isin": "INE036D01028",
+                "series": "EQ",
+                "symbol": "KARURVYSYA",
+                "turnover_inr": 334808901.35,
+                "volume": 955056.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "instrument": "NSE_EQ_INE266F01018",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 17.825999999998984,
+            "symbol": "APTECHT",
+            "terminal_rows": [
+              {
+                "close": 89.13,
+                "isin": "INE266F01018",
+                "series": "BE",
+                "symbol": "APTECHT",
+                "turnover_inr": 11550891.02,
+                "volume": 128869.0
+              }
+            ]
+          }
+        ],
+        "selected_BE_mark_inr": 1088243.76,
+        "selected_percent_of_residual": 82.07640111785466,
+        "sensitivities": [
+          {
+            "conditional_cagr_pct": 26.322618368734396,
+            "conditional_terminal_cash_equivalent_inr": 18653702.955714494,
+            "gross_inr": 1088243.76,
+            "haircut": 0.0,
+            "net_inr": 1086661.1593577857,
+            "sell_cost_inr": 1582.6006422141968
+          },
+          {
+            "conditional_cagr_pct": 26.309552043487237,
+            "conditional_terminal_cash_equivalent_inr": 18642833.984120917,
+            "gross_inr": 1077361.3224,
+            "haircut": 0.01,
+            "net_inr": 1075792.1877642078,
+            "sell_cost_inr": 1569.1346357920547
+          },
+          {
+            "conditional_cagr_pct": 26.257224002633308,
+            "conditional_terminal_cash_equivalent_inr": 18599358.097746603,
+            "gross_inr": 1033831.5719999999,
+            "haircut": 0.05,
+            "net_inr": 1032316.3013898964,
+            "sell_cost_inr": 1515.2706101034871
+          }
+        ],
+        "total_residual_inr": 1325891.1759999997,
+        "zero_recovery_cagr_pct": 24.98413792810743
+      }
+    },
+    "next_close_4bps": {
+      "benchmark": {
+        "categories_inr": {
+          "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK": 127809.49999999999,
+          "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW": 215108.62,
+          "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW": 2823.607333333312
+        },
+        "original_marked_cagr_pct": 16.259177829363615,
+        "other_marks_written_off_in_sensitivity_inr": 220897.26733333344,
+        "positions": [
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 61,
+            "instrument": "NSE_EQ_INE089C01029",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 45682.9,
+            "percent_terminal_volume": 0.020639904718079204,
+            "symbol": "STLTECH",
+            "terminal_rows": [
+              {
+                "close": 748.9,
+                "isin": "INE089C01029",
+                "series": "BE",
+                "symbol": "STLTECH",
+                "turnover_inr": 221332901.6,
+                "volume": 295544.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 37,
+            "instrument": "NSE_EQ_INE416D01022",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 24827.0,
+            "percent_terminal_volume": 0.010641418702437172,
+            "symbol": "BLISSGVS",
+            "terminal_rows": [
+              {
+                "close": 671.0,
+                "isin": "INE416D01022",
+                "series": "BE",
+                "symbol": "BLISSGVS",
+                "turnover_inr": 230043407.45,
+                "volume": 347698.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE886H01027",
+            "last_price_date": "2024-10-15",
+            "marked_value_inr": 21684.33,
+            "symbol": "TV18BRDCST",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE043D01016",
+            "last_price_date": "2024-10-09",
+            "marked_value_inr": 20730.239999999998,
+            "symbol": "IDFC",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 62,
+            "instrument": "NSE_EQ_INE989C01038",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 20571.600000000002,
+            "percent_terminal_volume": 0.0054068101389899035,
+            "symbol": "DIACABS",
+            "terminal_rows": [
+              {
+                "close": 331.8,
+                "isin": "INE989C01038",
+                "series": "BE",
+                "symbol": "DIACABS",
+                "turnover_inr": 380195919.85,
+                "volume": 1146702.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_IN9155A01020",
+            "last_price_date": "2024-08-29",
+            "marked_value_inr": 19984.899999999998,
+            "symbol": "TATAMTRDVR",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 84,
+            "instrument": "NSE_EQ_INE548A01028",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 19440.96,
+            "percent_terminal_volume": 0.0019109801735806991,
+            "symbol": "HFCL",
+            "terminal_rows": [
+              {
+                "close": 231.44,
+                "isin": "INE548A01028",
+                "series": "BE",
+                "symbol": "HFCL",
+                "turnover_inr": 1012860693.07,
+                "volume": 4395650.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE334L01012",
+            "last_price_date": "2024-05-02",
+            "marked_value_inr": 18274.5,
+            "symbol": "UJJIVAN",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE493A01027",
+            "last_price_date": "2024-01-12",
+            "marked_value_inr": 17584.8,
+            "symbol": "TATACOFFEE",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE763G01038",
+            "last_price_date": "2025-03-21",
+            "marked_value_inr": 17027.8,
+            "symbol": "ISEC",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE274G01010",
+            "last_price_date": "2025-10-27",
+            "marked_value_inr": 15369.060000000001,
+            "symbol": "DHANI",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 2,
+            "instrument": "NSE_EQ_INE864I01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 14322.0,
+            "percent_terminal_volume": 0.0008992118408215199,
+            "symbol": "MTARTECH",
+            "terminal_rows": [
+              {
+                "close": 7161.0,
+                "isin": "INE864I01014",
+                "series": "BE",
+                "symbol": "MTARTECH",
+                "turnover_inr": 1578958408.0,
+                "volume": 222417.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE312H01016",
+            "last_price_date": "2023-02-16",
+            "marked_value_inr": 11703.550000000001,
+            "symbol": "INOXLEISUR",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE722A01011",
+            "last_price_date": "2022-11-28",
+            "marked_value_inr": 11530.8,
+            "symbol": "SHRIRAMCIT",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE988K01017",
+            "last_price_date": "2023-02-02",
+            "marked_value_inr": 11308.199999999999,
+            "symbol": "EQUITAS",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE285B01017",
+            "last_price_date": "2023-04-28",
+            "marked_value_inr": 11253.5,
+            "symbol": "SPICEJET",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE001A01036",
+            "last_price_date": "2023-07-12",
+            "marked_value_inr": 10897.2,
+            "symbol": "HDFC",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE018I01017",
+            "last_price_date": "2022-11-22",
+            "marked_value_inr": 10301.55,
+            "symbol": "MINDTREE",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE974H01013",
+            "last_price_date": "2021-05-17",
+            "marked_value_inr": 9262.75,
+            "symbol": "MEGH",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE752P01024",
+            "last_price_date": "2022-10-24",
+            "marked_value_inr": 5105.099999999999,
+            "symbol": "FRETAIL",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE455F01025",
+            "last_price_date": "2026-03-17",
+            "marked_value_inr": 3090.3399999999997,
+            "symbol": "JPASSOCIAT",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "instrument": "NSE_EQ_INE036A01016",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 2965.04,
+            "symbol": "RELINFRA",
+            "terminal_rows": [
+              {
+                "close": 57.02,
+                "isin": "INE036A01016",
+                "series": "BE",
+                "symbol": "RELINFRA",
+                "turnover_inr": 11157485.48,
+                "volume": 198794.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE150B01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 1010.45,
+            "symbol": "ALKYLAMINE",
+            "terminal_rows": [
+              {
+                "close": 2020.9,
+                "isin": "INE150B01039",
+                "series": "EQ",
+                "symbol": "ALKYLAMINE",
+                "turnover_inr": 198998907.2,
+                "volume": 97864.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE111A01017",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 254.0,
+            "symbol": "CONCOR",
+            "terminal_rows": [
+              {
+                "close": 508.0,
+                "isin": "INE111A01025",
+                "series": "EQ",
+                "symbol": "CONCOR",
+                "turnover_inr": 559654862.65,
+                "volume": 1107962.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE791I01019",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 232.0333333333251,
+            "symbol": "BRIGADE",
+            "terminal_rows": [
+              {
+                "close": 696.1,
+                "isin": "INE791I01019",
+                "series": "EQ",
+                "symbol": "BRIGADE",
+                "turnover_inr": 1402448960.65,
+                "volume": 1980508.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE025B01017",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 230.19999999998447,
+            "symbol": "GOLDIAM",
+            "terminal_rows": [
+              {
+                "close": 345.3,
+                "isin": "INE025B01025",
+                "series": "EQ",
+                "symbol": "GOLDIAM",
+                "turnover_inr": 114813773.5,
+                "volume": 332390.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE200M01013",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 203.8000000000116,
+            "symbol": "VBL",
+            "terminal_rows": [
+              {
+                "close": 407.6,
+                "isin": "INE200M01039",
+                "series": "EQ",
+                "symbol": "VBL",
+                "turnover_inr": 1693655647.95,
+                "volume": 4144842.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE269A01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 190.16666666667209,
+            "symbol": "SONATSOFTW",
+            "terminal_rows": [
+              {
+                "close": 285.25,
+                "isin": "INE269A01021",
+                "series": "EQ",
+                "symbol": "SONATSOFTW",
+                "turnover_inr": 236872673.5,
+                "volume": 830434.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE006I01046",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 165.8777777777772,
+            "symbol": "ASTRAL",
+            "terminal_rows": [
+              {
+                "close": 1492.9,
+                "isin": "INE006I01046",
+                "series": "EQ",
+                "symbol": "ASTRAL",
+                "turnover_inr": 984779588.8,
+                "volume": 658868.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE491A01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 157.339999999981,
+            "symbol": "CUB",
+            "terminal_rows": [
+              {
+                "close": 236.01,
+                "isin": "INE491A01021",
+                "series": "EQ",
+                "symbol": "CUB",
+                "turnover_inr": 628595752.93,
+                "volume": 2621193.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE775A01035",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 80.35,
+            "symbol": "MOTHERSON",
+            "terminal_rows": [
+              {
+                "close": 160.7,
+                "isin": "INE775A01035",
+                "series": "EQ",
+                "symbol": "MOTHERSON",
+                "turnover_inr": 1150561538.38,
+                "volume": 7139764.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE036D01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 69.77000000000595,
+            "symbol": "KARURVYSYA",
+            "terminal_rows": [
+              {
+                "close": 348.85,
+                "isin": "INE036D01028",
+                "series": "EQ",
+                "symbol": "KARURVYSYA",
+                "turnover_inr": 334808901.35,
+                "volume": 955056.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE242A01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 68.8,
+            "symbol": "IOC",
+            "terminal_rows": [
+              {
+                "close": 137.6,
+                "isin": "INE242A01010",
+                "series": "EQ",
+                "symbol": "IOC",
+                "turnover_inr": 587580873.31,
+                "volume": 4277697.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE949H01023",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 62.4,
+            "symbol": "MANINFRA",
+            "terminal_rows": [
+              {
+                "close": 124.8,
+                "isin": "INE949H01023",
+                "series": "EQ",
+                "symbol": "MANINFRA",
+                "turnover_inr": 219252774.58,
+                "volume": 1748780.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE095N01015",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 43.3,
+            "symbol": "NBCC",
+            "terminal_rows": [
+              {
+                "close": 86.6,
+                "isin": "INE095N01031",
+                "series": "EQ",
+                "symbol": "NBCC",
+                "turnover_inr": 221150446.46,
+                "volume": 2548390.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE752E01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 29.555555555552615,
+            "symbol": "POWERGRID",
+            "terminal_rows": [
+              {
+                "close": 266.0,
+                "isin": "INE752E01010",
+                "series": "EQ",
+                "symbol": "POWERGRID",
+                "turnover_inr": 2120572391.7,
+                "volume": 7967122.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE0FS801015",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 25.564000000001663,
+            "symbol": "MSUMI",
+            "terminal_rows": [
+              {
+                "close": 36.52,
+                "isin": "INE0FS801015",
+                "series": "EQ",
+                "symbol": "MSUMI",
+                "turnover_inr": 440018643.31,
+                "volume": 12064648.0
+              }
+            ]
+          }
+        ],
+        "selected_BE_mark_inr": 124844.46,
+        "selected_percent_of_residual": 36.10916766191662,
+        "sensitivities": [
+          {
+            "conditional_cagr_pct": 15.86529433486743,
+            "conditional_terminal_cash_equivalent_inr": 11463442.74506789,
+            "gross_inr": 124844.45999999999,
+            "haircut": 0.0,
+            "net_inr": 124429.00767681276,
+            "sell_cost_inr": 415.4523231872228
+          },
+          {
+            "conditional_cagr_pct": 15.863057946885139,
+            "conditional_terminal_cash_equivalent_inr": 11462196.094991123,
+            "gross_inr": 123596.0154,
+            "haircut": 0.01,
+            "net_inr": 123182.35760004465,
+            "sell_cost_inr": 413.6577999553506
+          },
+          {
+            "conditional_cagr_pct": 15.854110393818743,
+            "conditional_terminal_cash_equivalent_inr": 11457209.494684052,
+            "gross_inr": 118602.237,
+            "haircut": 0.05,
+            "net_inr": 118195.75729297214,
+            "sell_cost_inr": 406.47970702786165
+          }
+        ],
+        "total_residual_inr": 345741.72733333346,
+        "zero_recovery_cagr_pct": 15.641085874888528
+      },
+      "raw": {
+        "categories_inr": {
+          "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK": 1132262.592,
+          "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW": 77328.45999999999,
+          "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW": 704.6800000000834
+        },
+        "original_marked_cagr_pct": 27.99630112951048,
+        "other_marks_written_off_in_sensitivity_inr": 78068.79200000037,
+        "positions": [
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 535,
+            "instrument": "NSE_EQ_INE089C01029",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 400661.5,
+            "percent_terminal_volume": 0.18102211515036679,
+            "symbol": "STLTECH",
+            "terminal_rows": [
+              {
+                "close": 748.9,
+                "isin": "INE089C01029",
+                "series": "BE",
+                "symbol": "STLTECH",
+                "turnover_inr": 221332901.6,
+                "volume": 295544.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 319,
+            "instrument": "NSE_EQ_INE416D01022",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 214049.0,
+            "percent_terminal_volume": 0.09174628556966104,
+            "symbol": "BLISSGVS",
+            "terminal_rows": [
+              {
+                "close": 671.0,
+                "isin": "INE416D01022",
+                "series": "BE",
+                "symbol": "BLISSGVS",
+                "turnover_inr": 230043407.45,
+                "volume": 347698.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 536,
+            "instrument": "NSE_EQ_INE989C01038",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 177844.80000000002,
+            "percent_terminal_volume": 0.046742745717719164,
+            "symbol": "DIACABS",
+            "terminal_rows": [
+              {
+                "close": 331.8,
+                "isin": "INE989C01038",
+                "series": "BE",
+                "symbol": "DIACABS",
+                "turnover_inr": 380195919.85,
+                "volume": 1146702.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 756,
+            "instrument": "NSE_EQ_INE548A01028",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 174968.63999999998,
+            "percent_terminal_volume": 0.01719882156222629,
+            "symbol": "HFCL",
+            "terminal_rows": [
+              {
+                "close": 231.44,
+                "isin": "INE548A01028",
+                "series": "BE",
+                "symbol": "HFCL",
+                "turnover_inr": 1012860693.07,
+                "volume": 4395650.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 23,
+            "instrument": "NSE_EQ_INE864I01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 164703.0,
+            "percent_terminal_volume": 0.01034093616944748,
+            "symbol": "MTARTECH",
+            "terminal_rows": [
+              {
+                "close": 7161.0,
+                "isin": "INE864I01014",
+                "series": "BE",
+                "symbol": "MTARTECH",
+                "turnover_inr": 1578958408.0,
+                "volume": 222417.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE974H01013",
+            "last_price_date": "2021-05-17",
+            "marked_value_inr": 51705.5,
+            "symbol": "MEGH",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE455F01025",
+            "last_price_date": "2026-03-17",
+            "marked_value_inr": 25622.96,
+            "symbol": "JPASSOCIAT",
+            "terminal_rows": []
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE063E01046",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 238.9,
+            "symbol": "POCL",
+            "terminal_rows": [
+              {
+                "close": 477.8,
+                "isin": "INE063E01061",
+                "series": "EQ",
+                "symbol": "POCL",
+                "turnover_inr": 141396537.65,
+                "volume": 292548.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE036D01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 209.3100000000476,
+            "symbol": "KARURVYSYA",
+            "terminal_rows": [
+              {
+                "close": 348.85,
+                "isin": "INE036D01028",
+                "series": "EQ",
+                "symbol": "KARURVYSYA",
+                "turnover_inr": 334808901.35,
+                "volume": 955056.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE134E01011",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 177.8,
+            "symbol": "PFC",
+            "terminal_rows": [
+              {
+                "close": 355.6,
+                "isin": "INE134E01011",
+                "series": "EQ",
+                "symbol": "PFC",
+                "turnover_inr": 6784877905.9,
+                "volume": 19206290.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE491A01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 78.67000000003577,
+            "symbol": "CUB",
+            "terminal_rows": [
+              {
+                "close": 236.01,
+                "isin": "INE491A01021",
+                "series": "EQ",
+                "symbol": "CUB",
+                "turnover_inr": 628595752.93,
+                "volume": 2621193.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "instrument": "NSE_EQ_INE266F01018",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 35.65199999999797,
+            "symbol": "APTECHT",
+            "terminal_rows": [
+              {
+                "close": 89.13,
+                "isin": "INE266F01018",
+                "series": "BE",
+                "symbol": "APTECHT",
+                "turnover_inr": 11550891.02,
+                "volume": 128869.0
+              }
+            ]
+          }
+        ],
+        "selected_BE_mark_inr": 1132226.94,
+        "selected_percent_of_residual": 93.54961023691354,
+        "sensitivities": [
+          {
+            "conditional_cagr_pct": 27.905769022324822,
+            "conditional_terminal_cash_equivalent_inr": 20009771.56331824,
+            "gross_inr": 1132226.94,
+            "haircut": 0.0,
+            "net_inr": 1130363.4688670544,
+            "sell_cost_inr": 1863.4711329454294
+          },
+          {
+            "conditional_cagr_pct": 27.892939733729637,
+            "conditional_terminal_cash_equivalent_inr": 19998465.56862957,
+            "gross_inr": 1120904.6706,
+            "haircut": 0.01,
+            "net_inr": 1119057.474178384,
+            "sell_cost_inr": 1847.196421615975
+          },
+          {
+            "conditional_cagr_pct": 27.841562846792755,
+            "conditional_terminal_cash_equivalent_inr": 19953241.589874886,
+            "gross_inr": 1075615.5929999999,
+            "haircut": 0.05,
+            "net_inr": 1073833.4954237018,
+            "sell_cost_inr": 1782.0975762981577
+          }
+        ],
+        "total_residual_inr": 1210295.7320000003,
+        "zero_recovery_cagr_pct": 26.592548696410013
+      },
+      "risk_adjusted": {
+        "categories_inr": {
+          "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK": 1082241.9640000002,
+          "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW": 236477.25,
+          "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW": 1297.0749999999289
+        },
+        "original_marked_cagr_pct": 26.44544588988702,
+        "other_marks_written_off_in_sensitivity_inr": 237845.62899999996,
+        "positions": [
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 517,
+            "instrument": "NSE_EQ_INE089C01029",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 387181.3,
+            "percent_terminal_volume": 0.17493165146306472,
+            "symbol": "STLTECH",
+            "terminal_rows": [
+              {
+                "close": 748.9,
+                "isin": "INE089C01029",
+                "series": "BE",
+                "symbol": "STLTECH",
+                "turnover_inr": 221332901.6,
+                "volume": 295544.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 303,
+            "instrument": "NSE_EQ_INE416D01022",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 203313.0,
+            "percent_terminal_volume": 0.08714459099563414,
+            "symbol": "BLISSGVS",
+            "terminal_rows": [
+              {
+                "close": 671.0,
+                "isin": "INE416D01022",
+                "series": "BE",
+                "symbol": "BLISSGVS",
+                "turnover_inr": 230043407.45,
+                "volume": 347698.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 509,
+            "instrument": "NSE_EQ_INE989C01038",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 168886.2,
+            "percent_terminal_volume": 0.04438816710880421,
+            "symbol": "DIACABS",
+            "terminal_rows": [
+              {
+                "close": 331.8,
+                "isin": "INE989C01038",
+                "series": "BE",
+                "symbol": "DIACABS",
+                "turnover_inr": 380195919.85,
+                "volume": 1146702.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 714,
+            "instrument": "NSE_EQ_INE548A01028",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 165248.16,
+            "percent_terminal_volume": 0.016243331475435944,
+            "symbol": "HFCL",
+            "terminal_rows": [
+              {
+                "close": 231.44,
+                "isin": "INE548A01028",
+                "series": "BE",
+                "symbol": "HFCL",
+                "turnover_inr": 1012860693.07,
+                "volume": 4395650.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_IN9155A01020",
+            "last_price_date": "2024-08-29",
+            "marked_value_inr": 162185.15,
+            "symbol": "TATAMTRDVR",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 22,
+            "instrument": "NSE_EQ_INE864I01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 157542.0,
+            "percent_terminal_volume": 0.009891330249036719,
+            "symbol": "MTARTECH",
+            "terminal_rows": [
+              {
+                "close": 7161.0,
+                "isin": "INE864I01014",
+                "series": "BE",
+                "symbol": "MTARTECH",
+                "turnover_inr": 1578958408.0,
+                "volume": 222417.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE312H01016",
+            "last_price_date": "2023-02-16",
+            "marked_value_inr": 74292.1,
+            "symbol": "INOXLEISUR",
+            "terminal_rows": []
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE757A01017",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 459.925,
+            "symbol": "COSMOFIRST",
+            "terminal_rows": [
+              {
+                "close": 919.85,
+                "isin": "INE757A01017",
+                "series": "EQ",
+                "symbol": "COSMOFIRST",
+                "turnover_inr": 61310195.75,
+                "volume": 66169.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE134E01011",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 266.70000000000005,
+            "symbol": "PFC",
+            "terminal_rows": [
+              {
+                "close": 355.6,
+                "isin": "INE134E01011",
+                "series": "EQ",
+                "symbol": "PFC",
+                "turnover_inr": 6784877905.9,
+                "volume": 19206290.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE036D01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 209.30999999996828,
+            "symbol": "KARURVYSYA",
+            "terminal_rows": [
+              {
+                "close": 348.85,
+                "isin": "INE036D01028",
+                "series": "EQ",
+                "symbol": "KARURVYSYA",
+                "turnover_inr": 334808901.35,
+                "volume": 955056.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE200M01013",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 203.80000000002318,
+            "symbol": "VBL",
+            "terminal_rows": [
+              {
+                "close": 407.6,
+                "isin": "INE200M01039",
+                "series": "EQ",
+                "symbol": "VBL",
+                "turnover_inr": 1693655647.95,
+                "volume": 4144842.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE491A01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 157.3399999999374,
+            "symbol": "CUB",
+            "terminal_rows": [
+              {
+                "close": 236.01,
+                "isin": "INE491A01021",
+                "series": "EQ",
+                "symbol": "CUB",
+                "turnover_inr": 628595752.93,
+                "volume": 2621193.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "instrument": "NSE_EQ_INE266F01018",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 71.30399999999594,
+            "symbol": "APTECHT",
+            "terminal_rows": [
+              {
+                "close": 89.13,
+                "isin": "INE266F01018",
+                "series": "BE",
+                "symbol": "APTECHT",
+                "turnover_inr": 11550891.02,
+                "volume": 128869.0
+              }
+            ]
+          }
+        ],
+        "selected_BE_mark_inr": 1082170.66,
+        "selected_percent_of_residual": 81.98161409203641,
+        "sensitivities": [
+          {
+            "conditional_cagr_pct": 26.15720688284413,
+            "conditional_terminal_cash_equivalent_inr": 18516492.545536473,
+            "gross_inr": 1082170.6600000001,
+            "haircut": 0.0,
+            "net_inr": 1080379.1401233308,
+            "sell_cost_inr": 1791.5198766693388
+          },
+          {
+            "conditional_cagr_pct": 26.14413694560138,
+            "conditional_terminal_cash_equivalent_inr": 18505686.39413524,
+            "gross_inr": 1071348.9534,
+            "haircut": 0.01,
+            "net_inr": 1069572.9887220974,
+            "sell_cost_inr": 1775.9646779026455
+          },
+          {
+            "conditional_cagr_pct": 26.091794339601606,
+            "conditional_terminal_cash_equivalent_inr": 18462461.78853031,
+            "gross_inr": 1028062.127,
+            "haircut": 0.05,
+            "net_inr": 1026348.3831171641,
+            "sell_cost_inr": 1713.7438828358718
+          }
+        ],
+        "total_residual_inr": 1320016.2889999999,
+        "zero_recovery_cagr_pct": 24.818305242356352
+      }
+    },
+    "same_close_2bps": {
+      "benchmark": {
+        "categories_inr": {
+          "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK": 128975.98000000001,
+          "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW": 217251.19,
+          "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW": 3278.1557777777916
+        },
+        "original_marked_cagr_pct": 16.415019759213646,
+        "other_marks_written_off_in_sensitivity_inr": 223779.48577777794,
+        "positions": [
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 64,
+            "instrument": "NSE_EQ_INE089C01029",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 47929.6,
+            "percent_terminal_volume": 0.021654981999296215,
+            "symbol": "STLTECH",
+            "terminal_rows": [
+              {
+                "close": 748.9,
+                "isin": "INE089C01029",
+                "series": "BE",
+                "symbol": "STLTECH",
+                "turnover_inr": 221332901.6,
+                "volume": 295544.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 36,
+            "instrument": "NSE_EQ_INE416D01022",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 24156.0,
+            "percent_terminal_volume": 0.010353812791560491,
+            "symbol": "BLISSGVS",
+            "terminal_rows": [
+              {
+                "close": 671.0,
+                "isin": "INE416D01022",
+                "series": "BE",
+                "symbol": "BLISSGVS",
+                "turnover_inr": 230043407.45,
+                "volume": 347698.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE886H01027",
+            "last_price_date": "2024-10-15",
+            "marked_value_inr": 21910.68,
+            "symbol": "TV18BRDCST",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 62,
+            "instrument": "NSE_EQ_INE989C01038",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 20571.600000000002,
+            "percent_terminal_volume": 0.0054068101389899035,
+            "symbol": "DIACABS",
+            "terminal_rows": [
+              {
+                "close": 331.8,
+                "isin": "INE989C01038",
+                "series": "BE",
+                "symbol": "DIACABS",
+                "turnover_inr": 380195919.85,
+                "volume": 1146702.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE043D01016",
+            "last_price_date": "2024-10-09",
+            "marked_value_inr": 20514.3,
+            "symbol": "IDFC",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_IN9155A01020",
+            "last_price_date": "2024-08-29",
+            "marked_value_inr": 19984.899999999998,
+            "symbol": "TATAMTRDVR",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE334L01012",
+            "last_price_date": "2024-05-02",
+            "marked_value_inr": 18864.0,
+            "symbol": "UJJIVAN",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 81,
+            "instrument": "NSE_EQ_INE548A01028",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 18746.64,
+            "percent_terminal_volume": 0.001842730881667103,
+            "symbol": "HFCL",
+            "terminal_rows": [
+              {
+                "close": 231.44,
+                "isin": "INE548A01028",
+                "series": "BE",
+                "symbol": "HFCL",
+                "turnover_inr": 1012860693.07,
+                "volume": 4395650.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE763G01038",
+            "last_price_date": "2025-03-21",
+            "marked_value_inr": 17924.0,
+            "symbol": "ISEC",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE493A01027",
+            "last_price_date": "2024-01-12",
+            "marked_value_inr": 17584.8,
+            "symbol": "TATACOFFEE",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE274G01010",
+            "last_price_date": "2025-10-27",
+            "marked_value_inr": 15828.6,
+            "symbol": "DHANI",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 2,
+            "instrument": "NSE_EQ_INE864I01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 14322.0,
+            "percent_terminal_volume": 0.0008992118408215199,
+            "symbol": "MTARTECH",
+            "terminal_rows": [
+              {
+                "close": 7161.0,
+                "isin": "INE864I01014",
+                "series": "BE",
+                "symbol": "MTARTECH",
+                "turnover_inr": 1578958408.0,
+                "volume": 222417.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE285B01017",
+            "last_price_date": "2023-04-28",
+            "marked_value_inr": 11729.0,
+            "symbol": "SPICEJET",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE722A01011",
+            "last_price_date": "2022-11-28",
+            "marked_value_inr": 11530.8,
+            "symbol": "SHRIRAMCIT",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE988K01017",
+            "last_price_date": "2023-02-02",
+            "marked_value_inr": 11308.199999999999,
+            "symbol": "EQUITAS",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE312H01016",
+            "last_price_date": "2023-02-16",
+            "marked_value_inr": 11194.7,
+            "symbol": "INOXLEISUR",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE001A01036",
+            "last_price_date": "2023-07-12",
+            "marked_value_inr": 10897.2,
+            "symbol": "HDFC",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE018I01017",
+            "last_price_date": "2022-11-22",
+            "marked_value_inr": 10301.55,
+            "symbol": "MINDTREE",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE974H01013",
+            "last_price_date": "2021-05-17",
+            "marked_value_inr": 9677.5,
+            "symbol": "MEGH",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE752P01024",
+            "last_price_date": "2022-10-24",
+            "marked_value_inr": 5101.799999999999,
+            "symbol": "FRETAIL",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "instrument": "NSE_EQ_INE036A01016",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 3250.1400000000003,
+            "symbol": "RELINFRA",
+            "terminal_rows": [
+              {
+                "close": 57.02,
+                "isin": "INE036A01016",
+                "series": "BE",
+                "symbol": "RELINFRA",
+                "turnover_inr": 11157485.48,
+                "volume": 198794.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE455F01025",
+            "last_price_date": "2026-03-17",
+            "marked_value_inr": 2899.16,
+            "symbol": "JPASSOCIAT",
+            "terminal_rows": []
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE150B01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 1010.45,
+            "symbol": "ALKYLAMINE",
+            "terminal_rows": [
+              {
+                "close": 2020.9,
+                "isin": "INE150B01039",
+                "series": "EQ",
+                "symbol": "ALKYLAMINE",
+                "turnover_inr": 198998907.2,
+                "volume": 97864.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE791I01019",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 464.06666666666007,
+            "symbol": "BRIGADE",
+            "terminal_rows": [
+              {
+                "close": 696.1,
+                "isin": "INE791I01019",
+                "series": "EQ",
+                "symbol": "BRIGADE",
+                "turnover_inr": 1402448960.65,
+                "volume": 1980508.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE463A01038",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 388.23999999999864,
+            "symbol": "BERGEPAINT",
+            "terminal_rows": [
+              {
+                "close": 485.3,
+                "isin": "INE463A01038",
+                "series": "EQ",
+                "symbol": "BERGEPAINT",
+                "turnover_inr": 135103354.4,
+                "volume": 277300.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE134E01011",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 266.70000000000005,
+            "symbol": "PFC",
+            "terminal_rows": [
+              {
+                "close": 355.6,
+                "isin": "INE134E01011",
+                "series": "EQ",
+                "symbol": "PFC",
+                "turnover_inr": 6784877905.9,
+                "volume": 19206290.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE274J01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 244.15,
+            "symbol": "OIL",
+            "terminal_rows": [
+              {
+                "close": 488.3,
+                "isin": "INE274J01014",
+                "series": "EQ",
+                "symbol": "OIL",
+                "turnover_inr": 616213591.55,
+                "volume": 1259478.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE025B01017",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 230.20000000001147,
+            "symbol": "GOLDIAM",
+            "terminal_rows": [
+              {
+                "close": 345.3,
+                "isin": "INE025B01025",
+                "series": "EQ",
+                "symbol": "GOLDIAM",
+                "turnover_inr": 114813773.5,
+                "volume": 332390.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE269A01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 190.16666666667209,
+            "symbol": "SONATSOFTW",
+            "terminal_rows": [
+              {
+                "close": 285.25,
+                "isin": "INE269A01021",
+                "series": "EQ",
+                "symbol": "SONATSOFTW",
+                "turnover_inr": 236872673.5,
+                "volume": 830434.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE006I01046",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 165.8777777777772,
+            "symbol": "ASTRAL",
+            "terminal_rows": [
+              {
+                "close": 1492.9,
+                "isin": "INE006I01046",
+                "series": "EQ",
+                "symbol": "ASTRAL",
+                "turnover_inr": 984779588.8,
+                "volume": 658868.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE111A01017",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 127.0,
+            "symbol": "CONCOR",
+            "terminal_rows": [
+              {
+                "close": 508.0,
+                "isin": "INE111A01025",
+                "series": "EQ",
+                "symbol": "CONCOR",
+                "turnover_inr": 559654862.65,
+                "volume": 1107962.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE752E01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 88.66666666667297,
+            "symbol": "POWERGRID",
+            "terminal_rows": [
+              {
+                "close": 266.0,
+                "isin": "INE752E01010",
+                "series": "EQ",
+                "symbol": "POWERGRID",
+                "turnover_inr": 2120572391.7,
+                "volume": 7967122.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE036D01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 69.76999999999605,
+            "symbol": "KARURVYSYA",
+            "terminal_rows": [
+              {
+                "close": 348.85,
+                "isin": "INE036D01028",
+                "series": "EQ",
+                "symbol": "KARURVYSYA",
+                "turnover_inr": 334808901.35,
+                "volume": 955056.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE0FS801015",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 32.86800000000333,
+            "symbol": "MSUMI",
+            "terminal_rows": [
+              {
+                "close": 36.52,
+                "isin": "INE0FS801015",
+                "series": "EQ",
+                "symbol": "MSUMI",
+                "turnover_inr": 440018643.31,
+                "volume": 12064648.0
+              }
+            ]
+          }
+        ],
+        "selected_BE_mark_inr": 125725.84,
+        "selected_percent_of_residual": 35.97251049614587,
+        "sensitivities": [
+          {
+            "conditional_cagr_pct": 16.01850171988779,
+            "conditional_terminal_cash_equivalent_inr": 11549112.464539887,
+            "gross_inr": 125725.84000000001,
+            "haircut": 0.0,
+            "net_inr": 125334.26594287247,
+            "sell_cost_inr": 391.5740571275312
+          },
+          {
+            "conditional_cagr_pct": 16.016262845486406,
+            "conditional_terminal_cash_equivalent_inr": 11547856.76188046,
+            "gross_inr": 124468.58159999999,
+            "haircut": 0.01,
+            "net_inr": 124078.56328344373,
+            "sell_cost_inr": 390.01831655625585
+          },
+          {
+            "conditional_cagr_pct": 16.007305344940036,
+            "conditional_terminal_cash_equivalent_inr": 11542833.951242745,
+            "gross_inr": 119439.54799999998,
+            "haircut": 0.05,
+            "net_inr": 119055.75264572883,
+            "sell_cost_inr": 383.7953542711546
+          }
+        ],
+        "total_residual_inr": 349505.32577777794,
+        "zero_recovery_cagr_pct": 15.794041112097169
+      },
+      "raw": {
+        "categories_inr": {
+          "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK": 1176751.738,
+          "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW": 77595.65,
+          "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW": 917.6511111111151
+        },
+        "original_marked_cagr_pct": 29.165442130957665,
+        "other_marks_written_off_in_sensitivity_inr": 78566.7791111113,
+        "positions": [
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 585,
+            "instrument": "NSE_EQ_INE089C01029",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 438106.5,
+            "percent_terminal_volume": 0.19794006983731693,
+            "symbol": "STLTECH",
+            "terminal_rows": [
+              {
+                "close": 748.9,
+                "isin": "INE089C01029",
+                "series": "BE",
+                "symbol": "STLTECH",
+                "turnover_inr": 221332901.6,
+                "volume": 295544.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 327,
+            "instrument": "NSE_EQ_INE416D01022",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 219417.0,
+            "percent_terminal_volume": 0.09404713285667447,
+            "symbol": "BLISSGVS",
+            "terminal_rows": [
+              {
+                "close": 671.0,
+                "isin": "INE416D01022",
+                "series": "BE",
+                "symbol": "BLISSGVS",
+                "turnover_inr": 230043407.45,
+                "volume": 347698.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 557,
+            "instrument": "NSE_EQ_INE989C01038",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 184812.6,
+            "percent_terminal_volume": 0.04857408463576413,
+            "symbol": "DIACABS",
+            "terminal_rows": [
+              {
+                "close": 331.8,
+                "isin": "INE989C01038",
+                "series": "BE",
+                "symbol": "DIACABS",
+                "turnover_inr": 380195919.85,
+                "volume": 1146702.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 764,
+            "instrument": "NSE_EQ_INE548A01028",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 176820.16,
+            "percent_terminal_volume": 0.017380819673995882,
+            "symbol": "HFCL",
+            "terminal_rows": [
+              {
+                "close": 231.44,
+                "isin": "INE548A01028",
+                "series": "BE",
+                "symbol": "HFCL",
+                "turnover_inr": 1012860693.07,
+                "volume": 4395650.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 22,
+            "instrument": "NSE_EQ_INE864I01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 157542.0,
+            "percent_terminal_volume": 0.009891330249036719,
+            "symbol": "MTARTECH",
+            "terminal_rows": [
+              {
+                "close": 7161.0,
+                "isin": "INE864I01014",
+                "series": "BE",
+                "symbol": "MTARTECH",
+                "turnover_inr": 1578958408.0,
+                "volume": 222417.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE974H01013",
+            "last_price_date": "2021-05-17",
+            "marked_value_inr": 53226.25,
+            "symbol": "MEGH",
+            "terminal_rows": []
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE455F01025",
+            "last_price_date": "2026-03-17",
+            "marked_value_inr": 24369.399999999998,
+            "symbol": "JPASSOCIAT",
+            "terminal_rows": []
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE006I01046",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 663.51111111113,
+            "symbol": "ASTRAL",
+            "terminal_rows": [
+              {
+                "close": 1492.9,
+                "isin": "INE006I01046",
+                "series": "EQ",
+                "symbol": "ASTRAL",
+                "turnover_inr": 984779588.8,
+                "volume": 658868.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE491A01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 78.67000000000894,
+            "symbol": "CUB",
+            "terminal_rows": [
+              {
+                "close": 236.01,
+                "isin": "INE491A01021",
+                "series": "EQ",
+                "symbol": "CUB",
+                "turnover_inr": 628595752.93,
+                "volume": 2621193.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE036D01010",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 69.7699999999762,
+            "symbol": "KARURVYSYA",
+            "terminal_rows": [
+              {
+                "close": 348.85,
+                "isin": "INE036D01028",
+                "series": "EQ",
+                "symbol": "KARURVYSYA",
+                "turnover_inr": 334808901.35,
+                "volume": 955056.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE949H01023",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 62.4,
+            "symbol": "MANINFRA",
+            "terminal_rows": [
+              {
+                "close": 124.8,
+                "isin": "INE949H01023",
+                "series": "EQ",
+                "symbol": "MANINFRA",
+                "turnover_inr": 219252774.58,
+                "volume": 1748780.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "instrument": "NSE_EQ_INE266F01018",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 53.47800000000203,
+            "symbol": "APTECHT",
+            "terminal_rows": [
+              {
+                "close": 89.13,
+                "isin": "INE266F01018",
+                "series": "BE",
+                "symbol": "APTECHT",
+                "turnover_inr": 11550891.02,
+                "volume": 128869.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE095N01015",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 43.3,
+            "symbol": "NBCC",
+            "terminal_rows": [
+              {
+                "close": 86.6,
+                "isin": "INE095N01031",
+                "series": "EQ",
+                "symbol": "NBCC",
+                "turnover_inr": 221150446.46,
+                "volume": 2548390.0
+              }
+            ]
+          }
+        ],
+        "selected_BE_mark_inr": 1176698.26,
+        "selected_percent_of_residual": 93.74102068781055,
+        "sensitivities": [
+          {
+            "conditional_cagr_pct": 29.07829776914572,
+            "conditional_terminal_cash_equivalent_inr": 21065520.013046328,
+            "gross_inr": 1176698.26,
+            "haircut": 0.0,
+            "net_inr": 1175006.2051243824,
+            "sell_cost_inr": 1692.0548756175067
+          },
+          {
+            "conditional_cagr_pct": 29.065514175819484,
+            "conditional_terminal_cash_equivalent_inr": 21053767.590995084,
+            "gross_inr": 1164931.2774,
+            "haircut": 0.01,
+            "net_inr": 1163253.7830731387,
+            "sell_cost_inr": 1677.4943268613317
+          },
+          {
+            "conditional_cagr_pct": 29.014321034638947,
+            "conditional_terminal_cash_equivalent_inr": 21006757.90279011,
+            "gross_inr": 1117863.3469999998,
+            "haircut": 0.05,
+            "net_inr": 1116244.094868163,
+            "sell_cost_inr": 1619.2521318366314
+          }
+        ],
+        "total_residual_inr": 1255265.0391111113,
+        "zero_recovery_cagr_pct": 27.770141899793654
+      },
+      "risk_adjusted": {
+        "categories_inr": {
+          "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK": 1116392.518,
+          "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW": 240569.55,
+          "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW": 1897.326111111148
+        },
+        "original_marked_cagr_pct": 27.424050532596645,
+        "other_marks_written_off_in_sensitivity_inr": 242520.35411111102,
+        "positions": [
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 560,
+            "instrument": "NSE_EQ_INE089C01029",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 419384.0,
+            "percent_terminal_volume": 0.18948109249384187,
+            "symbol": "STLTECH",
+            "terminal_rows": [
+              {
+                "close": 748.9,
+                "isin": "INE089C01029",
+                "series": "BE",
+                "symbol": "STLTECH",
+                "turnover_inr": 221332901.6,
+                "volume": 295544.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 308,
+            "instrument": "NSE_EQ_INE416D01022",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 206668.0,
+            "percent_terminal_volume": 0.08858262055001755,
+            "symbol": "BLISSGVS",
+            "terminal_rows": [
+              {
+                "close": 671.0,
+                "isin": "INE416D01022",
+                "series": "BE",
+                "symbol": "BLISSGVS",
+                "turnover_inr": 230043407.45,
+                "volume": 347698.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 525,
+            "instrument": "NSE_EQ_INE989C01038",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 174195.0,
+            "percent_terminal_volume": 0.04578347295112418,
+            "symbol": "DIACABS",
+            "terminal_rows": [
+              {
+                "close": 331.8,
+                "isin": "INE989C01038",
+                "series": "BE",
+                "symbol": "DIACABS",
+                "turnover_inr": 380195919.85,
+                "volume": 1146702.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 716,
+            "instrument": "NSE_EQ_INE548A01028",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 165711.04,
+            "percent_terminal_volume": 0.01628883100337834,
+            "symbol": "HFCL",
+            "terminal_rows": [
+              {
+                "close": 231.44,
+                "isin": "INE548A01028",
+                "series": "BE",
+                "symbol": "HFCL",
+                "turnover_inr": 1012860693.07,
+                "volume": 4395650.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_IN9155A01020",
+            "last_price_date": "2024-08-29",
+            "marked_value_inr": 165259.75,
+            "symbol": "TATAMTRDVR",
+            "terminal_rows": []
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "implied_whole_shares": 21,
+            "instrument": "NSE_EQ_INE864I01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 150381.0,
+            "percent_terminal_volume": 0.009441724328625958,
+            "symbol": "MTARTECH",
+            "terminal_rows": [
+              {
+                "close": 7161.0,
+                "isin": "INE864I01014",
+                "series": "BE",
+                "symbol": "MTARTECH",
+                "turnover_inr": 1578958408.0,
+                "volume": 222417.0
+              }
+            ]
+          },
+          {
+            "category": "NO_TERMINAL_ROW_REQUIRES_EVENT_REVIEW",
+            "instrument": "NSE_EQ_INE312H01016",
+            "last_price_date": "2023-02-16",
+            "marked_value_inr": 75309.8,
+            "symbol": "INOXLEISUR",
+            "terminal_rows": []
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE006I01046",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 663.51111111113,
+            "symbol": "ASTRAL",
+            "terminal_rows": [
+              {
+                "close": 1492.9,
+                "isin": "INE006I01046",
+                "series": "EQ",
+                "symbol": "ASTRAL",
+                "turnover_inr": 984779588.8,
+                "volume": 658868.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE757A01017",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 459.925,
+            "symbol": "COSMOFIRST",
+            "terminal_rows": [
+              {
+                "close": 919.85,
+                "isin": "INE757A01017",
+                "series": "EQ",
+                "symbol": "COSMOFIRST",
+                "turnover_inr": 61310195.75,
+                "volume": 66169.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE134E01011",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 266.70000000000005,
+            "symbol": "PFC",
+            "terminal_rows": [
+              {
+                "close": 355.6,
+                "isin": "INE134E01011",
+                "series": "EQ",
+                "symbol": "PFC",
+                "turnover_inr": 6784877905.9,
+                "volume": 19206290.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE274J01014",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 244.15,
+            "symbol": "OIL",
+            "terminal_rows": [
+              {
+                "close": 488.3,
+                "isin": "INE274J01014",
+                "series": "EQ",
+                "symbol": "OIL",
+                "turnover_inr": 616213591.55,
+                "volume": 1259478.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE491A01021",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 157.34000000001788,
+            "symbol": "CUB",
+            "terminal_rows": [
+              {
+                "close": 236.01,
+                "isin": "INE491A01021",
+                "series": "EQ",
+                "symbol": "CUB",
+                "turnover_inr": 628595752.93,
+                "volume": 2621193.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE949H01023",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 62.4,
+            "symbol": "MANINFRA",
+            "terminal_rows": [
+              {
+                "close": 124.8,
+                "isin": "INE949H01023",
+                "series": "EQ",
+                "symbol": "MANINFRA",
+                "turnover_inr": 219252774.58,
+                "volume": 1748780.0
+              }
+            ]
+          },
+          {
+            "category": "FRESH_BE_MARK_EQ_ONLY_EXIT_BLOCK",
+            "instrument": "NSE_EQ_INE266F01018",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 53.47800000000203,
+            "symbol": "APTECHT",
+            "terminal_rows": [
+              {
+                "close": 89.13,
+                "isin": "INE266F01018",
+                "series": "BE",
+                "symbol": "APTECHT",
+                "turnover_inr": 11550891.02,
+                "volume": 128869.0
+              }
+            ]
+          },
+          {
+            "category": "OTHER_SERIES_OR_RESIDUAL_REQUIRES_REVIEW",
+            "instrument": "NSE_EQ_INE095N01015",
+            "last_price_date": "2026-09-04",
+            "marked_value_inr": 43.3,
+            "symbol": "NBCC",
+            "terminal_rows": [
+              {
+                "close": 86.6,
+                "isin": "INE095N01031",
+                "series": "EQ",
+                "symbol": "NBCC",
+                "turnover_inr": 221150446.46,
+                "volume": 2548390.0
+              }
+            ]
+          }
+        ],
+        "selected_BE_mark_inr": 1116339.04,
+        "selected_percent_of_residual": 82.1526527937974,
+        "sensitivities": [
+          {
+            "conditional_cagr_pct": 27.14074199536427,
+            "conditional_terminal_cash_equivalent_inr": 19344702.71476992,
+            "gross_inr": 1116339.04,
+            "haircut": 0.0,
+            "net_inr": 1114721.6740565898,
+            "sell_cost_inr": 1617.3659434103072
+          },
+          {
+            "conditional_cagr_pct": 27.1277334455589,
+            "conditional_terminal_cash_equivalent_inr": 19333553.13802935,
+            "gross_inr": 1105175.6496000001,
+            "haircut": 0.01,
+            "net_inr": 1103572.097316024,
+            "sell_cost_inr": 1603.5522839762039
+          },
+          {
+            "conditional_cagr_pct": 27.075637461338097,
+            "conditional_terminal_cash_equivalent_inr": 19288954.83106709,
+            "gross_inr": 1060522.088,
+            "haircut": 0.05,
+            "net_inr": 1058973.7903537601,
+            "sell_cost_inr": 1548.2976462397917
+          }
+        ],
+        "total_residual_inr": 1358859.394111111,
+        "zero_recovery_cagr_pct": 25.80853151617102
+      }
+    }
+  },
+  "selected_evidence": {
+    "NSE_EQ_INE089C01029": {
+      "fills_verified": false,
+      "last_EQ_date": "2026-05-13",
+      "last_EQ_rows": [
+        {
+          "close": 405.15,
+          "isin": "INE089C01029",
+          "series": "EQ",
+          "symbol": "STLTECH",
+          "turnover_inr": 2551000448.8,
+          "volume": 6308634.0
+        }
+      ],
+      "next_archive_date": "2026-05-14",
+      "next_archive_rows": [
+        {
+          "close": 422.9,
+          "isin": "INE089C01029",
+          "series": "BE",
+          "symbol": "STLTECH",
+          "turnover_inr": 2117218814.2,
+          "volume": 5344536.0
+        }
+      ],
+      "sessions_since_last_possible_EQ_buy": 80,
+      "settlement_verified": false,
+      "symbol": "STLTECH",
+      "terminal_rows": [
+        {
+          "close": 748.9,
+          "isin": "INE089C01029",
+          "series": "BE",
+          "symbol": "STLTECH",
+          "turnover_inr": 221332901.6,
+          "volume": 295544.0
+        }
+      ]
+    },
+    "NSE_EQ_INE416D01022": {
+      "fills_verified": false,
+      "last_EQ_date": "2026-07-02",
+      "last_EQ_rows": [
+        {
+          "close": 527.1,
+          "isin": "INE416D01022",
+          "series": "EQ",
+          "symbol": "BLISSGVS",
+          "turnover_inr": 207618801.7,
+          "volume": 393278.0
+        }
+      ],
+      "next_archive_date": "2026-07-03",
+      "next_archive_rows": [
+        {
+          "close": 505.95,
+          "isin": "INE416D01022",
+          "series": "BE",
+          "symbol": "BLISSGVS",
+          "turnover_inr": 322063277.95,
+          "volume": 634691.0
+        }
+      ],
+      "sessions_since_last_possible_EQ_buy": 46,
+      "settlement_verified": false,
+      "symbol": "BLISSGVS",
+      "terminal_rows": [
+        {
+          "close": 671.0,
+          "isin": "INE416D01022",
+          "series": "BE",
+          "symbol": "BLISSGVS",
+          "turnover_inr": 230043407.45,
+          "volume": 347698.0
+        }
+      ]
+    },
+    "NSE_EQ_INE548A01028": {
+      "fills_verified": false,
+      "last_EQ_date": "2026-09-02",
+      "last_EQ_rows": [
+        {
+          "close": 226.27,
+          "isin": "INE548A01028",
+          "series": "EQ",
+          "symbol": "HFCL",
+          "turnover_inr": 3935043275.56,
+          "volume": 17046359.0
+        }
+      ],
+      "next_archive_date": "2026-09-03",
+      "next_archive_rows": [
+        {
+          "close": 220.42,
+          "isin": "INE548A01028",
+          "series": "BE",
+          "symbol": "HFCL",
+          "turnover_inr": 1495934762.87,
+          "volume": 6710150.0
+        }
+      ],
+      "sessions_since_last_possible_EQ_buy": 2,
+      "settlement_verified": false,
+      "symbol": "HFCL",
+      "terminal_rows": [
+        {
+          "close": 231.44,
+          "isin": "INE548A01028",
+          "series": "BE",
+          "symbol": "HFCL",
+          "turnover_inr": 1012860693.07,
+          "volume": 4395650.0
+        }
+      ]
+    },
+    "NSE_EQ_INE864I01014": {
+      "fills_verified": false,
+      "last_EQ_date": "2026-06-24",
+      "last_EQ_rows": [
+        {
+          "close": 7777.0,
+          "isin": "INE864I01014",
+          "series": "EQ",
+          "symbol": "MTARTECH",
+          "turnover_inr": 9658714967.5,
+          "volume": 1214098.0
+        }
+      ],
+      "next_archive_date": "2026-06-25",
+      "next_archive_rows": [
+        {
+          "close": 7976.5,
+          "isin": "INE864I01014",
+          "series": "BE",
+          "symbol": "MTARTECH",
+          "turnover_inr": 1235620921.0,
+          "volume": 154965.0
+        }
+      ],
+      "sessions_since_last_possible_EQ_buy": 51,
+      "settlement_verified": false,
+      "symbol": "MTARTECH",
+      "terminal_rows": [
+        {
+          "close": 7161.0,
+          "isin": "INE864I01014",
+          "series": "BE",
+          "symbol": "MTARTECH",
+          "turnover_inr": 1578958408.0,
+          "volume": 222417.0
+        }
+      ]
+    },
+    "NSE_EQ_INE989C01038": {
+      "fills_verified": false,
+      "last_EQ_date": "2026-08-03",
+      "last_EQ_rows": [
+        {
+          "close": 322.85,
+          "isin": "INE989C01038",
+          "series": "EQ",
+          "symbol": "DIACABS",
+          "turnover_inr": 1014906004.8,
+          "volume": 3140560.0
+        }
+      ],
+      "next_archive_date": "2026-08-04",
+      "next_archive_rows": [
+        {
+          "close": 316.4,
+          "isin": "INE989C01038",
+          "series": "BE",
+          "symbol": "DIACABS",
+          "turnover_inr": 905138589.7,
+          "volume": 2905533.0
+        }
+      ],
+      "sessions_since_last_possible_EQ_buy": 24,
+      "settlement_verified": false,
+      "symbol": "DIACABS",
+      "terminal_rows": [
+        {
+          "close": 331.8,
+          "isin": "INE989C01038",
+          "series": "BE",
+          "symbol": "DIACABS",
+          "turnover_inr": 380195919.85,
+          "volume": 1146702.0
+        }
+      ]
+    }
+  },
+  "status": "CONDITIONAL_ACCOUNTING_SENSITIVITY_ONLY",
+  "terminal_date": "2026-09-04",
+  "verification": {
+    "accounting_self_check": "passed",
+    "books_classified": 9,
+    "conditional_cases": 27,
+    "input_hashes_unchanged": true
+  }
+}

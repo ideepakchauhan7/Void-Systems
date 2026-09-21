@@ -1,0 +1,90 @@
+{
+  "alpha_name": "a13xsrev_15m_1300_quintile",
+  "capacity_execution_days": 1,
+  "capacity_inr": 119068.02475,
+  "capacity_legs_measured": 875,
+  "capacity_trimmed_inr": 515071.63125000003,
+  "capacity_untradable_fraction": 0.1,
+  "engine": "data.research.bar_backtester",
+  "era_stability": {
+    "applicable": true,
+    "early": {
+      "first": "2022-01-03",
+      "last": "2024-05-07",
+      "mean_bps": 0.224,
+      "sessions": 577,
+      "t_stat": 0.205
+    },
+    "late": {
+      "first": "2024-05-08",
+      "last": "2026-09-04",
+      "mean_bps": 1.777,
+      "sessions": 577,
+      "t_stat": 2.224
+    },
+    "statistic": "gross quintile spread per session, bps, of the declared construction (formation 11:00->13:00, held 13:00->15:15)"
+  },
+  "generated_at": "2026-09-07T22:35:24.642308+05:30",
+  "gross_notional": 5000000.0,
+  "holding_period_minutes": 135.0,
+  "independent_observations": 580,
+  "instruments_held": 316,
+  "max_drawdown": 8723934.97044416,
+  "n_observations": 1154,
+  "net_edge_bps": -30.23894270517918,
+  "observation_basis": "rebalances",
+  "point_in_time_data": false,
+  "profit_factor": 0.4974324485641637,
+  "rebalances": 1154,
+  "return_kurtosis": 15.348972360063076,
+  "return_skewness": -0.30651052786047667,
+  "round_trips": 193844,
+  "sharpe_ratio": -21.28229658002508,
+  "split_test_sharpes": [
+    -20.509,
+    -19.1091,
+    -22.6808,
+    -22.796,
+    -21.6284
+  ],
+  "study": {
+    "alpha_name": "a13xsrev_15m_1300_quintile",
+    "bar_minutes": 15,
+    "construction": "quintile",
+    "direction": -1.0,
+    "dollar_neutral": true,
+    "embargo_sessions": 1.0,
+    "entry": "13:00",
+    "execution_assumption": "entry at the 13:00 bucket close earned from the next bar, exit at 15:15, squared off every session -- never a delivery trade",
+    "exit": "15:15",
+    "first_session": "2022-01-03",
+    "formation": "11:00 -> 13:00",
+    "grid_cells_declared": 1,
+    "gross_notional": 5000000.0,
+    "instrument_class": "equity_intraday",
+    "instruments": 875,
+    "last_session": "2026-09-04",
+    "min_names": 200,
+    "prediction": "gross positive but small, net negative; expected REJECT",
+    "prediction_recorded_before_run": "gross positive but small, net negative; expected REJECT",
+    "purge_sessions": 1.0,
+    "sessions": 1160,
+    "slippage_bps": 2.0,
+    "study": "A13 cross-sectional intraday reversal, wide universe",
+    "universe_size": 875
+  },
+  "test_span_years": 2.32,
+  "total_pnl": -8723934.970444191,
+  "universe_benchmark": {
+    "applicable": false,
+    "reason": "dollar-neutral by construction and flat by the bell -- each side is normalised to half the gross book and the position is closed at 15:15, so there is no passive hold of the universe to compare against. The gate exists because A2b scored a LONG-ONLY book against an index; this book has no net exposure to inherit a breadth premium from"
+  },
+  "walk_forward": {
+    "embargo_bars": 25,
+    "n_splits": 5,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": -21.28229658002508,
+    "train_sharpe": -19.862189723008363
+  }
+}

@@ -1,0 +1,9 @@
+# VOID SYSTEMS sys.path bootstrap. Makes `import agents...`, `from data...`,
+# `from ops...` resolve to their real location without needing the
+# top-level compat symlinks. Installed at .venv/lib/python3.12/site-packages/
+# -- if the venv is ever recreated, re-copy this file there:
+#   cp void-systems/infrastructure/ops/scripts/void_systems_paths.pth \
+#      .venv/lib/python3.12/site-packages/
+/home/deepak/void-systems/void-systems/intelligence
+/home/deepak/void-systems/void-systems/research
+/home/deepak/void-systems/void-systems/infrastructure

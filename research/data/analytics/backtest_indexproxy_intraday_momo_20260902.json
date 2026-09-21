@@ -1,0 +1,38 @@
+{
+  "alpha_name": "indexproxy_intraday_momo",
+  "capacity_inr": 0.0,
+  "engine": "data.research.bar_backtester",
+  "generated_at": "2026-09-02T02:20:23.896295+05:30",
+  "holding_period_minutes": 375.0,
+  "max_drawdown": 847222.9657447783,
+  "n_observations": 570,
+  "net_edge_bps": -13.929129704062223,
+  "point_in_time_data": false,
+  "profit_factor": 0.5504280083247419,
+  "return_kurtosis": 18.484088399137026,
+  "return_skewness": 1.5220871927521036,
+  "sharpe_ratio": -3.2525222900345456,
+  "study": {
+    "caveat": "Index used as a futures proxy: no basis, no roll cost, not tradable as priced.",
+    "execution_assumption": "market-on-close entry for overnight, market-on-open for intraday",
+    "first_session": "2022-01-03",
+    "grid_cells_declared": 12,
+    "instrument_class": "equity_futures",
+    "instruments": 4,
+    "last_session": "2026-08-28",
+    "rule": "momo",
+    "segment": "intraday",
+    "sessions": 1149,
+    "slippage_bps": 2.0,
+    "venue": "indexproxy"
+  },
+  "total_pnl": -794493.8340290864,
+  "walk_forward": {
+    "embargo_bars": 2,
+    "n_splits": 5,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": -3.2525222900345456,
+    "train_sharpe": -4.504727509373347
+  }
+}

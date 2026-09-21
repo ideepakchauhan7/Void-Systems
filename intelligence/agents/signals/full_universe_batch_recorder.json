@@ -1,0 +1,36 @@
+{
+  "batch_root": "data/market_data/recording_batches/20260610",
+  "dry_run": false,
+  "duration_sec": 60,
+  "results": [
+    {
+      "batch_index": 1,
+      "batch_path": "data/market_data/recording_batches/20260610/stat_arb_clean/batch_0001.json",
+      "config_path": "runtime/full_universe_batch_recorder/20260610_101732/configs/batch_0001.json",
+      "instrument_count": 62,
+      "lines": 2303,
+      "log_path": "runtime/full_universe_batch_recorder/20260610_101732/logs/batch_0001.log",
+      "reason": "ticks_recorded",
+      "recording_root": "data/market_data/full_universe_live_ticks/20260610/stat_arb_clean/batch_0001",
+      "returncode": 0,
+      "runtime_ms": 72346,
+      "status": "OK",
+      "ticks_path": "data/market_data/full_universe_live_ticks/20260610/stat_arb_clean/batch_0001/20260610/ticks.jsonl",
+      "unique_symbols": 48
+    }
+  ],
+  "resume": false,
+  "scope": "stat_arb_clean",
+  "stop_on_fail": true,
+  "summary": {
+    "batches_processed": 1,
+    "batches_requested": 1,
+    "status_counts": {
+      "OK": 1
+    },
+    "total_lines": 2303,
+    "total_unique_symbol_observations": 48
+  },
+  "ts_ist": "2026-06-10T10:18:45.037211+05:30",
+  "ts_ns": 1781066925037209628
+}

@@ -1,0 +1,72 @@
+{
+  "advisory_only_in_test": false,
+  "date": "2026-05-22",
+  "decisions": [
+    {
+      "current_enabled": false,
+      "new_enabled": false,
+      "reason": "regime TRENDING_BEAR not enabled",
+      "regime": "TRENDING_BEAR",
+      "strategy": "market_making",
+      "strategy_pnl": 0.0,
+      "vix": 18.68
+    },
+    {
+      "current_enabled": false,
+      "new_enabled": false,
+      "reason": "regime TRENDING_BEAR not enabled",
+      "regime": "TRENDING_BEAR",
+      "strategy": "stat_arb",
+      "strategy_pnl": 0.0,
+      "vix": 18.68
+    },
+    {
+      "current_enabled": false,
+      "new_enabled": false,
+      "reason": "regime TRENDING_BEAR not enabled",
+      "regime": "TRENDING_BEAR",
+      "strategy": "cash_futures_arb",
+      "strategy_pnl": 0.0,
+      "vix": 18.68
+    },
+    {
+      "current_enabled": false,
+      "new_enabled": false,
+      "reason": "regime TRENDING_BEAR not enabled",
+      "regime": "TRENDING_BEAR",
+      "strategy": "momentum",
+      "strategy_pnl": 0.0,
+      "vix": 18.68
+    },
+    {
+      "current_enabled": false,
+      "new_enabled": false,
+      "reason": "regime TRENDING_BEAR not enabled",
+      "regime": "TRENDING_BEAR",
+      "strategy": "options_theta",
+      "strategy_pnl": 0.0,
+      "vix": 18.68
+    },
+    {
+      "current_enabled": false,
+      "new_enabled": false,
+      "reason": "",
+      "regime": "TRENDING_BEAR",
+      "strategy": "arbitrage",
+      "strategy_pnl": 0.0,
+      "vix": 18.68
+    },
+    {
+      "current_enabled": false,
+      "new_enabled": false,
+      "reason": "",
+      "regime": "TRENDING_BEAR",
+      "strategy": "options",
+      "strategy_pnl": 0.0,
+      "vix": 18.68
+    }
+  ],
+  "regime": "TRENDING_BEAR",
+  "updated_at": "2026-05-22T15:23:51.652497+05:30",
+  "vix": 18.68
+}

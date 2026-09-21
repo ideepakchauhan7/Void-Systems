@@ -1,0 +1,75 @@
+{
+  "asof_date": "2026-05-18",
+  "candidate_baskets": [],
+  "experiment_plan": [],
+  "market_context": {
+    "brent_change_5d_pct": null,
+    "brent_usd_per_barrel": null,
+    "credit_spread_bps": 177.03,
+    "dii_cash_net": 5939.65,
+    "fii_cash_net": -8437.56,
+    "fii_index_futures_net": -237874.0,
+    "fii_long_short_ratio": 1.10955,
+    "fii_options_net": 142503.0,
+    "flow_bias": "MIXED",
+    "flow_snapshot_date": "11-May-2026",
+    "gold_999_pm_rate_inr": null,
+    "gsec_yield_pct": 7.6086,
+    "inr_usd": null,
+    "macro_bias": "NEUTRAL",
+    "repo_rate_pct": 5.25,
+    "sentiment_source_counts": {
+      "bse_filings": 10,
+      "market_news": 64,
+      "nse_filings": 3105,
+      "sebi_rss": 30
+    },
+    "sentiment_theme_counts": {
+      "capital_action": 193,
+      "deal_activity": 21,
+      "earnings": 41,
+      "investor_event": 719,
+      "management": 258,
+      "regulatory": 78
+    }
+  },
+  "promotion_gate": {
+    "asof_date": "2026-05-18",
+    "candidate_count": 0,
+    "data_quality_gate": {
+      "alpha_allowed": false,
+      "classification": "PARTIAL",
+      "metrics": {
+        "coverage_ratio": 0.695265,
+        "disconnect_events": 17,
+        "lines_read": 109063,
+        "max_global_gap_seconds": 5780.734,
+        "unique_instruments": 38
+      },
+      "notes": [
+        "disconnect_events=17",
+        "coverage_ratio=0.695 below clean threshold",
+        "max_global_gap_seconds=5780.734 above clean threshold",
+        "stale_rate=0.41405 above clean threshold",
+        "multiple_source_buckets=2"
+      ],
+      "reason": "Session has useful diagnostics/features but fails clean alpha thresholds."
+    },
+    "market_context": {
+      "flow_bias": "MIXED",
+      "macro_bias": "NEUTRAL"
+    },
+    "paper_enable_allowed": false,
+    "promotion_requirements": [
+      "Collect a full uninterrupted market session before alpha generation.",
+      "Require data_quality classification RESEARCH_CLEAN.",
+      "Do not use OPS_ONLY, PARTIAL, or REJECTED sessions for alpha training or promotion.",
+      "Human review required before any paper-mode promotion."
+    ],
+    "ready_experiment_count": 0,
+    "review_note": "Alpha candidate generation was blocked because the input session failed the data-quality gate.",
+    "status": "BLOCKED_DATA_QUALITY"
+  },
+  "source_feature_store_date": "2026-05-18",
+  "ts_ns": 1779102510644775675
+}

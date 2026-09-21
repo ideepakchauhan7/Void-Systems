@@ -1,0 +1,164 @@
+[
+  {
+    "date": "2017-03-02",
+    "archive": "research/data/lake/reference/bhavcopy/raw/2017/bhav_20170302.zip",
+    "nse_row": {
+      "SYMBOL": "GEOJITFSL",
+      "SERIES": "EQ",
+      "OPEN": "44",
+      "HIGH": "44.2",
+      "LOW": "42.15",
+      "CLOSE": "42.35",
+      "LAST": "42.15",
+      "PREVCLOSE": "43.7",
+      "TOTTRDQTY": "76912",
+      "TOTTRDVAL": "3325835.2",
+      "TIMESTAMP": "02-MAR-2017",
+      "TOTALTRADES": "402",
+      "ISIN": "INE007B01023",
+      "": ""
+    },
+    "upstox_daily": {
+      "open": 44.0,
+      "high": 44.2,
+      "low": 42.15,
+      "close": 42.15,
+      "volume": 76762.0
+    }
+  },
+  {
+    "date": "2017-03-03",
+    "archive": "research/data/lake/reference/bhavcopy/raw/2017/bhav_20170303.zip",
+    "nse_row": {
+      "SYMBOL": "GEOJITFSL",
+      "SERIES": "EQ",
+      "OPEN": "42.3",
+      "HIGH": "43.4",
+      "LOW": "41.55",
+      "CLOSE": "43.05",
+      "LAST": "43.1",
+      "PREVCLOSE": "42.35",
+      "TOTTRDQTY": "83237",
+      "TOTTRDVAL": "3543060.15",
+      "TIMESTAMP": "03-MAR-2017",
+      "TOTALTRADES": "618",
+      "ISIN": "INE007B01023",
+      "": ""
+    },
+    "upstox_daily": {
+      "open": 42.3,
+      "high": 43.4,
+      "low": 41.55,
+      "close": 43.1,
+      "volume": 81025.0
+    }
+  },
+  {
+    "date": "2017-03-07",
+    "archive": "research/data/lake/reference/bhavcopy/raw/2017/bhav_20170307.zip",
+    "nse_row": {
+      "SYMBOL": "GEOJITFSL",
+      "SERIES": "EQ",
+      "OPEN": "44.9",
+      "HIGH": "47.2",
+      "LOW": "44.75",
+      "CLOSE": "46.8",
+      "LAST": "46.7",
+      "PREVCLOSE": "44.55",
+      "TOTTRDQTY": "413277",
+      "TOTTRDVAL": "19082299.6",
+      "TIMESTAMP": "07-MAR-2017",
+      "TOTALTRADES": "2017",
+      "ISIN": "INE007B01023",
+      "": ""
+    },
+    "upstox_daily": {
+      "open": 44.9,
+      "high": 47.2,
+      "low": 44.75,
+      "close": 46.7,
+      "volume": 411960.0
+    }
+  },
+  {
+    "date": "2017-03-08",
+    "archive": "research/data/lake/reference/bhavcopy/raw/2017/bhav_20170308.zip",
+    "nse_row": {
+      "SYMBOL": "GEOJITFSL",
+      "SERIES": "EQ",
+      "OPEN": "46.8",
+      "HIGH": "47.7",
+      "LOW": "45.3",
+      "CLOSE": "45.7",
+      "LAST": "46.15",
+      "PREVCLOSE": "46.8",
+      "TOTTRDQTY": "484995",
+      "TOTTRDVAL": "22656086.85",
+      "TIMESTAMP": "08-MAR-2017",
+      "TOTALTRADES": "2127",
+      "ISIN": "INE007B01023",
+      "": ""
+    },
+    "upstox_daily": {
+      "open": 46.8,
+      "high": 47.7,
+      "low": 45.3,
+      "close": 46.15,
+      "volume": 484995.0
+    }
+  },
+  {
+    "date": "2017-03-09",
+    "archive": "research/data/lake/reference/bhavcopy/raw/2017/bhav_20170309.zip",
+    "nse_row": {
+      "SYMBOL": "GEOJITFSL",
+      "SERIES": "EQ",
+      "OPEN": "45.35",
+      "HIGH": "50.1",
+      "LOW": "45.35",
+      "CLOSE": "49.05",
+      "LAST": "48.5",
+      "PREVCLOSE": "45.7",
+      "TOTTRDQTY": "1338631",
+      "TOTTRDVAL": "65285045.95",
+      "TIMESTAMP": "09-MAR-2017",
+      "TOTALTRADES": "5883",
+      "ISIN": "INE007B01023",
+      "": ""
+    },
+    "upstox_daily": {
+      "open": 46.5,
+      "high": 50.1,
+      "low": 45.65,
+      "close": 48.5,
+      "volume": 1328631.0
+    }
+  },
+  {
+    "date": "2017-03-10",
+    "archive": "research/data/lake/reference/bhavcopy/raw/2017/bhav_20170310.zip",
+    "nse_row": {
+      "SYMBOL": "GEOJITFSL",
+      "SERIES": "EQ",
+      "OPEN": "49.5",
+      "HIGH": "49.9",
+      "LOW": "48.05",
+      "CLOSE": "48.3",
+      "LAST": "48.4",
+      "PREVCLOSE": "49.05",
+      "TOTTRDQTY": "282421",
+      "TOTTRDVAL": "13746951.15",
+      "TIMESTAMP": "10-MAR-2017",
+      "TOTALTRADES": "1256",
+      "ISIN": "INE007B01023",
+      "": ""
+    },
+    "upstox_daily": {
+      "open": 49.2,
+      "high": 49.9,
+      "low": 48.05,
+      "close": 48.4,
+      "volume": 282021.0
+    }
+  }
+]

@@ -1,0 +1,227 @@
+{
+  "asof_date": "2026-05-16",
+  "notable_events": [
+    {
+      "headline": "Dividend",
+      "source": "nse_filings",
+      "symbol": "AARON"
+    },
+    {
+      "headline": "Action(s) taken or orders passed",
+      "source": "nse_filings",
+      "symbol": "INDIACEM"
+    },
+    {
+      "headline": "Resignation of Director/KMP/SMP",
+      "source": "nse_filings",
+      "symbol": "PREMIERENE"
+    },
+    {
+      "headline": "Resignation of Director/KMP/SMP",
+      "source": "nse_filings",
+      "symbol": "ZEEL"
+    },
+    {
+      "headline": "Resignation of Director/KMP/SMP",
+      "source": "nse_filings",
+      "symbol": "KOKUYOCMLN"
+    },
+    {
+      "headline": "Acquisition",
+      "source": "nse_filings",
+      "symbol": "TMCV"
+    },
+    {
+      "headline": "Dividend",
+      "source": "nse_filings",
+      "symbol": "ENIL"
+    },
+    {
+      "headline": "Resignation of Director/KMP/SMP",
+      "source": "nse_filings",
+      "symbol": "WELSPUNLIV"
+    },
+    {
+      "headline": "Resignation of Director/KMP/SMP",
+      "source": "nse_filings",
+      "symbol": "GICHSGFIN"
+    },
+    {
+      "headline": "Resignation of Director/KMP/SMP",
+      "source": "nse_filings",
+      "symbol": "GICHSGFIN"
+    },
+    {
+      "headline": "Dividend",
+      "source": "nse_filings",
+      "symbol": "NHPC"
+    },
+    {
+      "headline": "Bagging/Receiving of orders/contracts",
+      "source": "nse_filings",
+      "symbol": "TEXRAIL"
+    },
+    {
+      "headline": "Dividend",
+      "source": "nse_filings",
+      "symbol": "GRPLTD"
+    },
+    {
+      "headline": "Resignation",
+      "source": "nse_filings",
+      "symbol": "AUTOIND"
+    },
+    {
+      "headline": "Dividend",
+      "source": "nse_filings",
+      "symbol": "UTTAMSUGAR"
+    },
+    {
+      "headline": "Dividend",
+      "source": "nse_filings",
+      "symbol": "FCL"
+    },
+    {
+      "headline": "Acquisition",
+      "source": "nse_filings",
+      "symbol": "IRIS"
+    },
+    {
+      "headline": "Dividend",
+      "source": "nse_filings",
+      "symbol": "PDSL"
+    },
+    {
+      "headline": "Dividend",
+      "source": "nse_filings",
+      "symbol": "POWERGRID"
+    },
+    {
+      "headline": "Resignation of Director/KMP/SMP",
+      "source": "nse_filings",
+      "symbol": "EXCELINDUS"
+    }
+  ],
+  "source_counts": {
+    "bse_filings": 10,
+    "market_news": 64,
+    "nse_filings": 3105,
+    "sebi_rss": 30
+  },
+  "source_theme_counts": {
+    "bse_filings": {
+      "investor_event": 2,
+      "management": 1,
+      "regulatory": 6
+    },
+    "market_news": {
+      "capital_action": 4,
+      "deal_activity": 3,
+      "earnings": 17,
+      "investor_event": 9,
+      "regulatory": 13
+    },
+    "nse_filings": {
+      "capital_action": 189,
+      "deal_activity": 18,
+      "earnings": 24,
+      "investor_event": 708,
+      "management": 257,
+      "regulatory": 54
+    },
+    "sebi_rss": {
+      "regulatory": 5
+    }
+  },
+  "theme_counts": {
+    "capital_action": 193,
+    "deal_activity": 21,
+    "earnings": 41,
+    "investor_event": 719,
+    "management": 258,
+    "regulatory": 78
+  },
+  "top_entities": [
+    {
+      "count": 17,
+      "entity": "BHARTIARTL"
+    },
+    {
+      "count": 15,
+      "entity": "PRICOLLTD"
+    },
+    {
+      "count": 14,
+      "entity": "GROBTEA"
+    },
+    {
+      "count": 13,
+      "entity": "PREMIERENE"
+    },
+    {
+      "count": 13,
+      "entity": "ARIHANTSUP"
+    },
+    {
+      "count": 13,
+      "entity": "SKFINDIA"
+    },
+    {
+      "count": 13,
+      "entity": "CROMPTON"
+    },
+    {
+      "count": 13,
+      "entity": "WELENT"
+    },
+    {
+      "count": 13,
+      "entity": "CIPLA"
+    },
+    {
+      "count": 12,
+      "entity": "APLLTD"
+    },
+    {
+      "count": 12,
+      "entity": "PGIL"
+    },
+    {
+      "count": 12,
+      "entity": "AKUMS"
+    },
+    {
+      "count": 12,
+      "entity": "KIRLOSENG"
+    },
+    {
+      "count": 12,
+      "entity": "MEIL"
+    },
+    {
+      "count": 12,
+      "entity": "METROPOLIS"
+    },
+    {
+      "count": 11,
+      "entity": "WELSPUNLIV"
+    },
+    {
+      "count": 11,
+      "entity": "DCMSHRIRAM"
+    },
+    {
+      "count": 11,
+      "entity": "SFL"
+    },
+    {
+      "count": 11,
+      "entity": "UNITDSPR"
+    },
+    {
+      "count": 11,
+      "entity": "JLHL"
+    }
+  ],
+  "ts_ns": 1778914988950627904
+}

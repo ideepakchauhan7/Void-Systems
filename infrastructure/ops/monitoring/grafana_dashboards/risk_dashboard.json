@@ -1,0 +1,13 @@
+{
+  "title": "VOID SYSTEMS Risk",
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "panels": [
+    {"type": "stat", "title": "Kill Switch Count", "targets": [{"expr": "kill_switch_count_total"}], "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}},
+    {"type": "stat", "title": "Risk Breach Count", "targets": [{"expr": "risk_breach_count_total"}], "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}},
+    {"type": "gauge", "title": "VaR 99 %", "targets": [{"expr": "var_99_pct"}], "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}},
+    {"type": "gauge", "title": "Margin Utilization", "targets": [{"expr": "margin_used_pct"}], "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}},
+    {"type": "barchart", "title": "DLL % (Desk-Wide)", "targets": [{"expr": "dll_used_pct"}], "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8}},
+    {"type": "barchart", "title": "Open Positions Count", "targets": [{"expr": "open_positions_count"}], "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8}}
+  ]
+}

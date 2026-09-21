@@ -1,0 +1,15 @@
+{
+  "advisory_only": true,
+  "avg_reversion_time_seconds": 0.0,
+  "avg_slippage": 0.0,
+  "degradation_detected": false,
+  "entry_threshold_multiplier": 1.0,
+  "generated_at": "2026-06-08T12:48:30.128136+05:30",
+  "intraday_sharpe": 0.0,
+  "ofi_accuracy": 0.0,
+  "ofi_filter_enabled": true,
+  "strategy": "intraday_mr",
+  "trade_count": 0,
+  "volume_profile_status": "NORMAL",
+  "win_rate": 0.0
+}

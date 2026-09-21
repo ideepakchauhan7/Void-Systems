@@ -1,0 +1,124 @@
+{
+  "blockers": [
+    "credentials"
+  ],
+  "checks": {
+    "agents": {
+      "duration_ms": 1011.821,
+      "name": "orchestrator_test",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr_tail": "",
+      "stdout_tail": ""
+    },
+    "config_preflight": {
+      "approved_universe_count": 23,
+      "instrument_count": 23,
+      "issues": [],
+      "mode": "paper",
+      "non_approved_root_keys": [],
+      "paper_strategy_scope_count": 23,
+      "paper_strategy_scope_requires_review": true,
+      "paper_strategy_scope_source_mode": "approved_trading_universe",
+      "paper_trade": true,
+      "status": "PASS",
+      "use_live_feed": true,
+      "warnings": []
+    },
+    "credentials": {
+      "missing": [
+        "TELEGRAM_BOT_TOKEN",
+        "TELEGRAM_CHAT_ID"
+      ],
+      "sandbox_missing": [],
+      "sandbox_status": "PASS",
+      "status": "BLOCKED"
+    },
+    "disk_headroom": {
+      "checked_path": "void-systems",
+      "free_gb": 49.05,
+      "min_free_gb": 5.0,
+      "recording_dir": "void-systems/research/data/market_data/live_ticks/20260518_primary",
+      "status": "PASS",
+      "total_gb": 251.66
+    },
+    "feed_artifacts": {
+      "active_ranking_count": 9,
+      "latest_tick_age_s": 999999.0,
+      "latest_tick_path": "",
+      "recorder_summary": {
+        "batches_processed": 1,
+        "batches_requested": 1,
+        "status_counts": {
+          "OK": 1
+        },
+        "total_lines": 2303,
+        "total_unique_symbol_observations": 48
+      },
+      "status": "WARN"
+    },
+    "hermes_openclaw": {
+      "latest_hermes_review": "",
+      "openclaw_skill_count": 6,
+      "openclaw_tools": "/home/deepak/void-systems/intelligence/openclaw/workspace/TOOLS.md",
+      "status": "WARN"
+    },
+    "instrument_expiry": {
+      "absent_count": 0,
+      "absent_keys": [],
+      "as_of": "2026-09-19",
+      "expired_count": 0,
+      "expired_keys": [],
+      "instrument_count": 23,
+      "master_row_count": 118705,
+      "status": "PASS",
+      "valid_count": 23
+    },
+    "internal_health": {
+      "health": {},
+      "risk": {},
+      "status": "PASS"
+    },
+    "latency_regression": {
+      "reason": "latency_regression binary missing or skipped",
+      "status": "WARN"
+    },
+    "paper_universe": {
+      "approved_universe_summary": {
+        "approved_key_count": 24,
+        "fo_ban_symbol_count": 0,
+        "instrument_master_count": 118705,
+        "option_rule_count": 4,
+        "signal_key_count": 10,
+        "tier_a_count": 23
+      },
+      "data_quality": {
+        "activation_allowed": false,
+        "alpha_allowed": false,
+        "classification": "UNKNOWN",
+        "reason": "No data quality report found",
+        "source_report": null
+      },
+      "instrument_count": 23,
+      "requires_review": true,
+      "source": "research/data/universe/approved_trading_universe_latest.json",
+      "source_mode": "approved_trading_universe",
+      "status": "PASS"
+    },
+    "sandbox_order_ack": {
+      "artifact": "",
+      "last_status": "",
+      "status": "WARN"
+    }
+  },
+  "date": "2026-09-19",
+  "generated_at": "2026-09-19T12:03:46.536228+05:30",
+  "mode": "paper",
+  "status": "BLOCKED",
+  "warnings": [
+    "hermes_openclaw",
+    "feed_artifacts",
+    "sandbox_order_ack",
+    "latency_regression"
+  ]
+}

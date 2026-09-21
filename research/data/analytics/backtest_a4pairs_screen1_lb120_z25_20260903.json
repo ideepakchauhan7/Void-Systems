@@ -1,0 +1,132 @@
+{
+  "alpha_name": "a4pairs_screen1_lb120_z25",
+  "capacity_inr": 4276307.8155000005,
+  "engine": "data.research.bar_backtester",
+  "generated_at": "2026-09-03T17:24:26.888059+05:30",
+  "holding_period_minutes": 16893.75,
+  "max_drawdown": 4004995.6127558737,
+  "n_observations": 20,
+  "net_edge_bps": 36.82068613192537,
+  "observation_basis": "trades",
+  "point_in_time_data": false,
+  "profit_factor": 1.2716391337180286,
+  "rebalances": 0,
+  "return_kurtosis": 2.5082583251101696,
+  "return_skewness": -0.6022222207091054,
+  "round_trips": 20,
+  "sharpe_ratio": 0.14472201751683336,
+  "signal_half_life_minutes": 13000.15097874619,
+  "study": {
+    "declared_pairs": 83,
+    "entry_z": 2.5,
+    "exit_z": 0.5,
+    "first_session": "2015-09-01",
+    "grid_cells_declared": 27,
+    "gross_notional": 50000000.0,
+    "half_life_basis": "median Dickey-Fuller-confirmed AR(1) half-life across the pairs the book actually traded",
+    "half_life_sessions": 34.667069276656505,
+    "instrument_class": "equity_delivery",
+    "last_session": "2026-08-31",
+    "lookback_sessions": 120,
+    "min_stationary_fraction": 0.5,
+    "pairs_tested": 6,
+    "pairs_traded": 6,
+    "pairs_with_demonstrable_half_life": 3,
+    "per_pair_half_life_bars": {
+      "NSE_EQ_INE009A01021|NSE_EQ_INE860A01027": null,
+      "NSE_EQ_INE027H01010|NSE_EQ_INE044A01036": 34.67,
+      "NSE_EQ_INE027H01010|NSE_EQ_INE437A01024": 33.18,
+      "NSE_EQ_INE040A01034|NSE_EQ_INE237A01036": 40.33,
+      "NSE_EQ_INE090A01021|NSE_EQ_INE237A01036": null,
+      "NSE_EQ_INE123W01016|NSE_EQ_INE795G01014": null
+    },
+    "prior_trials_this_programme": 79,
+    "screen_significance": 0.01,
+    "sector_groups": {
+      "auto": [
+        "MARUTI",
+        "M&M",
+        "EICHERMOT",
+        "BAJAJ-AUTO",
+        "TMPV"
+      ],
+      "banks": [
+        "HDFCBANK",
+        "ICICIBANK",
+        "SBIN",
+        "AXISBANK",
+        "KOTAKBANK"
+      ],
+      "consumer": [
+        "HINDUNILVR",
+        "ITC",
+        "NESTLEIND",
+        "TATACONSUM",
+        "TITAN",
+        "TRENT"
+      ],
+      "energy": [
+        "RELIANCE",
+        "ONGC",
+        "COALINDIA"
+      ],
+      "finserv": [
+        "BAJFINANCE",
+        "BAJAJFINSV",
+        "SHRIRAMFIN",
+        "JIOFIN",
+        "HDFCLIFE",
+        "SBILIFE"
+      ],
+      "infra": [
+        "LT",
+        "ADANIPORTS",
+        "ADANIENT"
+      ],
+      "it": [
+        "TCS",
+        "INFY",
+        "HCLTECH",
+        "WIPRO",
+        "TECHM"
+      ],
+      "materials": [
+        "ULTRACEMCO",
+        "GRASIM",
+        "ASIANPAINT"
+      ],
+      "metals": [
+        "TATASTEEL",
+        "JSWSTEEL",
+        "HINDALCO"
+      ],
+      "pharma": [
+        "SUNPHARMA",
+        "CIPLA",
+        "DRREDDY",
+        "APOLLOHOSP",
+        "MAXHEALTH"
+      ],
+      "power": [
+        "NTPC",
+        "POWERGRID"
+      ]
+    },
+    "sessions": 2720,
+    "slippage_bps": 2.0,
+    "stationary_fraction": 0.5,
+    "stop_z": 4.0,
+    "study": "A4 same-sector pairs, NIFTY 50 daily panel",
+    "supersedes": "the earlier uncommitted A4 run recorded in CLAUDE.md, whose sector grouping was never written down",
+    "universe_fingerprint": "abfa840bf513"
+  },
+  "total_pnl": 1877450.4770157642,
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 5,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": 0.14472201751683336,
+    "train_sharpe": 1.1081021676123504
+  }
+}

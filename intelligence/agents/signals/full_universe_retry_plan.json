@@ -1,0 +1,99 @@
+{
+  "batch_root": "data/market_data/recording_batches/20260513",
+  "manifest_root": "runtime/full_universe_batch_recorder",
+  "min_lines": 10,
+  "min_unique_symbols": 2,
+  "retry_count": 8,
+  "retry_dir": "data/market_data/recording_batches/20260513/retry",
+  "retry_entries": [
+    {
+      "batch_index": 13,
+      "lines": 3,
+      "reason": "runner_exit_-15",
+      "retry_batch_path": "data/market_data/recording_batches/20260513/retry/batch_0013.json",
+      "source_batch_path": "data/market_data/recording_batches/20260513/all/batch_0013.json",
+      "source_manifest": "runtime/full_universe_batch_recorder/20260513_091459/manifest.jsonl",
+      "status": "PARTIAL",
+      "unique_symbols": 2
+    },
+    {
+      "batch_index": 14,
+      "lines": 1,
+      "reason": "runner_exit_4",
+      "retry_batch_path": "data/market_data/recording_batches/20260513/retry/batch_0014.json",
+      "source_batch_path": "data/market_data/recording_batches/20260513/all/batch_0014.json",
+      "source_manifest": "runtime/full_universe_batch_recorder/20260513_091459/manifest.jsonl",
+      "status": "PARTIAL",
+      "unique_symbols": 1
+    },
+    {
+      "batch_index": 20,
+      "lines": 1,
+      "reason": "runner_exit_4",
+      "retry_batch_path": "data/market_data/recording_batches/20260513/retry/batch_0020.json",
+      "source_batch_path": "data/market_data/recording_batches/20260513/all/batch_0020.json",
+      "source_manifest": "runtime/full_universe_batch_recorder/20260513_091459/manifest.jsonl",
+      "status": "PARTIAL",
+      "unique_symbols": 1
+    },
+    {
+      "batch_index": 21,
+      "lines": 1,
+      "reason": "resume_existing_ticks",
+      "retry_batch_path": "data/market_data/recording_batches/20260513/retry/batch_0021.json",
+      "source_batch_path": "data/market_data/recording_batches/20260513/all/batch_0021.json",
+      "source_manifest": "runtime/full_universe_batch_recorder/20260513_094533/manifest.jsonl",
+      "status": "SKIPPED",
+      "unique_symbols": 1
+    },
+    {
+      "batch_index": 102,
+      "lines": 0,
+      "reason": "timeout",
+      "retry_batch_path": "data/market_data/recording_batches/20260513/retry/batch_0102.json",
+      "source_batch_path": "data/market_data/recording_batches/20260513/all/batch_0102.json",
+      "source_manifest": "runtime/full_universe_batch_recorder/20260513_094533/manifest.jsonl",
+      "status": "FAIL",
+      "unique_symbols": 0
+    },
+    {
+      "batch_index": 103,
+      "lines": 1,
+      "reason": "timeout_partial_ticks",
+      "retry_batch_path": "data/market_data/recording_batches/20260513/retry/batch_0103.json",
+      "source_batch_path": "data/market_data/recording_batches/20260513/all/batch_0103.json",
+      "source_manifest": "runtime/full_universe_batch_recorder/20260513_113001/manifest.jsonl",
+      "status": "PARTIAL",
+      "unique_symbols": 1
+    },
+    {
+      "batch_index": 104,
+      "lines": 1,
+      "reason": "timeout_partial_ticks",
+      "retry_batch_path": "data/market_data/recording_batches/20260513/retry/batch_0104.json",
+      "source_batch_path": "data/market_data/recording_batches/20260513/all/batch_0104.json",
+      "source_manifest": "runtime/full_universe_batch_recorder/20260513_113346/manifest.jsonl",
+      "status": "PARTIAL",
+      "unique_symbols": 1
+    },
+    {
+      "batch_index": 105,
+      "lines": 1,
+      "reason": "runner_exit_4",
+      "retry_batch_path": "data/market_data/recording_batches/20260513/retry/batch_0105.json",
+      "source_batch_path": "data/market_data/recording_batches/20260513/all/batch_0105.json",
+      "source_manifest": "runtime/full_universe_batch_recorder/20260513_113346/manifest.jsonl",
+      "status": "PARTIAL",
+      "unique_symbols": 1
+    }
+  ],
+  "retry_scope": "retry",
+  "run_command": "python3 -m data.research.full_universe_batch_recorder --scope=retry --batch-root=data/market_data/recording_batches/20260513 --duration-sec=60 --no-resume",
+  "safety": {
+    "auto_started": false,
+    "does_not_touch_active_recorder": true,
+    "intended_use": "Run after active all-scope rotation or during EOD cleanup."
+  },
+  "ts_ist": "2026-05-13T11:38:56.718439+05:30",
+  "ts_ns": 1778652536718437595
+}

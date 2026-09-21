@@ -1,0 +1,111 @@
+{
+  "status": "PASS",
+  "source_and_input_hashes": "MATCH",
+  "protocol_hash": "MATCH",
+  "legacy_sharpes": "EXACT_MATCH",
+  "tests": "29 passed",
+  "daily_ledgers": {
+    "same_close_2bps_raw": {
+      "sessions": 1392,
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 92950.10055363498
+    },
+    "same_close_2bps_risk_adjusted": {
+      "sessions": 1392,
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 107642.8093545221
+    },
+    "same_close_2bps_benchmark": {
+      "sessions": 1392,
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 359545.9157539241
+    },
+    "next_close_2bps_raw": {
+      "sessions": 1392,
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 90051.1480015877
+    },
+    "next_close_2bps_risk_adjusted": {
+      "sessions": 1392,
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 102248.38342699074
+    },
+    "next_close_2bps_benchmark": {
+      "sessions": 1392,
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 359545.9157539241
+    },
+    "next_close_4bps_raw": {
+      "sessions": 1392,
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 89068.1403400955
+    },
+    "next_close_4bps_risk_adjusted": {
+      "sessions": 1392,
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 100870.20103912246
+    },
+    "next_close_4bps_benchmark": {
+      "sessions": 1392,
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 358621.6183539202
+    }
+  },
+  "terminal_zero_recovery_sensitivity": {
+    "same_close_2bps_raw": {
+      "book_cagr_pct": 27.1692921921475,
+      "benchmark_cagr_pct": 15.618689218276671,
+      "max_drawdown_pct_peak_equity": 27.831235479945825,
+      "annualized_mean_monthly_net_excess_pct": 10.115562971528181
+    },
+    "same_close_2bps_risk_adjusted": {
+      "book_cagr_pct": 24.983989590104482,
+      "benchmark_cagr_pct": 15.618689218276671,
+      "max_drawdown_pct_peak_equity": 25.60410099194591,
+      "annualized_mean_monthly_net_excess_pct": 8.066941239955028
+    },
+    "same_close_2bps_benchmark": {
+      "book_cagr_pct": 15.618689218276671,
+      "benchmark_cagr_pct": 15.618689218276671,
+      "max_drawdown_pct_peak_equity": 23.67131542848624,
+      "annualized_mean_monthly_net_excess_pct": 0.0
+    },
+    "next_close_2bps_raw": {
+      "book_cagr_pct": 26.171880340352473,
+      "benchmark_cagr_pct": 15.539935274399653,
+      "max_drawdown_pct_peak_equity": 28.276223376062546,
+      "annualized_mean_monthly_net_excess_pct": 9.41798931834279
+    },
+    "next_close_2bps_risk_adjusted": {
+      "book_cagr_pct": 24.150841779878252,
+      "benchmark_cagr_pct": 15.539935274399653,
+      "max_drawdown_pct_peak_equity": 26.34896444413264,
+      "annualized_mean_monthly_net_excess_pct": 7.503237329479606
+    },
+    "next_close_2bps_benchmark": {
+      "book_cagr_pct": 15.539935274399653,
+      "benchmark_cagr_pct": 15.539935274399653,
+      "max_drawdown_pct_peak_equity": 23.585189158013343,
+      "annualized_mean_monthly_net_excess_pct": 0.0
+    },
+    "next_close_4bps_raw": {
+      "book_cagr_pct": 26.012534224665096,
+      "benchmark_cagr_pct": 15.498172682852207,
+      "max_drawdown_pct_peak_equity": 28.347743962778928,
+      "annualized_mean_monthly_net_excess_pct": 9.328705708243728
+    },
+    "next_close_4bps_risk_adjusted": {
+      "book_cagr_pct": 23.97853499911009,
+      "benchmark_cagr_pct": 15.498172682852207,
+      "max_drawdown_pct_peak_equity": 26.421937240453207,
+      "annualized_mean_monthly_net_excess_pct": 7.402224121929127
+    },
+    "next_close_4bps_benchmark": {
+      "book_cagr_pct": 15.498172682852207,
+      "benchmark_cagr_pct": 15.498172682852207,
+      "max_drawdown_pct_peak_equity": 23.598153767111384,
+      "annualized_mean_monthly_net_excess_pct": 0.0
+    }
+  },
+  "sensitivity_note": "Write off all residual marked holdings only at terminal date in both strategy and benchmark; excludes omitted distributions and does not establish executable returns."
+}

@@ -1,0 +1,73 @@
+{
+  "active_ranked_instruments": 1037,
+  "batch_counts": {
+    "all": 293,
+    "tier_a": 1,
+    "tier_a_b": 11,
+    "tier_b": 10
+  },
+  "batch_dir": "data/market_data/recording_batches/20260515",
+  "batch_size": 500,
+  "batch_summary": {
+    "all": {
+      "batches": 293,
+      "sample_paths": [
+        "data/market_data/recording_batches/20260515/all/batch_0001.json",
+        "data/market_data/recording_batches/20260515/all/batch_0002.json",
+        "data/market_data/recording_batches/20260515/all/batch_0003.json"
+      ]
+    },
+    "tier_a": {
+      "batches": 1,
+      "sample_paths": [
+        "data/market_data/recording_batches/20260515/tier_a/batch_0001.json"
+      ]
+    },
+    "tier_a_b": {
+      "batches": 11,
+      "sample_paths": [
+        "data/market_data/recording_batches/20260515/tier_a_b/batch_0001.json",
+        "data/market_data/recording_batches/20260515/tier_a_b/batch_0002.json",
+        "data/market_data/recording_batches/20260515/tier_a_b/batch_0003.json"
+      ]
+    },
+    "tier_b": {
+      "batches": 10,
+      "sample_paths": [
+        "data/market_data/recording_batches/20260515/tier_b/batch_0001.json",
+        "data/market_data/recording_batches/20260515/tier_b/batch_0002.json",
+        "data/market_data/recording_batches/20260515/tier_b/batch_0003.json"
+      ]
+    }
+  },
+  "category_counts": {
+    "bse_cash": 10861,
+    "cash_other": 7198,
+    "commodity_derivatives": 57250,
+    "currency_derivatives": 19324,
+    "etf": 208,
+    "index": 224,
+    "index_futures": 24,
+    "index_options": 11430,
+    "nse_cash": 3518,
+    "stock_futures": 629,
+    "stock_options": 35506
+  },
+  "full_universe_path": "data/universe/all_market_universe_latest.json",
+  "live_recording_policy": {
+    "broad_recording_start": "09:16 IST in paper startup when VOID_SYSTEMS_START_FULL_UNIVERSE_RECORDER=true",
+    "direct_all_subscription": false,
+    "full_scope_collection": "batch_queue",
+    "priority_order": "active_instrument_ranking_then_research_score",
+    "reason": "Full-market universe is batched to avoid one oversized Upstox subscription frame and broker/feed limit failures.",
+    "safe_active_scope": "tier_a"
+  },
+  "tier_counts": {
+    "A": 500,
+    "B": 5000,
+    "C": 140672
+  },
+  "total_instruments": 146172,
+  "ts_ist": "2026-05-15T09:19:16.280338+05:30",
+  "ts_ns": 1778816956280334107
+}

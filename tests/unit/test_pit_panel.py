@@ -1,0 +1,223 @@
+from __future__ import annotations
+
+import json
+from datetime import date
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from data.research.corporate_actions import CorporateAction
+from data.research.pit_panel import (
+    Entity,
+    adjusted_close_panel,
+    adjustment_factors,
+    build_identity_chains,
+    link_renames,
+    turnover_panel,
+)
+
+
+def rows(records: list[tuple[str, str, str, float, float]]) -> pd.DataFrame:
+    """(date, symbol, isin, close, turnover)."""
+    return pd.DataFrame(
+        [{"date": date.fromisoformat(d), "symbol": s, "isin": i,
+          "close": c, "turnover": t} for d, s, i, c, t in records]
+    )
+
+
+def sessions(start: str, n: int) -> list[str]:
+    return [(pd.Timestamp(start) + pd.Timedelta(days=k)).strftime("%Y-%m-%d") for k in range(n)]
+
+
+# --------------------------------------------------------------------------
+# identity: splits, reassignment, illiquidity
+# --------------------------------------------------------------------------
+
+
+def test_an_isin_change_within_one_symbol_is_the_same_company() -> None:
+    """A split issues a new ISIN. BAJFINANCE went INE296A01016 -> INE296A01032
+    and is alive and enormous; counting that as a death is how the naive
+    survivorship measure read 43.6% against a real rate near 0.45%/yr."""
+    days = sessions("2020-01-01", 6)
+    frame = rows([(d, "ACME", "INE_OLD" if k < 3 else "INE_NEW", 100.0, 1e7)
+                  for k, d in enumerate(days)])
+    mapping, entities = build_identity_chains(frame)
+    assert len(entities) == 1
+    assert entities[0].isins == ["INE_OLD", "INE_NEW"]
+
+
+def test_a_symbol_reassigned_after_a_long_gap_is_a_different_company() -> None:
+    """The opposite error. A ticker freed by a delisting can be handed to someone
+    else, and merging those two price series would be worse than any survivorship
+    bias this module removes."""
+    early = [(d, "ZZZ", "INE_FIRST", 100.0, 1e7) for d in sessions("2018-01-01", 3)]
+    late = [(d, "ZZZ", "INE_SECOND", 50.0, 1e7) for d in sessions("2022-01-01", 3)]
+    mapping, entities = build_identity_chains(rows(early + late))
+    assert len(entities) == 2
+    assert {e.isins[0] for e in entities} == {"INE_FIRST", "INE_SECOND"}
+
+
+def test_an_illiquid_name_that_stops_printing_is_not_shattered() -> None:
+    """The bug this caught in the field: gating a new entity on ANY gap split
+    every microcap into fragments that shared one id, silently collapsing 10,335
+    entities into 3,885 panel columns. An unchanged ISIN with a gap is one
+    company that did not trade."""
+    days = sessions("2020-01-01", 3) + sessions("2020-06-01", 3)
+    frame = rows([(d, "THIN", "INE_SAME", 10.0, 1e5) for d in days])
+    _, entities = build_identity_chains(frame)
+    assert len(entities) == 1
+
+
+def test_entity_ids_are_unique_or_the_build_fails_loudly() -> None:
+    days = sessions("2020-01-01", 4)
+    frame = rows([(d, "OK", "INE_A", 10.0, 1e5) for d in days])
+    mapping, entities = build_identity_chains(frame)
+    assert len({e.entity_id for e in entities}) == len(entities)
+    assert mapping[("OK", "INE_A")] == entities[0].entity_id
+
+
+# --------------------------------------------------------------------------
+# identity: renames
+# --------------------------------------------------------------------------
+
+
+def test_a_rename_is_linked_through_the_surviving_isin() -> None:
+    """ADANIGAS -> ATGL, ADANITRANS -> ADANIENSOL. The symbol changes and the
+    ISIN does not, which is exactly what makes it detectable."""
+    old = Entity("ADANIGAS:INE399L01023", "ADANIGAS", ["INE399L01023"],
+                 date(2018, 1, 1), date(2021, 1, 12))
+    new = Entity("ATGL:INE399L01023", "ATGL", ["INE399L01023"],
+                 date(2021, 1, 13), date(2026, 1, 1))
+    assert link_renames([old, new]) == {old.entity_id: new.entity_id}
+
+
+def test_a_rename_chain_lands_on_the_last_identity() -> None:
+    """Renamed twice must resolve to the end of the chain, not the middle."""
+    a = Entity("A:INE1", "A", ["INE1"], date(2016, 1, 1), date(2018, 1, 1))
+    b = Entity("B:INE1", "B", ["INE1"], date(2018, 1, 2), date(2020, 1, 1))
+    c = Entity("C:INE1", "C", ["INE1"], date(2020, 1, 2), date(2026, 1, 1))
+    resolved = link_renames([a, b, c])
+    assert resolved[a.entity_id] == c.entity_id
+    assert resolved[b.entity_id] == c.entity_id
+
+
+def test_an_unrelated_company_is_not_linked() -> None:
+    a = Entity("A:INE1", "A", ["INE1"], date(2016, 1, 1), date(2018, 1, 1))
+    b = Entity("B:INE2", "B", ["INE2"], date(2018, 1, 2), date(2026, 1, 1))
+    assert link_renames([a, b]) == {}
+
+
+def test_a_long_dormant_isin_is_not_linked_as_a_rename() -> None:
+    a = Entity("A:INE1", "A", ["INE1"], date(2016, 1, 1), date(2016, 6, 1))
+    b = Entity("B:INE1", "B", ["INE1"], date(2024, 1, 1), date(2026, 1, 1))
+    assert link_renames([a, b], max_gap_days=400) == {}
+
+
+# --------------------------------------------------------------------------
+# corporate-action adjustment
+# --------------------------------------------------------------------------
+
+
+def test_a_split_makes_the_return_continuous() -> None:
+    """RELIANCE's 1:1 bonus prints a naive -49.8% in raw bhavcopy data. After
+    adjustment the return across the ex-date must be ordinary."""
+    days = sessions("2024-10-25", 6)
+    prices = [2000.0, 2000.0, 2000.0, 1000.0, 1000.0, 1000.0]   # 1:1 on the 4th
+    frame = rows([(d, "RIL", "INE_R", p, 1e9) for d, p in zip(days, prices)])
+    mapping, entities = build_identity_chains(frame)
+    action = CorporateAction(isin="INE_R", symbol="RIL",
+                             ex_date=date.fromisoformat(days[3]),
+                             kind="bonus", factor=0.5, subject="Bonus 1:1")
+    factors = adjustment_factors([action], entities)
+    panel = adjusted_close_panel(frame, mapping, factors)
+    returns = panel.iloc[:, 0].pct_change().dropna()
+    assert returns.abs().max() < 1e-9
+
+
+def test_adjustment_applies_strictly_before_the_ex_date() -> None:
+    """On the ex-date the market has already repriced. Scaling that day too
+    would double-count the action."""
+    days = sessions("2024-01-01", 4)
+    frame = rows([(d, "X", "INE_X", 100.0, 1e7) for d in days])
+    mapping, entities = build_identity_chains(frame)
+    action = CorporateAction("INE_X", "X", date.fromisoformat(days[2]),
+                             "split", 0.5, "Face Value Split")
+    panel = adjusted_close_panel(frame, mapping, adjustment_factors([action], entities))
+    values = panel.iloc[:, 0].tolist()
+    assert values[:2] == pytest.approx([50.0, 50.0])
+    assert values[2:] == pytest.approx([100.0, 100.0])
+
+
+def test_an_absurd_factor_is_refused_rather_than_applied() -> None:
+    """A parse failure must not silently rewrite eleven years of prices."""
+    days = sessions("2024-01-01", 3)
+    frame = rows([(d, "X", "INE_X", 100.0, 1e7) for d in days])
+    _, entities = build_identity_chains(frame)
+    absurd = CorporateAction("INE_X", "X", date.fromisoformat(days[1]),
+                             "split", 1e6, "garbage")
+    assert adjustment_factors([absurd], entities) == {}
+
+
+def test_turnover_is_never_adjusted() -> None:
+    """Rupees are rupees whatever the share count. Applying a price factor to
+    turnover would corrupt the one quantity in the archive that is already
+    point-in-time correct."""
+    days = sessions("2024-01-01", 3)
+    frame = rows([(d, "X", "INE_X", 100.0, 5e7) for d in days])
+    mapping, _ = build_identity_chains(frame)
+    panel = turnover_panel(frame, mapping)
+    assert panel.to_numpy().ravel().tolist() == pytest.approx([5e7] * 3)
+
+
+# --------------------------------------------------------------------------
+# consuming the panel: momentum_study.load_closes_pit and friends
+# --------------------------------------------------------------------------
+
+
+def _write_pit_panel(root, entities, closes_df, turnover_df) -> None:
+    from data.research.liquid_universe import save_panel
+
+    root.mkdir(parents=True, exist_ok=True)
+    save_panel(closes_df, root / "adjusted_close.npz")
+    save_panel(turnover_df, root / "turnover.npz")
+    (root / "entities.jsonl").write_text(
+        "".join(json.dumps(e) + "\n" for e in entities), encoding="utf-8")
+
+
+def test_load_closes_pit_relabels_entities_and_folds_isins(tmp_path) -> None:
+    """A study keys on NSE_EQ_<isin> and the calendar joins on the ISIN in each
+    filing, but the panel is one column per company. `load_closes_pit` relabels
+    to NSE_EQ_<first_isin> and `pit_isin_aliases` folds a post-split ISIN onto it,
+    so a split neither drops an event nor double-weights the cross-section."""
+    from data.research.momentum_study import (
+        load_closes_pit,
+        pit_isin_aliases,
+        pit_notional_panel,
+    )
+
+    idx = pd.to_datetime(sessions("2024-01-01", 30))
+    entities = [
+        {"entity_id": "SPLIT:INE_OLD", "symbol": "SPLIT", "isins": ["INE_OLD", "INE_NEW"],
+         "first_date": "2024-01-01", "last_date": "2024-01-30"},
+        {"entity_id": "PLAIN:INE_P", "symbol": "PLAIN", "isins": ["INE_P"],
+         "first_date": "2024-01-01", "last_date": "2024-01-30"},
+    ]
+    closes_df = pd.DataFrame({"SPLIT:INE_OLD": 100.0, "PLAIN:INE_P": 50.0}, index=idx)
+    turnover_df = pd.DataFrame({"SPLIT:INE_OLD": 9e7, "PLAIN:INE_P": 3e7}, index=idx)
+    _write_pit_panel(tmp_path, entities, closes_df, turnover_df)
+
+    closes, frames = load_closes_pit(tmp_path, min_names_per_date=1)
+    assert set(closes.columns) == {"NSE_EQ_INE_OLD", "NSE_EQ_INE_P"}
+    assert closes.index.tz is None
+    # close * synthetic volume reconstructs the real rupee turnover
+    frame = frames["NSE_EQ_INE_OLD"]
+    assert (frame["close"] * frame["volume"]).round().tolist() == pytest.approx([9e7] * 30)
+
+    alias = pit_isin_aliases(tmp_path)
+    assert alias["NSE_EQ_INE_NEW"] == "NSE_EQ_INE_OLD"
+    assert alias["NSE_EQ_INE_OLD"] == "NSE_EQ_INE_OLD"
+
+    notional = pit_notional_panel(tmp_path, min_names_per_date=1)
+    assert set(notional.columns) == {"NSE_EQ_INE_OLD", "NSE_EQ_INE_P"}
+    assert notional["NSE_EQ_INE_OLD"].iloc[0] == pytest.approx(9e7)

@@ -1,0 +1,15 @@
+{
+  "confidence": 70,
+  "disabled_strategies": [],
+  "enabled_strategies": [
+    "market_making",
+    "arbitrage"
+  ],
+  "indicators": {
+    "avg_momentum": 7.969832167894417,
+    "avg_volatility": 0.0004407673344654139,
+    "vix": 0.0
+  },
+  "regime": "TRENDING_BULL",
+  "ts_ns": 1779443653656802781
+}

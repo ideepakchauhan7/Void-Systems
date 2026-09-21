@@ -1,0 +1,37 @@
+{
+  "alpha_name": "cash50_overnight_revert",
+  "capacity_inr": 4292124.47,
+  "engine": "data.research.bar_backtester",
+  "generated_at": "2026-09-02T02:20:07.701537+05:30",
+  "holding_period_minutes": 1061.0845588235295,
+  "max_drawdown": 4812995.636404974,
+  "n_observations": 1360,
+  "net_edge_bps": -35.5136743311043,
+  "point_in_time_data": false,
+  "profit_factor": 0.04014488550967252,
+  "return_kurtosis": 22.991713503401765,
+  "return_skewness": -1.5285307809258932,
+  "sharpe_ratio": -19.607659249169664,
+  "study": {
+    "execution_assumption": "market-on-close entry for overnight, market-on-open for intraday",
+    "first_session": "2015-09-01",
+    "grid_cells_declared": 12,
+    "instrument_class": "equity_delivery",
+    "instruments": 50,
+    "last_session": "2026-08-31",
+    "rule": "revert",
+    "segment": "overnight",
+    "sessions": 2720,
+    "slippage_bps": 2.0,
+    "venue": "cash50"
+  },
+  "total_pnl": -4811838.4231072115,
+  "walk_forward": {
+    "embargo_bars": 2,
+    "n_splits": 5,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": -19.607659249169664,
+    "train_sharpe": -13.382925556909589
+  }
+}

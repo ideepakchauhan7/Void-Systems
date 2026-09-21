@@ -1,0 +1,12 @@
+{
+  "api_response_ms": 2379.5601410001836,
+  "error": "",
+  "generated_at": "2026-05-22T15:24:00.144984+05:30",
+  "health": "GREEN",
+  "rate_limit_remaining": null,
+  "recent_order_rejections": 0,
+  "recommended_action": "NONE",
+  "rejection_rate_indicator": 0.0,
+  "status_code": 200,
+  "token_minutes_left": 725.9975838303566
+}

@@ -1,0 +1,111 @@
+{
+  "uid": "void-systems-firm-ops",
+  "title": "VOID SYSTEMS Firm Operations",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Daily PnL INR",
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 0},
+      "targets": [{"expr": "void_systems_daily_pnl_paise / 100", "legendFormat": "daily_pnl"}],
+      "fieldConfig": {"defaults": {"unit": "currencyINR"}}
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Risk Lock",
+      "gridPos": {"h": 5, "w": 6, "x": 6, "y": 0},
+      "targets": [{"expr": "void_systems_risk_locked", "legendFormat": "risk_locked"}],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "red", "value": 1}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Open Gross Exposure INR",
+      "gridPos": {"h": 5, "w": 6, "x": 12, "y": 0},
+      "targets": [{"expr": "void_systems_gross_exposure_paise / 100", "legendFormat": "gross_exposure"}],
+      "fieldConfig": {"defaults": {"unit": "currencyINR"}}
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Max Drawdown INR",
+      "gridPos": {"h": 5, "w": 6, "x": 18, "y": 0},
+      "targets": [{"expr": "void_systems_max_drawdown_paise / 100", "legendFormat": "drawdown"}],
+      "fieldConfig": {"defaults": {"unit": "currencyINR"}}
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "PnL",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 5},
+      "targets": [
+        {"expr": "void_systems_realized_pnl_paise / 100", "legendFormat": "realized"},
+        {"expr": "void_systems_unrealized_pnl_paise / 100", "legendFormat": "unrealized"},
+        {"expr": "void_systems_daily_pnl_paise / 100", "legendFormat": "daily"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "currencyINR"}}
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Latency P99 Bucket",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 5},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum by (stage, le) (rate(void_systems_latency_us_bucket[2m])))",
+          "legendFormat": "{{stage}}"
+        }
+      ],
+      "fieldConfig": {"defaults": {"unit": "microseconds"}}
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Positions",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 13},
+      "targets": [{"expr": "void_systems_position_qty", "legendFormat": "{{symbol}}"}]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Order Flow",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 13},
+      "targets": [
+        {"expr": "rate(void_systems_orders_total[1m])", "legendFormat": "orders"},
+        {"expr": "rate(void_systems_fills_total[1m])", "legendFormat": "fills"},
+        {"expr": "rate(void_systems_cancels_total[1m])", "legendFormat": "cancels"},
+        {"expr": "rate(void_systems_rejects_total{reason=\"ALL\"}[1m])", "legendFormat": "rejects"}
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Connectivity And Feed Integrity",
+      "gridPos": {"h": 7, "w": 24, "x": 0, "y": 21},
+      "targets": [
+        {"expr": "increase(void_systems_reconnects_total[5m])", "legendFormat": "reconnects"},
+        {"expr": "increase(void_systems_book_gaps_total[5m])", "legendFormat": "book_gaps"},
+        {"expr": "increase(void_systems_stale_feed_events_total[5m])", "legendFormat": "stale_feed"},
+        {"expr": "increase(void_systems_malformed_messages_total[5m])", "legendFormat": "malformed"}
+      ]
+    }
+  ]
+}

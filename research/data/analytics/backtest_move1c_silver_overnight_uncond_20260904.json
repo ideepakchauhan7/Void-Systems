@@ -1,0 +1,104 @@
+{
+  "alpha_name": "move1c_silver_overnight_uncond",
+  "capacity_inr": 755506.9627299561,
+  "engine": "data.research.bar_backtester",
+  "generated_at": "2026-09-04T00:02:15.637846+05:30",
+  "gross_notional": 10000000.0,
+  "holding_period_minutes": 1046.949152542373,
+  "instruments_held": 1,
+  "max_drawdown": 2981672.5712105683,
+  "n_observations": 118,
+  "net_edge_bps": -20.181347407336887,
+  "observation_basis": "trades",
+  "point_in_time_data": false,
+  "profit_factor": 0.7009163603561382,
+  "rebalances": 234,
+  "return_kurtosis": 7.286060583056073,
+  "return_skewness": -0.6690123896595384,
+  "round_trips": 118,
+  "sharpe_ratio": -1.856849695222335,
+  "study": {
+    "capacity_inr_unscaled": 543.5427823922756,
+    "capacity_note": "capacity_inr is rescaled by price_scale because the continuous series carries synthetic levels; the raw figure would be wrong by that factor",
+    "first_session": "2025-09-16",
+    "grid_cells_declared": 1,
+    "gross_notional": 10000000.0,
+    "history_ceiling": "one year, structural: the public endpoint serves only unexpired contracts and the expired-instruments API does not cover MCX",
+    "instrument": "MCX_FUT_SILVER",
+    "instrument_class": "commodity_futures",
+    "last_session": "2026-08-27",
+    "prediction_before_run": "underpowered; a null is expected and is NOT evidence the effect is absent. Detecting significance over ~120 observations at silver's ~411 bps daily volatility would need a mean near 50 bps per session",
+    "price_scale": 1389.967795,
+    "prior_trials_this_programme": 107,
+    "rule": "uncond",
+    "segment": "overnight",
+    "segment_measurement": {
+      "MCX_FUT_GOLD": {
+        "intraday": {
+          "ci95_bps": [
+            -8.79,
+            9.49
+          ],
+          "mean_bps": 0.35,
+          "n": 212,
+          "std_bps": 67.9,
+          "t_stat": 0.08
+        },
+        "overnight": {
+          "ci95_bps": [
+            -24.24,
+            50.17
+          ],
+          "mean_bps": 12.97,
+          "n": 211,
+          "std_bps": 275.7,
+          "t_stat": 0.68
+        },
+        "sessions": 212
+      },
+      "MCX_FUT_SILVER": {
+        "intraday": {
+          "ci95_bps": [
+            -14.92,
+            18.19
+          ],
+          "mean_bps": 1.64,
+          "n": 236,
+          "std_bps": 129.7,
+          "t_stat": 0.19
+        },
+        "overnight": {
+          "ci95_bps": [
+            -16.24,
+            82.33
+          ],
+          "mean_bps": 33.04,
+          "n": 235,
+          "std_bps": 385.4,
+          "t_stat": 1.31
+        },
+        "sessions": 236
+      }
+    },
+    "sessions": 236,
+    "slippage_bps": 2.0,
+    "study": "Move 1c: single declared cell, MCX silver overnight segment",
+    "universe_fingerprint": "1317f389b15a"
+  },
+  "total_pnl": -2381398.9940657527,
+  "universe_benchmark": {
+    "applicable": true,
+    "benchmark": "buy-and-hold the same contract",
+    "excess_annual_bps": -413.3,
+    "note": "overnight-only minus buy-and-hold is exactly minus the intraday segment",
+    "t_stat": -0.19
+  },
+  "walk_forward": {
+    "embargo_bars": 2,
+    "n_splits": 3,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": -1.856849695222335,
+    "train_sharpe": 1.678299368627094
+  }
+}

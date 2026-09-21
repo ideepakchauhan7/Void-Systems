@@ -1,0 +1,38 @@
+{
+  "alpha_name": "indexproxy_overnight_uncond",
+  "capacity_inr": 0.0,
+  "engine": "data.research.bar_backtester",
+  "generated_at": "2026-09-02T02:20:23.381415+05:30",
+  "holding_period_minutes": 1055.7391304347827,
+  "max_drawdown": 317834.20033600525,
+  "n_observations": 575,
+  "net_edge_bps": -4.357273745338503,
+  "point_in_time_data": false,
+  "profit_factor": 0.7765805132126566,
+  "return_kurtosis": 17.91741255983545,
+  "return_skewness": 1.3006315936390345,
+  "sharpe_ratio": -1.1822549029927745,
+  "study": {
+    "caveat": "Index used as a futures proxy: no basis, no roll cost, not tradable as priced.",
+    "execution_assumption": "market-on-close entry for overnight, market-on-open for intraday",
+    "first_session": "2022-01-03",
+    "grid_cells_declared": 12,
+    "instrument_class": "equity_futures",
+    "instruments": 4,
+    "last_session": "2026-08-28",
+    "rule": "uncond",
+    "segment": "overnight",
+    "sessions": 1149,
+    "slippage_bps": 2.0,
+    "venue": "indexproxy"
+  },
+  "total_pnl": -250543.240356964,
+  "walk_forward": {
+    "embargo_bars": 2,
+    "n_splits": 5,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": -1.1822549029927745,
+    "train_sharpe": -0.6128160482464609
+  }
+}

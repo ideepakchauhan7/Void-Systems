@@ -1,0 +1,412 @@
+{
+  "diagnostic_only": true,
+  "definition": "Lake days present divided by official NSE bhavcopy observed days for the mapped entity",
+  "mapped_instruments": 2442,
+  "expected_nse_instrument_days": 4013458,
+  "matched_lake_instrument_days": 3929318,
+  "missing_nse_instrument_days": 84140,
+  "unexpected_vendor_instrument_days": 230723,
+  "nse_observed_coverage": 0.9790355349426854,
+  "worst_missing": [
+    {
+      "instrument_key": "NSE_EQ|INE176J01011",
+      "entity_id": "SICAGEN:INE176J01011",
+      "nse_observed_days": 1504,
+      "lake_matched_days": 94,
+      "missing_nse_observed_days": 1410,
+      "unexpected_vendor_days": 0
+    },
+    {
+      "instrument_key": "NSE_EQ|INE413D01011",
+      "entity_id": "ARIHANT:INE413D01011",
+      "nse_observed_days": 1288,
+      "lake_matched_days": 94,
+      "missing_nse_observed_days": 1194,
+      "unexpected_vendor_days": 0
+    },
+    {
+      "instrument_key": "NSE_EQ|INE717A01029",
+      "entity_id": "KENNAMET:INE717A01029",
+      "nse_observed_days": 1133,
+      "lake_matched_days": 94,
+      "missing_nse_observed_days": 1039,
+      "unexpected_vendor_days": 0
+    },
+    {
+      "instrument_key": "NSE_EQ|INE884B01025",
+      "entity_id": "KIRLFER:INE884B01025",
+      "nse_observed_days": 1078,
+      "lake_matched_days": 94,
+      "missing_nse_observed_days": 984,
+      "unexpected_vendor_days": 0
+    },
+    {
+      "instrument_key": "NSE_EQ|INE234A01025",
+      "entity_id": "NOVARTIND:INE234A01025",
+      "nse_observed_days": 855,
+      "lake_matched_days": 94,
+      "missing_nse_observed_days": 761,
+      "unexpected_vendor_days": 0
+    },
+    {
+      "instrument_key": "NSE_EQ|INE533A01012",
+      "entity_id": "GOODYEAR:INE533A01012",
+      "nse_observed_days": 855,
+      "lake_matched_days": 94,
+      "missing_nse_observed_days": 761,
+      "unexpected_vendor_days": 0
+    },
+    {
+      "instrument_key": "NSE_EQ|INE177F01017",
+      "entity_id": "KOVAI:INE177F01017",
+      "nse_observed_days": 648,
+      "lake_matched_days": 94,
+      "missing_nse_observed_days": 554,
+      "unexpected_vendor_days": 0
+    },
+    {
+      "instrument_key": "NSE_EQ|INE266D01021",
+      "entity_id": "GRAUWEIL:INE266D01021",
+      "nse_observed_days": 648,
+      "lake_matched_days": 94,
+      "missing_nse_observed_days": 554,
+      "unexpected_vendor_days": 0
+    },
+    {
+      "instrument_key": "NSE_EQ|INE874F01027",
+      "entity_id": "RADAAN:INE874F01027",
+      "nse_observed_days": 1499,
+      "lake_matched_days": 993,
+      "missing_nse_observed_days": 506,
+      "unexpected_vendor_days": 702
+    },
+    {
+      "instrument_key": "NSE_EQ|INE230B01021",
+      "entity_id": "CREATIVEYE:INE230B01021",
+      "nse_observed_days": 1820,
+      "lake_matched_days": 1401,
+      "missing_nse_observed_days": 419,
+      "unexpected_vendor_days": 441
+    },
+    {
+      "instrument_key": "NSE_EQ|INE417B01040",
+      "entity_id": "DSSL:INE417B01040",
+      "nse_observed_days": 2642,
+      "lake_matched_days": 2271,
+      "missing_nse_observed_days": 371,
+      "unexpected_vendor_days": 66
+    },
+    {
+      "instrument_key": "NSE_EQ|INE318D01020",
+      "entity_id": "ZENITHSTL:INE318D01020",
+      "nse_observed_days": 1259,
+      "lake_matched_days": 939,
+      "missing_nse_observed_days": 320,
+      "unexpected_vendor_days": 1085
+    },
+    {
+      "instrument_key": "NSE_EQ|INE369C01017",
+      "entity_id": "NORBTEAEXP:INE369C01017",
+      "nse_observed_days": 1301,
+      "lake_matched_days": 1050,
+      "missing_nse_observed_days": 251,
+      "unexpected_vendor_days": 751
+    },
+    {
+      "instrument_key": "NSE_EQ|INE747K01017",
+      "entity_id": "TARAPUR:INE747K01017",
+      "nse_observed_days": 1385,
+      "lake_matched_days": 1242,
+      "missing_nse_observed_days": 143,
+      "unexpected_vendor_days": 1027
+    },
+    {
+      "instrument_key": "NSE_EQ|INE805A01014",
+      "entity_id": "GOLDTECH:INE805A01014",
+      "nse_observed_days": 1978,
+      "lake_matched_days": 1869,
+      "missing_nse_observed_days": 109,
+      "unexpected_vendor_days": 734
+    },
+    {
+      "instrument_key": "NSE_EQ|INE449G01018",
+      "entity_id": "AGRITECH:INE449G01018",
+      "nse_observed_days": 2154,
+      "lake_matched_days": 2061,
+      "missing_nse_observed_days": 93,
+      "unexpected_vendor_days": 539
+    },
+    {
+      "instrument_key": "NSE_EQ|INE362A01016",
+      "entity_id": "PVP:INE362A01016",
+      "nse_observed_days": 1631,
+      "lake_matched_days": 1556,
+      "missing_nse_observed_days": 75,
+      "unexpected_vendor_days": 601
+    },
+    {
+      "instrument_key": "NSE_EQ|INE566K01011",
+      "entity_id": "ISFT:INE566K01011",
+      "nse_observed_days": 2514,
+      "lake_matched_days": 2439,
+      "missing_nse_observed_days": 75,
+      "unexpected_vendor_days": 256
+    },
+    {
+      "instrument_key": "NSE_EQ|INE209L01016",
+      "entity_id": "JWL:INE209L01016",
+      "nse_observed_days": 2467,
+      "lake_matched_days": 2393,
+      "missing_nse_observed_days": 74,
+      "unexpected_vendor_days": 271
+    },
+    {
+      "instrument_key": "NSE_EQ|INE009A01021",
+      "entity_id": "INFY:INE009A01021",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE018A01030",
+      "entity_id": "LT:INE018A01030",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE019A01038",
+      "entity_id": "JSWSTEEL:INE019A01020",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE021A01026",
+      "entity_id": "ASIANPAINT:INE021A01026",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE029L01018",
+      "entity_id": "KICL:INE029L01018",
+      "nse_observed_days": 2704,
+      "lake_matched_days": 2632,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 87
+    },
+    {
+      "instrument_key": "NSE_EQ|INE030A01027",
+      "entity_id": "HINDUNILVR:INE030A01027",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE038A01020",
+      "entity_id": "HINDALCO:INE038A01020",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE040A01034",
+      "entity_id": "HDFCBANK:INE040A01026",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE040M01013",
+      "entity_id": "TREEHOUSE:INE040M01013",
+      "nse_observed_days": 2027,
+      "lake_matched_days": 1955,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 740
+    },
+    {
+      "instrument_key": "NSE_EQ|INE044A01036",
+      "entity_id": "SUNPHARMA:INE044A01036",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE047A01021",
+      "entity_id": "GRASIM:INE047A01013",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE059A01026",
+      "entity_id": "CIPLA:INE059A01026",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE062A01020",
+      "entity_id": "SBIN:INE062A01020",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE066A01021",
+      "entity_id": "EICHERMOT:INE066A01013",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE075A01022",
+      "entity_id": "WIPRO:INE075A01022",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE081A01020",
+      "entity_id": "TATASTEEL:INE081A01012",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE089A01031",
+      "entity_id": "DRREDDY:INE089A01023",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE090A01021",
+      "entity_id": "ICICIBANK:INE090A01021",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE101A01026",
+      "entity_id": "M&M:INE101A01026",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE105A01035",
+      "entity_id": "TVSHLTD:INE105A01035",
+      "nse_observed_days": 2749,
+      "lake_matched_days": 2677,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 40
+    },
+    {
+      "instrument_key": "NSE_EQ|INE142K01011",
+      "entity_id": "AURUS:INE142K01011",
+      "nse_observed_days": 2365,
+      "lake_matched_days": 2293,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 402
+    },
+    {
+      "instrument_key": "NSE_EQ|INE154A01025",
+      "entity_id": "ITC:INE154A01025",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE155A01022",
+      "entity_id": "TMPV:INE155A01022",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE192A01025",
+      "entity_id": "TATACONSUM:INE192A01025",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE213A01029",
+      "entity_id": "ONGC:INE213A01029",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE237A01036",
+      "entity_id": "KOTAKBANK:INE237A01028",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE238A01034",
+      "entity_id": "AXISBANK:INE238A01034",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE239A01024",
+      "entity_id": "NESTLEIND:INE239A01016",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE263A01024",
+      "entity_id": "BEL:INE263A01016",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE280A01028",
+      "entity_id": "TITAN:INE280A01028",
+      "nse_observed_days": 2783,
+      "lake_matched_days": 2711,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 9
+    },
+    {
+      "instrument_key": "NSE_EQ|INE288A01013",
+      "entity_id": "MAHSCOOTER:INE288A01013",
+      "nse_observed_days": 2759,
+      "lake_matched_days": 2687,
+      "missing_nse_observed_days": 72,
+      "unexpected_vendor_days": 30
+    }
+  ]
+}

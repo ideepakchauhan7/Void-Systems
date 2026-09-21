@@ -1,0 +1,27 @@
+{
+  "category": "research_risk",
+  "confidence": 0.82,
+  "created_at": "2026-09-19T11:59:55.768806+05:30",
+  "evidence_paths": [
+    "research/data/universe/approved_trading_universe_20260919.json",
+    "research/data/universe/approved_trading_universe_latest.json",
+    "config/instrument_universe.generated.json",
+    "intelligence/agents/signals/approved_trading_universe.json",
+    "intelligence/agents/reports/instrument_universe_20260919.json",
+    "intelligence/agents/proposals/instrument_universe_changes_20260919.json"
+  ],
+  "id": "20260919-instrument-universe-governance-playbook",
+  "problem_pattern": "Broad universe collection creates noisy alpha candidates unless liquid tradeable instruments are separated from signal-only and research-only instruments.",
+  "proposed_skill": "Before paper or live activation, generate the approved trading universe from instrument master, liquidity features, F&O ban status, and data-quality gates. Keep direct trading limited to index futures, ATM option windows, and liquid large-cap stock futures.",
+  "risk_level": "MEDIUM",
+  "safe_usage": "Review-only. It may generate config artifacts, but must not place orders or auto-enable live execution.",
+  "source_agents": [
+    "instrument_universe_agent",
+    "hermes",
+    "openclaw"
+  ],
+  "status": "PROPOSED",
+  "test_plan": "Run instrument_universe_agent --test, then --run-once. Verify generated config and OpenClaw review artifacts.",
+  "title": "Instrument Universe Governance Playbook",
+  "updated_at": "2026-09-19T11:59:55.768806+05:30"
+}

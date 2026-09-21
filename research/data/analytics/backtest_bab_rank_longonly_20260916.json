@@ -1,0 +1,136 @@
+{
+  "alpha_name": "bab_rank_longonly",
+  "capacity_execution_days": 10,
+  "capacity_inr": 223361.52999999997,
+  "capacity_legs_measured": 561,
+  "capacity_trimmed_inr": 4212712.921,
+  "capacity_untradable_fraction": 0.1,
+  "engine": "data.research.bar_backtester",
+  "era_stability": {
+    "applicable": true,
+    "early": {
+      "ic": 0.0217,
+      "n_dates": 62,
+      "t_stat": 0.9
+    },
+    "late": {
+      "ic": -0.01316,
+      "n_dates": 64,
+      "t_stat": -0.675
+    },
+    "statistic": "zero-lag rank IC of -trailing_beta vs one-month forward return"
+  },
+  "generated_at": "2026-09-16T02:27:29.994877+05:30",
+  "gross_notional": 50000000.0,
+  "holding_period_minutes": 26734.45475638051,
+  "independent_observations": 74,
+  "instruments_held": 561,
+  "max_drawdown": 12057359.592512755,
+  "n_observations": 74,
+  "net_edge_bps": 382.2992904172003,
+  "observation_basis": "rebalances",
+  "point_in_time_data": true,
+  "profit_factor": 1.7861462361542502,
+  "rebalances": 74,
+  "return_kurtosis": 12.088730678010263,
+  "return_skewness": 0.2570995061584755,
+  "round_trips": 2155,
+  "sharpe_ratio": 1.0911181871846964,
+  "split_test_sharpes": [
+    0.8337,
+    0.3235,
+    3.188,
+    1.2883,
+    -0.0477
+  ],
+  "study": {
+    "beta_index": "NSE_INDEX|Nifty 50",
+    "beta_max_abs_discarded": 3.0,
+    "beta_min_sessions": 100,
+    "beta_window_sessions": 126,
+    "construction": "rank",
+    "first_session": "2015-06-01",
+    "grid_cells_declared": 2,
+    "gross_notional": 50000000.0,
+    "half_life_basis": "decay of the -beta-to-forward-return rank correlation (same construction as A2's momentum half-life)",
+    "half_life_is_lower_bound": false,
+    "half_life_sessions": null,
+    "hypothesis_family": "A14 betting-against-beta, monthly rebalance",
+    "ic_forward_sessions": 21,
+    "information_coefficients": {
+      "0": {
+        "ic": 0.00399,
+        "n_dates": 126,
+        "t_stat": 0.258
+      },
+      "10": {
+        "ic": 0.00832,
+        "n_dates": 125,
+        "t_stat": 0.566
+      },
+      "126": {
+        "ic": 0.02847,
+        "n_dates": 120,
+        "t_stat": 1.848
+      },
+      "21": {
+        "ic": 0.02111,
+        "n_dates": 125,
+        "t_stat": 1.441
+      },
+      "42": {
+        "ic": 0.02371,
+        "n_dates": 124,
+        "t_stat": 1.551
+      },
+      "5": {
+        "ic": 0.01917,
+        "n_dates": 125,
+        "t_stat": 1.201
+      },
+      "63": {
+        "ic": 0.02758,
+        "n_dates": 123,
+        "t_stat": 1.771
+      },
+      "89": {
+        "ic": 0.0267,
+        "n_dates": 121,
+        "t_stat": 1.739
+      }
+    },
+    "instrument_class": "equity_delivery",
+    "last_session": "2026-09-04",
+    "leg": "longonly",
+    "literature": "Agarwalla, Jacob, Varma & Vasudevan (IIMA, 2014), 'Betting Against Beta in the Indian Market'",
+    "price_source": "pit_panel (survivorship-free, corporate-action-adjusted)",
+    "prior_trials_this_programme": 107,
+    "sessions": 2783,
+    "short_leg_requires_slb": false,
+    "slippage_bps": 2.0,
+    "study": "A14 betting-against-beta, monthly rebalance",
+    "universe_fingerprint": "03fd1c3ebf16",
+    "universe_members_ever": 1291,
+    "universe_source": "data.research.liquid_universe on pit_panel turnover (point-in-time)"
+  },
+  "test_span_years": 5.63,
+  "total_pnl": 37204395.54318783,
+  "universe_benchmark": {
+    "applicable": true,
+    "basis": "gross returns (no cost), on the out-of-sample walk-forward test dates only",
+    "benchmark_annual_pct": 21.4,
+    "book_annual_pct": 14.7,
+    "excess_annual_bps": -669.4,
+    "n_periods": 68,
+    "reason": null,
+    "t_stat": -2.007
+  },
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 5,
+    "overfit": false,
+    "purged": true,
+    "test_sharpe": 1.0911181871846964,
+    "train_sharpe": 0.9677871494979341
+  }
+}

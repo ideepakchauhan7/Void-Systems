@@ -1,0 +1,42 @@
+{
+  "alpha_name": "indexfut_intraday_momo",
+  "capacity_inr": 113572.89976366461,
+  "engine": "data.research.bar_backtester",
+  "generated_at": "2026-09-02T22:43:29.479951+05:30",
+  "holding_period_minutes": 372.3776223776224,
+  "max_drawdown": 205476.667186571,
+  "n_observations": 286,
+  "net_edge_bps": -5.411691477419013,
+  "observation_basis": "trades",
+  "point_in_time_data": false,
+  "profit_factor": 0.7678449101096807,
+  "rebalances": 570,
+  "return_kurtosis": 5.472821059535511,
+  "return_skewness": 0.4970027079696037,
+  "round_trips": 286,
+  "sharpe_ratio": -1.502878812305141,
+  "study": {
+    "caveat": "Rolled continuous futures from expired contracts, ~23 months only. Tests the same six hypotheses as the indexproxy cells on real tradable prices; those are kept rather than retired, so the trial count stays conservative.",
+    "execution_assumption": "market-on-close entry for overnight, market-on-open for intraday",
+    "first_session": "2024-04-24",
+    "grid_cells_declared": 6,
+    "instrument_class": "equity_futures",
+    "instruments": 4,
+    "last_session": "2026-08-20",
+    "rule": "momo",
+    "segment": "intraday",
+    "sessions": 577,
+    "slippage_bps": 2.0,
+    "universe_fingerprint": "dbcf38826439",
+    "venue": "indexfut"
+  },
+  "total_pnl": -152744.99195015166,
+  "walk_forward": {
+    "embargo_bars": 2,
+    "n_splits": 5,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": -1.502878812305141,
+    "train_sharpe": -1.1527320197840667
+  }
+}

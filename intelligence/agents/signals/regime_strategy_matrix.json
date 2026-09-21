@@ -1,0 +1,29 @@
+{
+  "advisory_only": true,
+  "generated_at": null,
+  "source": "schema_seed",
+  "current_regime": "UNKNOWN",
+  "vix_level": 0.0,
+  "adx": 0.0,
+  "hurst": 0.5,
+  "strategy_status": {
+    "basis_arb": {
+      "active": false,
+      "size_pct": 0
+    },
+    "pairs": {
+      "active": false,
+      "size_pct": 0
+    },
+    "intraday_mr": {
+      "active": false,
+      "size_pct": 0
+    },
+    "etf_arb": {
+      "active": false,
+      "size_pct": 0
+    }
+  },
+  "next_review_minutes": 30,
+  "override_reason": "validation_required"
+}

@@ -1,0 +1,24 @@
+{
+  "advisory_only": true,
+  "avg_edge_captured": 0.0,
+  "basis_capture_vs_expected_pct": 0.0,
+  "current_basis": [
+    {
+      "signal_active": false,
+      "status": "WAITING_FOR_FEED",
+      "underlying": "NIFTY"
+    },
+    {
+      "signal_active": false,
+      "status": "WAITING_FOR_FEED",
+      "underlying": "BANKNIFTY"
+    }
+  ],
+  "generated_at": "2026-06-10T00:31:47.734842+05:30",
+  "large_dividend_alerts": [],
+  "opportunities_today": 0,
+  "order_ack_latency_ms": 0,
+  "positions_seen": 0,
+  "risk_snapshot": {},
+  "status": "OK"
+}

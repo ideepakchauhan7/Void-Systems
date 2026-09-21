@@ -1,0 +1,32 @@
+{
+  "advisory_only": true,
+  "generated_at": null,
+  "source": "schema_seed",
+  "signals": {
+    "usdinr_it_sector": {
+      "bias": "NEUTRAL",
+      "confidence": 0.0,
+      "change_pct_today": 0.0
+    },
+    "india_vix": {
+      "level": 0.0,
+      "regime": "UNKNOWN",
+      "size_multiplier": 0.0
+    },
+    "fii_flow": {
+      "bias": "UNKNOWN",
+      "net_futures_inr": 0.0,
+      "net_equity_inr": 0.0
+    },
+    "pcr_extreme": {
+      "nifty_pcr": 0.0,
+      "bias": "NEUTRAL"
+    },
+    "crude_omc": {
+      "change_pct_today": 0.0,
+      "bias": "NEUTRAL"
+    }
+  },
+  "activation_allowed": false,
+  "activation_block_reason": "validation_required"
+}

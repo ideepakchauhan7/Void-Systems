@@ -1,0 +1,28 @@
+{
+  "candidates_screened": 107,
+  "date": "20260908",
+  "documents_superseded_by_rerun": 2,
+  "families": 14,
+  "full_ranked_detail": "agents/proposals/ranked_candidates.json (gitignored, regenerated every run -- this file is the durable, dated record)",
+  "gate_failure_tally": {
+    "capacity": 48,
+    "deflated_sharpe": 91,
+    "era_stability": 102,
+    "net_edge_bps": 82,
+    "point_in_time": 106,
+    "purged_walk_forward": 72,
+    "sample_size": 34,
+    "signal_half_life": 56,
+    "universe_benchmark": 96
+  },
+  "generated_at": "2026-09-08T19:08:00.317346+05:30",
+  "promotable": 0,
+  "recommendations": {
+    "MORE_RESEARCH": 3,
+    "REJECT": 104
+  },
+  "required_deflated_probability": 0.996429,
+  "source": "agents/research/alpha_candidate_ranker.py::rank_candidates()",
+  "status": "OK",
+  "underlying_evidence": "data/analytics/backtest_*.json"
+}

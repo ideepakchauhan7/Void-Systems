@@ -1,0 +1,116 @@
+{
+  "accounting_checks": "finite values, nonnegative cash, PnL/equity, total cost/turnover, terminal mark plus unsettled cash, completed successor grants",
+  "baseline_ledgers_reproduced": 9,
+  "input_hashes_match": true,
+  "ledgers": [
+    {
+      "BE_orders": 106,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/next_close_2bps__cap025pct_extra100bps_benchmark_daily.csv",
+      "orders": 28884,
+      "sha256": "c1045594724faa4a00fb3f15eb08dbdcd4520b0410c3049089f9e9d3c4823f81"
+    },
+    {
+      "BE_orders": 64,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/next_close_2bps__cap025pct_extra100bps_raw_daily.csv",
+      "orders": 8702,
+      "sha256": "e61df955083033d6603ebbdf8f9ac8b051a5c698edb52e0715f9c19562381f95"
+    },
+    {
+      "BE_orders": 55,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/next_close_2bps__cap025pct_extra100bps_risk_adjusted_daily.csv",
+      "orders": 8664,
+      "sha256": "272758601047146fd736274c3ed42d31b3c05bc3eedde3d0d46a8864a3c9a33f"
+    },
+    {
+      "BE_orders": 106,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/next_close_2bps__cap1pct_extra25bps_benchmark_daily.csv",
+      "orders": 28881,
+      "sha256": "0df387ac23b403ce402159279e638a126cce1f174fbfd563a2b4a825c144aca4"
+    },
+    {
+      "BE_orders": 54,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/next_close_2bps__cap1pct_extra25bps_raw_daily.csv",
+      "orders": 8697,
+      "sha256": "4ecfae1bc9205675b87d715c2a5ce372470756c4ab738c12e4052823be96fecf"
+    },
+    {
+      "BE_orders": 47,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/next_close_2bps__cap1pct_extra25bps_risk_adjusted_daily.csv",
+      "orders": 8679,
+      "sha256": "0f1ddfa8d1f6b5342b3c996b5520a34decc20c2125a8d43c70c7fb95210c3dc1"
+    },
+    {
+      "BE_orders": 106,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/next_close_4bps__cap025pct_extra100bps_benchmark_daily.csv",
+      "orders": 28864,
+      "sha256": "fc0c2818c057be72444ff88b0a65e6a314d48b83a47dad6facf0617729f98c38"
+    },
+    {
+      "BE_orders": 64,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/next_close_4bps__cap025pct_extra100bps_raw_daily.csv",
+      "orders": 8690,
+      "sha256": "6829b60666e639fb9d8e54cec07a7e3996abfa1282d053984ae7eb89fe976aa6"
+    },
+    {
+      "BE_orders": 55,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/next_close_4bps__cap025pct_extra100bps_risk_adjusted_daily.csv",
+      "orders": 8675,
+      "sha256": "20499eb443ccd249e284e40d064be534c302ae3f22d9cb9fe8c5d7d0538ed920"
+    },
+    {
+      "BE_orders": 106,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/next_close_4bps__cap1pct_extra25bps_benchmark_daily.csv",
+      "orders": 28879,
+      "sha256": "9b37e84519928703041d814835822d19ce77f6a89f1db8eb263122ab06c5cf7c"
+    },
+    {
+      "BE_orders": 54,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/next_close_4bps__cap1pct_extra25bps_raw_daily.csv",
+      "orders": 8686,
+      "sha256": "6deeab29b7764545cff40f9c9239f10b0a7521027e89a0fd20b65534d75f5eaa"
+    },
+    {
+      "BE_orders": 47,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/next_close_4bps__cap1pct_extra25bps_risk_adjusted_daily.csv",
+      "orders": 8659,
+      "sha256": "856955ab6d1201d28fc1676dbfcf336c14be6d946be8fa70ece4f7ac15faa25a"
+    },
+    {
+      "BE_orders": 109,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/same_close_2bps__cap025pct_extra100bps_benchmark_daily.csv",
+      "orders": 29041,
+      "sha256": "d31f273771b9d0fd77c74a6cff42823160e72c75c5e9f9f102b741d88a9b4449"
+    },
+    {
+      "BE_orders": 67,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/same_close_2bps__cap025pct_extra100bps_raw_daily.csv",
+      "orders": 8659,
+      "sha256": "3de4d62c77546e9f1445828a5078fa3cb34bb7c4f83de1bc220c9cbf7c38a27d"
+    },
+    {
+      "BE_orders": 58,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/same_close_2bps__cap025pct_extra100bps_risk_adjusted_daily.csv",
+      "orders": 8675,
+      "sha256": "e3a02aebc31427c3ba725ee577421edfa1ae9ced6a440413666e1025a233a1ba"
+    },
+    {
+      "BE_orders": 108,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/same_close_2bps__cap1pct_extra25bps_benchmark_daily.csv",
+      "orders": 29018,
+      "sha256": "72feb3423b45f3c1f762e42b0e5083bdeddec5ae9cc2b746ec5f56a5e604e018"
+    },
+    {
+      "BE_orders": 54,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/same_close_2bps__cap1pct_extra25bps_raw_daily.csv",
+      "orders": 8660,
+      "sha256": "b7851f0bf04bfec70865308d8eaf99995ac2ec6c86d5f2e23d5135b13bed2653"
+    },
+    {
+      "BE_orders": 47,
+      "ledger": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/same_close_2bps__cap1pct_extra25bps_risk_adjusted_daily.csv",
+      "orders": 8664,
+      "sha256": "e70b20bcb5cb67d5d66be4e31f99be7dde53f8a98a040eaf99144f36d0ed8b72"
+    }
+  ],
+  "tests_passed": 45
+}

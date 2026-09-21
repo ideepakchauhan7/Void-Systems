@@ -1,0 +1,38 @@
+{
+  "alpha_name": "a3b_entry0920_quintile",
+  "capacity_inr": 54829724.231000006,
+  "engine": "data.research.bar_backtester",
+  "generated_at": "2026-09-02T13:22:49.397910+05:30",
+  "holding_period_minutes": 370.0,
+  "max_drawdown": 25604962.201742124,
+  "n_observations": 570,
+  "net_edge_bps": -8.882945887179497,
+  "point_in_time_data": false,
+  "profit_factor": 0.6280661754653237,
+  "return_kurtosis": 17.94230630020822,
+  "return_skewness": -1.6438662835142017,
+  "sharpe_ratio": -2.5246177706998396,
+  "study": {
+    "caveat": "8-name minute-bar universe over 1,155 sessions; weaker than A3's 50 names over 2,720. Compare cells to the 09:15 control, never to A3's levels.",
+    "construction": "quintile",
+    "entry_time": "09:20",
+    "first_session": "2022-01-03",
+    "grid_cells_declared": 10,
+    "gross_notional": 50000000.0,
+    "hold_minutes": 370.0,
+    "instruments": 8,
+    "last_session": "2026-08-28",
+    "sessions": 1150,
+    "slippage_bps": 2.0,
+    "study": "A3b entry-timing test for the overnight gap fade"
+  },
+  "total_pnl": -25316395.778461568,
+  "walk_forward": {
+    "embargo_bars": 2,
+    "n_splits": 5,
+    "overfit": false,
+    "purged": true,
+    "test_sharpe": -2.5246177706998396,
+    "train_sharpe": -3.9952095471934315
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "alpha_name": "a2mom_12m1_zscore_neutral",
+  "capacity_execution_days": 10,
+  "capacity_inr": 223361.52999999997,
+  "capacity_legs_measured": 561,
+  "capacity_trimmed_inr": 4212712.921,
+  "capacity_untradable_fraction": 0.1,
+  "engine": "data.research.bar_backtester",
+  "era_stability": {
+    "applicable": true,
+    "boundary": "2021-09-30",
+    "early": {
+      "mean_bps": 131.9,
+      "n_periods": 61,
+      "t_stat": 1.247
+    },
+    "late": {
+      "mean_bps": 140.3,
+      "n_periods": 61,
+      "t_stat": 1.841
+    },
+    "statistic": "monthly book return (dollar-neutral, no benchmark)"
+  },
+  "generated_at": "2026-09-16T18:02:55.075853+05:30",
+  "gross_notional": 5000000.0,
+  "holding_period_minutes": 37033.06417188389,
+  "independent_observations": 71,
+  "instruments_held": 514,
+  "max_drawdown": 687133.4960448876,
+  "min_position_basis": "one share at the median close across the book's legs",
+  "min_position_inr": 339.86,
+  "n_observations": 71,
+  "net_edge_bps": 191.14199943949373,
+  "observation_basis": "rebalances",
+  "point_in_time_data": true,
+  "profit_factor": 1.1531465047592144,
+  "rebalances": 71,
+  "return_kurtosis": 434.80531289271477,
+  "return_skewness": 13.847984928359194,
+  "round_trips": 7028,
+  "sharpe_ratio": 0.5612554983609765,
+  "signal_half_life_minutes": 41924.092960802765,
+  "split_test_sharpes": [
+    2.0054,
+    -0.0416,
+    1.7358,
+    -0.9575,
+    0.1564
+  ],
+  "study": {
+    "construction": "zscore",
+    "first_session": "2015-06-01",
+    "formation_months": 12,
+    "grid_cells_declared": 12,
+    "gross_notional": 5000000.0,
+    "half_life_basis": "decay of the signal-to-forward-return rank correlation",
+    "half_life_is_lower_bound": false,
+    "half_life_sessions": 111.79758122880737,
+    "ic_forward_sessions": 21,
+    "information_coefficients": {
+      "0": {
+        "ic": 0.03932,
+        "n_dates": 121,
+        "t_stat": 2.85
+      },
+      "10": {
+        "ic": 0.04485,
+        "n_dates": 120,
+        "t_stat": 3.132
+      },
+      "126": {
+        "ic": 0.01323,
+        "n_dates": 115,
+        "t_stat": 1.027
+      },
+      "21": {
+        "ic": 0.04162,
+        "n_dates": 120,
+        "t_stat": 3.095
+      },
+      "42": {
+        "ic": 0.03842,
+        "n_dates": 119,
+        "t_stat": 2.815
+      },
+      "5": {
+        "ic": 0.03959,
+        "n_dates": 120,
+        "t_stat": 2.68
+      },
+      "63": {
+        "ic": 0.03607,
+        "n_dates": 118,
+        "t_stat": 2.537
+      },
+      "89": {
+        "ic": 0.02998,
+        "n_dates": 116,
+        "t_stat": 2.279
+      }
+    },
+    "instrument_class": "equity_delivery",
+    "last_session": "2026-09-04",
+    "leg": "neutral",
+    "prior_trials_this_programme": 31,
+    "sessions": 2783,
+    "short_leg_requires_slb": true,
+    "skip_months": 1,
+    "slippage_bps": 2.0,
+    "study": "A2 cross-sectional momentum, monthly rebalance",
+    "universe_fingerprint": "03fd1c3ebf16",
+    "universe_members_ever": 1291,
+    "universe_source": "data.research.liquid_universe (point-in-time)"
+  },
+  "test_span_years": 5.63,
+  "total_pnl": 929273.0979894558,
+  "universe_benchmark": {
+    "applicable": false,
+    "reason": "dollar-neutral long/short book: it carries no net exposure to its universe, so a passive hold of that universe is not its alternative"
+  },
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 5,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": 0.5612554983609765,
+    "train_sharpe": 1.0647675750009047
+  }
+}

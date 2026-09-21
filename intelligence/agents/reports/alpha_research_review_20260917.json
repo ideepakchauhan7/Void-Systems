@@ -1,0 +1,306 @@
+{
+  "review_date": "2026-09-17",
+  "status": "RESEARCH_REVIEW_ONLY",
+  "new_backtest_run": false,
+  "new_ranker_run": false,
+  "activation_allowed": false,
+  "interpreter_available": false,
+  "required_interpreter": "/home/deepak/void-systems/.venv/bin/python",
+  "corpus": {
+    "documents": 129,
+    "unique_candidates": 115,
+    "superseded_documents": 14,
+    "families": [
+      "A13 cross-sectional intraday reversal, wide universe",
+      "A14 betting-against-beta, monthly rebalance",
+      "A15 insider-purchase drift, SEBI PIT disclosures",
+      "A2 cross-sectional momentum, monthly rebalance",
+      "A2b beta-hedged cross-sectional momentum, monthly rebalance",
+      "A3 cross-sectional intraday reversal",
+      "A3b entry-timing test for the overnight gap fade",
+      "A4 same-sector pairs, NIFTY 50 daily panel",
+      "A4b out-of-sample confirmation of a4pairs_screen5_lb20_z25",
+      "A8 post-earnings-announcement drift, event-driven",
+      "A8b era confirmation of a8pead_h21_graded_neutral",
+      "A8b era confirmation of a8pead_h5_graded_neutral",
+      "Move 1c: single declared cell, MCX silver overnight segment",
+      "cash50",
+      "indexfut",
+      "indexproxy"
+    ],
+    "family_count": 16
+  },
+  "controlling_quality": {
+    "generated_at": "2026-09-08T23:16:24.328194+05:30",
+    "classification": "PARTIAL",
+    "alpha_allowed": false,
+    "scope": "historical_intraday_candles",
+    "unit": "minutes",
+    "candle_unit": "minutes",
+    "reason": "Lake is usable for exploratory research but fails clean backtest thresholds.",
+    "notes": [
+      "duplicate_rate=3.280e-03 above 0.0",
+      "short_session_dates=7 detected (e.g. Muhurat); exclude these before computing ADV or bar counts"
+    ]
+  },
+  "daily_quality": {
+    "generated_at": "2026-09-08T22:02:24.898226+05:30",
+    "classification": "PARTIAL",
+    "alpha_allowed": false,
+    "notes": [
+      "day_coverage=0.9628 below 0.99"
+    ],
+    "day_coverage": 0.9627953725351733,
+    "required_day_coverage": 0.99
+  },
+  "persisted_ranking": {
+    "blockers": [
+      "Require data_quality classification RESEARCH_CLEAN.",
+      "Require alpha_allowed=true from the data-quality gate."
+    ],
+    "data_quality": {
+      "alpha_allowed": false,
+      "classification": "PARTIAL",
+      "date": null,
+      "reason": "Lake is usable for exploratory research but fails clean backtest thresholds."
+    },
+    "promotion_allowed": false,
+    "ranked_candidates": [],
+    "requires_your_approval": true,
+    "status": "BLOCKED_DATA_QUALITY"
+  },
+  "evidence_basis": "Saved 2026-09-16 research documents; metrics were not reproduced. Sharpe is stored walk-forward test Sharpe. Selection excess and era diagnostics are full-sample pre-cost measurements. Drawdown ratio uses initial gross, not running peak equity.",
+  "shortlisted_evidence": [
+    {
+      "alpha_name": "a2conf_a2mom_12m1_quintile_longonly",
+      "generated_at": "2026-09-16T18:28:46.189856+05:30",
+      "confirms": "a2mom_12m1_quintile_longonly",
+      "gross_notional": 5000000.0,
+      "instruments_held": 94,
+      "sharpe_ratio": 1.4301767085655184,
+      "net_edge_bps": 760.1004008071006,
+      "test_span_years": 5.63,
+      "independent_observations": 71,
+      "max_drawdown": 1759003.5653640544,
+      "drawdown_pct_initial_gross": 35.18007130728109,
+      "point_in_time_data": true,
+      "walk_forward": {
+        "embargo_bars": 5,
+        "n_splits": 5,
+        "overfit": false,
+        "purged": true,
+        "test_sharpe": 1.4301767085655184,
+        "train_sharpe": 0.9014881640593877
+      },
+      "universe_benchmark": {
+        "applicable": true,
+        "benchmark": "equal-weighted hold of the book's own point-in-time universe, rebalanced on the strategy's own dates",
+        "benchmark_annual_bps": 1029.6,
+        "book_annual_bps": 1893.4,
+        "excess_annual_bps": 863.7,
+        "n_periods": 122,
+        "t_stat": 2.552
+      },
+      "era_stability": {
+        "applicable": true,
+        "boundary": "2021-09-30",
+        "early": {
+          "mean_bps": 62.1,
+          "n_periods": 61,
+          "t_stat": 1.633
+        },
+        "late": {
+          "mean_bps": 58.3,
+          "n_periods": 61,
+          "t_stat": 2.064
+        },
+        "statistic": "monthly selection excess over the equal-weighted universe"
+      },
+      "era_difference_audit": {
+        "early_minus_late_bps": 3.8000000000000043,
+        "standard_error_bps": 47.37072050685793,
+        "t_stat": 0.08021832810100224,
+        "normal_approx_95_interval_bps": [
+          -89.04661219344155,
+          96.64661219344154
+        ],
+        "interpretation": "Non-significance is not equivalence; approximate interval uses rounded stored statistics and independent-period assumptions."
+      }
+    },
+    {
+      "alpha_name": "a2conf_a2rav_12m1_quintile_longonly",
+      "generated_at": "2026-09-16T21:45:15.084372+05:30",
+      "confirms": "a2rav_12m1_quintile_longonly",
+      "gross_notional": 5000000.0,
+      "instruments_held": 94,
+      "sharpe_ratio": 1.368438121826827,
+      "net_edge_bps": 636.1545514676748,
+      "test_span_years": 5.63,
+      "independent_observations": 71,
+      "max_drawdown": 1370666.242350088,
+      "drawdown_pct_initial_gross": 27.41332484700176,
+      "point_in_time_data": true,
+      "walk_forward": {
+        "embargo_bars": 5,
+        "n_splits": 5,
+        "overfit": false,
+        "purged": true,
+        "test_sharpe": 1.368438121826827,
+        "train_sharpe": 0.9141805899887145
+      },
+      "universe_benchmark": {
+        "applicable": true,
+        "benchmark": "equal-weighted hold of the book's own point-in-time universe, rebalanced on the strategy's own dates",
+        "benchmark_annual_bps": 1029.6,
+        "book_annual_bps": 1777.5,
+        "excess_annual_bps": 747.8,
+        "n_periods": 122,
+        "t_stat": 2.02
+      },
+      "era_stability": {
+        "applicable": true,
+        "boundary": "2021-09-30",
+        "early": {
+          "mean_bps": 65.8,
+          "n_periods": 61,
+          "t_stat": 1.916
+        },
+        "late": {
+          "mean_bps": 26.8,
+          "n_periods": 61,
+          "t_stat": 0.88
+        },
+        "statistic": "monthly selection excess over the equal-weighted universe"
+      },
+      "era_difference_audit": {
+        "early_minus_late_bps": 39,
+        "standard_error_bps": 45.90074509242236,
+        "t_stat": 0.849659410135336,
+        "normal_approx_95_interval_bps": [
+          -50.96546038114782,
+          128.9654603811478
+        ],
+        "interpretation": "Non-significance is not equivalence; approximate interval uses rounded stored statistics and independent-period assumptions."
+      }
+    },
+    {
+      "alpha_name": "a2mom_12m1_quintile_longonly",
+      "generated_at": "2026-09-16T18:03:17.827205+05:30",
+      "confirms": null,
+      "gross_notional": 5000000.0,
+      "instruments_held": 106,
+      "sharpe_ratio": 1.290112747752299,
+      "net_edge_bps": 825.1148066552015,
+      "test_span_years": 5.63,
+      "independent_observations": 71,
+      "max_drawdown": 1590597.9837581217,
+      "drawdown_pct_initial_gross": 31.811959675162434,
+      "point_in_time_data": true,
+      "walk_forward": {
+        "embargo_bars": 5,
+        "n_splits": 5,
+        "overfit": false,
+        "purged": true,
+        "test_sharpe": 1.290112747752299,
+        "train_sharpe": 0.8843170918012385
+      },
+      "universe_benchmark": {
+        "applicable": true,
+        "benchmark": "equal-weighted hold of the book's own point-in-time universe, rebalanced on the strategy's own dates",
+        "benchmark_annual_bps": 1296.9,
+        "book_annual_bps": 2303.1,
+        "excess_annual_bps": 1006.2,
+        "n_periods": 122,
+        "t_stat": 3.243
+      },
+      "era_stability": {
+        "applicable": true,
+        "boundary": "2021-09-30",
+        "early": {
+          "mean_bps": 77.0,
+          "n_periods": 61,
+          "t_stat": 2.117
+        },
+        "late": {
+          "mean_bps": 67.3,
+          "n_periods": 61,
+          "t_stat": 2.594
+        },
+        "statistic": "monthly selection excess over the equal-weighted universe"
+      },
+      "era_difference_audit": {
+        "early_minus_late_bps": 9.700000000000003,
+        "standard_error_bps": 44.67723313297979,
+        "t_stat": 0.2171128183146075,
+        "normal_approx_95_interval_bps": [
+          -77.86737694064038,
+          97.26737694064039
+        ],
+        "interpretation": "Non-significance is not equivalence; approximate interval uses rounded stored statistics and independent-period assumptions."
+      }
+    },
+    {
+      "alpha_name": "a2rav_12m1_quintile_longonly",
+      "generated_at": "2026-09-16T21:40:53.327179+05:30",
+      "confirms": null,
+      "gross_notional": 5000000.0,
+      "instruments_held": 106,
+      "sharpe_ratio": 1.3320822097954004,
+      "net_edge_bps": 737.7683816265444,
+      "test_span_years": 5.63,
+      "independent_observations": 71,
+      "max_drawdown": 1459905.7400142932,
+      "drawdown_pct_initial_gross": 29.198114800285865,
+      "point_in_time_data": true,
+      "walk_forward": {
+        "embargo_bars": 5,
+        "n_splits": 5,
+        "overfit": false,
+        "purged": true,
+        "test_sharpe": 1.3320822097954004,
+        "train_sharpe": 0.969915781108423
+      },
+      "universe_benchmark": {
+        "applicable": true,
+        "benchmark": "equal-weighted hold of the book's own point-in-time universe, rebalanced on the strategy's own dates",
+        "benchmark_annual_bps": 1296.9,
+        "book_annual_bps": 2302.9,
+        "excess_annual_bps": 1006.0,
+        "n_periods": 122,
+        "t_stat": 3.088
+      },
+      "era_stability": {
+        "applicable": true,
+        "boundary": "2021-09-30",
+        "early": {
+          "mean_bps": 83.1,
+          "n_periods": 61,
+          "t_stat": 2.218
+        },
+        "late": {
+          "mean_bps": 53.5,
+          "n_periods": 61,
+          "t_stat": 2.257
+        },
+        "statistic": "monthly selection excess over the equal-weighted universe"
+      },
+      "era_difference_audit": {
+        "early_minus_late_bps": 29.599999999999994,
+        "standard_error_bps": 44.33504486549013,
+        "t_stat": 0.6676433978989899,
+        "normal_approx_95_interval_bps": [
+          -57.29668793636067,
+          116.49668793636066
+        ],
+        "interpretation": "Non-significance is not equivalence; approximate interval uses rounded stored statistics and independent-period assumptions."
+      }
+    }
+  ],
+  "proposal_ids": [
+    "momentum_portfolio_volatility_overlay",
+    "momentum_quality_filter",
+    "index_variance_premium_timing"
+  ],
+  "proposal_performance": null,
+  "verification": "jq parsed all 129 candidate documents, deduplicated by alpha_name, counted families and recomputed drawdown ratios and approximate era difference intervals. No Python environment substitution."
+}

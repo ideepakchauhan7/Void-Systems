@@ -1,0 +1,200 @@
+{
+  "approval": {
+    "date": "2026-09-19",
+    "name": "Deepak Chauhan",
+    "role": "Founder"
+  },
+  "candidates": {
+    "a2mom_12m1_quintile_longonly": {
+      "alpha_allowed": true,
+      "alpha_name": "a2mom_12m1_quintile_longonly",
+      "book": "raw",
+      "checks": [
+        {
+          "check": "evidence_exists",
+          "detail": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260916.json",
+          "passed": true
+        },
+        {
+          "check": "candidate_identity",
+          "detail": "document='a2mom_12m1_quintile_longonly'",
+          "passed": true
+        },
+        {
+          "check": "point_in_time_declared",
+          "detail": "point_in_time_data=True",
+          "passed": true
+        },
+        {
+          "check": "panel_covers_evidence",
+          "detail": "panel_last='2026-09-04', evidence_end=2026-09-04",
+          "passed": true
+        },
+        {
+          "check": "panel_dates_unique",
+          "detail": "duplicate_dates=0",
+          "passed": true
+        },
+        {
+          "check": "panel_prices_positive",
+          "detail": "nonpositive_prices=0",
+          "passed": true
+        },
+        {
+          "check": "raw_cells_unambiguous",
+          "detail": "conflicting_cells=0",
+          "passed": true
+        },
+        {
+          "check": "adjusted_prices_have_raw_lineage",
+          "detail": "adjusted_without_raw=0",
+          "passed": true
+        },
+        {
+          "check": "validation_accounting_verified",
+          "detail": "status='PASS'",
+          "passed": true
+        },
+        {
+          "check": "execution_replay_complete",
+          "detail": "complete=True",
+          "passed": true
+        },
+        {
+          "check": "execution_inputs_verified",
+          "detail": "input_hashes_match=True",
+          "passed": true
+        },
+        {
+          "check": "archive_lineage_matches",
+          "detail": "validation='ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273', execution='ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273'",
+          "passed": true
+        },
+        {
+          "check": "residual_audit_verified",
+          "detail": "verified=True, book='raw', path=intelligence/agents/reports/candidate_pit_quality_20260919/residual_audit.json",
+          "passed": true
+        },
+        {
+          "check": "all_held_days_priced",
+          "detail": "unresolved_held_missing_price_name_days=0",
+          "passed": true
+        },
+        {
+          "check": "no_unliquidated_mark",
+          "detail": "unresolved_unliquidated_mark_inr=0.0",
+          "passed": true
+        }
+      ],
+      "classification": "RESEARCH_CLEAN",
+      "evidence_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260916.json",
+      "evidence_sha256": "e9fac14c0d7dcbad10bf9ae67cf188ad2359facff798a06f6cb2c01ead265ea5",
+      "reason": "All candidate-scoped PIT checks passed.",
+      "scenario": "next_close_4bps__cap025pct_extra100bps",
+      "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates"
+    },
+    "a2rav_12m1_quintile_longonly": {
+      "alpha_allowed": false,
+      "alpha_name": "a2rav_12m1_quintile_longonly",
+      "book": "risk_adjusted",
+      "checks": [
+        {
+          "check": "evidence_exists",
+          "detail": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260916.json",
+          "passed": true
+        },
+        {
+          "check": "candidate_identity",
+          "detail": "document='a2rav_12m1_quintile_longonly'",
+          "passed": true
+        },
+        {
+          "check": "point_in_time_declared",
+          "detail": "point_in_time_data=True",
+          "passed": true
+        },
+        {
+          "check": "panel_covers_evidence",
+          "detail": "panel_last='2026-09-04', evidence_end=2026-09-04",
+          "passed": true
+        },
+        {
+          "check": "panel_dates_unique",
+          "detail": "duplicate_dates=0",
+          "passed": true
+        },
+        {
+          "check": "panel_prices_positive",
+          "detail": "nonpositive_prices=0",
+          "passed": true
+        },
+        {
+          "check": "raw_cells_unambiguous",
+          "detail": "conflicting_cells=0",
+          "passed": true
+        },
+        {
+          "check": "adjusted_prices_have_raw_lineage",
+          "detail": "adjusted_without_raw=0",
+          "passed": true
+        },
+        {
+          "check": "validation_accounting_verified",
+          "detail": "status='PASS'",
+          "passed": true
+        },
+        {
+          "check": "execution_replay_complete",
+          "detail": "complete=True",
+          "passed": true
+        },
+        {
+          "check": "execution_inputs_verified",
+          "detail": "input_hashes_match=True",
+          "passed": true
+        },
+        {
+          "check": "archive_lineage_matches",
+          "detail": "validation='ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273', execution='ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273'",
+          "passed": true
+        },
+        {
+          "check": "residual_audit_verified",
+          "detail": "verified=True, book='risk_adjusted', path=intelligence/agents/reports/candidate_pit_quality_20260919/residual_audit.json",
+          "passed": true
+        },
+        {
+          "check": "all_held_days_priced",
+          "detail": "unresolved_held_missing_price_name_days=499",
+          "passed": false
+        },
+        {
+          "check": "no_unliquidated_mark",
+          "detail": "unresolved_unliquidated_mark_inr=162953.8",
+          "passed": false
+        }
+      ],
+      "classification": "PARTIAL",
+      "evidence_path": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260916.json",
+      "evidence_sha256": "cff56c2843475e1d99dbad0eb03c19076f1b5293ce2b997e248d0535b89dba6d",
+      "reason": "unresolved_held_missing_price_name_days=499; unresolved_unliquidated_mark_inr=162953.8",
+      "scenario": "next_close_4bps__cap025pct_extra100bps",
+      "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates"
+    }
+  },
+  "generated_at": "2026-09-19T13:24:39.398295+05:30",
+  "global_platform_quality": {
+    "alpha_allowed": false,
+    "classification": "PARTIAL",
+    "reason": "Lake is usable for exploratory research but fails clean backtest thresholds."
+  },
+  "global_platform_quality_remains_binding": true,
+  "protocol_path": "intelligence/agents/reports/candidate_pit_quality_20260919/protocol.json",
+  "protocol_sha256": "a8d61c04ee4119ca60f9146b0013b52bcf4d17b4fcff230d126dd3b5f692c056",
+  "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates",
+  "summary": {
+    "assessed": 2,
+    "blocked": 1,
+    "research_clean": 1
+  }
+}

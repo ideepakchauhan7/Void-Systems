@@ -1,0 +1,22 @@
+{
+  "active_strategy": "paper_smoke",
+  "base_config": "config.yaml",
+  "config_path": "runtime/paper_smoke_session/20260908_104036/config.json",
+  "generated_at": "2026-09-08T10:40:36.747812+05:30",
+  "instrument_key": "NSE_FO|68407",
+  "launch_command": "./build/trading_firm --config=runtime/paper_smoke_session/20260908_104036/config.json --duration-sec=1800 --health-port=18140",
+  "not_launched_by_this_script": true,
+  "run_dir": "runtime/paper_smoke_session/20260908_104036",
+  "safety": {
+    "config_yaml_mutated": false,
+    "daily_loss_limit": 500.0,
+    "enable_live_execution": false,
+    "enforce_fo_lot_size": false,
+    "execution_reports_enabled": false,
+    "max_gross_exposure": 100000.0,
+    "max_order_value": 100000.0,
+    "max_orders_per_second": 10,
+    "observe_only": false
+  },
+  "ts_ns": 1788844236747809734
+}

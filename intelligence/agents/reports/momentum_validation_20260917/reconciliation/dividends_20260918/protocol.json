@@ -1,0 +1,14 @@
+{
+  "declared_date": "2026-09-18",
+  "status": "CONDITIONAL_DIVIDEND_DIAGNOSTIC",
+  "promotion_allowed": false,
+  "objective": "Measure the effect of gross cash dividends on every historical sell-only BE replay without changing signals, entries, exits, costs, or selecting a favorable case.",
+  "frozen": "Original EQ-only signals, weights, dates, capital, three timing/cost scenarios, four successor events, and both predeclared BE exit cases.",
+  "eligibility": "Only a single deduplicated NSE corporate-action row with one explicit rupee-per-share amount is credited. Entitlement uses whole settled shares held immediately before the ex-date. Ambiguous, revised, canceled, percentage-only, mixed-action, duplicate, or fractional records receive zero.",
+  "accounting": "Recognize a gross non-spendable receivable in NAV on ex-date. Release it to cash on the first archived session at least 30 calendar days after ex-date. The proxy is deliberately later than the record date and cannot fund earlier purchases.",
+  "cases": [
+    {"name": "cap1pct_extra25bps", "participation": 0.01, "extra_bps": 25},
+    {"name": "cap025pct_extra100bps", "participation": 0.0025, "extra_bps": 100}
+  ],
+  "limits": "The archive lacks issuer payment dates and tax/withholding evidence. Ex-date plus 30 calendar days is a conservative payment proxy, not a verified bank credit. Results remain gross, conditional, and blocked from promotion or production use."
+}

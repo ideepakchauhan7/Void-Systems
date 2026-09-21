@@ -1,0 +1,1257 @@
+#!/usr/bin/env python3
+"""Ranks alpha candidates against the mid-frequency research gates in CLAUDE.md.
+
+This screens many candidates, which is exactly the setup that manufactures false
+discoveries: the best of N noise strategies always looks good. Two structural
+choices follow from that.
+
+1. HARD GATES, NOT A WEIGHTED SCORE. The previous implementation summed
+   sharpe/drawdown/profit_factor/novelty into one number and promoted anything
+   above a threshold, which let a flattering Sharpe buy its way past missing
+   walk-forward evidence. Every gate below is now independently mandatory. A
+   candidate missing evidence is not "lower scoring", it is REJECTED -- absence
+   of evidence is failure, not a small penalty.
+
+2. DEFLATED SHARPE, NOT RAW. Selection bias is priced in explicitly via
+   intelligence/agents/research/alpha_statistics.py. The old `sharpe > 1.0` test had no notion
+   of how many candidates were screened; at 200 candidates a Sharpe of 1.0 is
+   unremarkable noise.
+
+The `novelty` term was deleted outright. It awarded 1.0 to unseen names and 0.4
+to familiar ones, i.e. it actively favoured the LEAST validated candidates. That
+is backwards for a promotion gate.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+
+from agents.research.alpha_statistics import (  # noqa: E402
+    evaluate_deflated_sharpe,
+    family_adjusted_threshold,
+)
+from agents.shared.firm_management import log_agent, read_json, safe_float, telegram_send, write_report  # noqa: E402
+
+
+AGENT = "alpha_candidate_ranker"
+
+# Order matters. This agent judges backtest_*.json documents, and backtests run on
+# HISTORICAL candles -- so the historical lake's gate
+# (research/data/research/historical_data_quality_gate.py) is the one that actually governs
+# whether these results mean anything. The live-session gate
+# (research/data/research/data_quality_gate.py) audits a different thing entirely: today's
+# tick capture, for live feature generation. It stays as a fallback so pipelines
+# that build candidates from live features are still gated, but it cannot vouch
+# for a backtest.
+#
+# The historical gate is unit-scoped as of 2026-09-05, because auditing the minute
+# lake used to overwrite the verdict that governs DAILY-bar studies -- and a lake
+# mid-backfill reads PARTIAL, which sets alpha_allowed=false for every candidate
+# here. The canonical unscoped path is still first and is written only on an
+# explicit --promote-signal; the unit-scoped daily signal follows it as a fallback
+# so a desk that has promoted nothing is still gated by something real rather than
+# by whichever unit happened to run last.
+DATA_QUALITY_PATHS = [
+    Path("intelligence/agents/signals/research_historical_data_quality.json"),
+    Path("intelligence/agents/signals/research_historical_data_quality_days_1.json"),
+    Path("research/data/analytics/research/historical_data_quality_days_1_latest.json"),
+    Path("research/data/analytics/research/historical_data_quality_latest.json"),
+    Path("intelligence/agents/signals/research_data_quality.json"),
+    Path("research/data/analytics/research/data_quality_latest.json"),
+]
+CANDIDATE_DATA_QUALITY_PATH = Path(
+    "intelligence/agents/signals/research_candidate_pit_quality.json")
+
+# Thresholds. These encode the promotion gates in CLAUDE.md; changing one is a
+# change to the firm's risk posture, not a tuning knob.
+MIN_NET_EDGE_BPS = 10.0        # the desk's design rule, net of the full cost stack
+MIN_DEFLATED_PROBABILITY = 0.95
+MAX_WALK_FORWARD_DECAY = 0.30   # test Sharpe must retain >=70% of train Sharpe
+MIN_EMBARGO_BARS = 1            # purged CV without an embargo still leaks across the boundary
+
+# GATE DEFECT #3 -- the net-edge threshold is holding-period-dependent (2026-09-04).
+#
+# "10 bps per round trip" is a real hurdle for a strategy that buys in the morning
+# and sells in the afternoon, and a rounding error for one that holds for three
+# months: a round trip is then a quarter-long investment return, cleared by
+# accident. A2 reported +879 bps and A3 +9.14, and those numbers sat side by side
+# in the record as though they were the same kind of thing.
+#
+# The floor is therefore whichever is larger: the 10 bps design rule, or what the
+# money would have earned sitting in T-bills for the same holding period. Costs
+# are already netted out of net_edge_bps, so the hurdle is the risk-free rate
+# alone. For a one-session hold the design rule binds (6.5%/252 is 2.6 bps) and
+# nothing about short-horizon judgement changes.
+ANNUAL_RISK_FREE_RATE = 0.065   # Indian short-term sovereign yield, ~6.5%
+TRADING_MINUTES_PER_YEAR = 375.0 * 252.0
+
+# GATE DEFECT #4 -- the sample-size gate counted the wrong thing (2026-09-04).
+#
+# MIN_OBSERVATIONS was 100, which is unreachable at monthly cadence: the whole
+# lake holds 128 rebalances and walk-forward scores half of them, so a monthly
+# strategy tops out near 70 and about SEVENTEEN YEARS of history would be needed.
+# Every monthly strategy failed automatically, whatever its merit.
+#
+# The count was never the point; the SPAN is. Seventy monthly decisions spread
+# over five out-of-sample years is real evidence, and five thousand trades crammed
+# into one month is not -- and the old rule passed the second while failing the
+# first. So a candidate must now clear a much lower count AND cover enough
+# calendar time for a regime to have changed underneath it.
+MIN_OBSERVATIONS = 30
+MIN_TEST_SPAN_YEARS = 3.0
+
+# GATE DEFECT #10 -- the span test blocked a shape of evidence it was not aimed at
+# (2026-09-05). This is the only change to the gate set that LOOSENS it, and it is
+# recorded at length because that direction deserves the scrutiny.
+#
+# The span test was written against daily bars and monthly rebalances, where three
+# out-of-sample years is cheap. It is not cheap everywhere: the expired-options API
+# starts 2024-10, so the whole F&O record is 23 months and walk-forward scores half
+# of it. NO F&O study can reach 3.0 years, whatever it finds -- the gate closes an
+# instrument class rather than judging a candidate, which is the same structural
+# failure MIN_OBSERVATIONS = 100 had for monthly strategies.
+#
+# What span is actually protecting against is two different things, and only one of
+# them still needs it:
+#
+#   (a) Decisions clustered into too little calendar time. Still real, and the FLOOR
+#       below is what stops it -- 5,000 trades inside one month spans 0.08 years and
+#       fails on the floor alone, with no appeal available.
+#   (b) A sample too short to contain a regime change. Span was the ONLY test of
+#       this when it was written. It no longer is: gate 9 (`era_stability`) splits
+#       the sample and requires the weaker half to stand on its own. A 1.5-year
+#       sample gives two ~9-month eras, which is a weak regime test but is not the
+#       absence of one, and it is measured rather than assumed from the calendar.
+#
+# So a candidate below MIN_TEST_SPAN_YEARS may still pass, by ONE alternate route
+# with three conditions that must all hold:
+#
+#   1. `test_span_years >= MIN_TEST_SPAN_YEARS_FLOOR`. Hard, unbuyable.
+#   2. `independent_observations >= MIN_DECISION_DATES_SHORT_SPAN` -- DISTINCT
+#      DECISION DATES, never pooled trips. A8's 6,975 per-name round trips cluster
+#      into a few dozen reporting seasons and must not open this door.
+#   3. The document must actually report both. Silence keeps the strict rule, as it
+#      does for point_in_time, universe_benchmark and era_stability.
+#
+# 120 is not a round number: a year is ~252 sessions and walk-forward scores half,
+# so ~126 are available. Requiring 120 means the alternate route is open only to a
+# strategy that decided on very nearly every session of a test window at least a
+# year long. A monthly book over 18 months has 18 decisions and cannot use it --
+# correctly, because span is the right question to ask of a monthly book.
+MIN_TEST_SPAN_YEARS_FLOOR = 1.0
+MIN_DECISION_DATES_SHORT_SPAN = 120
+
+# GATE DEFECT #6 -- the deflated Sharpe trusted a clustered count (2026-09-04).
+#
+# Its confidence scales with the number of observations, and A8 handed it 6,975
+# pooled per-name round trips: P = 1.0000, apparently certain. The same
+# calculation gives 0.9822 at 100 and 1.0000 at 700, so the certainty came from
+# the count rather than the result. Indian companies report in four seasons a
+# year, so thousands of those trades share a few dozen market-wide days -- if one
+# reporting season was unusual, it moved hundreds of "independent" observations at
+# once. Where a document reports how many distinct periods its evidence actually
+# spans, that is what the correction is given.
+MIN_INDEPENDENT_OBSERVATIONS = 12
+
+# The count-only rule documents were judged under before the span test existed.
+# Kept so re-ranking an old document cannot silently change its verdict.
+LEGACY_MIN_OBSERVATIONS = 100
+
+# Capacity must cover what the book actually puts through one leg. `capacity_inr`
+# is the notional a single instrument absorbs per round trip, so a book spread
+# over K names needs it to cover gross/K. When a document does not report K, this
+# fraction stands in: 0.02 encodes "a book must be spreadable over at least ~50
+# legs", which is the shape of every cross-sectional strategy this desk has run.
+# The fallback is deliberately approximate and the exact test is used whenever
+# instruments_held is present.
+MIN_CAPACITY_FRACTION_OF_BOOK = 0.02
+
+# Below this many legs a "decile" is one or two names, and dropping them is a
+# change to the strategy rather than a trim of its tail -- so a narrow book keeps
+# the strict minimum. A pair, in particular, is only as tradable as its least
+# liquid side and must never be judged on a trimmed figure.
+MIN_LEGS_FOR_TRIMMED_CAPACITY = 30
+
+# GATE DEFECT #12 -- capacity tests a CEILING and never a FLOOR (2026-09-16).
+#
+# `capacity_inr` is the notional one leg can ABSORB, so the capacity gate asks
+# "is my per-leg stake small enough for the market to fill?". An instrument also
+# has a smallest expressible position -- one share in cash equity, one LOT in
+# futures -- and a book fails just as completely when its per-leg stake is too
+# SMALL to buy one unit. Nothing in the gate set asked that.
+#
+# It is not hypothetical. A8e measured the real NSE single-stock-futures list:
+# the cheapest lot is INR 303,140 of notional and the median INR 660,082, against
+# the INR 37,037 per leg a INR 5M book spreads over the ~135 legs A8 needs. Zero
+# of 210 names have a lot that fits, and the capacity gate passes all of it,
+# because INR 37,037 is comfortably below what the market can absorb. A8's h5
+# cell stands at 8/9 failing `deflated_sharpe` alone; close that and the set
+# reads 9/9 and PAPER_TRADE for a book no instrument in this market can hold.
+# That is gate defect #9's situation exactly -- the gate set would promote
+# something already known to be unexecutable.
+#
+# Ten units, not one, and the reason is rounding rather than affordability. A leg
+# that affords 1.4 lots trades 1, which is a 29% mis-weighting the backtester does
+# not model; at ten units whole-unit rounding costs at most 10%. This is the same
+# floor CLAUDE.md already recorded in prose for cash equity -- "below roughly INR 2M
+# the book holds ~135 names at about twenty shares each, and the backtest stops
+# describing anything tradable" -- now enforced rather than remembered.
+MIN_POSITION_UNITS_PER_LEG = 10.0
+
+# A long-only book must beat an equal-weighted hold of its own universe by more
+# than noise. A2c measured the alternative: scored against NIFTY 50 instead, A2b
+# reported ~860 bps/yr of a size-and-breadth premium it merely inherited as
+# selection alpha. Where the excess is significant only at untradable size, the
+# capacity gate is what catches it -- the two gates are meant to bite together.
+MIN_BENCHMARK_T = 2.0
+
+# GATE DEFECT #9 -- nothing asked whether the effect survives a change of era
+# (2026-09-04).
+#
+# A8 reached 7/8 failing only point_in_time, so the moment survivorship is fixed
+# it would read 8/8 and PAPER_TRADE. A8b had already shown its drift is
+# essentially absent before 2020 -- +15.9 bps at t = 0.95 at the horizon it
+# trades, against +171.0 at t = 7.04 after -- and no gate asked.
+#
+# The purged walk-forward cannot ask it. `purged_walk_forward_splits` reserves the
+# first half of the sample so the earliest split has real training data, so every
+# test window sits in the LATE era; A8's 1.736 retention and its null early era
+# are both true and describe different periods. The study has to measure it, and
+# silence fails.
+#
+# Both halves must be positive and the WEAKER one must reach this t. A t-statistic
+# scales with the square root of the sample, so an effect genuinely significant at
+# t = 5.7 over the whole period should read about 4 in each half -- clearing 2.0
+# is not a demanding ask of a stable effect, and it is exactly what an effect
+# confined to one era cannot do.
+MIN_ERA_T = 2.0
+
+# MFT-016 (2026-09-09, Head of Trading: Deepak Chauhan): hypothesis families are
+# FROZEN at the current corpus count. Every new family raises
+# family_adjusted_threshold()'s required probability for every EXISTING
+# candidate (0.95 -> 0.99615 -> 0.99643 as families rose 1 -> 10 -> 13 -> 14,
+# per CLAUDE.md's own running account of the multiple-testing correction) --
+# so running one more study is not a free look, it is a cost charged to
+# everything already recorded. test_hypothesis_family_count_is_frozen (in
+# tests/unit/test_alpha_candidate_ranker.py) recomputes the real family count
+# from research/data/analytics/ and fails the moment it diverges from this constant.
+# A genuinely new family requires: (1) Head of Trading's named, dated approval
+# recorded in CLAUDE.md, exactly as this freeze itself was, and (2) updating
+# this constant in the same change -- never bump it to make a failing test
+# pass without both.
+#
+# Raised 14 -> 15 on 2026-09-16 (MFT-100, Head of Trading: Deepak Chauhan) to
+# admit family A14, betting-against-beta -- see CLAUDE.md's 2026-09-16 entry
+# for the approval and rationale. Required probability moves 0.99643 -> 0.99667.
+#
+# Raised 15 -> 16 on 2026-09-16 (MFT-101, Head of Trading: Deepak Chauhan) to
+# admit family A15, insider-purchase drift on SEBI PIT disclosures -- see
+# CLAUDE.md's 2026-09-16 MFT-101 entry for the approval, the endpoint scoping
+# that preceded it, and the two declared cells. Required probability moves
+# 0.99667 -> 0.99688 for every one of the other 15 families.
+FROZEN_HYPOTHESIS_FAMILY_COUNT = 16
+
+
+@dataclass
+class Gate:
+    name: str
+    passed: bool
+    detail: str
+
+    def as_dict(self) -> dict:
+        return {"gate": self.name, "passed": self.passed, "detail": self.detail}
+
+
+@dataclass
+class CandidateEvidence:
+    """What a backtest must report for a candidate to be judged at all. Fields
+    left as None mean the backtest did not supply them, which fails the
+    corresponding gate rather than defaulting to something permissive."""
+
+    name: str
+    source: str
+    family: str = ""
+    sharpe: float = 0.0
+    net_edge_bps: float | None = None
+    n_observations: int | None = None
+    # How many genuinely independent periods the evidence spans, when the study
+    # can say. Round trips that share a reporting season are not independent
+    # draws, and the deflated Sharpe treats whatever it is given as though they
+    # were.
+    independent_observations: int | None = None
+    test_span_years: float | None = None
+    skewness: float = 0.0
+    kurtosis: float = 3.0
+    train_sharpe: float | None = None
+    test_sharpe: float | None = None
+    purged: bool = False
+    embargo_bars: int | None = None
+    signal_half_life_minutes: float | None = None
+    holding_period_minutes: float | None = None
+    capacity_inr: float | None = None
+    capacity_trimmed_inr: float | None = None
+    capacity_legs_measured: int | None = None
+    capacity_untradable_fraction: float | None = None
+    capacity_execution_days: int | None = None
+    min_position_inr: float | None = None
+    min_position_basis: str | None = None
+    gross_notional: float | None = None
+    instruments_held: int | None = None
+    universe_benchmark: dict | None = None
+    era_stability: dict | None = None
+    # The cell this document CONFIRMS or re-slices, by `alpha_name`. A
+    # confirmation is not an independent hypothesis: the configuration it tests
+    # was chosen by searching its parent's family, and running it again on fresh
+    # data does not un-happen that search. Declaring the parent lets the deflated
+    # Sharpe pool the two, which is what stops a one-trial family from having a
+    # benchmark of zero. None means "this is an independent hypothesis", which is
+    # a claim the study author is making.
+    confirms: str | None = None
+    point_in_time: bool = False
+    max_drawdown: float = 0.0
+    profit_factor: float = 0.0
+    gates: list[Gate] = field(default_factory=list)
+
+
+def current_data_quality() -> dict:
+    for path in DATA_QUALITY_PATHS:
+        data = read_json(path, {})
+        if isinstance(data, dict) and data:
+            return data
+    return {"classification": "UNKNOWN", "alpha_allowed": False, "reason": "No data-quality report found"}
+
+
+def alpha_promotion_allowed(data_quality: dict) -> bool:
+    return str(data_quality.get("classification")) == "RESEARCH_CLEAN" and bool(data_quality.get("alpha_allowed"))
+
+
+def current_candidate_data_quality() -> dict:
+    data = read_json(CANDIDATE_DATA_QUALITY_PATH, {})
+    return data if isinstance(data, dict) else {}
+
+
+def _sha256(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def candidate_scoped_promotion_allowed(
+    evidence: CandidateEvidence,
+    scoped_quality: dict,
+) -> tuple[bool, dict]:
+    """Use a scoped verdict only when its protocol and exact evidence still match."""
+    if scoped_quality.get("global_platform_quality_remains_binding") is not True:
+        return False, {"reason": "Scoped report does not retain the global platform-quality block."}
+    protocol_path = Path(str(scoped_quality.get("protocol_path", "")))
+    expected_protocol_hash = scoped_quality.get("protocol_sha256")
+    if not expected_protocol_hash or _sha256(protocol_path) != expected_protocol_hash:
+        return False, {"reason": "Scoped quality protocol is missing or changed after assessment."}
+    row = scoped_quality.get("candidates", {}).get(evidence.name)
+    if not isinstance(row, dict):
+        return False, {"reason": "No candidate-scoped PIT quality assessment exists."}
+    if Path(str(row.get("evidence_path", ""))) != Path(evidence.source):
+        return False, {"reason": "Scoped assessment points to a different evidence document."}
+    if _sha256(Path(evidence.source)) != row.get("evidence_sha256"):
+        return False, {"reason": "Candidate evidence changed after scoped quality assessment."}
+    allowed = alpha_promotion_allowed(row)
+    return allowed, row
+
+
+def _opt_float(value) -> float | None:
+    if value is None:
+        return None
+    try:
+        result = float(value)
+    except (TypeError, ValueError):
+        return None
+    return result if result == result else None  # reject NaN
+
+
+def _opt_int(value) -> int | None:
+    result = _opt_float(value)
+    return int(result) if result is not None else None
+
+
+def hypothesis_family(data: dict, name: str) -> str:
+    """Which hypothesis this document is a configuration OF.
+
+    The deflated Sharpe's benchmark comes from the dispersion of trials under a
+    common null, which holds across the cells of one study -- same signal, same
+    cost model, varying parameters -- and fails across studies, where the
+    dispersion is real difference rather than luck. So the trial pool is the
+    family, and `study.study` is what declares it.
+
+    Eighteen documents predate the `study` block (A1's cash50/indexproxy and
+    A1b's indexfut). Their prefix is used instead, which splits A1's cash and
+    index-proxy panels into separate families -- correct rather than merely
+    convenient, since those differ by instrument class and it is exactly that
+    cost-drag difference that inflates a pooled dispersion.
+    """
+    study = data.get("study")
+    if isinstance(study, dict):
+        declared = study.get("hypothesis_family") or study.get("study")
+        if isinstance(declared, str) and declared.strip():
+            return declared.strip()
+    return name.split("_", 1)[0] or name
+
+
+def _book_size(data: dict) -> float | None:
+    """The gross notional the backtest was run at, which is what capacity must be
+    judged against.
+
+    Read from the top level first, where `build_evidence_document` now writes it.
+    Documents written before that fall back to `study.gross_notional`, which every
+    study block since A1 has carried -- so most existing evidence is still
+    judgeable rather than failing on a missing field.
+    """
+    top = _opt_float(data.get("gross_notional"))
+    if top is not None:
+        return top
+    study = data.get("study")
+    return _opt_float(study.get("gross_notional")) if isinstance(study, dict) else None
+
+
+def _declared_confirms(data: dict) -> str | None:
+    """The parent cell this document confirms, from either place a study may put it.
+
+    `earnings_confirmation_study` and `pairs_confirmation_study` have recorded
+    this under `study.confirms` since they were written -- the ranker simply was
+    not reading it, so every derivative document in the corpus was scored as an
+    independent hypothesis against its own two-trial family. Reading the field
+    the studies already emit is a CORRECTION rather than a new requirement: it
+    needs no re-run, and it can only raise a benchmark, so it cannot promote
+    anything that was previously failing.
+
+    The root-level key is checked first and TAKES PRECEDENCE when both are
+    present -- `study.confirms` is read only as a fallback for documents that
+    only ever wrote it there, not as an override of a root-level value. A
+    blank or non-string value is treated as absent -- silence means
+    "independent hypothesis", which is a claim, not a default.
+    """
+    for candidate in (data.get("confirms"),
+                      (data.get("study") or {}).get("confirms")
+                      if isinstance(data.get("study"), dict) else None):
+        if isinstance(candidate, str) and candidate.strip():
+            return candidate.strip()
+    return None
+
+
+def load_evidence(data: dict, source: str) -> CandidateEvidence:
+    """Map a backtest_*.json document onto the evidence the gates require."""
+    walk_forward = data.get("walk_forward") if isinstance(data.get("walk_forward"), dict) else {}
+    edge = data.get("net_edge_bps")
+    if edge is None:
+        edge = data.get("net_of_cost_edge_bps")
+    return CandidateEvidence(
+        name=(name := str(data.get("alpha_name") or Path(source).stem)),
+        source=source,
+        family=hypothesis_family(data, name),
+        sharpe=safe_float(data.get("sharpe_ratio")),
+        net_edge_bps=_opt_float(edge),
+        n_observations=_opt_int(data.get("n_observations") or data.get("trade_count")),
+        independent_observations=_opt_int(data.get("independent_observations")),
+        test_span_years=_opt_float(data.get("test_span_years")),
+        skewness=safe_float(data.get("return_skewness")),
+        kurtosis=safe_float(data.get("return_kurtosis")) or 3.0,
+        train_sharpe=_opt_float(walk_forward.get("train_sharpe")),
+        test_sharpe=_opt_float(walk_forward.get("test_sharpe")),
+        purged=bool(walk_forward.get("purged")),
+        embargo_bars=_opt_int(walk_forward.get("embargo_bars")),
+        signal_half_life_minutes=_opt_float(data.get("signal_half_life_minutes")),
+        holding_period_minutes=_opt_float(data.get("holding_period_minutes")),
+        capacity_inr=_opt_float(data.get("capacity_inr")),
+        capacity_trimmed_inr=_opt_float(data.get("capacity_trimmed_inr")),
+        capacity_legs_measured=_opt_int(data.get("capacity_legs_measured")),
+        capacity_untradable_fraction=_opt_float(data.get("capacity_untradable_fraction")),
+        capacity_execution_days=_opt_int(data.get("capacity_execution_days")),
+        min_position_inr=_opt_float(data.get("min_position_inr")),
+        min_position_basis=data.get("min_position_basis"),
+        gross_notional=_book_size(data),
+        instruments_held=_opt_int(data.get("instruments_held")),
+        universe_benchmark=(data.get("universe_benchmark")
+                            if isinstance(data.get("universe_benchmark"), dict) else None),
+        era_stability=(data.get("era_stability")
+                       if isinstance(data.get("era_stability"), dict) else None),
+        confirms=_declared_confirms(data),
+        point_in_time=bool(data.get("point_in_time_data")),
+        max_drawdown=safe_float(data.get("max_drawdown")),
+        profit_factor=safe_float(data.get("profit_factor")),
+    )
+
+
+def deflation_observations(evidence: CandidateEvidence) -> int:
+    """The observation count the deflated Sharpe should be given.
+
+    Its confidence rises with this number, so handing it a pooled per-name trade
+    count asserts an independence the data does not have: a cross-sectional book
+    rebalances hundreds of names on the same dates, and an event book's trades
+    cluster into a few reporting seasons a year. Where a study reports how many
+    distinct periods its evidence actually spans, that is the honest input; where
+    it does not, the raw count stands, because inventing a smaller one would be
+    just as unfounded as trusting the larger.
+    """
+    if evidence.independent_observations and evidence.independent_observations > 0:
+        return int(evidence.independent_observations)
+    return int(evidence.n_observations or 0)
+
+
+def required_net_edge_bps(holding_period_minutes: float | None) -> tuple[float, str]:
+    """The net-edge hurdle for a given holding period, and how it was arrived at.
+
+    Whichever is larger: the desk's 10 bps design rule, or the risk-free return
+    over the same holding period. A round trip held for a quarter must beat a
+    quarter of T-bills, not a number written for a strategy that squares off by
+    the bell.
+    """
+    if not holding_period_minutes or holding_period_minutes <= 0.0:
+        return MIN_NET_EDGE_BPS, "holding period not reported, so the flat design rule applies"
+    years = holding_period_minutes / TRADING_MINUTES_PER_YEAR
+    hurdle = ANNUAL_RISK_FREE_RATE * years * 10000.0
+    if hurdle <= MIN_NET_EDGE_BPS:
+        return MIN_NET_EDGE_BPS, f"{years * 252:.1f}-session hold; the 10 bps design rule binds"
+    return hurdle, (f"{years * 252:.1f}-session hold at {ANNUAL_RISK_FREE_RATE:.1%}/yr risk-free "
+                    f"= {hurdle:.2f} bps, which binds above the 10 bps design rule")
+
+
+def era_difference_test(era: dict, early_t: float, late_t: float) -> tuple[bool, float, float] | None:
+    """Gate defect #14 (approved by Head of Trading, 2026-09-17): is the effect
+    STABLE across eras, rather than separately significant in each?
+
+    The old rule -- the weaker era must reach MIN_ERA_T on its own -- is a power
+    test. Halving a sample divides each half's t by ~sqrt(2), so a perfectly
+    constant effect at A2's overall t of ~3.1 passed it 33-38% of the time, and
+    two random halves of the same liquid-500 drew opposite verdicts while their
+    excesses did not differ (`momentum_era_forensics.py`).
+
+    Stable means three things together:
+      * both eras positive -- a sign flip is still a failure;
+      * the effect EXISTS: both eras pooled reach t >= MIN_ERA_T. Without this
+        the change would be a loosening, since two null eras differ by nothing;
+      * the eras do not DIFFER: Welch |t| < MIN_ERA_T on early - late.
+
+    Each era's standard deviation is recovered exactly from its recorded mean,
+    t and n, so no document needs re-running. Returns None -- keep the old rule
+    -- when either era lacks `mean_bps` or `n_periods`, or reports a zero t or
+    too few periods to recover a variance: a document keeps the rule it was
+    judged under.
+    """
+    early = era.get("early") or {}
+    late = era.get("late") or {}
+    m_e, m_l = _opt_float(early.get("mean_bps")), _opt_float(late.get("mean_bps"))
+    n_e, n_l = _opt_float(early.get("n_periods")), _opt_float(late.get("n_periods"))
+    if None in (m_e, m_l, n_e, n_l) or n_e < 2 or n_l < 2 or early_t == 0.0 or late_t == 0.0:
+        return None
+    s_e = abs(m_e) * math.sqrt(n_e) / abs(early_t)
+    s_l = abs(m_l) * math.sqrt(n_l) / abs(late_t)
+    se_diff = math.sqrt(s_e ** 2 / n_e + s_l ** 2 / n_l)
+    total = n_e + n_l
+    pooled_mean = (n_e * m_e + n_l * m_l) / total
+    pooled_var = ((n_e - 1) * s_e ** 2 + (n_l - 1) * s_l ** 2
+                  + n_e * (m_e - pooled_mean) ** 2 + n_l * (m_l - pooled_mean) ** 2) / (total - 1)
+    if se_diff <= 0.0 or pooled_var <= 0.0:
+        return None
+    diff_t = (m_e - m_l) / se_diff
+    pooled_t = pooled_mean / math.sqrt(pooled_var / total)
+    ok = early_t > 0.0 and late_t > 0.0 and pooled_t >= MIN_ERA_T and abs(diff_t) < MIN_ERA_T
+    return ok, pooled_t, diff_t
+
+
+def evaluate_gates(evidence: CandidateEvidence, deflated: dict) -> list[Gate]:
+    gates: list[Gate] = []
+
+    # 1. Net-of-cost edge, against a hurdle that scales with the holding period.
+    if evidence.net_edge_bps is None:
+        gates.append(Gate("net_edge_bps", False, "backtest did not report net_edge_bps (net of the full cost stack)"))
+    else:
+        required, basis = required_net_edge_bps(evidence.holding_period_minutes)
+        ok = evidence.net_edge_bps > required
+        gates.append(Gate("net_edge_bps", ok,
+                          f"{evidence.net_edge_bps:.2f} bps vs required >{required:.2f} ({basis})"))
+
+    # 2. Multiple-testing correction, in two parts.
+    #
+    # WITHIN the hypothesis family, the deflated Sharpe corrects for picking the
+    # best of N configurations. Its benchmark comes from the dispersion of those
+    # trials under a COMMON NULL, which is why the pool is the family: pooling
+    # every study in the repo estimated a dispersion driven by real differences in
+    # cost drag and instrument class rather than by luck, and produced a benchmark
+    # Sharpe of 8.14 -- not a threshold for anything, and it failed every
+    # candidate for a reason unrelated to the candidate.
+    #
+    # ACROSS families, splitting the pool would on its own make this gate more
+    # permissive, because a smaller pool has a lower expected maximum. So the
+    # cross-family selection is corrected explicitly instead, by raising the
+    # required probability with the number of families screened.
+    #
+    # WITHIN a family the benchmark is an expected maximum over that family's
+    # trials, so a family of ONE has a benchmark of exactly 0.0 and any positive
+    # Sharpe passes. That is a mechanical bypass rather than a result, and it is
+    # reachable simply by giving a document a new `study.study` label: the pit
+    # re-run of `a8pead_h5_graded_neutral` fails at P = 0.8198 inside A8's own
+    # thirteen trials and passes at P = 1.0000 relabelled, on identical evidence.
+    # A document that confirms or re-slices another cell must therefore declare
+    # its lineage, and `rank_candidates` pools it with its parent -- see
+    # `confirmation_pool`. Silence is safe here only because a document WITHOUT
+    # `confirms` is claiming to be an independent hypothesis; a document naming a
+    # parent that is not in the corpus fails this gate rather than falling back to
+    # its own small pool, which would be the permissive default the gate set
+    # exists to refuse.
+    if deflated.get("lineage_error"):
+        gates.append(Gate("deflated_sharpe", False, str(deflated["lineage_error"])))
+    else:
+        probability = float(deflated.get("deflated_probability", 0.0))
+        benchmark = float(deflated.get("benchmark_sharpe_from_selection_bias", 0.0))
+        required = float(deflated.get("required_probability", MIN_DEFLATED_PROBABILITY))
+        pooled_with = deflated.get("pooled_with_parent")
+        lineage = (f", pooled with parent {pooled_with!r} which this document declares "
+                   f"it confirms" if pooled_with else "")
+        gates.append(Gate(
+            "deflated_sharpe",
+            probability >= required,
+            f"P(true Sharpe > selection-bias benchmark {benchmark:.3f}) = {probability:.4f}, "
+            f"required >={required:.5f} ({MIN_DEFLATED_PROBABILITY} corrected for "
+            f"{deflated.get('n_families_screened', 1)} hypothesis families), across "
+            f"{deflated.get('n_trials_screened', 0)} trials in family "
+            f"{deflated.get('family', 'unknown')!r}{lineage}",
+        ))
+
+    # 3. Purged walk-forward CV with an embargo.
+    if not evidence.purged:
+        gates.append(Gate("purged_walk_forward", False, "walk_forward.purged is not true; plain k-fold leaks across adjacent bars"))
+    elif evidence.embargo_bars is None or evidence.embargo_bars < MIN_EMBARGO_BARS:
+        gates.append(Gate("purged_walk_forward", False, f"embargo_bars={evidence.embargo_bars}, required >={MIN_EMBARGO_BARS}"))
+    elif evidence.train_sharpe is None or evidence.test_sharpe is None:
+        gates.append(Gate("purged_walk_forward", False, "walk_forward is missing train_sharpe/test_sharpe"))
+    elif evidence.train_sharpe <= 0.0:
+        gates.append(Gate("purged_walk_forward", False, f"train_sharpe={evidence.train_sharpe:.3f} is not positive"))
+    else:
+        retained = evidence.test_sharpe / evidence.train_sharpe
+        ok = retained >= (1.0 - MAX_WALK_FORWARD_DECAY)
+        gates.append(Gate("purged_walk_forward", ok, f"test/train Sharpe = {retained:.3f}, required >={1.0 - MAX_WALK_FORWARD_DECAY:.2f}"))
+
+    # 4. Sample size: enough decisions, over enough calendar time.
+    if evidence.n_observations is None:
+        gates.append(Gate("sample_size", False, "backtest did not report n_observations"))
+    elif evidence.n_observations < MIN_OBSERVATIONS:
+        gates.append(Gate("sample_size", False,
+                          f"{evidence.n_observations} observations vs required >={MIN_OBSERVATIONS}"))
+    elif evidence.test_span_years is None:
+        # Documents predating the field keep the rule they were judged under, so
+        # no recorded verdict moves without the study being re-run.
+        ok = evidence.n_observations >= LEGACY_MIN_OBSERVATIONS
+        gates.append(Gate("sample_size", ok,
+                          f"{evidence.n_observations} observations vs required "
+                          f">={LEGACY_MIN_OBSERVATIONS} (test_span_years not reported, so the "
+                          "count-only rule this document was written under still applies)"))
+    elif evidence.test_span_years >= MIN_TEST_SPAN_YEARS:
+        gates.append(Gate("sample_size", True,
+                          f"{evidence.n_observations} observations over "
+                          f"{evidence.test_span_years:.1f} out-of-sample years, required "
+                          f">={MIN_OBSERVATIONS} over >={MIN_TEST_SPAN_YEARS:.0f} years"))
+    elif evidence.test_span_years < MIN_TEST_SPAN_YEARS_FLOOR:
+        # The floor has no appeal: below a year there is no amount of trading that
+        # makes the sample cover enough calendar time to have been tested.
+        gates.append(Gate("sample_size", False,
+                          f"{evidence.test_span_years:.2f} out-of-sample years is below the "
+                          f"{MIN_TEST_SPAN_YEARS_FLOOR:.0f}-year floor, which "
+                          f"{evidence.n_observations} observations cannot substitute for"))
+    else:
+        # Between the floor and the full span, the alternate route is open -- but
+        # only on DISTINCT DECISION DATES, and only if the document reported them.
+        dates = evidence.independent_observations
+        if dates is None or dates <= 0:
+            gates.append(Gate("sample_size", False,
+                              f"{evidence.test_span_years:.1f} out-of-sample years is short of "
+                              f"{MIN_TEST_SPAN_YEARS:.0f}, and independent_observations was not "
+                              "reported, so the decision-date route is unavailable"))
+        else:
+            ok = dates >= MIN_DECISION_DATES_SHORT_SPAN
+            gates.append(Gate("sample_size", ok,
+                              f"{dates} distinct decision dates over "
+                              f"{evidence.test_span_years:.1f} out-of-sample years; short of the "
+                              f"{MIN_TEST_SPAN_YEARS:.0f}-year span, so the decision-date route "
+                              f"applies and requires >={MIN_DECISION_DATES_SHORT_SPAN}"))
+
+    # 5. Signal half-life must match the holding period.
+    if evidence.signal_half_life_minutes is None or evidence.holding_period_minutes is None:
+        gates.append(Gate("signal_half_life", False, "missing signal_half_life_minutes and/or holding_period_minutes"))
+    else:
+        # Holding materially beyond the half-life means trading a signal that has
+        # already decayed; holding far below it wastes the edge on costs.
+        ok = evidence.holding_period_minutes <= 2.0 * evidence.signal_half_life_minutes
+        gates.append(Gate(
+            "signal_half_life",
+            ok,
+            f"holding {evidence.holding_period_minutes:.1f}min vs half-life {evidence.signal_half_life_minutes:.1f}min "
+            f"(required holding <= 2x half-life)",
+        ))
+
+    # 6. Capacity.
+    # Not "was capacity reported" but "is the reported capacity survivable". The
+    # previous version passed on capacity_inr > 0, so A2b cleared this gate with
+    # INR 7,242 of capacity against a INR 50M book -- a strategy that cannot
+    # absorb a single order was being called tradable.
+    if evidence.capacity_inr is None or evidence.capacity_inr <= 0.0:
+        gates.append(Gate("capacity", False, "backtest did not report capacity_inr"))
+    elif evidence.gross_notional is None or evidence.gross_notional <= 0.0:
+        gates.append(Gate("capacity", False,
+                          f"capacity INR {evidence.capacity_inr:,.0f} reported, but the backtest did "
+                          "not report gross_notional, so there is nothing to judge it against"))
+    elif evidence.instruments_held:
+        # Exact: the book puts gross/K through each of K legs.
+        #
+        # WHICH capacity figure is compared is the substance of this gate. The
+        # strict minimum over every leg describes the book's single worst name,
+        # not the book, and it penalises breadth -- a 300-name book is likelier to
+        # contain one thin name than a 30-name one, so diversifying scores worse.
+        # A broad book is therefore judged on `capacity_trimmed_inr`, which allows
+        # the thinnest decile of legs to be undeliverable; a narrow one keeps the
+        # strict minimum, because with ten legs a "decile" is one leg and trimming
+        # it changes the strategy. Documents predating the field fall back to the
+        # strict figure, so no recorded result is silently rescored.
+        per_leg = evidence.gross_notional / evidence.instruments_held
+        broad = (evidence.capacity_trimmed_inr is not None
+                 and (evidence.capacity_legs_measured or 0) >= MIN_LEGS_FOR_TRIMMED_CAPACITY)
+        measured = evidence.capacity_trimmed_inr if broad else evidence.capacity_inr
+        trimmed = evidence.capacity_untradable_fraction or 0.0
+        basis = (f"thinnest leg after trimming the least tradable {trimmed:.0%} of "
+                 f"{evidence.capacity_legs_measured} legs"
+                 if broad else "thinnest of every leg")
+        ok = measured >= per_leg
+        gates.append(Gate("capacity", ok,
+                          f"capacity INR {measured:,.0f} per leg vs INR {per_leg:,.0f} "
+                          f"required (INR {evidence.gross_notional:,.0f} book over "
+                          f"{evidence.instruments_held} legs; {basis}"
+                          + (f", worked over {evidence.capacity_execution_days} sessions"
+                             if (evidence.capacity_execution_days or 1) > 1 else "")
+                          + (f"; strict minimum INR {evidence.capacity_inr:,.0f})" if broad else ")")))
+    else:
+        required = MIN_CAPACITY_FRACTION_OF_BOOK * evidence.gross_notional
+        ok = evidence.capacity_inr >= required
+        gates.append(Gate("capacity", ok,
+                          f"capacity INR {evidence.capacity_inr:,.0f} vs INR {required:,.0f} required "
+                          f"({MIN_CAPACITY_FRACTION_OF_BOOK:.0%} of a INR {evidence.gross_notional:,.0f} "
+                          "book; instruments_held not reported, so the exact per-leg test is unavailable)"))
+
+    # 6b. Position granularity -- gate defect #12, see the constant above.
+    #
+    # Scored ONLY when the document reports the field. A document predating it
+    # keeps the nine gates it was judged under, because this repo's rule is that a
+    # study must be RE-RUN to be re-scored -- and unlike gate defect #3 this needs
+    # a measurement nothing has recorded, so it cannot be applied retroactively
+    # without moving verdicts no one re-measured. `build_evidence_document` derives
+    # it for every study that re-runs, so the omission is not a loophole a new
+    # study can take on purpose.
+    if evidence.min_position_inr is not None and evidence.min_position_inr > 0.0:
+        if evidence.gross_notional and evidence.instruments_held:
+            per_leg = evidence.gross_notional / evidence.instruments_held
+            units = per_leg / evidence.min_position_inr
+            affordable = evidence.gross_notional / evidence.min_position_inr
+            gates.append(Gate(
+                "position_granularity",
+                units >= MIN_POSITION_UNITS_PER_LEG,
+                f"INR {per_leg:,.0f} per leg buys {units:,.1f} of the smallest position "
+                f"the instrument can express (INR {evidence.min_position_inr:,.0f}"
+                + (f", {evidence.min_position_basis}" if evidence.min_position_basis else "")
+                + f"); {MIN_POSITION_UNITS_PER_LEG:.0f} required so whole-unit rounding stays "
+                f"under 10%. This book affords {affordable:,.0f} such positions against "
+                f"{evidence.instruments_held} legs"))
+        else:
+            gates.append(Gate("position_granularity", False,
+                              f"min_position_inr INR {evidence.min_position_inr:,.0f} reported, but "
+                              "gross_notional and instruments_held are needed to judge it"))
+
+    # 7. Point-in-time data.
+    gates.append(Gate(
+        "point_in_time",
+        evidence.point_in_time,
+        "point_in_time_data attested" if evidence.point_in_time
+        else "point_in_time_data not attested; back-adjusted prices carry lookahead in absolute levels",
+    ))
+
+    # 8. Beats an equal-weighted hold of its own universe.
+    #
+    # A2c is the whole reason this exists. A2b scored a 500-name equal-weighted
+    # momentum book against NIFTY 50, measured a realised beta of +0.046, and
+    # called the remainder market-neutral alpha. The universe itself returned
+    # +17.17%/yr against the index's +8.59% at a beta of only 1.08, so ~860 bps a
+    # year of size-and-breadth premium the book merely inherited was being
+    # reported as selection. An index is not the benchmark for a book that picks
+    # from a universe; a passive hold of that universe is.
+    #
+    # An explicit caller assertion, like point_in_time_data: a dollar-neutral book
+    # has no meaningful passive-hold comparison, and only the study author knows
+    # which construction was run. Silence fails, because silence is what produced
+    # A2b.
+    benchmark = evidence.universe_benchmark
+    if not isinstance(benchmark, dict):
+        gates.append(Gate("universe_benchmark", False,
+                          "backtest did not state whether an own-universe benchmark applies; "
+                          "scoring a long-only book against an index credits it with returns it "
+                          "inherited (A2c measured this at ~860 bps/yr)"))
+    elif not benchmark.get("applicable", True):
+        gates.append(Gate("universe_benchmark", True,
+                          f"declared not applicable: {benchmark.get('reason') or 'no reason given'}"))
+    else:
+        excess = _opt_float(benchmark.get("excess_annual_bps"))
+        t_stat = _opt_float(benchmark.get("t_stat"))
+        # An event book is flat between seasons and the benchmark never is, so
+        # comparing them over every session charges the strategy for the days it
+        # was not playing. Where the study reports its exposure and an
+        # exposure-matched excess, the comparison is made over the sessions the
+        # book actually held something -- which is a question about SELECTION,
+        # the thing this gate exists to test. The always-invested figure is still
+        # reported beside it, so a book cannot hide poor deployment behind a good
+        # headline.
+        exposed = _opt_float(benchmark.get("book_exposed_fraction"))
+        matched = _opt_float(benchmark.get("excess_annual_bps_while_exposed"))
+        matched_t = _opt_float(benchmark.get("t_stat_while_exposed"))
+        if excess is None or t_stat is None:
+            gates.append(Gate("universe_benchmark", False,
+                              "benchmark declared applicable but excess_annual_bps/t_stat not reported"))
+        elif matched is not None and matched_t is not None and exposed is not None:
+            ok = matched > 0.0 and matched_t >= MIN_BENCHMARK_T
+            gates.append(Gate("universe_benchmark", ok,
+                              f"{matched:+.1f} bps/yr over an equal-weighted hold of its own "
+                              f"universe while invested, t = {matched_t:+.2f}, required >0 bps at "
+                              f"t >= {MIN_BENCHMARK_T} (invested {exposed:.0%} of sessions; "
+                              f"unadjusted {excess:+.1f} bps/yr at t = {t_stat:+.2f})"))
+        else:
+            ok = excess > 0.0 and t_stat >= MIN_BENCHMARK_T
+            gates.append(Gate("universe_benchmark", ok,
+                              f"{excess:+.1f} bps/yr over an equal-weighted hold of its own universe, "
+                              f"t = {t_stat:+.2f}, required >0 bps at t >= {MIN_BENCHMARK_T}"))
+
+    # 9. Era stability. Does the effect exist in both halves of the sample, or
+    # only in one?
+    #
+    # This gate exists because A8 reached 7/8 failing only point_in_time, which
+    # means fixing survivorship would have promoted it -- while A8b had already
+    # shown its drift lives almost entirely after 2020. Every other gate was
+    # satisfied by a candidate whose effect covers half its own sample.
+    era = evidence.era_stability
+    if not isinstance(era, dict):
+        gates.append(Gate("era_stability", False,
+                          "backtest did not report whether the effect holds in both halves of "
+                          "its sample; the purged walk-forward cannot answer this, because it "
+                          "reserves the first half for training and never tests it"))
+    elif not era.get("applicable", True):
+        gates.append(Gate("era_stability", True,
+                          f"declared not applicable: {era.get('reason') or 'no reason given'}"))
+    else:
+        early_t = _opt_float((era.get("early") or {}).get("t_stat"))
+        late_t = _opt_float((era.get("late") or {}).get("t_stat"))
+        if early_t is None or late_t is None:
+            gates.append(Gate("era_stability", False,
+                              "era_stability declared applicable but early/late t_stat not reported"))
+        else:
+            stable = era_difference_test(era, early_t, late_t)
+            if stable is not None:
+                ok, pooled_t, diff_t = stable
+                gates.append(Gate("era_stability", ok,
+                                  f"early t = {early_t:+.2f}, late t = {late_t:+.2f}; both eras must "
+                                  f"be positive, the pooled effect must reach t >= {MIN_ERA_T} "
+                                  f"(reads {pooled_t:+.2f}) and the eras must not differ, "
+                                  f"|Welch t| < {MIN_ERA_T} (reads {diff_t:+.2f}) "
+                                  f"({era.get('statistic') or 'statistic not named'}; gate defect #14)"))
+            else:
+                # A document without per-era means and counts keeps the rule it
+                # was judged under.
+                weaker, stronger = sorted((early_t, late_t))
+                ok = weaker >= MIN_ERA_T
+                gates.append(Gate("era_stability", ok,
+                                  f"early t = {early_t:+.2f}, late t = {late_t:+.2f}; the weaker era "
+                                  f"must reach t >= {MIN_ERA_T} and reads {weaker:+.2f} "
+                                  f"({era.get('statistic') or 'statistic not named'})"))
+
+    return gates
+
+
+def recommend(gates: list[Gate]) -> str:
+    """PAPER_TRADE requires every gate. There is no partial credit: a candidate
+    that clears six gates and fails the cost gate is not 'almost ready', it is
+    unprofitable."""
+    if all(gate.passed for gate in gates):
+        return "PAPER_TRADE"
+    return "MORE_RESEARCH" if sum(gate.passed for gate in gates) >= len(gates) - 2 else "REJECT"
+
+
+@dataclass(frozen=True)
+class _TrialPool:
+    family_sharpes: list[float]
+    lineage_error: str | None = None
+    pooled_with_parent: str | None = None
+
+
+def _resolve_trial_pool(
+    evidence: CandidateEvidence,
+    families: dict[str, list[float]],
+    family_of: dict[str, str],
+) -> _TrialPool:
+    """The trial pool one candidate is measured against for the deflated Sharpe.
+
+    Ordinarily `families[evidence.family]`. A document declaring `confirms` is
+    measured against its PARENT's pool instead (see the LINEAGE comment in
+    `rank_candidates`), with its own Sharpe appended -- UNLESS it already
+    shares its parent's family label. `families` was built by iterating every
+    document in `evidence_list` and appending each one's Sharpe under its own
+    family, so a confirmation that reuses its parent's family string is
+    already present once in `families[parent_family]`; appending its Sharpe a
+    second time here would double-count that one trial, inflating the pool
+    and overstating how many independent trials this candidate is judged
+    against (Copilot review, PR #2).
+
+    Factored out from `rank_candidates` so this can be unit-tested directly
+    against synthetic families/lineage rather than only through a full
+    `research/data/analytics/*.json` corpus on disk.
+    """
+    if not evidence.confirms:
+        return _TrialPool(family_sharpes=families.get(evidence.family, [evidence.sharpe]))
+
+    parent_family = family_of.get(evidence.confirms)
+    if parent_family is None:
+        return _TrialPool(
+            family_sharpes=families.get(evidence.family, [evidence.sharpe]),
+            lineage_error=(
+                f"declares confirms={evidence.confirms!r}, but no document with that "
+                f"alpha_name is in the corpus, so the parent's trial pool cannot be "
+                f"established. A confirmation is scored against the family its "
+                f"hypothesis was selected from; without it the benchmark would "
+                f"collapse toward zero and this gate would pass on relabelling alone"),
+        )
+
+    parent_sharpes = list(families.get(parent_family, []))
+    if evidence.family == parent_family:
+        family_sharpes = parent_sharpes
+    else:
+        # Concatenated, never de-duplicated across genuinely different
+        # families: two different cells can post the same Sharpe, and
+        # dropping one would understate the trial count in the direction
+        # that makes this gate easier.
+        family_sharpes = parent_sharpes + [evidence.sharpe]
+    return _TrialPool(family_sharpes=family_sharpes, pooled_with_parent=evidence.confirms)
+
+
+def contradicting_confirmations(
+    evidence: CandidateEvidence,
+    gates: list[Gate],
+    scored: dict[str, list[Gate]],
+    confirms_index: dict[str, list[str]],
+) -> Gate | None:
+    """GATE DEFECT #13 -- a FAILED CONFIRMATION DOES NOT DEMOTE ITS PARENT (2026-09-16).
+
+    The ranker scores every document independently, so a candidate keeps its
+    verdict no matter what its own confirmation found. That is not hypothetical
+    and it has now happened twice:
+
+    * A4 reached 5/7 and stayed there after A4b inverted its sign (+55.04 ->
+      -57.62 bps). CLAUDE.md had to say in prose that the repo's best candidate
+      was one "which this test says not to believe", because no gate could.
+    * `a2mom_12m1_quintile_longonly` reads 10/10 PAPER_TRADE while
+      `a2conf_...` -- its own disjoint-universe confirmation, on 1,480 names it
+      was never searched over -- FAILS `era_stability`, the single gate whose
+      pass made it promotable and which it had cleared by 0.12.
+
+    This is gate defect #9's situation a third time: the set recommends promoting
+    something already known not to replicate. So a confirmation that fails a gate
+    its parent PASSED is a failing gate on the parent.
+
+    Scored only where a confirmation EXISTS. Silence is not a failure here -- an
+    unconfirmed candidate is a different and lesser problem than a contradicted
+    one, and making silence fail would move every recorded verdict in a corpus
+    that holds two confirmations. It is deliberately NOT symmetric: a
+    confirmation that passes everything adds no gate, because replicating once is
+    not evidence of promotability on its own.
+    """
+    passed_here = {gate.name for gate in gates if gate.passed}
+    contradictions: list[str] = []
+    for child_name in confirms_index.get(evidence.name, []):
+        child_gates = scored.get(child_name) or []
+        broken = sorted({gate.name for gate in child_gates
+                         if not gate.passed and gate.name in passed_here})
+        if broken:
+            contradictions.append(f"{child_name} fails {', '.join(broken)}")
+    if not contradictions:
+        return None
+    return Gate("confirmation", False,
+                "a confirmation of this candidate fails a gate this candidate passes: "
+                + "; ".join(contradictions)
+                + ". A4b is why this is a gate: A4 stayed above REJECT after its "
+                  "confirmation inverted, and only prose recorded the contradiction")
+
+
+def load_deduped_evidence_corpus(directory: str = "research/data/analytics") -> tuple[list[CandidateEvidence], int]:
+    """Load every `backtest_*.json` candidate document, newest-per-`alpha_name`
+    only. Extracted from `rank_candidates()` so this is the ONE place the corpus
+    is assembled -- MFT-016's frozen-family-count test calls this directly rather
+    than re-deriving its own glob/dedup logic, which would risk silently drifting
+    from what the ranker itself actually scores.
+
+    Returns (deduped evidence list, count of superseded/older documents dropped).
+    """
+    paths = sorted(Path(directory).glob("backtest_*.json"))[-200:]
+    loaded: list[CandidateEvidence] = []
+    for path in paths:
+        data = read_json(path, {})
+        if isinstance(data, dict):
+            loaded.append(load_evidence(data, str(path)))
+
+    # A RE-RUN SUPERSEDES ITS EARLIER DOCUMENT; it is not a second shot at noise.
+    # The glob above is by filename, which carries the date, so the same
+    # `alpha_name` appears once per run -- and the pit re-run of
+    # `a8pead_h5_graded_neutral` was being pooled as a thirteenth trial alongside
+    # its own lake twin, against which it was then measured. Accumulating punishes
+    # re-measuring a cell more honestly: it raised that family's benchmark from
+    # 1.1417 to 1.1956 purely because the study was re-run. Paths sort
+    # lexicographically and the date is the suffix, so the last one wins.
+    newest: dict[str, CandidateEvidence] = {}
+    for evidence in loaded:
+        newest[evidence.name] = evidence
+    evidence_list = list(newest.values())
+    superseded = len(loaded) - len(evidence_list)
+    return evidence_list, superseded
+
+
+def rank_candidates() -> list[dict]:
+    data_quality = current_data_quality()
+    evidence_list, superseded = load_deduped_evidence_corpus()
+    globally_allowed = alpha_promotion_allowed(data_quality)
+    scoped_quality = current_candidate_data_quality()
+    scoped_assessments: dict[str, dict] = {}
+    eligible_names: set[str] = set()
+    for evidence in evidence_list:
+        if globally_allowed:
+            eligible_names.add(evidence.name)
+            scoped_assessments[evidence.name] = {
+                "route": "global_platform_quality",
+                "classification": data_quality.get("classification"),
+                "alpha_allowed": True,
+            }
+        else:
+            allowed, assessment = candidate_scoped_promotion_allowed(evidence, scoped_quality)
+            scoped_assessments[evidence.name] = assessment
+            if allowed:
+                eligible_names.add(evidence.name)
+
+    if not eligible_names:
+        payload = {
+            "status": "BLOCKED_DATA_QUALITY",
+            "ranked_candidates": [],
+            "promotion_allowed": False,
+            "requires_your_approval": True,
+            "data_quality": {
+                "classification": data_quality.get("classification", "UNKNOWN"),
+                "alpha_allowed": bool(data_quality.get("alpha_allowed", False)),
+                "date": data_quality.get("date_key") or data_quality.get("date"),
+                "reason": data_quality.get("reason", "Data quality is not approved for alpha promotion."),
+            },
+            "candidate_scoped_data_quality": {
+                "path": str(CANDIDATE_DATA_QUALITY_PATH),
+                "approval": scoped_quality.get("approval"),
+                "assessed": scoped_quality.get("summary", {}).get("assessed", 0),
+                "research_clean": scoped_quality.get("summary", {}).get("research_clean", 0),
+                "eligible_candidates": [],
+                "global_platform_quality_remains_binding":
+                    scoped_quality.get("global_platform_quality_remains_binding") is True,
+            },
+            "blockers": [
+                "Require global RESEARCH_CLEAN quality or an exact, current candidate-scoped PIT assessment.",
+                "Require alpha_allowed=true from the applicable data-quality gate.",
+            ],
+        }
+        write_report("intelligence/agents/proposals/ranked_candidates.json", payload)
+        log_agent(AGENT, "WARN", "alpha_candidates_blocked_data_quality", data_quality=payload["data_quality"])
+        return []
+
+    # Every candidate read is a trial, including ones that will fail other gates.
+    # Excluding losers here would understate selection bias and inflate the
+    # survivors' deflated Sharpe -- the exact error this gate exists to prevent.
+    #
+    # But trials are pooled BY HYPOTHESIS FAMILY, not globally. The deflated
+    # Sharpe's benchmark is an expected maximum under a common null; across
+    # families the dispersion is real difference rather than luck, and pooling it
+    # produced a benchmark of 8.14 that failed everything for reasons unrelated to
+    # any candidate. The cross-family selection is not dropped -- it is corrected
+    # in the required probability below, which is the honest place for it.
+    families: dict[str, list[float]] = {}
+    for candidate in evidence_list:
+        families.setdefault(candidate.family, []).append(candidate.sharpe)
+    n_families = len(families)
+    required_probability = family_adjusted_threshold(MIN_DEFLATED_PROBABILITY, n_families)
+
+    # LINEAGE. Within a family the benchmark is an expected maximum over that
+    # family's trials, so a family of ONE has a benchmark of exactly 0.0 and any
+    # positive Sharpe clears the gate. That is reachable by relabelling alone: the
+    # pit re-run of `a8pead_h5_graded_neutral` fails at P = 0.8198 among A8's own
+    # trials and passes at P = 1.0000 as a family of one, on identical evidence.
+    # The A8b era cells already sit in two-trial families whose benchmarks read
+    # 0.0931 and 0.1236 against their parent's 1.1956.
+    #
+    # A confirmation is not an independent hypothesis. The configuration it tests
+    # was chosen by searching its parent's family, and re-running it on fresh data
+    # does not un-happen that search -- it makes the EVIDENCE better, which shows
+    # up as a higher Sharpe, and that is the honest way to clear this gate. So a
+    # document declaring `confirms` is measured against its parent's pool.
+    #
+    # Note what is deliberately NOT done: the confirmation still counts as its own
+    # family in `n_families`, which keeps the union bound at its stricter value.
+    # Collapsing it there too would be a loosening, and this fix should not carry
+    # one in with it.
+    family_of: dict[str, str] = {c.name: c.family for c in evidence_list}
+
+    # Which documents declare themselves a confirmation of which parent.
+    confirms_index: dict[str, list[str]] = {}
+    for candidate in evidence_list:
+        if candidate.confirms:
+            confirms_index.setdefault(candidate.confirms, []).append(candidate.name)
+
+    ranked: list[dict] = []
+    scored_gates: dict[str, list[Gate]] = {}
+    pending: list[tuple[CandidateEvidence, dict, list[Gate]]] = []
+    for evidence in evidence_list:
+        if evidence.name not in eligible_names:
+            continue
+        pool = _resolve_trial_pool(evidence, families, family_of)
+        family_sharpes = pool.family_sharpes
+        lineage_error = pool.lineage_error
+        pooled_with_parent = pool.pooled_with_parent
+        deflated = evaluate_deflated_sharpe(
+            observed_sharpe=evidence.sharpe,
+            all_trial_sharpes=family_sharpes,
+            # Independent PERIODS where the study reports them, not pooled trips.
+            # A8 handed this 6,975 per-name round trips clustered into a few dozen
+            # reporting seasons and got P = 1.0000; the confidence was the count,
+            # not the result.
+            n_observations=deflation_observations(evidence),
+            skewness=evidence.skewness,
+            kurtosis=evidence.kurtosis,
+        ).as_dict()
+        deflated.update({
+            "family": evidence.family,
+            "n_families_screened": n_families,
+            "n_trials_all_families": len(evidence_list),
+            "n_documents_superseded": superseded,
+            "base_probability": MIN_DEFLATED_PROBABILITY,
+            "required_probability": round(required_probability, 6),
+        })
+        if pooled_with_parent:
+            deflated["pooled_with_parent"] = pooled_with_parent
+        if lineage_error:
+            deflated["lineage_error"] = lineage_error
+        gates = evaluate_gates(evidence, deflated)
+        scored_gates[evidence.name] = gates
+        pending.append((evidence, deflated, gates))
+
+    # SECOND PASS. A contradiction is a fact about a PAIR of documents, so it
+    # cannot be seen while scoring one of them -- every candidate must be scored
+    # before any parent can be told what its confirmation found.
+    for evidence, deflated, gates in pending:
+        contradiction = contradicting_confirmations(
+            evidence, gates, scored_gates, confirms_index)
+        if contradiction is not None:
+            gates = gates + [contradiction]
+        recommendation = recommend(gates)
+        failed = [gate.name for gate in gates if not gate.passed]
+        ranked.append({
+            "alpha_name": evidence.name,
+            "recommendation": recommendation,
+            "deflated_sharpe": deflated,
+            "gates": [gate.as_dict() for gate in gates],
+            "gates_passed": sum(gate.passed for gate in gates),
+            "gates_total": len(gates),
+            "failed_gates": failed,
+            "key_metrics": {
+                "sharpe_ratio": evidence.sharpe,
+                "net_edge_bps": evidence.net_edge_bps,
+                "max_drawdown": evidence.max_drawdown,
+                "profit_factor": evidence.profit_factor,
+                "n_observations": evidence.n_observations,
+                "independent_observations": evidence.independent_observations,
+                "deflation_observations": deflation_observations(evidence),
+            },
+            "concerns": [gate.detail for gate in gates if not gate.passed],
+            "requires_your_approval": True,
+            "source": evidence.source,
+            "data_quality": {
+                "global_platform": {
+                    "classification": data_quality.get("classification", "UNKNOWN"),
+                    "alpha_allowed": bool(data_quality.get("alpha_allowed", False)),
+                },
+                "candidate_scope": scoped_assessments[evidence.name],
+            },
+        })
+
+    # Rank by deflated probability, then by net edge. Never by raw Sharpe.
+    ranked.sort(
+        key=lambda row: (
+            row["deflated_sharpe"]["deflated_probability"],
+            row["key_metrics"]["net_edge_bps"] if row["key_metrics"]["net_edge_bps"] is not None else -1e9,
+        ),
+        reverse=True,
+    )
+    for index, row in enumerate(ranked, 1):
+        row["rank"] = index
+
+    write_report("intelligence/agents/proposals/ranked_candidates.json", ranked)
+    promotable = sum(1 for row in ranked if row["recommendation"] == "PAPER_TRADE")
+    log_agent(AGENT, "INFO", "alpha_candidates_ranked", count=len(ranked), promotable=promotable,
+              trials=len(evidence_list), families=n_families,
+              required_probability=round(required_probability, 6))
+    return ranked
+
+
+async def _notify(rows: list[dict]) -> None:
+    payload = read_json("intelligence/agents/proposals/ranked_candidates.json", {})
+    if isinstance(payload, dict) and payload.get("status") == "BLOCKED_DATA_QUALITY":
+        quality = payload.get("data_quality", {})
+        await telegram_send(
+            "Research Pipeline blocked: data quality "
+            f"{quality.get('classification', 'UNKNOWN')} alpha_allowed={quality.get('alpha_allowed', False)}. "
+            "Review intelligence/agents/proposals/ranked_candidates.json",
+            "WARNING",
+        )
+        return
+    top = rows[0] if rows else {}
+    ready = len([r for r in rows if r.get("recommendation") == "PAPER_TRADE"])
+    probability = top.get("deflated_sharpe", {}).get("deflated_probability", 0.0) if top else 0.0
+    await telegram_send(
+        f"Research Pipeline: {len(rows)} candidates screened. "
+        f"Top={top.get('alpha_name', 'none')} P(skill)={probability} "
+        f"gates={top.get('gates_passed', 0)}/{top.get('gates_total', 0)} ready={ready}. "
+        "Review intelligence/agents/proposals/ranked_candidates.json",
+        "INFO",
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-once", "--once", action="store_true")
+    parser.add_argument("--test", action="store_true")
+    args = parser.parse_args()
+    if args.test:
+        os.environ["AGENT_TEST_MODE"] = "true"
+    rows = rank_candidates()
+    if not args.test:
+        import asyncio
+
+        asyncio.run(_notify(rows))
+    payload = read_json("intelligence/agents/proposals/ranked_candidates.json", {})
+    status = payload.get("status", "OK") if isinstance(payload, dict) else "OK"
+    promotable = sum(1 for row in rows if row.get("recommendation") == "PAPER_TRADE")
+    print(json.dumps({"ok": True, "status": status, "candidates": len(rows), "promotable": promotable}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,211 @@
+{
+  "candidates": {
+    "raw": {
+      "book": "raw",
+      "resolutions": [
+        {
+          "conversion_group": "megh_scheme_2021",
+          "ex_date": "2021-05-18",
+          "instrument": "NSE_EQ_INE974H01013",
+          "isin": "INE974H01013",
+          "nse_action_path": "research/data/lake/reference/corporate_actions/raw/actions_20210401_20210630.jsonl",
+          "nse_ex_date": "18-May-2021",
+          "nse_record_date": "19-May-2021",
+          "record_date": "2021-05-19",
+          "status": "RESOLVED_SUCCESSOR_BLACKOUT"
+        },
+        {
+          "archive": "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260907.zip",
+          "archive_sha256": "5b6a0655456a2793a6357a5fb3a2fa80c7f621415d513c1a593d588e873d664b",
+          "capacity_shares": 10989,
+          "cost_inr": 2151.209069340533,
+          "date": "2026-09-07",
+          "gross_inr": 183958.57,
+          "instrument": "NSE_EQ_INE548A01028",
+          "lag_volume": 4395650.0,
+          "net_receivable_inr": 181807.3609306595,
+          "raw_close": 243.01,
+          "shares": 757,
+          "status": "RESOLVED_POST_WINDOW_BE_EXIT",
+          "volume": 4679636.0
+        },
+        {
+          "instrument": "NSE_EQ_INE063E01046",
+          "last_price_date": "2026-09-04",
+          "marked_value_inr": 238.9,
+          "status": "RESOLVED_ZERO_RECOVERY_FRACTION"
+        },
+        {
+          "instrument": "NSE_EQ_INE134E01011",
+          "last_price_date": "2026-09-04",
+          "marked_value_inr": 177.8,
+          "status": "RESOLVED_ZERO_RECOVERY_FRACTION"
+        },
+        {
+          "instrument": "NSE_EQ_INE491A01021",
+          "last_price_date": "2026-09-04",
+          "marked_value_inr": 78.67000000003577,
+          "status": "RESOLVED_ZERO_RECOVERY_FRACTION"
+        },
+        {
+          "instrument": "NSE_EQ_INE266F01018",
+          "last_price_date": "2026-09-04",
+          "marked_value_inr": 71.30399999999594,
+          "status": "RESOLVED_ZERO_RECOVERY_FRACTION"
+        },
+        {
+          "instrument": "NSE_EQ_INE949H01023",
+          "last_price_date": "2026-09-04",
+          "marked_value_inr": 62.4,
+          "status": "RESOLVED_ZERO_RECOVERY_FRACTION"
+        },
+        {
+          "instrument": "NSE_EQ_INE455F01025",
+          "sales": [
+            {
+              "cash_release_index": 1507,
+              "cost_inr": 1058.014028013322,
+              "date": "2021-07-02",
+              "gross_inr": 88377.90000000001,
+              "instrument": "NSE_EQ_INE455F01025",
+              "inventory_age_sessions": 43,
+              "lag_volume": 12388523.0,
+              "raw_close": 12.9,
+              "requested_date": "2021-07-01",
+              "shares": 6851,
+              "volume": 7786364.0
+            },
+            {
+              "cash_release_index": 2251,
+              "cost_inr": 1030.6136603803398,
+              "date": "2024-07-09",
+              "gross_inr": 85982.22,
+              "instrument": "NSE_EQ_INE455F01025",
+              "inventory_age_sessions": 25,
+              "lag_volume": 7217621.0,
+              "raw_close": 8.11,
+              "requested_date": "2024-07-01",
+              "shares": 10602,
+              "volume": 53239497.0
+            }
+          ],
+          "status": "ALREADY_RESOLVED_BE_EXIT"
+        }
+      ],
+      "status": "COMPLETE",
+      "unresolved_held_missing_price_name_days": 0,
+      "unresolved_missing_price_names": [],
+      "unresolved_unliquidated_mark_inr": 0.0,
+      "unresolved_unliquidated_positions": []
+    },
+    "risk_adjusted": {
+      "book": "risk_adjusted",
+      "resolutions": [
+        {
+          "archive": "research/data/lake/reference/bhavcopy/raw/2026/bhav_20260907.zip",
+          "archive_sha256": "5b6a0655456a2793a6357a5fb3a2fa80c7f621415d513c1a593d588e873d664b",
+          "capacity_shares": 10989,
+          "cost_inr": 2059.488726819743,
+          "date": "2026-09-07",
+          "gross_inr": 175939.24,
+          "instrument": "NSE_EQ_INE548A01028",
+          "lag_volume": 4395650.0,
+          "net_receivable_inr": 173879.75127318024,
+          "raw_close": 243.01,
+          "shares": 724,
+          "status": "RESOLVED_POST_WINDOW_BE_EXIT",
+          "volume": 4679636.0
+        },
+        {
+          "instrument": "NSE_EQ_INE757A01017",
+          "last_price_date": "2026-09-04",
+          "marked_value_inr": 459.925,
+          "status": "RESOLVED_ZERO_RECOVERY_FRACTION"
+        },
+        {
+          "instrument": "NSE_EQ_INE274J01014",
+          "last_price_date": "2026-09-04",
+          "marked_value_inr": 244.15,
+          "status": "RESOLVED_ZERO_RECOVERY_FRACTION"
+        },
+        {
+          "instrument": "NSE_EQ_INE036D01010",
+          "last_price_date": "2026-09-04",
+          "marked_value_inr": 209.31000000000793,
+          "status": "RESOLVED_ZERO_RECOVERY_FRACTION"
+        },
+        {
+          "instrument": "NSE_EQ_INE134E01011",
+          "last_price_date": "2026-09-04",
+          "marked_value_inr": 177.8,
+          "status": "RESOLVED_ZERO_RECOVERY_FRACTION"
+        },
+        {
+          "instrument": "NSE_EQ_INE491A01021",
+          "last_price_date": "2026-09-04",
+          "marked_value_inr": 78.66999999998211,
+          "status": "RESOLVED_ZERO_RECOVERY_FRACTION"
+        },
+        {
+          "instrument": "NSE_EQ_INE095N01015",
+          "last_price_date": "2026-09-04",
+          "marked_value_inr": 43.3,
+          "status": "RESOLVED_ZERO_RECOVERY_FRACTION"
+        },
+        {
+          "instrument": "NSE_EQ_INE455F01025",
+          "sales": [
+            {
+              "cash_release_index": 1507,
+              "cost_inr": 1047.243421671916,
+              "date": "2021-07-02",
+              "gross_inr": 87436.2,
+              "instrument": "NSE_EQ_INE455F01025",
+              "inventory_age_sessions": 43,
+              "lag_volume": 12388523.0,
+              "raw_close": 12.9,
+              "requested_date": "2021-07-01",
+              "shares": 6778,
+              "volume": 7786364.0
+            }
+          ],
+          "status": "ALREADY_RESOLVED_BE_EXIT"
+        }
+      ],
+      "status": "COMPLETE",
+      "unresolved_held_missing_price_name_days": 499,
+      "unresolved_missing_price_names": [
+        "NSE_EQ_IN9155A01020"
+      ],
+      "unresolved_unliquidated_mark_inr": 162953.8,
+      "unresolved_unliquidated_positions": [
+        {
+          "instrument": "NSE_EQ_IN9155A01020",
+          "last_price_date": "2024-08-29",
+          "marked_value_inr": 162953.8
+        }
+      ]
+    }
+  },
+  "execution_results_path": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/be_exits_20260918/results.json",
+  "execution_results_sha256": "eb38a0806c26c915dda2e49deb6dccb1dcb6a8c4b2c0fcf007abbb07a4ef9c87",
+  "holder_specific_unresolved": [
+    {
+      "distribution_date": "2024-09-25",
+      "gross_ratio": "7:10",
+      "instrument": "NSE_EQ_IN9155A01020",
+      "issuer_entitlement_page": "https://www.tatamotors.com/shareholders-pursuant-cancellation-ordinary-shares/",
+      "issuer_faq": "https://www.tatamotors.com/wp-content/uploads/2024/09/FAQs-Cancellation-of-A-Ordinary-Shares.pdf",
+      "reason": "TML Securities Trust sold a holder-specific number of successor shares for withholding tax, fractional entitlement and expenses; account-level net shares and cash cannot be reconstructed without the holder tax profile or registrar statement.",
+      "record_date": "2024-09-01",
+      "successor": "NSE_EQ_INE155A01022"
+    }
+  ],
+  "promotion_allowed": false,
+  "protocol_path": "intelligence/agents/reports/candidate_pit_quality_20260919/residual_protocol.json",
+  "protocol_sha256": "aa277b60e2d201eb3b738811191ed5eef8793c2d38c3cac56daa99e2b8daa6fc",
+  "scenario": "next_close_4bps__cap025pct_extra100bps",
+  "status": "COMPLETE",
+  "successor_protocol_path": "intelligence/agents/reports/momentum_validation_20260917/reconciliation/successor_protocol.json",
+  "successor_protocol_sha256": "f2b4a47caffceeb0ca28b0ffad933818a658e379e5f582f7b60bc4f3fd7100a0"
+}

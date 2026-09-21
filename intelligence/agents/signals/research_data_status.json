@@ -1,0 +1,98 @@
+{
+  "collectors": [
+    {
+      "name": "instrument_snapshot",
+      "path": "data/lake/normalized/reference/instruments/date=20260512/instrument_master_223348.jsonl",
+      "reason": "",
+      "rows": 146172,
+      "status": "OK"
+    },
+    {
+      "name": "option_static_chains",
+      "path": "data/lake/raw/options/static_chains/date=20260512/chains_223350.jsonl",
+      "reason": "",
+      "rows": 946,
+      "status": "OK"
+    },
+    {
+      "name": "historical_ohlc",
+      "path": "",
+      "reason": "offline_mode",
+      "rows": 0,
+      "status": "SKIPPED"
+    },
+    {
+      "name": "alternative_collectors",
+      "path": "",
+      "reason": "offline_mode",
+      "rows": 0,
+      "status": "SKIPPED"
+    }
+  ],
+  "data_requirements": {
+    "category_status": {
+      "corporate_events": {
+        "MISSING": 10,
+        "WAITING_FOR_INPUT": 2
+      },
+      "institutional_flow": {
+        "COLLECTING": 2,
+        "MISSING": 5,
+        "NEEDS_ADAPTER_OR_LICENSE": 1,
+        "WAITING_FOR_INPUT": 3
+      },
+      "macro_economic": {
+        "MISSING": 9,
+        "NEEDS_ADAPTER_OR_LICENSE": 9,
+        "WAITING_FOR_INPUT": 1
+      },
+      "sentiment_news": {
+        "COLLECTING": 1,
+        "MISSING": 5,
+        "NEEDS_ADAPTER_OR_LICENSE": 4
+      }
+    },
+    "coverage_path": "data/analytics/research/data_coverage_latest.json",
+    "dataset_count": 52,
+    "registry_path": "data/analytics/research/data_requirements_registry.json",
+    "status_counts": {
+      "COLLECTING": 3,
+      "MISSING": 29,
+      "NEEDS_ADAPTER_OR_LICENSE": 14,
+      "WAITING_FOR_INPUT": 6
+    }
+  },
+  "duration_ms": 6837.184,
+  "next_actions": [
+    "Run during pre-market with network enabled to refresh OHLC, news, macro, and NSE alternative datasets.",
+    "Use tier A for live tick/L2 recording and paper candidates; keep tier B/C for research only.",
+    "Join option static chains with tick recorder and OHLC data before alpha backtests."
+  ],
+  "offline": true,
+  "ts_ist": "2026-05-12T22:33:50.377962+05:30",
+  "ts_ns": 1778605430377960552,
+  "universe": {
+    "category_counts": {
+      "bse_cash": 10861,
+      "cash_other": 7198,
+      "commodity_derivatives": 57250,
+      "currency_derivatives": 19324,
+      "etf": 208,
+      "index": 224,
+      "index_futures": 24,
+      "index_options": 11430,
+      "nse_cash": 3518,
+      "stock_futures": 629,
+      "stock_options": 35506
+    },
+    "report_path": "data/universe/research_universe_20260512.json",
+    "signal_path": "agents/signals/research_universe.json",
+    "sqlite_path": "data/universe/instrument_catalog.sqlite",
+    "tier_counts": {
+      "A": 500,
+      "B": 5000,
+      "C": 140672
+    },
+    "total_instruments": 146172
+  }
+}

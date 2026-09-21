@@ -1,0 +1,58 @@
+{
+  "alpha_allowed": false,
+  "classification": "REJECTED",
+  "date": "2026-06-08",
+  "date_key": "20260608",
+  "generated_at": "2026-06-08T16:11:05.372755+05:30",
+  "metrics": {
+    "active_instruments": 0,
+    "active_seconds": 0.0,
+    "coverage_ratio": 0.0,
+    "disconnect_events": 0,
+    "event_counts": {},
+    "expected_min_instruments": 50,
+    "expected_session_seconds": 22500,
+    "file_count_ratio_vs_expected_instruments": 0.0,
+    "heartbeat_events": 0,
+    "lines_read": 0,
+    "malformed_rows": 0,
+    "max_global_gap_seconds": 0.0,
+    "meta_files": 0,
+    "parse_error_rate": 0.0,
+    "parse_errors": 0,
+    "sampled": false,
+    "snapshot_events": 0,
+    "source_bucket_count": 0,
+    "source_buckets": {},
+    "stale_rate": 0.0,
+    "stale_ticks": 0,
+    "tick_files": 0,
+    "top_instruments": [],
+    "unique_instruments": 0
+  },
+  "notes": [
+    "No tick data available for alpha research.",
+    "This is a narrow stat-arb validation gate. It does not permit broad alpha promotion.",
+    "Strategy activation remains separately blocked by stat_arb_validation_report."
+  ],
+  "profile": {
+    "instrument_count": 62,
+    "path": "data/universe/stat_arb_clean_capture_profile_20260608.json"
+  },
+  "reason": "No usable snapshot ticks were found for this session.",
+  "recommended_use": [
+    "ignore_for_research"
+  ],
+  "root": "data/market_data/full_universe_live_ticks/20260608/stat_arb_clean",
+  "scope": "stat_arb_clean",
+  "stat_arb_research_allowed": false,
+  "thresholds": {
+    "clean_disconnect_events": 0,
+    "clean_max_global_gap_seconds": 120.0,
+    "clean_max_parse_error_rate": 0.001,
+    "clean_max_stale_rate": 0.02,
+    "clean_min_coverage_ratio": 0.9,
+    "expected_min_instruments": 50,
+    "expected_session_seconds": 22500
+  }
+}

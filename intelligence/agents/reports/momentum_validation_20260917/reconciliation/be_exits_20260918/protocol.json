@@ -1,0 +1,17 @@
+{
+  "declared_date": "2026-09-18",
+  "status": "CONDITIONAL_EXECUTION_DIAGNOSTIC",
+  "promotion_allowed": false,
+  "objective": "Measure the historical holding-path effect of allowing BE-only exits of pre-existing inventory. Reproduce all nine saved successor ledgers first; retain all results.",
+  "frozen": "Original EQ-only signal panel, weights, dates, capital, original three timing/cost scenarios, four successor events. No BE purchases or new factors. Portfolio quantities may change as cash and equity change.",
+  "exit_intent": "A scheduled zero target queues a full exit. Earliest BE attempt is the following archived session. Retry on later BE sessions until filled or a subsequent positive target cancels it. No partial target reductions, no new forced same-day terminal BE sale.",
+  "inventory": "Conservatively quarantine the entire position for three archived sessions after any EQ purchase or successor grant. Existing split/bonus holdings are blocked from BE exits until fully liquidated because actual delivery of changed shares is unverified. Fractional units cannot be sold. This is modeled eligibility, not verified demat settlement.",
+  "cash": "BE sale net proceeds enter a non-spendable receivable and become cash after three archived sessions. Cash alone funds purchases; receivables count in NAV but not allocation capital. Original EQ cash timing is unchanged. Exchange sessions are not a complete historical settlement/bank-holiday calendar.",
+  "evidence": "Unique mapped BE row, independently verified adjusted basis, positive consistent low/high/close and volume, previous-session EQ-or-BE volume. Reject one-price bars and closes at the daily low (within 1e-8 relative tolerance). These filters do not verify price bands or closing bid depth.",
+  "capacity": "Whole-share sale capped by the smaller of current realized and previous-session observed volume, times participation. Current volume is an ex-post fill cap, not decision-time information. No missing-volume or blocked-bar fill.",
+  "cases": [
+    {"name": "cap1pct_extra25bps", "participation": 0.01, "extra_bps": 25},
+    {"name": "cap025pct_extra100bps", "participation": 0.0025, "extra_bps": 100}
+  ],
+  "limits": "Closing-price hypothetical executions with added cost; no guaranteed fills or verified lower circuit. No dividends or unknown successor deliveries credited. No promotion or production configuration changes. Results remain blocked."
+}

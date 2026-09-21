@@ -1,0 +1,738 @@
+{
+  "scope": "All residual next-close 2 bps holdings across separate books; values are not combined portfolio exposure.",
+  "items": [
+    {
+      "instrument": "NSE_EQ_INE089C01029",
+      "symbol": "STLTECH",
+      "books": {
+        "raw": {
+          "marked_value_inr": 392423.6,
+          "prior_mark_date": "2026-05-13"
+        },
+        "risk_adjusted": {
+          "marked_value_inr": 378943.39999999997,
+          "prior_mark_date": "2026-05-13"
+        },
+        "benchmark": {
+          "marked_value_inr": 45682.9,
+          "prior_mark_date": "2026-05-13"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "BE_VALUATION_RECOVERED_EXECUTION_UNVERIFIED",
+      "source": "Archived NSE bhavcopy BE rows",
+      "needed": "Validate trade-to-trade settlement, price bands and executable liquidity before simulating exits."
+    },
+    {
+      "instrument": "NSE_EQ_INE416D01022",
+      "symbol": "BLISSGVS",
+      "books": {
+        "raw": {
+          "marked_value_inr": 210023.0,
+          "prior_mark_date": "2026-07-02"
+        },
+        "risk_adjusted": {
+          "marked_value_inr": 199287.0,
+          "prior_mark_date": "2026-07-02"
+        },
+        "benchmark": {
+          "marked_value_inr": 24827.0,
+          "prior_mark_date": "2026-07-02"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "BE_VALUATION_RECOVERED_EXECUTION_UNVERIFIED",
+      "source": "Archived NSE bhavcopy BE rows",
+      "needed": "Validate trade-to-trade settlement, price bands and executable liquidity before simulating exits."
+    },
+    {
+      "instrument": "NSE_EQ_INE989C01038",
+      "symbol": "DIACABS",
+      "books": {
+        "raw": {
+          "marked_value_inr": 174526.80000000002,
+          "prior_mark_date": "2026-08-03"
+        },
+        "risk_adjusted": {
+          "marked_value_inr": 163909.2,
+          "prior_mark_date": "2026-08-03"
+        },
+        "benchmark": {
+          "marked_value_inr": 20571.600000000002,
+          "prior_mark_date": "2026-08-03"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "BE_VALUATION_RECOVERED_EXECUTION_UNVERIFIED",
+      "source": "Archived NSE bhavcopy BE rows",
+      "needed": "Validate trade-to-trade settlement, price bands and executable liquidity before simulating exits."
+    },
+    {
+      "instrument": "NSE_EQ_INE548A01028",
+      "symbol": "HFCL",
+      "books": {
+        "raw": {
+          "marked_value_inr": 171728.48,
+          "prior_mark_date": "2026-09-02"
+        },
+        "risk_adjusted": {
+          "marked_value_inr": 160387.92,
+          "prior_mark_date": "2026-09-02"
+        },
+        "benchmark": {
+          "marked_value_inr": 19440.96,
+          "prior_mark_date": "2026-09-02"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "BE_VALUATION_RECOVERED_EXECUTION_UNVERIFIED",
+      "source": "Archived NSE bhavcopy BE rows",
+      "needed": "Validate trade-to-trade settlement, price bands and executable liquidity before simulating exits."
+    },
+    {
+      "instrument": "NSE_EQ_INE140A01024",
+      "symbol": "PEL",
+      "books": {
+        "raw": {
+          "marked_value_inr": 166381.6,
+          "prior_mark_date": "2025-09-22"
+        },
+        "risk_adjusted": {
+          "marked_value_inr": 164133.2,
+          "prior_mark_date": "2025-09-22"
+        },
+        "benchmark": {
+          "marked_value_inr": 19111.4,
+          "prior_mark_date": "2025-09-22"
+        }
+      },
+      "last_mark_date": "2025-09-22",
+      "status": "MERGER_CONFIRMED_ACCOUNTING_PENDING",
+      "source": "https://www.piramalenterprises.com/Assets/download/CompositeArrangement/Regulations_30_and_51_Disclosure_Effective_Date_PEL_s.pdf",
+      "evidence": "Issuer confirms merger into Piramal Finance effective 16 September 2025.",
+      "needed": "Reconcile successor share ratio, ISIN, allotment/tradability dates, fractional proceeds and intervening distributions."
+    },
+    {
+      "instrument": "NSE_EQ_INE572A01028",
+      "symbol": "JBCHEPHARM",
+      "books": {
+        "risk_adjusted": {
+          "marked_value_inr": 161396.30000000002,
+          "prior_mark_date": "2026-07-16"
+        },
+        "benchmark": {
+          "marked_value_inr": 19271.2,
+          "prior_mark_date": "2026-07-16"
+        }
+      },
+      "last_mark_date": "2026-07-16",
+      "status": "AMALGAMATION_DISCLOSURE_FOUND_ACCOUNTING_PENDING",
+      "source": "https://jbpharma.com/shareholder-corner/",
+      "evidence": "Issuer index identifies effective-date announcement 8 July 2026 and record-date disclosure; linked document fetch failed.",
+      "needed": "Obtain underlying exchange-ratio/allotment notice and successor tradability before valuing entitlement."
+    },
+    {
+      "instrument": "NSE_EQ_IN9155A01020",
+      "symbol": "TATAMTRDVR",
+      "books": {
+        "risk_adjusted": {
+          "marked_value_inr": 160647.85,
+          "prior_mark_date": "2024-08-29"
+        },
+        "benchmark": {
+          "marked_value_inr": 19984.899999999998,
+          "prior_mark_date": "2024-08-29"
+        }
+      },
+      "last_mark_date": "2024-08-29",
+      "status": "CAPITAL_REDUCTION_CONFIRMED_ACCOUNTING_PENDING",
+      "source": "https://www.tatamotors.com/wp-content/uploads/2024/09/FAQs-Cancellation-of-A-Ordinary-Shares.pdf",
+      "evidence": "Issuer describes 7 ordinary shares per 10 DVR shares, record date 1 September 2024, with trust share sales for withholding and fractional settlement.",
+      "needed": "Model actual net shares, cash, tax receivable and distribution dates; gross 0.7 share substitution alone is insufficient."
+    },
+    {
+      "instrument": "NSE_EQ_INE864I01014",
+      "symbol": "MTARTECH",
+      "books": {
+        "raw": {
+          "marked_value_inr": 157542.0,
+          "prior_mark_date": "2026-06-24"
+        },
+        "risk_adjusted": {
+          "marked_value_inr": 150381.0,
+          "prior_mark_date": "2026-06-24"
+        },
+        "benchmark": {
+          "marked_value_inr": 14322.0,
+          "prior_mark_date": "2026-06-24"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "BE_VALUATION_RECOVERED_EXECUTION_UNVERIFIED",
+      "source": "Archived NSE bhavcopy BE rows",
+      "needed": "Validate trade-to-trade settlement, price bands and executable liquidity before simulating exits."
+    },
+    {
+      "instrument": "NSE_EQ_INE312H01016",
+      "symbol": "INOXLEISUR",
+      "books": {
+        "risk_adjusted": {
+          "marked_value_inr": 73274.40000000001,
+          "prior_mark_date": "2023-02-16"
+        },
+        "benchmark": {
+          "marked_value_inr": 11703.550000000001,
+          "prior_mark_date": "2023-02-16"
+        }
+      },
+      "last_mark_date": "2023-02-16",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE748C01020",
+      "symbol": "3IINFOTECH",
+      "books": {
+        "raw": {
+          "marked_value_inr": 55972.799999999996,
+          "prior_mark_date": "2021-06-08"
+        },
+        "risk_adjusted": {
+          "marked_value_inr": 55372.85,
+          "prior_mark_date": "2021-06-08"
+        },
+        "benchmark": {
+          "marked_value_inr": 10140.0,
+          "prior_mark_date": "2021-06-08"
+        }
+      },
+      "last_mark_date": "2021-08-27",
+      "status": "CAPITAL_REDUCTION_CONFIRMED_ACCOUNTING_PENDING",
+      "source": "https://www.3i-infotech.com/investor-faq/",
+      "evidence": "Issuer FAQ states 1:10 reduction and trustee treatment of fractional shares.",
+      "needed": "Reconcile old/new ISIN, effective and relisting dates, fractional cash and subsequent rename."
+    },
+    {
+      "instrument": "NSE_EQ_INE974H01013",
+      "symbol": "MEGH",
+      "books": {
+        "raw": {
+          "marked_value_inr": 51705.5,
+          "prior_mark_date": "2021-05-17"
+        },
+        "benchmark": {
+          "marked_value_inr": 9262.75,
+          "prior_mark_date": "2021-05-17"
+        }
+      },
+      "last_mark_date": "2021-05-17",
+      "status": "DEMERGER_CONFIRMED_FULL_TERMS_PENDING",
+      "source": "https://meghmani.com/wp-content/uploads/2021/08/Public-Announcement-dated-04-08-2021-MOL-Shareholders.pdf",
+      "evidence": "Issuer announcement supports a successor share allotment; full multi-entity consideration is not yet reconciled.",
+      "needed": "Recover all successor legs, ratios, listing dates and fractional proceeds."
+    },
+    {
+      "instrument": "NSE_EQ_INE824B01021",
+      "symbol": "TATASTLBSL",
+      "books": {
+        "raw": {
+          "marked_value_inr": 48905.549999999996,
+          "prior_mark_date": "2021-08-05"
+        },
+        "risk_adjusted": {
+          "marked_value_inr": 50015.1,
+          "prior_mark_date": "2021-08-05"
+        },
+        "benchmark": {
+          "marked_value_inr": 10498.05,
+          "prior_mark_date": "2021-08-05"
+        }
+      },
+      "last_mark_date": "2021-11-12",
+      "status": "MERGER_CONFIRMED_ACCOUNTING_PENDING",
+      "source": "https://www.tatasteel.com/media/14740/tata-steel-limited.pdf",
+      "evidence": "Issuer allotment notice dated 23 November 2021 gives 1 Tata Steel share per 15 BSL shares; record date 16 November 2021.",
+      "needed": "Resolve successor listing availability, fractional cash and subsequent share actions on received shares."
+    },
+    {
+      "instrument": "NSE_EQ_INE455F01025",
+      "symbol": "JPASSOCIAT",
+      "books": {
+        "raw": {
+          "marked_value_inr": 25368.86,
+          "prior_mark_date": "2024-06-05"
+        },
+        "benchmark": {
+          "marked_value_inr": 3085.5,
+          "prior_mark_date": "2024-06-05"
+        }
+      },
+      "last_mark_date": "2026-03-17",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE886H01027",
+      "symbol": "TV18BRDCST",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 21639.06,
+          "prior_mark_date": "2024-10-15"
+        }
+      },
+      "last_mark_date": "2024-10-15",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE043D01016",
+      "symbol": "IDFC",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 20730.239999999998,
+          "prior_mark_date": "2024-10-09"
+        }
+      },
+      "last_mark_date": "2024-10-09",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE334L01012",
+      "symbol": "UJJIVAN",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 18274.5,
+          "prior_mark_date": "2024-05-02"
+        }
+      },
+      "last_mark_date": "2024-05-02",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE493A01027",
+      "symbol": "TATACOFFEE",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 17584.8,
+          "prior_mark_date": "2024-01-12"
+        }
+      },
+      "last_mark_date": "2024-01-12",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE763G01038",
+      "symbol": "ISEC",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 17027.8,
+          "prior_mark_date": "2025-03-21"
+        }
+      },
+      "last_mark_date": "2025-03-21",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE274G01010",
+      "symbol": "DHANI",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 15318.0,
+          "prior_mark_date": "2025-10-27"
+        }
+      },
+      "last_mark_date": "2025-10-27",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE722A01011",
+      "symbol": "SHRIRAMCIT",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 11530.8,
+          "prior_mark_date": "2022-11-28"
+        }
+      },
+      "last_mark_date": "2022-11-28",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE988K01017",
+      "symbol": "EQUITAS",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 11308.199999999999,
+          "prior_mark_date": "2023-02-02"
+        }
+      },
+      "last_mark_date": "2023-02-02",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE285B01017",
+      "symbol": "SPICEJET",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 11221.8,
+          "prior_mark_date": "2023-04-28"
+        }
+      },
+      "last_mark_date": "2023-04-28",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE001A01036",
+      "symbol": "HDFC",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 10897.2,
+          "prior_mark_date": "2023-07-12"
+        }
+      },
+      "last_mark_date": "2023-07-12",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE018I01017",
+      "symbol": "MINDTREE",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 10301.55,
+          "prior_mark_date": "2022-11-22"
+        }
+      },
+      "last_mark_date": "2022-11-22",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE752P01024",
+      "symbol": "FRETAIL",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 5095.2,
+          "prior_mark_date": "2022-07-22"
+        }
+      },
+      "last_mark_date": "2022-10-24",
+      "status": "STALE_POSITION_CAUSE_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE036A01016",
+      "symbol": "RELINFRA",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 2965.04,
+          "prior_mark_date": "2025-06-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "BE_VALUATION_RECOVERED_EXECUTION_UNVERIFIED",
+      "source": "Archived NSE bhavcopy BE rows",
+      "needed": "Validate trade-to-trade settlement, price bands and executable liquidity before simulating exits."
+    },
+    {
+      "instrument": "NSE_EQ_INE150B01021",
+      "symbol": "ALKYLAMINE",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 1010.45,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE757A01017",
+      "symbol": "COSMOFIRST",
+      "books": {
+        "risk_adjusted": {
+          "marked_value_inr": 459.925,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE463A01038",
+      "symbol": "BERGEPAINT",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 388.23999999999864,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE036D01010",
+      "symbol": "KARURVYSYA",
+      "books": {
+        "raw": {
+          "marked_value_inr": 209.3100000000476,
+          "prior_mark_date": "2026-09-04"
+        },
+        "risk_adjusted": {
+          "marked_value_inr": 279.0799999999842,
+          "prior_mark_date": "2026-09-04"
+        },
+        "benchmark": {
+          "marked_value_inr": 69.77000000002579,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE134E01011",
+      "symbol": "PFC",
+      "books": {
+        "raw": {
+          "marked_value_inr": 88.9,
+          "prior_mark_date": "2026-09-04"
+        },
+        "risk_adjusted": {
+          "marked_value_inr": 266.70000000000005,
+          "prior_mark_date": "2026-09-04"
+        },
+        "benchmark": {
+          "marked_value_inr": 266.70000000000005,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE111A01017",
+      "symbol": "CONCOR",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 254.0,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE063E01046",
+      "symbol": "POCL",
+      "books": {
+        "raw": {
+          "marked_value_inr": 238.9,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE791I01019",
+      "symbol": "BRIGADE",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 232.0333333333251,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE025B01017",
+      "symbol": "GOLDIAM",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 230.19999999998447,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE200M01013",
+      "symbol": "VBL",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 203.8000000000116,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE269A01021",
+      "symbol": "SONATSOFTW",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 190.16666666667209,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE006I01046",
+      "symbol": "ASTRAL",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 165.8777777777772,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE491A01021",
+      "symbol": "CUB",
+      "books": {
+        "raw": {
+          "marked_value_inr": 78.67000000003577,
+          "prior_mark_date": "2026-09-04"
+        },
+        "risk_adjusted": {
+          "marked_value_inr": 157.34000000001788,
+          "prior_mark_date": "2026-09-04"
+        },
+        "benchmark": {
+          "marked_value_inr": 157.339999999981,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE775A01035",
+      "symbol": "MOTHERSON",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 120.52499999999999,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE242A01010",
+      "symbol": "IOC",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 68.8,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE949H01023",
+      "symbol": "MANINFRA",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 62.4,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE266F01018",
+      "symbol": "APTECHT",
+      "books": {
+        "raw": {
+          "marked_value_inr": 53.47800000000203,
+          "prior_mark_date": "2026-06-17"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "BE_VALUATION_RECOVERED_EXECUTION_UNVERIFIED",
+      "source": "Archived NSE bhavcopy BE rows",
+      "needed": "Validate trade-to-trade settlement, price bands and executable liquidity before simulating exits."
+    },
+    {
+      "instrument": "NSE_EQ_INE095N01015",
+      "symbol": "NBCC",
+      "books": {
+        "raw": {
+          "marked_value_inr": 43.3,
+          "prior_mark_date": "2026-09-04"
+        },
+        "risk_adjusted": {
+          "marked_value_inr": 43.3,
+          "prior_mark_date": "2026-09-04"
+        },
+        "benchmark": {
+          "marked_value_inr": 43.3,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE752E01010",
+      "symbol": "POWERGRID",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 29.555555555548835,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    },
+    {
+      "instrument": "NSE_EQ_INE0FS801015",
+      "symbol": "MSUMI",
+      "books": {
+        "benchmark": {
+          "marked_value_inr": 25.564000000001663,
+          "prior_mark_date": "2026-09-04"
+        }
+      },
+      "last_mark_date": "2026-09-04",
+      "status": "FRACTIONAL_ENTITLEMENT_PENDING",
+      "needed": "Retrieve security-level entitlement, suspension or delisting evidence; never infer zero value or a fill from absence."
+    }
+  ]
+}

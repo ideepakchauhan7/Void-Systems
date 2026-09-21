@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: VOID SYSTEMS Monitoring
+    orgId: 1
+    folder: VOID SYSTEMS
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

@@ -1,0 +1,749 @@
+# Runbook
+
+This runbook is for operating VOID SYSTEMS in dev and paper modes. Live execution remains locked in this build until a real execution-report stream is connected and validated through the same OMS, risk, and PnL path.
+
+## Pre-Market Checklist
+
+1. Confirm the executable is built from the expected source tree.
+
+   ```bash
+   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHFT_ENABLE_DPDK=OFF -DHFT_ENABLE_LTO=OFF
+   cmake --build build -j2
+   ```
+
+2. Confirm `config.yaml` is set for the intended session.
+
+   Required paper-safe values:
+
+   - `mode` is `paper`.
+   - `use_live_feed` is `false` unless live market data is explicitly being tested.
+   - `enable_live_execution` is `false`.
+   - `execution_reports_enabled` is `false`.
+   - `upstox_sandbox` is `true` when validating Upstox order payloads against sandbox.
+   - `enforce_india_market_hours` is `true` for live-feed paper rehearsals.
+   - `auto_eod_flatten` and `auto_intraday_squareoff` are `true` for intraday products.
+   - `max_single_order_qty`, `max_position_qty`, `max_order_value`, `max_gross_exposure`, and `daily_loss_limit` match the desk limits for the session.
+
+3. Confirm no secrets are committed and local credentials come only from the process environment.
+
+   ```bash
+   test -f .env.example
+   ```
+
+4. Run the core test suite.
+
+   ```bash
+   ./build/prod_core_tests
+   ```
+
+5. Run deterministic replay acceptance.
+
+   ```bash
+   ./build/trading_engine --mode=paper --config config.yaml --replay data/market_data/prod_replay.jsonl
+   ```
+
+6. Run live-negative acceptance before any live-feed work.
+
+   ```bash
+   ./build/trading_engine --mode=live --config config.yaml
+   ```
+
+   The process must refuse to start without `UPSTOX_ACCESS_TOKEN`, `enable_live_execution=true`, and `execution_reports_enabled=true`.
+
+7. Run the pre-live validator before any live start rehearsal.
+
+   ```bash
+   ops/scripts/pre_live_check.sh
+   ```
+
+8. Confirm runtime output directories are writable by the process user.
+
+   ```bash
+   mkdir -p logs runtime
+   ```
+
+9. For Upstox sessions, confirm credentials are exported by the shell or present in a local ignored `.env`:
+
+   ```bash
+   test -n "${UPSTOX_API_KEY:-}"
+   test -n "${UPSTOX_SECRET_KEY:-}"
+   test -n "${UPSTOX_REDIRECT_URI:-}"
+   ```
+
+## Upstox Authentication
+
+After completing the Upstox login redirect, exchange the auth code:
+
+```bash
+./build/trading_firm --config=config.yaml --upstox-auth-code <code-from-redirect>
+```
+
+The command stores the access token encrypted at `upstox_token_file`. For sandbox order testing, export the sandbox token generated from the Upstox developer portal:
+
+```bash
+export UPSTOX_ACCESS_TOKEN=<sandbox-token>
+export UPSTOX_SANDBOX=true
+```
+
+## Upstox Paper Validation
+
+Phase 7 requires five full normal-market sessions using real Upstox market data and internal paper execution. The default window length is `22500` seconds, matching 09:15-15:30 IST. The validation runner waits for the next eligible weekday 09:15 IST start when `UPSTOX_WAIT_FOR_MARKET=true`, which is the default.
+
+```bash
+export UPSTOX_ACCESS_TOKEN=<token>
+export UPSTOX_TOKEN_REFRESH_TEST_PASSED=true
+export UPSTOX_PNL_RECONCILED=true
+ops/scripts/upstox_paper_validation.sh
+```
+
+Preview the planned session windows without building or connecting:
+
+```bash
+UPSTOX_PAPER_DRY_RUN=true ops/scripts/upstox_paper_validation.sh
+```
+
+The script writes per-session stdout and metrics under `logs/upstox_validation/`, appends validation evidence to `runtime/upstox_paper_validation_sessions.jsonl`, and then runs:
+
+```bash
+./build/trading_firm --config=config.yaml --validate-upstox-paper-manifest runtime/upstox_paper_validation_sessions.jsonl
+```
+
+Validation acceptance checks:
+
+- every session ran for at least `paper_validation_min_session_seconds`
+- no session crashed
+- the reconnect simulation gate passed
+- token-refresh evidence is marked passed
+- risk tests passed through `prod_core_tests`
+- kill-switch latency is below `paper_validation_kill_switch_us`
+- PnL reconciliation evidence is marked passed
+- feed-to-signal and signal-to-order latency are within configured thresholds
+
+For a dry operational rehearsal, lower `UPSTOX_PAPER_SESSIONS` and `UPSTOX_PAPER_SESSION_SECONDS` and set `UPSTOX_WAIT_FOR_MARKET=false`, but do not use that shortened manifest for live readiness.
+
+## Pre-Live Startup Gate
+
+Every live startup runs `StartupValidator` before the trading system is constructed. The standalone operator command is:
+
+```bash
+ops/scripts/pre_live_check.sh
+```
+
+The C++ gate can also be invoked directly:
+
+```bash
+./build/trading_firm --mode=live --config=config.yaml --pre-live-check
+```
+
+The gate aborts on any failed check:
+
+- OAuth token missing, invalid, or expiring within 30 minutes
+- Upstox REST profile ping failure
+- Upstox WebSocket tick check delivers zero messages
+- instrument master missing or stale beyond one day
+- risk limits, DLL, fat-finger, or max order sanity missing
+- kill-switch dry run fails or exceeds the configured latency threshold
+- available margin cannot be fetched or is below the configured threshold
+- broker reports unreconciled open positions
+- previous-day PnL reconciliation flag is not set
+- log files are not writable
+- disk free space is below `startup_min_disk_free_bytes`
+- NTP synchronization is not confirmed
+- `cpu_core` is missing or CPU pinning fails
+
+## Phase 10 Latency Profile
+
+Run the local latency profile after any feed, gateway, risk, OMS, or config change:
+
+```bash
+ops/scripts/profile_latency.sh
+```
+
+The script builds release binaries, runs `perf_bench`, fails if Upstox payload serialization exceeds `VOID_SYSTEMS_MAX_UPSTOX_PAYLOAD_NS`, and runs `perf stat` when available. For memory diagnostics:
+
+```bash
+VOID_SYSTEMS_RUN_VALGRIND=true ops/scripts/profile_latency.sh
+```
+
+Live-host tuning checklist:
+
+- deploy live tests in AWS Mumbai `ap-south-1` or Azure Central India
+- set `cpu_core` to the isolated trading core
+- keep `pre_resolve_dns=true` and `dns_cache_ttl_sec` at a stable intraday TTL
+- tune `socket_busy_poll_us` only after checking host kernel permissions and CPU budget
+- keep the Upstox WebSocket persistent across the session
+- use the pre-live gate after any DNS, kernel, or host-affinity change
+
+## Startup
+
+Preferred local startup:
+
+```bash
+ops/scripts/start.sh
+```
+
+The script builds the engine and starts paper mode with the internal agent API and health endpoint on port `18081`. Override defaults with:
+
+```bash
+VOID_SYSTEMS_CONFIG=config.yaml VOID_SYSTEMS_MODE=paper VOID_SYSTEMS_HEALTH_PORT=18081 ops/scripts/start.sh
+```
+
+Direct startup:
+
+```bash
+./build/trading_engine --mode=paper --config config.yaml --health-port 18081
+./build/trading_firm --mode=paper --config=config.yaml --health-port 18081
+```
+
+Replay startup:
+
+```bash
+./build/trading_engine --mode=paper --config config.yaml --replay data/market_data/prod_replay.jsonl --health-port 18081
+```
+
+Docker startup:
+
+```bash
+docker compose -f ops/docker/docker-compose.yaml up --build
+```
+
+## India Market Session Controls
+
+The engine classifies the current IST session on every book event when live mode, live-feed paper, or `enforce_india_market_hours=true` is active.
+
+- 09:00-09:08: pre-open order collection; strategies enter pre-open mode and cancels are blocked.
+- 09:08-09:15: pre-open matching; strategies stay non-quoting.
+- 09:15-15:30: normal market; order placement is allowed.
+- 15:20: EOD flatten cancels open orders and submits reduce-only flatten orders.
+- 15:25: intraday square-off repeats cancel and flatten.
+- 15:45: the feed sink refuses new messages so the Upstox stream exits cleanly.
+
+For deterministic rehearsal of a specific session branch, set `session_time_override_seconds` in a local config copy. Do not commit an override other than `-1`.
+
+## Health Checks
+
+```bash
+curl -fsS http://127.0.0.1:18081/healthz
+curl -fsS http://127.0.0.1:18081/readyz
+curl -fsS http://127.0.0.1:18081/metrics
+```
+
+Healthy paper startup should produce:
+
+- `logs/system.log`
+- `logs/trades.log`
+- `logs/risk.log`
+- `logs/errors.log`
+- `logs/latency.log`
+- `logs/metrics.csv`
+
+The terminal should end paper acceptance with a summary similar to:
+
+```text
+VOID SYSTEMS paper session complete
+messages=42 orders=8 fills=8 metrics=logs/metrics.csv
+```
+
+## Shutdown
+
+For script-managed local sessions:
+
+```bash
+ops/scripts/stop.sh
+```
+
+For a foreground direct process, send `SIGINT` once and let the process drain logs. If it does not exit, preserve `logs/` before a stronger signal.
+
+For Docker:
+
+```bash
+docker compose -f ops/docker/docker-compose.yaml down
+```
+
+## Manual Kill Switch
+
+Trigger the operator-side kill switch flag:
+
+```bash
+ops/scripts/kill_switch.sh
+```
+
+The script writes `runtime/kill_switch.flag` (path configurable via `kill_switch_flag_path` in `config.yaml`). A running `trading_engine`/`trading_firm` process polls this path roughly once per second (same cadence as config hot-reload) and, on finding it, drives the same `trigger_kill_switch` / `cancel_all` / `flatten_all` path already used by the DLL auto-trigger and the `POST /internal/killswitch` endpoint — this stops a currently running live or paper session, not just the next session's pre-start gate. Remove the flag file before starting a new session; startup scripts also check for it as a pre-start gate and will refuse to start while it exists. The in-process risk kill switch is also triggered automatically by DLL breaches and is enforced by `RiskGate`.
+
+After any kill-switch event:
+
+1. Confirm open orders are cancelled in `logs/trades.log`.
+2. Confirm reduce-only flatten orders are emitted in paper mode when positions exist.
+3. Confirm `void_systems_kill_switches_total` and `void_systems_risk_locked` from `/metrics`.
+4. Do not restart until positions, marks, and risk limits are reconciled.
+
+## Connectivity Loss
+
+1. Check system and error logs.
+
+   ```bash
+   tail -n 100 logs/system.log
+   tail -n 100 logs/errors.log
+   ```
+
+2. Check feed health counters.
+
+   ```bash
+   grep -E 'reconnects|stale_feed_events|book_gaps|malformed_messages' logs/metrics.csv
+   curl -fsS http://127.0.0.1:18081/metrics | grep -E 'reconnects|stale_feed|book_gaps|malformed'
+   ```
+
+3. If `use_live_feed=true`, confirm `UPSTOX_ACCESS_TOKEN` is present in the process environment and that no malformed-frame counter is increasing rapidly.
+
+4. Keep live execution disabled until the feed has been stable through replay or paper soak.
+
+5. For Upstox v3, check that the authorized WebSocket URL can be retrieved and the subscription mode matches `upstox_market_data_mode`.
+
+## DLL Or Risk Breach
+
+1. Inspect `logs/risk.log` for the first reject or DLL event.
+
+   ```bash
+   tail -n 200 logs/risk.log
+   ```
+
+2. Confirm the engine stopped increasing orders.
+
+   ```bash
+   grep -E 'orders|fills|cancels|reject' logs/metrics.csv
+   ```
+
+3. Confirm paper flatten behavior if positions were open.
+
+   ```bash
+   grep -E 'emergency_flatten|fill|cancel' logs/trades.log
+   ```
+
+4. Reconcile `void_systems_realized_pnl_paise`, `void_systems_unrealized_pnl_paise`, `void_systems_daily_pnl_paise`, and `void_systems_max_drawdown_paise`.
+
+5. Restart only after desk approval and a clean replay acceptance.
+
+## Fill Rate Anomaly And Passive Strategies
+
+Pre-trade risk enforcement in `RiskGate` evaluates execution quality via `RejectReason::FillRateAnomaly` (`risk/pretrade/risk_gate.h:94-98`).
+
+### The Rule
+Once 20 or more orders have been submitted (`submitted_ >= 20`), the engine computes:
+$$\text{fill\_rate} = \frac{\text{fills\_}}{\text{submitted\_}}$$
+If $\text{fill\_rate} < \text{min\_fill\_rate}$ (configured default: `0.05` / 5%), all subsequent orders (except reduce-only orders) are rejected with `RejectReason::FillRateAnomaly`.
+
+### Interaction With Passive Strategies
+- **Passive / Maker Strategies**: Passive execution places resting limit orders inside or away from the touch, rather than crossing the spread immediately.
+- **Historical Paper Defect**: Prior to MFT-027, paper execution evaluated matching only once at initial order submission (`submit_impl()`). Resting orders in paper mode never filled, permanently fixing `fills_ = 0`. As a result, any passive strategy tested in paper mode was spuriously rejected with `FillRateAnomaly` upon reaching its 21st order.
+- **MFT-027 Resolution**: `PaperExecutionGateway::reevaluate_open_orders()` now re-evaluates all open orders against every incoming L2 book snapshot under strict price-through semantics (`limit_fill_requires_price_through = true`). When market prices move through the resting limit price, orders fill and register via `risk_.record_fill()`, keeping `fill_rate` healthy for viable passive strategies.
+
+### Operational Guidance
+1. **Detection**:
+   - Check Prometheus metrics: `void_systems_rejects_total{reason="FILL_RATE_ANOMALY"}`.
+   - Inspect `logs/risk.log` for `REJECT reason=FillRateAnomaly`.
+2. **Quiet / Stationary Market Regimes**:
+   - If running passive execution diagnostics or market-making strategies in non-trending or wide-spread regimes where resting orders naturally wait longer to fill, `min_fill_rate` may trigger prematurely.
+   - **Hot Reload Action**: Operators can safely edit `min_fill_rate` in `config.yaml` while the engine is running:
+     ```yaml
+     # Set to 0.0 to disable fill-rate anomaly checking during passive diagnostics
+     min_fill_rate: 0.0
+     ```
+   - Setting `min_fill_rate: 0.0` disables only the fill-rate anomaly rejection; all other pre-trade gates (`max_position_qty`, `max_gross_exposure`, `daily_loss_limit`, `fat_finger`, `circuit_breaker`) remain strictly active.
+
+## Margin Parity: Paper vs Live Execution
+
+Pre-trade risk enforcement differs between live trading (`UpstoxOrderGateway`) and paper execution (`PaperExecutionGateway`) regarding broker margin validation (MFT-032).
+
+### Architectural Divergence
+- **Live Path (`UpstoxOrderGateway::margin_check()`)**:
+  Before forwarding an order to Upstox, the gateway queries the Upstox REST endpoint `/v3/user/get-funds-and-margin` via `fetch_available_margin_paise()`. It computes required margin as:
+  $$\text{required} = \text{safe\_notional}(\text{ref\_price}, \text{qty}) \times \text{required\_margin\_multiplier}$$
+  (where `required_margin_multiplier` defaults to `1.10`, or 110%). If $\text{available\_margin} < \text{minimum\_available\_margin\_paise}$ or $\text{available\_margin} < \text{required}$, the order is rejected immediately with `RejectReason::GrossExposure`.
+- **Paper Path (`PaperExecutionGateway`)**:
+  Paper mode does **not** model broker-side margin accounts and does not query broker APIs. All pre-trade capital and sizing checks in paper are enforced exclusively by the in-process `RiskGate` (`max_gross_exposure_paise`, `max_order_value_paise`, `max_position_qty`, `daily_loss_limit_paise`).
+
+### Why Paper Mode Does Not Simulate Broker Margin
+Simulating Upstox RMS margin in paper mode without real-time exchange VAR and SPAN arrays creates artificial divergence:
+1. Exchange margin requirements (SPAN + Exposure on F&O, VAR + ELM on equities) fluctuate intraday based on dynamic volatility files.
+2. Broker-specific MIS multipliers change discretionarily during volatile market conditions.
+3. Attempting to hardcode static margin formulas creates false confidence and brittle simulation drift.
+
+### What Paper Execution Hides
+Operators must recognize that paper sessions deliberately omit broker-side margin mechanics:
+1. **Broker Cash & Collateral Depletion**: Paper mode permits orders up to `max_gross_exposure_paise` (e.g. ₹20,00,000) regardless of the actual cash or collateral pledged in the Upstox trading account.
+2. **Contract-Specific Leverage Spikes**: Intraday margin requirements for F&O legs or high-beta equities that spike above 20% upfront margin will not cause rejections in paper, whereas live mode would reject them if total available margin is breached.
+3. **SEBI Peak Margin Compliance & Broker RMS Liquidations**: Paper mode does not model the four random intraday snapshots SEBI mandates for peak margin reporting, nor does it model broker RMS auto-square-off actions triggered by collateral shortfall.
+4. **Pre-Trade HTTP Latency**: In live mode, `fetch_available_margin_paise()` incurs a ~50–150ms HTTP round-trip prior to order submission. In paper mode, `RiskGate` executes in sub-microsecond in-memory time, so order submission latency in paper does not reflect the live margin-check latency overhead.
+
+### Operational Pre-Live Checklist
+Before transitioning any strategy from paper to live execution:
+1. **Verify Broker Funds**: Confirm that the Upstox account available margin exceeds the operational capital requirement (nominal target book ₹50,00,000 with gross exposure cap ₹20,00,000 per MFT-041).
+2. **Run Pre-Live Gate**: Run `./build/trading_firm --mode=live --config=config.yaml --pre-live-check` to verify that the live broker margin query succeeds and returns valid funds (`available margin cannot be fetched or is below the configured threshold` check).
+3. **Monitor Peak Margin Buffers**: Ensure peak utilization across open legs remains under 70% of total collateral to prevent broker RMS intervention during volatile expansions.
+
+## Order Slot Capacity & Exhaustion (MFT-030)
+
+`OrderManager` allocates orders from a fixed pre-allocated array of `kMaxOrders = 4096` slots to ensure zero heap allocations and deterministic $O(1)$ order lookup on the trading hot path.
+
+### Capacity Lifecycle & Thresholds
+- **Normal Operation (0 – 3,071 orders)**: Orders are allocated sequentially with monotonic `client_order_id` values indexing directly into the internal orders array.
+- **75% Warning Threshold (3,072 orders)**: When the 3,072nd order is submitted, `OrderManager` emits a loud `WARN` log (`channel: "oms"`, `event: "order_slots_warning"`, `pct: 75`) to the async JSON logger and writes `[OMS WARN] Order slots reached 75% capacity (3072/4096)` to `stderr`.
+- **Exhaustion (4,096 orders reached)**: After 4,096 orders have been submitted in a process lifetime, no additional slots can be allocated. The 4,097th order submission:
+  1. Emits a `CRITICAL` alert (`event: "order_slots_exhausted"`) to `logger` and `stderr`.
+  2. Sets `last_reject_reason_ = RejectReason::OrderSlotsExhausted` in `OrderManager`.
+  3. Pre-trade check in `RiskGate` rejects all new non-reducing order intents with `RejectReason::OrderSlotsExhausted`.
+  4. Direct submission to `PaperExecutionGateway` or `UpstoxOrderGateway` returns `0` and sets `last_reject() = RejectReason::OrderSlotsExhausted`.
+
+### Operational Guidance
+1. **Detection**:
+   - Prometheus metrics: `void_systems_rejects_total{reason="ORDER_SLOTS_EXHAUSTED"}`.
+   - Inspect JSON logs for `order_slots_warning` or `order_slots_exhausted`.
+2. **Session Planning**:
+   - A typical intraday paper or live session generates 500–2,000 orders.
+   - High-frequency quoting or multi-strategy deployments approaching 3,000 orders will trigger the 75% warning.
+   - If the 75% warning is observed during trading, operators should monitor capacity or schedule an orderly restart during an inter-session pause (e.g. 12:30–13:00 IST), since slot exhaustion halts all new risk-increasing order placements.
+
+## Hot Reload
+
+Safe fields can be edited in `config.yaml` while the engine is running:
+
+- `order_qty`
+- `max_single_order_qty`
+- `max_position_qty`
+- `max_open_orders`
+- `max_order_value`
+- `max_gross_exposure`
+- `daily_loss_limit`
+- `price_sanity_bps`
+- `min_fill_rate`
+- `quote_spread_ticks`
+- `inventory_skew_ticks`
+- `soft_limit_ratio`
+- `auto_eod_flatten`
+- `auto_intraday_squareoff`
+- `equity_circuit_limit_bps`
+- `index_circuit_limit_bps`
+- `fo_client_position_limit_qty`
+- `default_fo_lot_size`
+- `enforce_fo_lot_size`
+- `brokerage_per_executed_order`
+
+Do not expect these fields to reload during a running process:
+
+- `mode`
+- `use_live_feed`
+- `enable_live_execution`
+- `execution_reports_enabled`
+- `enforce_india_market_hours`
+- `session_time_override_seconds`
+- `instrument_keys`
+- `log_dir`
+- `metrics_path`
+- credentials
+
+## Risk Limit Change-Control
+
+**Policy document:** [`docs/mft_readiness/risk_limit_change_control_policy.md`](mft_readiness/risk_limit_change_control_policy.md)
+**MFT reference:** MFT-046 (Phase 0 exit criterion — satisfied 2026-09-10)
+
+Risk limits in `config.yaml` are hot-reloadable and agent-writable via
+`agents/shared/config_manager.py`. `ConfigManager` automatically calls
+`backup_before_write()` before every write, creating a timestamped backup
+under `runtime/config_backups/`. This backup directory is the authoritative
+audit trail for all limit changes.
+
+### Tightenings (allowed without extra approval)
+
+Any change that *decreases* a limit (or *increases* a floor such as
+`min_fill_rate`) may be applied directly, provided:
+
+1. The write goes through `ConfigManager` (never direct file I/O).
+2. A note is added to the session log or a dated comment in `config.yaml`.
+
+### Loosenings (require named approval + dated record)
+
+Any change that *increases* a limit (or *decreases* a floor) requires **all**:
+
+1. **Named approval** from a real, named individual (not an AI session).
+2. **Dated record** under `docs/mft_readiness/evidence/` naming which field,
+   from what value, to what value, the justification, and the approver.
+3. **ConfigManager write** so `runtime/config_backups/` captures the
+   pre-change state.
+
+**The dated record must exist before the config write is applied.**
+
+### Audit
+
+```bash
+# Inspect the backup directory
+ls -lt runtime/config_backups/ | head -10
+
+# Diff current config against the latest backup
+diff <(cat config.yaml) <(cat runtime/config_backups/$(ls -t runtime/config_backups/ | head -1))
+```
+
+The MFT-041 baseline (`docs/mft_readiness/evidence/mft-041-2026-09-10.md`)
+is the mathematical derivation of every current limit against the ₹5M /
+135-leg book. Any loosening relative to that baseline requires the process
+above.
+
+## Paper Soak
+
+Run a longer local soak with the provided script:
+
+```bash
+ops/scripts/soak.sh
+```
+
+During soak, watch:
+
+- increasing message count
+- stable reject count
+- no stale feed spikes
+- no book gap spikes
+- bounded end-to-end latency buckets
+- PnL and drawdown within configured limits
+
+## Post-Market Reconciliation
+
+1. Stop the process cleanly.
+2. Archive `logs/` for the session.
+3. Reconcile order lifecycle from `logs/trades.log` against OMS audit expectations.
+4. Reconcile risk decisions from `logs/risk.log`.
+5. Reconcile `logs/metrics.csv` against Prometheus scrape history.
+6. Re-run deterministic replay with the session configuration before changing strategy parameters.
+7. Record any parameter changes and the replay result in the desk change log.
+
+## Market Data Recording
+
+Raw normalized tick/book recording is enabled by default in `config.yaml`:
+
+```json
+"market_data_recording_enabled": true,
+"market_data_recording_dir": "data/market_data/live_ticks"
+```
+
+Live-paper sessions write replay-compatible JSONL to:
+
+```text
+data/market_data/live_ticks/YYYYMMDD/ticks.jsonl
+```
+
+Each row preserves the Upstox/source `ts_ns`, adds local `capture_ns`, and stores top-of-book L2 levels in the same `snapshot`/`update` shape consumed by `backtest_runner`.
+
+Check the current session archive:
+
+```bash
+ops/scripts/market_data_recording_status.sh
+```
+
+Replay a captured day:
+
+```bash
+./build/backtest_runner --config=config.yaml --replay=data/market_data/live_ticks/YYYYMMDD/ticks.jsonl --out-dir=data/analytics/backtests/YYYYMMDD
+```
+
+Disable recording only for local debugging:
+
+```bash
+VOID_SYSTEMS_RECORD_MARKET_DATA=false ./build/trading_firm --mode=paper --config=config.yaml
+```
+
+**Known failure mode: the recorder's queue is a fixed 8,192-slot `SpscQueue`
+(`data/market_data/market_data_recorder.h:187`) and silently drops entries past that if
+its background disk-writer thread cannot keep pace with burst arrival.** A dropped entry
+is a gap in the durable tick archive, not a trading fault — the book itself is still
+processed correctly; only the audit/replay copy is incomplete. If you ever see
+`void_systems_dropped_messages_total` nonzero on a real session, check
+`logs/system.log` for `"event":"market_data_recorder_stop","dropped":N` (recorder) versus
+`"event":"log_queue_overflow","dropped":N` (the separate audit-trail logger, same 8,192
+capacity) to know which pipeline is the source before investigating further. See
+`docs/mft_readiness/evidence/mft-058-2026-09-14.md` for how this was found and confirmed
+to be a burst-volume ceiling rather than an instrument-count one.
+
+## Daily Operations Scripts
+
+Morning startup:
+
+```bash
+ops/scripts/morning_start.sh
+```
+
+EOD shutdown, reconciliation, and backup:
+
+```bash
+ops/scripts/eod_shutdown.sh
+```
+
+Manual reconciliation and archive:
+
+```bash
+ops/scripts/reconcile.sh
+ops/scripts/backup_logs.sh
+```
+
+Weekly performance PDF:
+
+```bash
+ops/scripts/weekly_report.sh
+```
+
+Starting monitoring:
+
+```bash
+python3 ops/monitoring/monitoring_main.py --mode paper
+```
+
+This is the single entrypoint for the full monitoring stack: it spawns
+`ops/monitoring/prometheus_exporter.py` (port from `VOID_SYSTEMS_EXPORTER_PORT`,
+default `9108`) and `ops/monitoring/telegram_monitor.py` as child processes,
+then runs `ops/monitoring/live_dashboard.py` in the foreground. Useful flags:
+
+- `--mode live` when monitoring a live session instead of paper.
+- `--dashboard-only` skips spawning the exporter/Telegram monitor (use when
+  those are already running separately).
+- `--headless` runs the exporter and Telegram monitor without the foreground
+  dashboard (for a supervised/background session).
+- `--post-market` runs `latency_heatmap.py` and `pnl_chart_generator.py`
+  for the current date instead of starting the live stack.
+
+`ops/monitoring/healthcheck.sh` and `ops/monitoring/alerts/check_metrics_alerts.sh`
+are independent of `monitoring_main.py` - they poll `/healthz` and `/metrics`
+respectively and are meant to be run on their own loop or cron cadence
+(alongside `monitoring_main.py`, not instead of it):
+
+```bash
+ops/monitoring/healthcheck.sh
+ops/monitoring/alerts/check_metrics_alerts.sh
+```
+
+Set `VOID_SYSTEMS_BACKUP_S3_URI` for S3 upload, `VOID_SYSTEMS_BACKUP_GDRIVE_REMOTE` for `rclone` Google Drive upload, and Telegram or SMTP variables from `.env.example` for remote alerts.
+
+## Disaster Recovery and Restore
+
+**Owner role:** Platform Eng. Backups already run (`ops/scripts/backup_logs.sh`,
+invoked automatically from `ops/scripts/eod_shutdown.sh` every session close);
+this section is what was missing — what gets restored, in what order, by
+whom, and how a restore is verified rather than merely performed.
+
+### What is backed up, and what is not
+
+`ops/scripts/backup_logs.sh` archives three directories into one
+`runtime/backups/void-systems-ops-<timestamp>.tar.gz`, with a SHA-256
+sidecar and a JSON manifest (upload status included when S3/GDrive is
+configured):
+
+| Included | Contents | Restore priority |
+|---|---|---|
+| `runtime/` | `order_fill_journal.jsonl` (the MFT-063 write-ahead journal — the one thing that must survive a crash intact), `config_backups/`, `session_manifest.json`, `order_sequence.dat`, `audit_trail.jsonl`, `upstox_token.enc`/`.json`, `kill_switch.flag`, `reference_data/upstox/`, `stat_arb_paper/` | **Critical — restore first** |
+| `logs/` | `system.log`, `trades.log`, `risk.log`, `metrics.csv` | Medium — needed for reconciliation and audit, not for the engine to start |
+| `data/analytics/` | Research candidate documents, evidence, backtests | Low — reconstructible from source data, never blocks resumption |
+
+**Not covered by `backup_logs.sh`, and this is a known gap rather than an
+oversight to silently work around:** `data/market_data/` (the raw tick
+recording archive, see "Market Data Recording" above) and `data/lake/`
+(the research candle lake) are both gitignored and both excluded from the
+tar. Losing them loses replay-quality tick history and the research lake,
+but neither blocks the engine from resuming — the lake is rebuildable from
+Upstox's historical APIs and the loss is a research-continuity cost, not a
+trading-safety one. If a stricter tick-archive RPO is ever needed, that is
+a scope change to `backup_logs.sh`, not implied by this runbook.
+
+**Code and `config.yaml`** are not part of the backup archive at all — they
+are restored from the git remote, which is the authoritative copy already.
+
+### Restore order
+
+A restore is never "start the engine and see" — do it in this order, each
+step gated on the previous one succeeding:
+
+1. **Code**: `git clone`/`git checkout` the exact commit the last known-good
+   session ran under (cross-check against `build_provenance.json` /
+   `agents/shared/build_provenance.py`, MFT-090, when available).
+2. **Config**: restore `config.yaml` from the git commit above, or from
+   `runtime/config_backups/` if a hot-reloaded change needs to be
+   reproduced exactly — diff the two before trusting either
+   (`docs/runbook.md` § Risk Limit Change-Control has the diff command).
+3. **`runtime/` from the latest verified archive.** This is the step that
+   matters: extract `runtime/order_fill_journal.jsonl` before anything
+   else in `runtime/`, because the engine's own startup reconciliation
+   (below) depends on it being present and intact.
+4. **Do not blindly restore `runtime/kill_switch.flag` or the token
+   files.** A stale kill-switch flag from an old backup can wrongly gate
+   (or wrongly fail to gate) a restart depending on why the backup was
+   taken — decide its state deliberately rather than restoring it as data.
+   Token files (`upstox_token.enc`/`.json`) expire daily regardless of
+   backup age (see `docs/mft_readiness/evidence/mft-117-2026-09-14.md` for
+   the current token-refresh mechanism) — a restored token is almost
+   certainly stale; re-authenticate instead of restoring it.
+5. **`logs/` and `data/analytics/`** last — needed for reconciliation and
+   research continuity, never gate engine startup.
+
+### Verification — do not declare a restore complete without this
+
+The engine already self-verifies order/position state on **live-mode**
+startup (`StartupValidator::reconcile_journal_with_broker`,
+`core/startup/StartupValidator.cpp:316`, MFT-063/MFT-064): it replays
+`runtime/order_fill_journal.jsonl` and fails startup if the replayed
+positions or open-order set disagree with a fresh broker snapshot. This is
+the real verification step for a restore — not a human eyeballing a file
+count. **Note the gap already documented in `core/engine/main.cpp`: a
+normal paper session does not invoke this path at all.** To verify a
+restore in paper mode, run the same check explicitly:
+
+```bash
+./build/trading_firm --mode=live --config=config.yaml --pre-live-check
+```
+
+This runs `StartupValidator` (including the journal/broker reconciliation)
+without ever placing an order — it either passes, or names exactly which
+of positions or open orders disagree with the broker. Treat a `--pre-live-check`
+failure as the restore having failed, even if the process would otherwise
+start.
+
+Manual checks to run alongside the automated one:
+
+1. `sha256sum -c` the `.sha256` sidecar against the restored archive before
+   extracting it — do not restore from an archive that fails its own
+   checksum.
+2. Confirm `runtime/order_fill_journal.jsonl`'s last few lines are
+   well-formed JSON and its last event's `ts_ns` is close to the last
+   known session's shutdown time — a truncated journal (crash mid-write)
+   is a real possibility MFT-063's append-before-commit design tolerates,
+   but it should be visible here, not discovered later.
+3. Reconcile `logs/trades.log` from the restored archive against the
+   journal's own fill events for the same session — they should agree;
+   if they do not, the journal (not the log) is authoritative for
+   position/PnL state, per its role as the write-ahead source of truth.
+
+### RTO / RPO targets
+
+Set against this desk's own holding period (days-to-months, per
+`CLAUDE.md`'s frequency-band finding), not an HFT desk's — a multi-hour
+restore is a non-event to a book that holds positions for weeks:
+
+| | Target | Why |
+|---|---|---|
+| **RPO — order/position state** | Effectively zero (last committed journal write) | MFT-063 appends to `order_fill_journal.jsonl` before committing any in-memory state change, so anything the engine acted on is already durable before a crash could lose it. |
+| **RPO — logs/analytics/research** | One trading day | `backup_logs.sh` runs once, at EOD, via `eod_shutdown.sh`. Intraday, these exist only in `logs/` on the live machine. |
+| **RTO — resume trading (paper or live)** | Same trading day | Bounded by build time, archive extraction, and one `--pre-live-check` run — minutes of mechanical work, not the bottleneck. The real gate is verification passing, not wall-clock speed. |
+
+These targets are a starting point for MFT-070 (the restore drill on a
+copy) to confirm or revise with a measured number, not a promise made
+without having timed a restore.
+
+## Script Organization Note
+
+`ops/scripts/` has two multi-script clusters -
+`full_universe_batch_recorder*` (recorder, status, starter) and the
+`research_*.sh` family (backfill, coverage, pipeline, status, feature
+store, candidate pipeline, backtest scorecard, all-universe) - each a
+thin wrapper around one `python3 -m data.research.*`/`agents.research.*`
+module. These were deliberately kept as separate scripts rather than
+collapsed into one subcommand-style entrypoint: every script in both
+clusters has real external references (other scripts, docs, or both),
+so consolidating would mean updating every call site to rename a
+single operational entrypoint per task into a shared subcommand -
+cosmetic risk for a safety-critical operations directory, no
+functional gain. Revisit if the cluster grows further or the wrapper
+logic diverges enough to be worth centralizing.

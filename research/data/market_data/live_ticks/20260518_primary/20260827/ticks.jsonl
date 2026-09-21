@@ -1,0 +1,12 @@
+{"asks":[[100.1,800],[100.15,760],[100.2,720],[100.25,680],[100.3,640]],"bids":[[100.0,1200],[99.95,1150],[99.9,1100],[99.85,1050],[99.8,1000]],"checksum":3266492852,"ltp_paise":0,"seq":1,"symbol":"SIM_REPLAY","ts_ns":6461678652279,"type":"snapshot"}
+{"checksum":0,"price":99.95,"qty":920,"seq":2,"side":"buy","symbol":"SIM_REPLAY","ts_ns":6461679096233,"type":"update"}
+{"checksum":0,"price":100.15,"qty":930,"seq":3,"side":"sell","symbol":"SIM_REPLAY","ts_ns":6461679100610,"type":"update"}
+{"checksum":0,"price":99.9,"qty":940,"seq":4,"side":"buy","symbol":"SIM_REPLAY","ts_ns":6461679103861,"type":"update"}
+{"checksum":0,"price":100.2,"qty":950,"seq":5,"side":"sell","symbol":"SIM_REPLAY","ts_ns":6461679106961,"type":"update"}
+{"checksum":0,"price":99.95,"qty":960,"seq":6,"side":"buy","symbol":"SIM_REPLAY","ts_ns":6461679109853,"type":"update"}
+{"checksum":0,"price":100.15,"qty":970,"seq":7,"side":"sell","symbol":"SIM_REPLAY","ts_ns":6461679112788,"type":"update"}
+{"checksum":0,"price":99.9,"qty":980,"seq":8,"side":"buy","symbol":"SIM_REPLAY","ts_ns":6461679115726,"type":"update"}
+{"checksum":0,"price":100.2,"qty":990,"seq":9,"side":"sell","symbol":"SIM_REPLAY","ts_ns":6461679118622,"type":"update"}
+{"checksum":0,"price":99.95,"qty":1000,"seq":10,"side":"buy","symbol":"SIM_REPLAY","ts_ns":6461679121571,"type":"update"}
+{"checksum":0,"price":100.15,"qty":1010,"seq":11,"side":"sell","symbol":"SIM_REPLAY","ts_ns":6461679124436,"type":"update"}
+{"seq":12,"symbol":"SIM_REPLAY","ts_ns":6461679127300,"type":"heartbeat"}

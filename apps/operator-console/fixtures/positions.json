@@ -1,0 +1,40 @@
+{
+  "schema_version": "v1",
+  "source": "trading-core/internal/positions",
+  "as_of": "2026-09-17T10:00:00.000+05:30",
+  "received_at": "2026-09-17T10:00:00.150+05:30",
+  "stale_after_ms": 3000,
+  "data": {
+    "positions": [
+      {
+        "symbol": "RELIANCE",
+        "quantity": 100.0,
+        "mark_price": 2950.0,
+        "market_value": 295000.0,
+        "unrealized_pnl": 12000.0,
+        "is_stale": false,
+        "last_update": "2026-09-17T09:59:58.000+05:30"
+      },
+      {
+        "symbol": "TCS",
+        "quantity": -50.0,
+        "mark_price": 4100.0,
+        "market_value": -205000.0,
+        "unrealized_pnl": -4500.0,
+        "is_stale": false,
+        "last_update": "2026-09-17T09:59:59.000+05:30"
+      },
+      {
+        "symbol": "INFY",
+        "quantity": 200.0,
+        "mark_price": 1600.0,
+        "market_value": 320000.0,
+        "unrealized_pnl": 8000.0,
+        "is_stale": true,
+        "last_update": "2026-09-17T09:50:00.000+05:30"
+      }
+    ],
+    "total_unrealized_pnl": 15500.0,
+    "net_exposure": 410000.0
+  }
+}

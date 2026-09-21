@@ -1,0 +1,82 @@
+{
+  "result_count": 8,
+  "results": [
+    {
+      "dataset": "market_data/intraday_days_1/NSE_INDEX_Nifty_50",
+      "path": "data/lake/normalized/market_data/intraday_days_1/NSE_INDEX_Nifty_50/date=20260903/2015-09.parquet",
+      "reason": "",
+      "rows": 2475,
+      "status": "OK",
+      "window_end": "2025-08-31",
+      "window_start": "2015-09-01"
+    },
+    {
+      "dataset": "market_data/intraday_days_1/NSE_INDEX_Nifty_50",
+      "path": "data/lake/normalized/market_data/intraday_days_1/NSE_INDEX_Nifty_50/date=20260903/2025-09.parquet",
+      "reason": "",
+      "rows": 248,
+      "status": "OK",
+      "window_end": "2026-08-31",
+      "window_start": "2025-09-01"
+    },
+    {
+      "dataset": "market_data/intraday_days_1/NSE_INDEX_Nifty_Bank",
+      "path": "data/lake/normalized/market_data/intraday_days_1/NSE_INDEX_Nifty_Bank/date=20260903/2015-09.parquet",
+      "reason": "",
+      "rows": 2476,
+      "status": "OK",
+      "window_end": "2025-08-31",
+      "window_start": "2015-09-01"
+    },
+    {
+      "dataset": "market_data/intraday_days_1/NSE_INDEX_Nifty_Bank",
+      "path": "data/lake/normalized/market_data/intraday_days_1/NSE_INDEX_Nifty_Bank/date=20260903/2025-09.parquet",
+      "reason": "",
+      "rows": 248,
+      "status": "OK",
+      "window_end": "2026-08-31",
+      "window_start": "2025-09-01"
+    },
+    {
+      "dataset": "market_data/intraday_days_1/NSE_INDEX_Nifty_Fin_Service",
+      "path": "data/lake/normalized/market_data/intraday_days_1/NSE_INDEX_Nifty_Fin_Service/date=20260903/2015-09.parquet",
+      "reason": "",
+      "rows": 2475,
+      "status": "OK",
+      "window_end": "2025-08-31",
+      "window_start": "2015-09-01"
+    },
+    {
+      "dataset": "market_data/intraday_days_1/NSE_INDEX_Nifty_Fin_Service",
+      "path": "data/lake/normalized/market_data/intraday_days_1/NSE_INDEX_Nifty_Fin_Service/date=20260903/2025-09.parquet",
+      "reason": "",
+      "rows": 248,
+      "status": "OK",
+      "window_end": "2026-08-31",
+      "window_start": "2025-09-01"
+    },
+    {
+      "dataset": "market_data/intraday_days_1/NSE_INDEX_NIFTY_MID_SELECT",
+      "path": "data/lake/normalized/market_data/intraday_days_1/NSE_INDEX_NIFTY_MID_SELECT/date=20260903/2015-09.parquet",
+      "reason": "",
+      "rows": 903,
+      "status": "OK",
+      "window_end": "2025-08-31",
+      "window_start": "2015-09-01"
+    },
+    {
+      "dataset": "market_data/intraday_days_1/NSE_INDEX_NIFTY_MID_SELECT",
+      "path": "data/lake/normalized/market_data/intraday_days_1/NSE_INDEX_NIFTY_MID_SELECT/date=20260903/2025-09.parquet",
+      "reason": "",
+      "rows": 248,
+      "status": "OK",
+      "window_end": "2026-08-31",
+      "window_start": "2025-09-01"
+    }
+  ],
+  "status_counts": {
+    "OK": 8
+  },
+  "ts_ist": "2026-09-03T13:28:11.858620+05:30",
+  "ts_ns": 1788422291858618368
+}

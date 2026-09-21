@@ -1,0 +1,37 @@
+# Local secrets and credential material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.crt
+
+# Runtime tokens, logs, and generated state
+runtime/
+logs/
+
+# Build and Python artifacts
+build/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local tooling output
+.codex/
+.serena/
+.claude/
+graphify-out/
+
+# Market data lake -- CLAUDE.md: "data/lake/ is gitignored -- this is
+# intentionally never committed." The path moved to research/data/lake/ in the
+# tree reorg and this rule did not follow it; at 23 GB it must never be staged.
+research/data/lake/
+data/lake/
+
+# Scratch file listings from local tooling
+chunk*.txt

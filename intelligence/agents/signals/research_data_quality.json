@@ -1,0 +1,135 @@
+{
+  "alpha_allowed": false,
+  "classification": "OPS_ONLY",
+  "date": "2026-05-20",
+  "date_key": "20260520",
+  "generated_at": "2026-05-20T11:41:47.977509+05:30",
+  "metrics": {
+    "active_instruments": 9,
+    "active_seconds": 6624.521,
+    "coverage_ratio": 0.294423,
+    "disconnect_events": 1,
+    "event_counts": {
+      "disconnect": 1,
+      "heartbeat": 4,
+      "malformed": 1,
+      "snapshot": 192628,
+      "update": 10
+    },
+    "expected_min_instruments": 500,
+    "expected_session_seconds": 22500,
+    "file_count_ratio_vs_expected_instruments": 0.002,
+    "heartbeat_events": 4,
+    "lines_read": 192644,
+    "malformed_rows": 1,
+    "max_global_gap_seconds": 276.623,
+    "meta_files": 1,
+    "parse_error_rate": 0.0,
+    "parse_errors": 0,
+    "sampled": false,
+    "snapshot_events": 192639,
+    "source_bucket_count": 1,
+    "source_buckets": {
+      "live_ticks/20260518_primary/20260520": 1
+    },
+    "stale_rate": 0.759951,
+    "stale_ticks": 146400,
+    "tick_files": 1,
+    "top_instruments": [
+      {
+        "active_seconds": 6523.385,
+        "instrument_key": "NSE_EQ|INE002A01018",
+        "max_gap_seconds": 276.798,
+        "snapshots": 29139,
+        "stale_ticks": 20202,
+        "ticks": 29139
+      },
+      {
+        "active_seconds": 6523.385,
+        "instrument_key": "NSE_EQ|INE062A01020",
+        "max_gap_seconds": 276.647,
+        "snapshots": 29020,
+        "stale_ticks": 21616,
+        "ticks": 29020
+      },
+      {
+        "active_seconds": 6523.559,
+        "instrument_key": "NSE_EQ|INE040A01034",
+        "max_gap_seconds": 276.773,
+        "snapshots": 28547,
+        "stale_ticks": 20415,
+        "ticks": 28549
+      },
+      {
+        "active_seconds": 6523.535,
+        "instrument_key": "NSE_EQ|INE009A01021",
+        "max_gap_seconds": 276.797,
+        "snapshots": 28341,
+        "stale_ticks": 21464,
+        "ticks": 28341
+      },
+      {
+        "active_seconds": 6523.535,
+        "instrument_key": "NSE_EQ|INE090A01021",
+        "max_gap_seconds": 276.647,
+        "snapshots": 28019,
+        "stale_ticks": 21193,
+        "ticks": 28019
+      },
+      {
+        "active_seconds": 6523.385,
+        "instrument_key": "NSE_EQ|INF204KB14I2",
+        "max_gap_seconds": 276.647,
+        "snapshots": 25862,
+        "stale_ticks": 21828,
+        "ticks": 25862
+      },
+      {
+        "active_seconds": 6523.535,
+        "instrument_key": "NSE_EQ|INE467B01029",
+        "max_gap_seconds": 276.797,
+        "snapshots": 23697,
+        "stale_ticks": 19682,
+        "ticks": 23697
+      },
+      {
+        "active_seconds": 0.001,
+        "instrument_key": "SIM_REPLAY",
+        "max_gap_seconds": 0.0,
+        "snapshots": 11,
+        "stale_ticks": 0,
+        "ticks": 12
+      },
+      {
+        "active_seconds": 0.0,
+        "instrument_key": "SIM_DISC",
+        "max_gap_seconds": 0.0,
+        "snapshots": 2,
+        "stale_ticks": 0,
+        "ticks": 4
+      }
+    ],
+    "unique_instruments": 9
+  },
+  "notes": [
+    "disconnect_events=1",
+    "coverage_ratio=0.294 below clean threshold",
+    "max_global_gap_seconds=276.623 above clean threshold",
+    "stale_rate=0.75995 above clean threshold"
+  ],
+  "reason": "Data is useful for recorder/feed operations only, not alpha research.",
+  "recommended_use": [
+    "recorder_validation",
+    "feed_stability_debug",
+    "monitoring_validation"
+  ],
+  "thresholds": {
+    "clean_disconnect_events": 0,
+    "clean_max_global_gap_seconds": 120.0,
+    "clean_max_parse_error_rate": 0.001,
+    "clean_max_stale_rate": 0.02,
+    "clean_min_coverage_ratio": 0.9,
+    "expected_min_instruments": 500,
+    "expected_session_seconds": 22500
+  }
+}

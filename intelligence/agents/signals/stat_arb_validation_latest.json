@@ -1,0 +1,12 @@
+{
+  "activation_recommendation": "KEEP_BLOCKED",
+  "blocking_gates": [
+    "data_quality",
+    "pairs_research",
+    "historical_backtest",
+    "paper_sessions"
+  ],
+  "generated_at": "2026-05-20T22:52:21.512816+05:30",
+  "markdown": "/home/deepak/Event-Street/agents/reports/stat_arb_validation_20260520_225221.md",
+  "report": "/home/deepak/Event-Street/agents/reports/stat_arb_validation_20260520_225221.json"
+}

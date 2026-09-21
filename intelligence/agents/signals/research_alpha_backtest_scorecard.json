@@ -1,0 +1,429 @@
+{
+  "asof_date": "2026-05-14",
+  "dry_run": false,
+  "promotion_decision": {
+    "next_step": "Collect more replay windows and repeat the scorecard before any paper-mode promotion.",
+    "paper_enable_allowed": false,
+    "passed_experiment_ids": [],
+    "status": "HOLD_RESEARCH"
+  },
+  "results": [
+    {
+      "acceptance": {
+        "max_drawdown_paise_max": 500000,
+        "sharpe_min": 1.0,
+        "win_rate_min": 0.45
+      },
+      "basket_id": "event_driven",
+      "command": [
+        "./build/backtest_runner",
+        "--config=config.yaml",
+        "--strategy=momentum_intraday",
+        "--replay=data/market_data/prod_replay.jsonl",
+        "--out-dir=data/analytics/backtests/20260514_event_driven_momentum_intraday"
+      ],
+      "experiment_id": "20260514_event_driven_momentum_intraday",
+      "metrics": {
+        "fills": 0,
+        "max_drawdown_paise": 0,
+        "orders": 0,
+        "sharpe": 0.0,
+        "total_pnl_paise": 0,
+        "trades": 0,
+        "win_rate": 0.0
+      },
+      "out_dir": "data/analytics/backtests/20260514_event_driven_momentum_intraday",
+      "reason": "no_closed_trades,non_positive_net_pnl,sharpe_below_threshold,win_rate_below_threshold",
+      "returncode": 0,
+      "runner_strategy": "momentum_intraday",
+      "runtime_ms": 4,
+      "status": "REJECT",
+      "strategy": "momentum_intraday",
+      "summary_path": "data/analytics/backtests/20260514_event_driven_momentum_intraday/summary.json",
+      "symbols": [
+        "CEIGALL",
+        "THYROCARE",
+        "MARICO",
+        "DABUR",
+        "CAMS",
+        "RKFORGE",
+        "KRYSTAL",
+        "LT",
+        "HEROMOTOCO",
+        "BRITANNIA"
+      ]
+    },
+    {
+      "acceptance": {
+        "max_drawdown_paise_max": 400000,
+        "sharpe_min": 1.0,
+        "win_rate_min": 0.5
+      },
+      "basket_id": "event_driven",
+      "command": [
+        "./build/backtest_runner",
+        "--config=config.yaml",
+        "--strategy=stat_arb_pairs",
+        "--replay=data/market_data/prod_replay.jsonl",
+        "--out-dir=data/analytics/backtests/20260514_event_driven_statistical_arbitrage_pairs"
+      ],
+      "experiment_id": "20260514_event_driven_statistical_arbitrage_pairs",
+      "metrics": {
+        "fills": 0,
+        "max_drawdown_paise": 0,
+        "orders": 0,
+        "sharpe": 0.0,
+        "total_pnl_paise": 0,
+        "trades": 0,
+        "win_rate": 0.0
+      },
+      "out_dir": "data/analytics/backtests/20260514_event_driven_statistical_arbitrage_pairs",
+      "reason": "no_closed_trades,non_positive_net_pnl,sharpe_below_threshold,win_rate_below_threshold",
+      "returncode": 0,
+      "runner_strategy": "stat_arb_pairs",
+      "runtime_ms": 3,
+      "status": "REJECT",
+      "strategy": "statistical_arbitrage_pairs",
+      "summary_path": "data/analytics/backtests/20260514_event_driven_statistical_arbitrage_pairs/summary.json",
+      "symbols": [
+        "CEIGALL",
+        "THYROCARE",
+        "MARICO",
+        "DABUR",
+        "CAMS",
+        "RKFORGE",
+        "KRYSTAL",
+        "LT",
+        "HEROMOTOCO",
+        "BRITANNIA"
+      ]
+    },
+    {
+      "acceptance": {
+        "max_drawdown_paise_max": 250000,
+        "sharpe_min": 0.7,
+        "win_rate_min": 0.5
+      },
+      "basket_id": "event_driven",
+      "command": [
+        "./build/backtest_runner",
+        "--config=config.yaml",
+        "--strategy=options_market_making",
+        "--replay=data/market_data/prod_replay.jsonl",
+        "--out-dir=data/analytics/backtests/20260514_event_driven_nifty_banknifty_options_market_making"
+      ],
+      "experiment_id": "20260514_event_driven_nifty_banknifty_options_market_making",
+      "metrics": {
+        "fills": 0,
+        "max_drawdown_paise": 0,
+        "orders": 0,
+        "sharpe": 0.0,
+        "total_pnl_paise": 0,
+        "trades": 0,
+        "win_rate": 0.0
+      },
+      "out_dir": "data/analytics/backtests/20260514_event_driven_nifty_banknifty_options_market_making",
+      "reason": "no_closed_trades,non_positive_net_pnl,sharpe_below_threshold,win_rate_below_threshold",
+      "returncode": 0,
+      "runner_strategy": "options_market_making",
+      "runtime_ms": 3,
+      "status": "REJECT",
+      "strategy": "nifty_banknifty_options_market_making",
+      "summary_path": "data/analytics/backtests/20260514_event_driven_nifty_banknifty_options_market_making/summary.json",
+      "symbols": [
+        "CEIGALL",
+        "THYROCARE",
+        "MARICO",
+        "DABUR",
+        "CAMS",
+        "RKFORGE",
+        "KRYSTAL",
+        "LT",
+        "HEROMOTOCO",
+        "BRITANNIA"
+      ]
+    },
+    {
+      "acceptance": {
+        "max_drawdown_paise_max": 500000,
+        "sharpe_min": 1.0,
+        "win_rate_min": 0.45
+      },
+      "basket_id": "earnings_attention",
+      "command": [
+        "./build/backtest_runner",
+        "--config=config.yaml",
+        "--strategy=momentum_intraday",
+        "--replay=data/market_data/prod_replay.jsonl",
+        "--out-dir=data/analytics/backtests/20260514_earnings_attention_momentum_intraday"
+      ],
+      "experiment_id": "20260514_earnings_attention_momentum_intraday",
+      "metrics": {
+        "fills": 0,
+        "max_drawdown_paise": 0,
+        "orders": 0,
+        "sharpe": 0.0,
+        "total_pnl_paise": 0,
+        "trades": 0,
+        "win_rate": 0.0
+      },
+      "out_dir": "data/analytics/backtests/20260514_earnings_attention_momentum_intraday",
+      "reason": "no_closed_trades,non_positive_net_pnl,sharpe_below_threshold,win_rate_below_threshold",
+      "returncode": 0,
+      "runner_strategy": "momentum_intraday",
+      "runtime_ms": 2,
+      "status": "REJECT",
+      "strategy": "momentum_intraday",
+      "summary_path": "data/analytics/backtests/20260514_earnings_attention_momentum_intraday/summary.json",
+      "symbols": [
+        "THYROCARE",
+        "DABUR",
+        "CEIGALL",
+        "KRYSTAL",
+        "RKFORGE",
+        "CAMS",
+        "MARICO",
+        "ACMESOLAR",
+        "BRITANNIA",
+        "LT"
+      ]
+    },
+    {
+      "acceptance": {
+        "max_drawdown_paise_max": 400000,
+        "sharpe_min": 1.0,
+        "win_rate_min": 0.5
+      },
+      "basket_id": "earnings_attention",
+      "command": [
+        "./build/backtest_runner",
+        "--config=config.yaml",
+        "--strategy=stat_arb_pairs",
+        "--replay=data/market_data/prod_replay.jsonl",
+        "--out-dir=data/analytics/backtests/20260514_earnings_attention_statistical_arbitrage_pairs"
+      ],
+      "experiment_id": "20260514_earnings_attention_statistical_arbitrage_pairs",
+      "metrics": {
+        "fills": 0,
+        "max_drawdown_paise": 0,
+        "orders": 0,
+        "sharpe": 0.0,
+        "total_pnl_paise": 0,
+        "trades": 0,
+        "win_rate": 0.0
+      },
+      "out_dir": "data/analytics/backtests/20260514_earnings_attention_statistical_arbitrage_pairs",
+      "reason": "no_closed_trades,non_positive_net_pnl,sharpe_below_threshold,win_rate_below_threshold",
+      "returncode": 0,
+      "runner_strategy": "stat_arb_pairs",
+      "runtime_ms": 3,
+      "status": "REJECT",
+      "strategy": "statistical_arbitrage_pairs",
+      "summary_path": "data/analytics/backtests/20260514_earnings_attention_statistical_arbitrage_pairs/summary.json",
+      "symbols": [
+        "THYROCARE",
+        "DABUR",
+        "CEIGALL",
+        "KRYSTAL",
+        "RKFORGE",
+        "CAMS",
+        "MARICO",
+        "ACMESOLAR",
+        "BRITANNIA",
+        "LT"
+      ]
+    },
+    {
+      "acceptance": {
+        "max_drawdown_paise_max": 250000,
+        "sharpe_min": 0.7,
+        "win_rate_min": 0.5
+      },
+      "basket_id": "earnings_attention",
+      "command": [
+        "./build/backtest_runner",
+        "--config=config.yaml",
+        "--strategy=options_market_making",
+        "--replay=data/market_data/prod_replay.jsonl",
+        "--out-dir=data/analytics/backtests/20260514_earnings_attention_nifty_banknifty_options_market_making"
+      ],
+      "experiment_id": "20260514_earnings_attention_nifty_banknifty_options_market_making",
+      "metrics": {
+        "fills": 0,
+        "max_drawdown_paise": 0,
+        "orders": 0,
+        "sharpe": 0.0,
+        "total_pnl_paise": 0,
+        "trades": 0,
+        "win_rate": 0.0
+      },
+      "out_dir": "data/analytics/backtests/20260514_earnings_attention_nifty_banknifty_options_market_making",
+      "reason": "no_closed_trades,non_positive_net_pnl,sharpe_below_threshold,win_rate_below_threshold",
+      "returncode": 0,
+      "runner_strategy": "options_market_making",
+      "runtime_ms": 2,
+      "status": "REJECT",
+      "strategy": "nifty_banknifty_options_market_making",
+      "summary_path": "data/analytics/backtests/20260514_earnings_attention_nifty_banknifty_options_market_making/summary.json",
+      "symbols": [
+        "THYROCARE",
+        "DABUR",
+        "CEIGALL",
+        "KRYSTAL",
+        "RKFORGE",
+        "CAMS",
+        "MARICO",
+        "ACMESOLAR",
+        "BRITANNIA",
+        "LT"
+      ]
+    },
+    {
+      "acceptance": {
+        "max_drawdown_paise_max": 500000,
+        "sharpe_min": 1.0,
+        "win_rate_min": 0.45
+      },
+      "basket_id": "broad_attention",
+      "command": [
+        "./build/backtest_runner",
+        "--config=config.yaml",
+        "--strategy=momentum_intraday",
+        "--replay=data/market_data/prod_replay.jsonl",
+        "--out-dir=data/analytics/backtests/20260514_broad_attention_momentum_intraday"
+      ],
+      "experiment_id": "20260514_broad_attention_momentum_intraday",
+      "metrics": {
+        "fills": 0,
+        "max_drawdown_paise": 0,
+        "orders": 0,
+        "sharpe": 0.0,
+        "total_pnl_paise": 0,
+        "trades": 0,
+        "win_rate": 0.0
+      },
+      "out_dir": "data/analytics/backtests/20260514_broad_attention_momentum_intraday",
+      "reason": "no_closed_trades,non_positive_net_pnl,sharpe_below_threshold,win_rate_below_threshold",
+      "returncode": 0,
+      "runner_strategy": "momentum_intraday",
+      "runtime_ms": 2,
+      "status": "REJECT",
+      "strategy": "momentum_intraday",
+      "summary_path": "data/analytics/backtests/20260514_broad_attention_momentum_intraday/summary.json",
+      "symbols": [
+        "THYROCARE",
+        "CEIGALL",
+        "DABUR",
+        "RKFORGE",
+        "MARICO",
+        "KRYSTAL",
+        "CAMS",
+        "ACMESOLAR",
+        "LT",
+        "BRITANNIA"
+      ]
+    },
+    {
+      "acceptance": {
+        "max_drawdown_paise_max": 400000,
+        "sharpe_min": 1.0,
+        "win_rate_min": 0.5
+      },
+      "basket_id": "broad_attention",
+      "command": [
+        "./build/backtest_runner",
+        "--config=config.yaml",
+        "--strategy=stat_arb_pairs",
+        "--replay=data/market_data/prod_replay.jsonl",
+        "--out-dir=data/analytics/backtests/20260514_broad_attention_statistical_arbitrage_pairs"
+      ],
+      "experiment_id": "20260514_broad_attention_statistical_arbitrage_pairs",
+      "metrics": {
+        "fills": 0,
+        "max_drawdown_paise": 0,
+        "orders": 0,
+        "sharpe": 0.0,
+        "total_pnl_paise": 0,
+        "trades": 0,
+        "win_rate": 0.0
+      },
+      "out_dir": "data/analytics/backtests/20260514_broad_attention_statistical_arbitrage_pairs",
+      "reason": "no_closed_trades,non_positive_net_pnl,sharpe_below_threshold,win_rate_below_threshold",
+      "returncode": 0,
+      "runner_strategy": "stat_arb_pairs",
+      "runtime_ms": 3,
+      "status": "REJECT",
+      "strategy": "statistical_arbitrage_pairs",
+      "summary_path": "data/analytics/backtests/20260514_broad_attention_statistical_arbitrage_pairs/summary.json",
+      "symbols": [
+        "THYROCARE",
+        "CEIGALL",
+        "DABUR",
+        "RKFORGE",
+        "MARICO",
+        "KRYSTAL",
+        "CAMS",
+        "ACMESOLAR",
+        "LT",
+        "BRITANNIA"
+      ]
+    },
+    {
+      "acceptance": {
+        "max_drawdown_paise_max": 250000,
+        "sharpe_min": 0.7,
+        "win_rate_min": 0.5
+      },
+      "basket_id": "broad_attention",
+      "command": [
+        "./build/backtest_runner",
+        "--config=config.yaml",
+        "--strategy=options_market_making",
+        "--replay=data/market_data/prod_replay.jsonl",
+        "--out-dir=data/analytics/backtests/20260514_broad_attention_nifty_banknifty_options_market_making"
+      ],
+      "experiment_id": "20260514_broad_attention_nifty_banknifty_options_market_making",
+      "metrics": {
+        "fills": 0,
+        "max_drawdown_paise": 0,
+        "orders": 0,
+        "sharpe": 0.0,
+        "total_pnl_paise": 0,
+        "trades": 0,
+        "win_rate": 0.0
+      },
+      "out_dir": "data/analytics/backtests/20260514_broad_attention_nifty_banknifty_options_market_making",
+      "reason": "no_closed_trades,non_positive_net_pnl,sharpe_below_threshold,win_rate_below_threshold",
+      "returncode": 0,
+      "runner_strategy": "options_market_making",
+      "runtime_ms": 2,
+      "status": "REJECT",
+      "strategy": "nifty_banknifty_options_market_making",
+      "summary_path": "data/analytics/backtests/20260514_broad_attention_nifty_banknifty_options_market_making/summary.json",
+      "symbols": [
+        "THYROCARE",
+        "CEIGALL",
+        "DABUR",
+        "RKFORGE",
+        "MARICO",
+        "KRYSTAL",
+        "CAMS",
+        "ACMESOLAR",
+        "LT",
+        "BRITANNIA"
+      ]
+    }
+  ],
+  "source_plan_path": "data/analytics/research/alpha_experiment_plan_20260514.json",
+  "summary": {
+    "blocked": 0,
+    "failed": 0,
+    "passed": 0,
+    "rejected": 9,
+    "status_counts": {
+      "REJECT": 9
+    },
+    "total": 9
+  },
+  "ts_ns": 1778754690743797605
+}

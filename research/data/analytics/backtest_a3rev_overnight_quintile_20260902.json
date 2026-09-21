@@ -1,0 +1,40 @@
+{
+  "alpha_name": "a3rev_overnight_quintile",
+  "capacity_inr": 4292124.47,
+  "engine": "data.research.bar_backtester",
+  "generated_at": "2026-09-02T12:46:51.410801+05:30",
+  "holding_period_minutes": 375.0,
+  "max_drawdown": 3331836.222083226,
+  "n_observations": 1355,
+  "net_edge_bps": 9.139890663310116,
+  "point_in_time_data": false,
+  "profit_factor": 1.744396775854691,
+  "return_kurtosis": 6.033135932727181,
+  "return_skewness": -0.11220097093589476,
+  "sharpe_ratio": 3.1688085367303267,
+  "study": {
+    "construction": "quintile",
+    "dollar_neutral": true,
+    "execution_assumption": "market-on-open entry, market-on-close exit, squared off daily",
+    "first_session": "2015-09-01",
+    "grid_cells_declared": 9,
+    "gross_notional": 50000000.0,
+    "instrument_class": "equity_intraday",
+    "instruments": 50,
+    "last_session": "2026-08-31",
+    "prior_trials_this_programme": 12,
+    "sessions": 2720,
+    "signal": "overnight",
+    "slippage_bps": 2.0,
+    "study": "A3 cross-sectional intraday reversal"
+  },
+  "total_pnl": 61922759.24392602,
+  "walk_forward": {
+    "embargo_bars": 2,
+    "n_splits": 5,
+    "overfit": false,
+    "purged": true,
+    "test_sharpe": 3.1688085367303267,
+    "train_sharpe": 3.9839151903315986
+  }
+}

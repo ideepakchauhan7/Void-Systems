@@ -1,0 +1,49 @@
+{
+  "title": "VOID SYSTEMS Production Paper",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Orders And Fills",
+      "targets": [
+        {"expr": "void_systems_orders_total"},
+        {"expr": "void_systems_fills_total"},
+        {"expr": "void_systems_cancels_total"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Rejects And Risk",
+      "targets": [
+        {"expr": "void_systems_rejects_total"},
+        {"expr": "void_systems_kill_switches_total"},
+        {"expr": "void_systems_soft_limit_warnings_total"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Feed Health",
+      "targets": [
+        {"expr": "void_systems_book_gaps_total"},
+        {"expr": "void_systems_reconnects_total"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "PnL And Exposure",
+      "targets": [
+        {"expr": "void_systems_daily_pnl_paise"},
+        {"expr": "void_systems_unrealized_pnl_paise"},
+        {"expr": "void_systems_gross_exposure_paise"}
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Latency",
+      "targets": [
+        {"expr": "void_systems_latency_us_bucket"}
+      ]
+    }
+  ]
+}

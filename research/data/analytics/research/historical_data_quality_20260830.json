@@ -1,0 +1,199 @@
+{
+  "alpha_allowed": true,
+  "candle_interval": 1,
+  "candle_unit": "minutes",
+  "classification": "RESEARCH_CLEAN",
+  "generated_at": "2026-08-30T19:58:29.230570+05:30",
+  "metrics": {
+    "bad_timestamp_rate": 0.0,
+    "datasets": 12,
+    "day_completeness": 0.9999285419549018,
+    "day_coverage": 0.9960110240789092,
+    "duplicate_rate": 0.0,
+    "expected_bars_per_day": 375,
+    "files_read": 672,
+    "full_session_dates": 1149,
+    "index_instruments": 4,
+    "instrument_days": 13805,
+    "instruments": 12,
+    "invalid_ohlc_bars": 2,
+    "invalid_ohlc_rate": 3.879129430256744e-07,
+    "out_of_session_rate": 0.00017260808683448807,
+    "per_instrument": [
+      {
+        "bars": 431255,
+        "days": 1155,
+        "duplicate_timestamps": 0,
+        "instrument_key": "NSE_EQ|INE002A01018",
+        "invalid_ohlc": 0,
+        "missing_full_session_days": 0,
+        "missing_sample": [],
+        "suspect_overnight_jumps": 0,
+        "zero_volume_bars": 295
+      },
+      {
+        "bars": 431299,
+        "days": 1155,
+        "duplicate_timestamps": 0,
+        "instrument_key": "NSE_EQ|INE009A01021",
+        "invalid_ohlc": 0,
+        "missing_full_session_days": 0,
+        "missing_sample": [],
+        "suspect_overnight_jumps": 0,
+        "zero_volume_bars": 291
+      },
+      {
+        "bars": 431303,
+        "days": 1155,
+        "duplicate_timestamps": 0,
+        "instrument_key": "NSE_EQ|INE018A01030",
+        "invalid_ohlc": 0,
+        "missing_full_session_days": 0,
+        "missing_sample": [],
+        "suspect_overnight_jumps": 0,
+        "zero_volume_bars": 288
+      },
+      {
+        "bars": 431299,
+        "days": 1155,
+        "duplicate_timestamps": 0,
+        "instrument_key": "NSE_EQ|INE040A01034",
+        "invalid_ohlc": 1,
+        "missing_full_session_days": 0,
+        "missing_sample": [],
+        "suspect_overnight_jumps": 0,
+        "zero_volume_bars": 291
+      },
+      {
+        "bars": 431300,
+        "days": 1155,
+        "duplicate_timestamps": 0,
+        "instrument_key": "NSE_EQ|INE062A01020",
+        "invalid_ohlc": 0,
+        "missing_full_session_days": 0,
+        "missing_sample": [],
+        "suspect_overnight_jumps": 0,
+        "zero_volume_bars": 295
+      },
+      {
+        "bars": 431299,
+        "days": 1155,
+        "duplicate_timestamps": 0,
+        "instrument_key": "NSE_EQ|INE090A01021",
+        "invalid_ohlc": 1,
+        "missing_full_session_days": 0,
+        "missing_sample": [],
+        "suspect_overnight_jumps": 0,
+        "zero_volume_bars": 291
+      },
+      {
+        "bars": 431304,
+        "days": 1155,
+        "duplicate_timestamps": 0,
+        "instrument_key": "NSE_EQ|INE238A01034",
+        "invalid_ohlc": 0,
+        "missing_full_session_days": 0,
+        "missing_sample": [],
+        "suspect_overnight_jumps": 0,
+        "zero_volume_bars": 297
+      },
+      {
+        "bars": 431300,
+        "days": 1155,
+        "duplicate_timestamps": 0,
+        "instrument_key": "NSE_EQ|INE467B01029",
+        "invalid_ohlc": 0,
+        "missing_full_session_days": 0,
+        "missing_sample": [],
+        "suspect_overnight_jumps": 0,
+        "zero_volume_bars": 295
+      },
+      {
+        "bars": 410915,
+        "days": 1100,
+        "duplicate_timestamps": 0,
+        "instrument_key": "NSE_INDEX|NIFTY MID SELECT",
+        "invalid_ohlc": 0,
+        "missing_full_session_days": 55,
+        "missing_sample": [
+          "20220103",
+          "20220104",
+          "20220105",
+          "20220106",
+          "20220107",
+          "20220110",
+          "20220111",
+          "20220112",
+          "20220113",
+          "20220114"
+        ],
+        "suspect_overnight_jumps": 0,
+        "zero_volume_bars": 410915
+      },
+      {
+        "bars": 431542,
+        "days": 1155,
+        "duplicate_timestamps": 0,
+        "instrument_key": "NSE_INDEX|Nifty 50",
+        "invalid_ohlc": 0,
+        "missing_full_session_days": 0,
+        "missing_sample": [],
+        "suspect_overnight_jumps": 0,
+        "zero_volume_bars": 431542
+      },
+      {
+        "bars": 431488,
+        "days": 1155,
+        "duplicate_timestamps": 0,
+        "instrument_key": "NSE_INDEX|Nifty Bank",
+        "invalid_ohlc": 0,
+        "missing_full_session_days": 0,
+        "missing_sample": [],
+        "suspect_overnight_jumps": 0,
+        "zero_volume_bars": 431488
+      },
+      {
+        "bars": 431492,
+        "days": 1155,
+        "duplicate_timestamps": 0,
+        "instrument_key": "NSE_INDEX|Nifty Fin Service",
+        "invalid_ohlc": 0,
+        "missing_full_session_days": 0,
+        "missing_sample": [],
+        "suspect_overnight_jumps": 0,
+        "zero_volume_bars": 431492
+      }
+    ],
+    "short_session_dates": [
+      "20221024",
+      "20231112",
+      "20240302",
+      "20240518",
+      "20241101",
+      "20251021"
+    ],
+    "suspect_jump_rate": 0.0,
+    "total_bars": 5155796,
+    "trading_dates": 1155,
+    "zero_volume_rate": 0.0006790597732004119
+  },
+  "notes": [],
+  "reason": "Historical candle lake passed all backtest-quality thresholds.",
+  "recommended_use": [
+    "backtest_input",
+    "signal_half_life_estimation",
+    "purged_walk_forward_cv",
+    "capacity_estimation"
+  ],
+  "scope": "historical_intraday_candles",
+  "thresholds": {
+    "clean_max_duplicate_rate": 0.0,
+    "clean_max_invalid_ohlc_rate": 1e-05,
+    "clean_max_out_of_session_rate": 0.001,
+    "clean_max_suspect_jump_rate": 0.001,
+    "clean_max_zero_volume_rate": 0.2,
+    "clean_min_day_completeness": 0.98,
+    "clean_min_day_coverage": 0.99,
+    "expected_bars_per_day": 375
+  }
+}

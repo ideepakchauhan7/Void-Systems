@@ -1,0 +1,21 @@
+{
+  "active_strategy": "none",
+  "backup_path": "runtime/config_backups/config.yaml.disable_all_strategies.20260520T053326Z.bak",
+  "config_path": "config.yaml",
+  "config_reload_called": false,
+  "disabled_strategies": [
+    "market_making",
+    "stat_arb",
+    "cash_futures_arb",
+    "momentum",
+    "options_theta",
+    "arbitrage",
+    "options"
+  ],
+  "generated_at": "2026-05-20T11:03:26.781179+05:30",
+  "note": "Strategy source files and historical artifacts were not deleted. Config now keeps explicit disabled strategy entries to prevent default fallback enablement.",
+  "pause_or_kill_switch_called": false,
+  "previous_active_strategy": "market_making",
+  "source_code_deleted": false,
+  "status": "ALL_STRATEGIES_DISABLED_CONFIG_ONLY"
+}

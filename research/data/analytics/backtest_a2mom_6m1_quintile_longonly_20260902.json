@@ -1,0 +1,93 @@
+{
+  "alpha_name": "a2mom_6m1_quintile_longonly",
+  "capacity_inr": 7242.08,
+  "engine": "data.research.bar_backtester",
+  "generated_at": "2026-09-02T21:56:46.115877+05:30",
+  "holding_period_minutes": 20780.694444444445,
+  "max_drawdown": 14790880.06583704,
+  "n_observations": 72,
+  "net_edge_bps": 543.4773837282183,
+  "observation_basis": "rebalances",
+  "point_in_time_data": false,
+  "profit_factor": 2.104322645375124,
+  "rebalances": 72,
+  "return_kurtosis": 12.086561166990602,
+  "return_skewness": 1.7005020095411854,
+  "round_trips": 2700,
+  "sharpe_ratio": 1.0939758340551282,
+  "signal_half_life_minutes": 47250.0,
+  "study": {
+    "construction": "quintile",
+    "first_session": "2015-09-01",
+    "formation_months": 6,
+    "grid_cells_declared": 12,
+    "gross_notional": 50000000.0,
+    "half_life_basis": "decay of the signal-to-forward-return rank correlation",
+    "half_life_is_lower_bound": true,
+    "half_life_sessions": 126.0,
+    "ic_forward_sessions": 21,
+    "information_coefficients": {
+      "0": {
+        "ic": 0.03256,
+        "n_dates": 122,
+        "t_stat": 2.806
+      },
+      "10": {
+        "ic": 0.02878,
+        "n_dates": 122,
+        "t_stat": 2.342
+      },
+      "126": {
+        "ic": 0.03228,
+        "n_dates": 116,
+        "t_stat": 2.693
+      },
+      "21": {
+        "ic": 0.03124,
+        "n_dates": 122,
+        "t_stat": 2.611
+      },
+      "42": {
+        "ic": 0.03498,
+        "n_dates": 121,
+        "t_stat": 2.861
+      },
+      "5": {
+        "ic": 0.02935,
+        "n_dates": 120,
+        "t_stat": 2.258
+      },
+      "63": {
+        "ic": 0.04432,
+        "n_dates": 120,
+        "t_stat": 3.423
+      },
+      "89": {
+        "ic": 0.04151,
+        "n_dates": 118,
+        "t_stat": 3.393
+      }
+    },
+    "instrument_class": "equity_delivery",
+    "last_session": "2026-09-01",
+    "leg": "longonly",
+    "prior_trials_this_programme": 31,
+    "sessions": 2725,
+    "short_leg_requires_slb": false,
+    "skip_months": 1,
+    "slippage_bps": 2.0,
+    "study": "A2 cross-sectional momentum, monthly rebalance",
+    "universe_fingerprint": "452e0f6e61e0",
+    "universe_members_ever": 1162,
+    "universe_source": "data.research.liquid_universe (point-in-time)"
+  },
+  "total_pnl": 66633424.216377795,
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 5,
+    "overfit": false,
+    "purged": true,
+    "test_sharpe": 1.0939758340551282,
+    "train_sharpe": 1.1746418039725317
+  }
+}
