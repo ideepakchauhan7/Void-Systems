@@ -10,8 +10,10 @@ the change.
 
 **No PR may change a file under `core/` or `connectivity/` unless this same
 PR also adds or updates a matching file in this directory.** CI enforces the
-mechanical half of that (`ops/scripts/check_core_edit_authorization.py`,
-wired into `.github/workflows/build-and-test.yml`): a diff touching either
+mechanical half of that (`infrastructure/ops/scripts/check_core_edit_authorization.py`,
+run by `.github/workflows/core-edit-authorization.yml` on pull requests; repaired
+2026-09-21 — see `docs/mft_readiness/evidence/mft-092-control-repair-2026-09-21.md`,
+which also states what it does not cover): a diff touching either
 protected directory without a corresponding record change here fails the
 build. CI cannot verify the record's *content* — that the approver is a real
 named person, that "why" is a genuine reason and not filler — that half is a

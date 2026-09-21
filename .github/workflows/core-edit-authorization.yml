@@ -1,0 +1,34 @@
+# MFT-092: a PR that touches apps/trading-core/ or markets/connectivity/ must also
+# add or update a core-edit authorization record in the same PR.
+#
+# This is the mechanical half only. The script cannot judge whether the record's
+# content is genuine (a named person, a real reason) -- that stays a human review.
+#
+# Recreated 2026-09-21. The original wiring was a step inside build-and-test.yml,
+# which never came across when the repository layout was flattened, so this control
+# had NOT been running (see docs/mft_readiness/evidence/mft-092-control-repair-2026-09-21.md).
+#
+# LIMIT: this only bites on pull requests. A direct push to the default branch has no
+# base to diff against and is not checked; require PRs with branch protection
+# (a GitHub repository setting, not something a file can enforce).
+name: core-edit-authorization
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history so origin/<base> resolves as a ref. Diffing against the
+          # merge-base rather than github.event.before is deliberate: `before` is the
+          # all-zero SHA on a branch's first push.
+          fetch-depth: 0
+      - name: Check core-edit authorization
+        # Standard library only, so the runner's system python3 is sufficient.
+        run: python3 infrastructure/ops/scripts/check_core_edit_authorization.py "origin/${{ github.base_ref }}" HEAD
