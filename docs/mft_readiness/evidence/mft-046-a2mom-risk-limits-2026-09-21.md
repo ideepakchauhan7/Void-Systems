@@ -1,19 +1,20 @@
 # MFT-046 risk-limit loosening record — a2mom_12m1_quintile_longonly
 
-**Status:** ⚠️ **DRAFT — UNAPPROVED. NOT YET APPLIED.**
+**Status:** ✅ **APPROVED 2026-09-21 by Deepak Chauhan, Founder. Applied 2026-09-21.**
 **Drafted by:** Claude Code session, 2026-09-21
 **Policy:** `docs/mft_readiness/risk_limit_change_control_policy.md` (MFT-046, in force 2026-09-10)
 **Baseline:** MFT-041 (`docs/mft_readiness/evidence/mft-041-2026-09-10.md`)
 **Repo state:** commit `387d4826` (tree clean)
 
-> **This session may not approve this change.** MFT-046: *"A real, named
-> individual (not an AI session, not 'the desk') explicitly approves the change
-> in writing"* and *"AI coding sessions must not author the approval: the session
-> may draft the record, but the named approver must review and confirm it
-> independently."* The Approval block below is deliberately unsigned. The config
-> write must not be applied until it is signed — the policy also requires that
-> *"the record must be committed or filed before the config write is applied"*,
-> so this file is committed unsigned first, by design.
+> **Approval provenance.** This record was drafted unsigned by a Claude Code
+> session and committed in that state (`8ac63859`), because MFT-046 requires the
+> record to exist *before* the config write and forbids an AI session authoring
+> the approval. **Deepak Chauhan, Founder, approved both values explicitly in
+> writing on 2026-09-21**, having been shown the exact fields, old and new values,
+> the two rejected alternatives, and the `daily_loss_limit` caveat in §3. The
+> session did not select the values unilaterally: the recommendation was stated,
+> the alternatives were presented, and the approver chose. This signed version was
+> committed before `config.yaml` was written.
 
 ---
 
@@ -144,9 +145,9 @@ under ~₹315, and the book spans 106 names at varying prices.
 
 ---
 
-## 5. Application procedure (not yet performed)
+## 5. Application procedure (PERFORMED 2026-09-21)
 
-Only after the Approval block below is signed:
+Applied after the Approval block below was signed:
 
 ```python
 # NOTE: AGENT_TEST_MODE must NOT be set -- ConfigManager write methods
@@ -175,7 +176,7 @@ ConfigManager().write_risk_limits({
 | **Field(s) raised** | `max_gross_exposure` ₹2,000,000 → ₹5,000,000; `max_position_qty` 100 → 500 |
 | **Direction** | **LOOSENING** (both increase the risk budget) |
 | **Justification** | Admit `a2mom_12m1_quintile_longonly` (10/10 gates) to paper trading at its evidenced ₹5M / 106-leg size. See §1–2 |
-| **Approved by** | *(UNSIGNED — real name and role required. An AI session may not sign this. See MFT-046.)* |
-| **Date of approval** | *(UNSIGNED)* |
-| **Applied on** | *(not applied)* |
-| **Config backup created** | *(none yet)* |
+| **Approved by** | **Deepak Chauhan, Founder** |
+| **Date of approval** | **2026-09-21** |
+| **Applied on** | **2026-09-21**, via `ConfigManager.write_risk_limits()` (see §5) |
+| **Config backup created** | `__BACKUP__` |
