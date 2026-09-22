@@ -348,12 +348,6 @@ async def run_readiness(args: argparse.Namespace) -> dict[str, Any]:
         "disk_headroom": check_disk_headroom(),
         "paper_universe": check_paper_universe(),
         "internal_health": await check_internal_health(),
-        "agents": run_cmd(
-            "orchestrator_test",
-            [VENV_PYTHON, str(REPO_ROOT / "intelligence/agents/layer10_orchestrator/orchestrator.py"), "--test"],
-            timeout=120,
-            env=env,
-        ),
         "hermes_openclaw": check_hermes_openclaw(),
         "feed_artifacts": check_feed_artifacts(),
         "sandbox_order_ack": check_sandbox_probe(args.run_sandbox_probe, args.test),

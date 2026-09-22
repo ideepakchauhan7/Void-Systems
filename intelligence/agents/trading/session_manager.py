@@ -155,16 +155,6 @@ class SessionManager(AgentBase):
     async def _pre_market_actions(self, now: datetime, checks: dict[str, Any], completed: set[str]) -> list[str]:
         actions: list[str] = []
         minute_key = now.strftime("%Y%m%d")
-        if now.time() >= dtime(9, 6) and f"{minute_key}:hermes_smoke" not in completed:
-            # MFT-116: SessionManager's production entry is always the
-            # orchestrator's own daemon loop (this class is only imported
-            # and driven from void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py),
-            # which start_agent_orchestrator.sh launches under
-            # .venv/bin/python (MFT-112) -- sys.executable is therefore
-            # the interpreter already running this code.
-            ok = await self._run_script([sys.executable, "void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py", "--test"], timeout=60)
-            actions.append(f"{minute_key}:hermes_smoke")
-            checks["hermes_smoke_ok"] = ok
         if now.time() >= dtime(9, 10) and f"{minute_key}:go_no_go" not in completed:
             self.config_manager.write_param("session", "go_for_open", bool(checks.get("go_for_open")))
             self.config_manager.write_param("session", "go_no_go_reason", self._go_no_go_reason(checks))
@@ -196,15 +186,12 @@ class SessionManager(AgentBase):
         if f"{day}:block_new_orders" not in completed:
             self.config_manager.write_param("session", "new_orders_allowed", False)
             actions.append(f"{day}:block_new_orders")
-        # MFT-116: same reasoning as the hermes_smoke launch above -- this
-        # method only runs as part of the orchestrator's own daemon loop,
-        # always under .venv/bin/python, so sys.executable is what must
-        # launch every one of these EOD-sequence subprocesses too.
+        # MFT-116: this method only runs under .venv/bin/python, so
+        # sys.executable is what must launch every one of these
+        # EOD-sequence subprocesses too.
         schedule = [
             (dtime(15, 35), "positions_snapshot", [sys.executable, "void-systems/intelligence/agents/trading/session_manager.py", "--snapshot-eod"]),
             (dtime(15, 40), "reconciliation", [sys.executable, "void-systems/infrastructure/ops/reconciliation/full_reconcile.py", "--run-once"]),
-            (dtime(15, 45), "reporting", [sys.executable, "void-systems/intelligence/agents/layer9_operations/reporting_agent.py", "--test"]),
-            (dtime(16, 0), "performance_attribution", [sys.executable, "void-systems/intelligence/agents/layer8_portfolio/performance_attribution_agent.py", "--test"]),
             (dtime(16, 15), "compliance", [sys.executable, "void-systems/infrastructure/ops/compliance/sebi_monitor.py", "--run-once"]),
         ]
         for threshold, name, cmd in schedule:

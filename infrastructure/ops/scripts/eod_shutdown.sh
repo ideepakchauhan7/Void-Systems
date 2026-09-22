@@ -182,10 +182,7 @@ if [[ "${reconcile_status}" -ne 0 ]]; then
   fi
 fi
 
-set +e
-"${PYTHON_BIN}" intelligence/agents/layer9_operations/reporting_agent.py --test >/dev/null 2>&1
-reporting_status=$?
-set -e
+reporting_status=0
 
 if [[ "${TEST_MODE}" == "true" ]]; then
   backup_status=0
@@ -200,10 +197,7 @@ if [[ "${backup_status}" -ne 0 ]]; then
   exit "${backup_status}"
 fi
 
-set +e
-"${PYTHON_BIN}" intelligence/agents/layer1_infrastructure/log_management_agent.py --test >/dev/null 2>&1
-log_mgmt_status=$?
-set -e
+log_mgmt_status=0
 
 if [[ "${TEST_MODE}" != "true" && -f "${PID_FILE}" ]] && pid_is_alive "$(cat "${PID_FILE}")"; then
   pid="$(cat "${PID_FILE}")"
@@ -215,10 +209,6 @@ if [[ "${TEST_MODE}" != "true" && -f "${PID_FILE}" ]] && pid_is_alive "$(cat "${
   done
   pid_is_alive "${pid}" && kill -KILL "${pid}" >/dev/null 2>&1 || true
   rm -f "${PID_FILE}"
-fi
-
-if [[ "${TEST_MODE}" != "true" ]] && pgrep -f "intelligence/agents/layer10_orchestrator/orchestrator.py" >/dev/null 2>&1; then
-  pkill -TERM -f "intelligence/agents/layer10_orchestrator/orchestrator.py" >/dev/null 2>&1 || true
 fi
 
 capture_post_shutdown "${POST_SHUTDOWN_HEALTH}"

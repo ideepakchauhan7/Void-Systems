@@ -81,7 +81,6 @@ check_ntp_sync
 check_disk_space
 
 if [[ "${TEST_MODE}" == "true" ]]; then
-  AGENT_TEST_MODE=true "${PYTHON_BIN}" intelligence/agents/layer10_orchestrator/orchestrator.py --test >> "${LOG}" 2>&1
   AGENT_TEST_MODE=true "${PYTHON_BIN}" intelligence/agents/governance/firm_state_agent.py --test >> "${LOG}" 2>&1
   log "Startup test complete"
   exit 0
@@ -126,13 +125,6 @@ async def main():
 asyncio.run(main())
 PY
 
-if ! pgrep -af "intelligence/agents/layer10_orchestrator/orchestrator.py --mode=${MODE}" >/dev/null 2>&1; then
-  INTERNAL_API_URL="http://127.0.0.1:${HEALTH_PORT}" nohup "${PYTHON_BIN}" intelligence/agents/layer10_orchestrator/orchestrator.py --mode="${MODE}" \
-    >> logs/full_stack_agents.log 2>&1 &
-  echo "$!" > runtime/full_stack_agents.pid
-  log "started orchestrator pid=$(cat runtime/full_stack_agents.pid)"
-fi
-
 if [[ "${MODE}" == "paper" && "${VOID_SYSTEMS_START_FULL_UNIVERSE_RECORDER:-true}" == "true" ]]; then
   if [[ -f "research/data/universe/instrument_catalog.sqlite" ]]; then
     "${PYTHON_BIN}" -m data.research.all_market_universe \
@@ -174,7 +166,6 @@ if [[ "${VOID_SYSTEMS_START_MONITORING:-true}" == "true" ]]; then
   fi
 fi
 
-AGENT_TEST_MODE=true "${PYTHON_BIN}" intelligence/agents/layer10_orchestrator/orchestrator.py --test >> "${LOG}" 2>&1 || log "WARN orchestrator test failed"
 AGENT_TEST_MODE=true "${PYTHON_BIN}" intelligence/agents/governance/firm_state_agent.py --run-once >> "${LOG}" 2>&1 || log "WARN firm briefing smoke failed"
 
 log "Startup complete"

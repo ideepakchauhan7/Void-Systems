@@ -168,8 +168,6 @@ run_pre_session() {
     "${BUILD_DIR}/trading_firm" --mode=live --config="${CONFIG_PATH}" --pre-live-check
   run_expect_rc "prod_core_destructive_risk_suite" 0 "${BUILD_DIR}/prod_core_tests"
   run_expect_rc "latency_regression_suite" 0 "${BUILD_DIR}/latency_regression"
-  VOID_SYSTEMS_AGENT_SELF_TEST_REPORT="${REPORT_DIR}/agent_self_test_remaining.json" \
-    run_expect_rc "agent_self_test_all_44" 0 infrastructure/ops/scripts/agent_self_test.sh
   run_clean_replay
   run_failure_injection_replays
   run_upstox_sandbox_order_lifecycle

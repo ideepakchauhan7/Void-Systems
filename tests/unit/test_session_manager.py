@@ -53,25 +53,16 @@ def _agent_with_no_side_effects(monkeypatch) -> tuple[SessionManager, list[list[
     return agent, recorded_cmds
 
 
-def test_pre_market_hermes_smoke_uses_sys_executable(monkeypatch) -> None:
-    agent, recorded_cmds = _agent_with_no_side_effects(monkeypatch)
-    now = datetime(2026, 9, 9, 9, 6, tzinfo=IST)
-    asyncio.run(agent._pre_market_actions(now, checks={}, completed=set()))
-    assert recorded_cmds == [[sys.executable, "void-systems/intelligence/agents/layer10_orchestrator/orchestrator.py", "--test"]]
-
-
 def test_post_market_eod_sequence_uses_sys_executable_throughout(monkeypatch) -> None:
     agent, recorded_cmds = _agent_with_no_side_effects(monkeypatch)
     # Past every threshold in the EOD schedule (16:15 is the last) so all
-    # five subprocess launches in _post_market_actions() fire in one call.
+    # three subprocess launches in _post_market_actions() fire in one call.
     now = datetime(2026, 9, 9, 16, 20, tzinfo=IST)
     asyncio.run(agent._post_market_actions(now, checks={"open_orders": 0}, completed=set()))
 
     assert recorded_cmds == [
         [sys.executable, "void-systems/intelligence/agents/trading/session_manager.py", "--snapshot-eod"],
         [sys.executable, "void-systems/infrastructure/ops/reconciliation/full_reconcile.py", "--run-once"],
-        [sys.executable, "void-systems/intelligence/agents/layer9_operations/reporting_agent.py", "--test"],
-        [sys.executable, "void-systems/intelligence/agents/layer8_portfolio/performance_attribution_agent.py", "--test"],
         [sys.executable, "void-systems/infrastructure/ops/compliance/sebi_monitor.py", "--run-once"],
     ]
     # None of the recorded argvs may fall back to a bare interpreter name.

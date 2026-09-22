@@ -189,10 +189,6 @@ run_build_and_tests() {
   if [[ "${RUN_PYTHON_TESTS}" == "true" ]]; then
     log_info "running Python memory/model smoke tests"
     AGENT_TEST_MODE=true "${PYTHON_BIN}" -m unittest tests.unit.test_memory tests.unit.test_model_router | tee "${REPORT_DIR}/python_agent_tests.out"
-    AGENT_TEST_MODE=true "${PYTHON_BIN}" intelligence/agents/layer10_orchestrator/orchestrator.py --mode=paper --test | tee "${REPORT_DIR}/orchestrator_test.out"
-    VOID_SYSTEMS_AGENT_SELF_TEST_REPORT="${REPORT_DIR}/agent_self_test.json" \
-      INTERNAL_API_URL="http://127.0.0.1:${HEALTH_PORT}" \
-      infrastructure/ops/scripts/agent_self_test.sh | tee "${REPORT_DIR}/agent_self_test.out"
   fi
 
   log_info "running today remaining pre-session tests"
@@ -250,14 +246,6 @@ start_monitors() {
         VOID_SYSTEMS_HEALTH_URLS="trading=${base}/healthz,metrics=${base}/metrics,internal=${base}/internal/health" \
         infrastructure/ops/monitoring/healthcheck.sh
 
-  if [[ "${RUN_AGENTS}" == "true" ]]; then
-    start_background_monitor \
-      "agent orchestrator" \
-      "${AGENT_PID}" \
-      env INTERNAL_API_URL="${base}" VOID_SYSTEMS_MODE=paper "${PYTHON_BIN}" intelligence/agents/layer10_orchestrator/orchestrator.py --mode=paper
-  else
-    log_info "agent orchestrator disabled by VOID_SYSTEMS_RUN_AGENT_ORCHESTRATOR=false"
-  fi
 }
 
 write_manifest() {

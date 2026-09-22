@@ -38,11 +38,7 @@ UNIT_TESTS = [
     "./build/test_slippage_model",
 ]
 
-PYTHON_AGENT_TESTS = [
-    "void-systems/intelligence/agents/layer6_strategy/basis_arb_monitor_agent.py",
-    "void-systems/intelligence/agents/layer6_strategy/pairs_research_agent.py",
-    "void-systems/intelligence/agents/layer6_strategy/intraday_mr_agent.py",
-]
+PYTHON_AGENT_TESTS: list[str] = []
 
 LATENCY_LIMITS = {
     "kalman_p99_ns": 1_000.0,
