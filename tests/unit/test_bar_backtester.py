@@ -226,6 +226,52 @@ def test_load_bars_missing_instrument_returns_empty(tmp_path: Path) -> None:
     assert frames["NSE_EQ|ABSENT"].empty
 
 
+def test_load_bars_matches_the_general_parser_on_a_ragged_timestamp(tmp_path: Path) -> None:
+    """The fast IST-offset timestamp path must fall back correctly.
+
+    One row uses a different (but still valid ISO8601) offset than the lake's
+    usual "+05:30" -- the shape check that gates the fast path must reject the
+    whole column rather than mis-parse the odd row.
+    """
+    target = tmp_path / "intraday_minutes_1" / "NSE_EQ_X" / "date=20260830"
+    target.mkdir(parents=True)
+    rows = [
+        {"instrument_key": "NSE_EQ|X", "ts": "2024-01-02T09:15:00+05:30", "open": 1, "high": 1, "low": 1, "close": 1, "volume": 1},
+        {"instrument_key": "NSE_EQ|X", "ts": "2024-01-02T03:46:00+00:00", "open": 2, "high": 2, "low": 2, "close": 2, "volume": 1},
+    ]
+    (target / "2024-01.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+
+    frame = load_bars(["NSE_EQ|X"], lake_root=tmp_path)["NSE_EQ|X"]
+    assert list(frame["close"]) == [1.0, 2.0]
+    # Both rows are the same real instant (03:46 UTC == 09:16 IST); the fallback
+    # parser must still land them one minute apart, not collapse or misorder them.
+    assert frame.index[1] - frame.index[0] == pd.Timedelta(minutes=1)
+
+
+def test_load_bars_fast_and_parquet_paths_agree_on_mixed_files(tmp_path: Path) -> None:
+    """A parquet file and a jsonl file for the same instrument must concatenate
+    into one frame identical to what the pre-fast-path parser would have built."""
+    pytest.importorskip("pyarrow")
+    target = tmp_path / "intraday_minutes_1" / "NSE_EQ_X" / "date=20260830"
+    target.mkdir(parents=True)
+    jsonl_rows = [
+        {"instrument_key": "NSE_EQ|X", "ts": "2024-01-02T09:15:00+05:30", "open": 1, "high": 1, "low": 1, "close": 1, "volume": 1},
+    ]
+    (target / "2024-01.jsonl").write_text("\n".join(json.dumps(r) for r in jsonl_rows) + "\n", encoding="utf-8")
+    parquet_rows = pd.DataFrame([
+        {"instrument_key": "NSE_EQ|X", "ts": "2024-01-02T09:16:00+05:30", "open": 2, "high": 2, "low": 2, "close": 2, "volume": 1},
+    ])
+    parquet_rows.to_parquet(target / "2024-02.parquet")
+
+    frame = load_bars(["NSE_EQ|X"], lake_root=tmp_path)["NSE_EQ|X"]
+    assert list(frame["close"]) == [1.0, 2.0]
+    assert frame.index.is_monotonic_increasing
+    expected = pd.to_datetime(
+        ["2024-01-02T09:15:00+05:30", "2024-01-02T09:16:00+05:30"], utc=True
+    ).tz_convert(IST)
+    assert list(frame.index) == list(expected)
+
+
 def test_align_closes_inner_joins_on_timestamp() -> None:
     idx = index_of(4)
     frames = {
