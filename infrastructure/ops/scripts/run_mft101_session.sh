@@ -6,8 +6,17 @@
 # for the open, launches the isolated paper_smoke session (MFT-103 config,
 # config.yaml untouched), and prints a summary against MFT-101's definition of done.
 #
+# It re-execs itself into a transient `systemd --user` scope on its own (see the
+# block below), so the run survives the invoking shell -- including a Claude Code
+# session -- ending. `nohup ... &` is still worth keeping as a first line of
+# defence for the few seconds before that re-exec completes:
+#
 #   nohup infrastructure/ops/scripts/run_mft101_session.sh > logs/mft101_$(date +%Y%m%d).log 2>&1 &
 #   infrastructure/ops/scripts/run_mft101_session.sh --dry-run     # checks only, no wait, no launch
+#
+# To confirm it is genuinely detached once running: `systemctl --user status
+# 'mft101-session-*.scope'`. If that reports nothing, the systemd-run re-exec did
+# not happen -- check the WARNING line near the top of the log.
 #
 # Test overrides: MFT101_START_TIME=HH:MM:SS (IST, today), MFT101_DURATION_SEC, MFT101_TEST_LAUNCH (a harmless stand-in command).
 set -euo pipefail
@@ -24,6 +33,38 @@ DRY_RUN=false
 [[ "${1:-}" == "--dry-run" ]] && DRY_RUN=true
 
 die() { printf '[%s] REFUSING: %s\n' "$(timestamp_utc)" "$*" >&2; exit 2; }
+
+# 2026-09-22: a session launched with plain `nohup ... & disown` died mid-run at
+# 12:05 IST with no crash, no OOM signature and no clean shutdown -- the process
+# simply vanished, coinciding with the Claude Code session that launched it
+# ending. `nohup`/`disown` only detach from the controlling terminal (SIGHUP);
+# they do nothing if the whole process tree sits inside a cgroup that gets torn
+# down when that session's sandbox exits, which is what appears to have happened.
+#
+# Fix: re-exec into a transient systemd --user scope FIRST, before anything else
+# runs. `--user` scopes live under user@<uid>.service, which is owned by the
+# user's persistent systemd instance (parented by PID 1, kept alive by
+# `loginctl enable-linger`) -- a completely different cgroup from any per-session
+# sandbox, and one that outlives a login session, let alone one coding session.
+# Verified empirically before wiring this in: a probe process launched this way
+# showed up under /user.slice/user-<uid>.slice/user@<uid>.service/app.slice/...,
+# ran to completion, and was cleaned up (`--collect`) with no observer attached.
+#
+# MFT101_DETACHED guards against re-entering this block once already inside the
+# scope. If `systemd-run --user` is unavailable (no systemd, no lingering, no
+# user bus), this step is skipped with a loud warning rather than refusing --
+# degraded protection is better than none, but the operator should know.
+if [[ -z "${MFT101_DETACHED:-}" ]]; then
+  if command -v systemd-run >/dev/null 2>&1 \
+     && systemd-run --user --scope --collect --unit="mft101-probe-$$" -- true >/dev/null 2>&1; then
+    export MFT101_DETACHED=1
+    unit="mft101-session-$(date +%Y%m%d%H%M%S)"
+    log_info "detaching into systemd --user scope '${unit}' so this session outlives the invoking shell"
+    exec systemd-run --user --scope --collect --unit="${unit}" -- "${SELF}" "$@"
+  else
+    log_info "WARNING: systemd-run --user scoping unavailable -- running undetached. A session/sandbox teardown here WILL kill this run, exactly as it did on 2026-09-22. Prefer launching from a real terminal instead."
+  fi
+fi
 
 # Keep the machine awake for the wait and the ~6 hour session. A suspend mid-session
 # kills the feed. Only used if this user is actually allowed to take the inhibitor.
