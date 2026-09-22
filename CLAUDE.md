@@ -1893,6 +1893,58 @@ A8's h5 cell sits at 8/9 failing `deflated_sharpe` alone, and that gate cannot b
 
 **Also corrected today: the A3 quote recording is NOT worth doing, and this file has recommended it more than once.** The recording was scoped to settle one number — 1.6 against 3.1 bps of half-spread — which addresses `net_edge_bps`. But A3's best cell fails **six** gates: net edge, deflated Sharpe, half-life, point-in-time, universe benchmark and era stability. Even a perfect spread measurement moves it from 3/9 to 4/9, and its deflated Sharpe is P = 0.0006 against its own nine cells, which the recording cannot touch. **Scoping a measurement to the gate you happen to be thinking about, without checking what else fails, is how a cheap-looking task turns out to buy nothing.**
 
+**2026-09-22 — A13's exit time was mislabelled, corrected, and A13 re-run. Verdict unchanged (`REJECT`); the "faint and recent" late-era reading from 2026-09-07 does not survive the correction and should not be cited.**
+
+`bar_backtester.resample_intraday` labels a 15-minute bucket by its FLOOR
+(start) time, which is the standard left-labelled candle convention — but its
+`close` is the LAST print in that bucket, up to 14 minutes AFTER the label. This
+was never wrong as a general aggregation (formation and entry shift together by
+the same ~14 minutes with no lookahead), but A13's declared `EXIT_TIME = "15:15"`
+was documented as "before the closing auction, and before the 15:29/15:39
+ambiguity" — and the bucket labelled "15:15" spans 15:15–15:29, so its close WAS
+that print. The cell exited exactly on the print it was built to avoid.
+
+**Fix: `EXIT_TIME` moved to `"15:00"`** (bucket 15:00–15:14, closing on the 15:14
+print, genuinely before the auction). `resample_intraday`'s docstring now states
+the label/close relationship explicitly, and two tests pin it
+(`test_a_buckets_close_is_not_the_price_at_its_label`,
+`test_a13_exit_bucket_closes_before_the_sessions_final_print`) so no future study
+built on this function repeats the mistake. This is a bug fix aligning the code
+with the configuration's own stated intent, not a tuning pass on a result — the
+same category as the gate-defect corrections above — so A13 was re-run rather
+than left standing on the old document, which is now superseded.
+
+| | 2026-09-07 (exit on the 15:29/15:39 print) | 2026-09-22 (exit before it) |
+|---|---|---|
+| net edge | −30.24 bps | **−32.19 bps** |
+| gross edge (backed out; same 29.32 bps cost at this leg size) | ≈ −0.92 bps | **≈ −2.87 bps** |
+| era_stability late | **+1.78 bps, t = +2.22** | **−2.14 bps, t = −2.83** |
+| era_stability early | +0.22 bps, t = +0.20 | −0.18 bps, t = −0.17 |
+| test / train Sharpe | −21.19 / −19.75 | −21.19 / −19.75 (unchanged) |
+| instruments held, capacity, round trips | 316 legs, ₹515,072 trimmed, 193,844 | unchanged |
+
+**The 2026-09-07 entry's "one thing worth not dismissing" — a late-era spread of
++1.78 bps at t = +2.22, read as "there may be a faint and recent cross-sectional
+intraday reversal" — does not survive the correction and should not be cited.**
+Under the true exit time the late era is not merely insignificant, it is
+significantly *negative*. The number that looked like a faint signal was
+partly the closing-auction print riding along inside the "before the close"
+leg, which is exactly the confound the module's own gate-9 discipline exists to
+catch and which the exit-time bug hid from it.
+
+**`REJECT` at 4/10** (gate count moved 9→10 since 2026-09-07 for unrelated
+reasons — gate defect #12, `position_granularity`, was added 2026-09-16, and
+this cell passes it comfortably; gate defect #14's two-sample `era_stability`
+test was approved 2026-09-17). Isolated from those additions by scoring the OLD
+document under today's ten-gate set, it reads 3/9 — the same three gates it
+originally passed (`sample_size`, `capacity`, `universe_benchmark`) and the same
+six it failed, `era_stability` included. **The fix changed the numbers and one
+qualitative reading (the late-era sign), not the verdict**, which was never
+close: gross remains near zero against a >10 bps hurdle either way, and
+`deflated_sharpe` fails at P = 0.0000 regardless of what the required threshold
+is. Corpus: 115 documents (114 distinct `alpha_name`s), 16 families, 0
+promotable — unchanged, superseded-document count moved 14→15.
+
 ## Promotion Gates
 
 Nothing gets promoted toward live by judgement call; each stage is gated by a dated evidence artifact. Chain, in order:

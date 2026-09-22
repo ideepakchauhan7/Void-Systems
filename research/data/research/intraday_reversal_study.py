@@ -73,10 +73,20 @@ DECLARED CONFIGURATION -- nothing here may be tuned after seeing a result
     formation        11:00 -> 13:00 return. Purely intraday: it starts long after
                      the open so the overnight gap is excluded by construction,
                      and A3/A3b already own the gap.
-    entry            13:00, at that bucket's close, earned from the next bar.
-    exit             15:15. Before the closing auction, and before the 15:29/15:39
-                     ambiguity NSE introduced on 2026-08-03 -- the book is flat by
-                     the bell, so this is an INTRADAY cost, never delivery.
+    entry            13:00, at that bucket's close, earned from the next bar. A
+                     15-minute bucket is labelled by its start (`bar_backtester.
+                     resample_intraday`'s left-labelled convention), so this
+                     close is really the last print in [13:00, 13:15) -- a
+                     uniform ~14-minute shift with no lookahead, since formation
+                     and entry shift together.
+    exit             15:00. FIXED 2026-09-22: originally declared as "15:15,
+                     before the closing auction", but a 15-minute bucket's close
+                     is its LAST print, not a price at its label -- the "15:15"
+                     bucket's close WAS the 15:29/15:39 closing print this cell
+                     was meant to avoid. The 15:00 bucket (close = last print in
+                     [15:00, 15:15)) is the one that is genuinely before it. The
+                     book is flat by the bell either way, so this is an INTRADAY
+                     cost, never delivery.
     construction     "quintile" -- trade the tails, not the whole cross-section.
                      Chosen because it is the construction whose capacity is
                      honest: a z-scored book stakes rupees on names near the mean
@@ -143,7 +153,7 @@ ALPHA_NAME = "a13xsrev_15m_1300_quintile"
 BAR_MINUTES = 15
 FORMATION_START = "11:00"
 ENTRY_TIME = "13:00"
-EXIT_TIME = "15:15"
+EXIT_TIME = "15:00"  # was "15:15" -- see the module docstring's FIXED 2026-09-22 note
 CONSTRUCTION = "quintile"
 DIRECTION = -1.0
 MIN_NAMES = 200
@@ -313,7 +323,7 @@ def era_stability_measure(closes: pd.DataFrame) -> dict:
     return {
         "applicable": True,
         "statistic": ("gross quintile spread per session, bps, of the declared "
-                      "construction (formation 11:00->13:00, held 13:00->15:15)"),
+                      "construction (formation 11:00->13:00, held 13:00->15:00)"),
         "early": {"mean_bps": round(early_mean, 3), "t_stat": round(early_t, 3),
                   "sessions": early_n, "first": str(early.index[0].date()),
                   "last": str(early.index[-1].date())},
@@ -442,7 +452,7 @@ def main(argv: list[str] | None = None) -> int:
         per_instrument_trades=True)
 
     # Distinct SESSIONS in the test window, not `test_rebalances`. The book
-    # changes on two bars a session -- the 13:00 entry and the 15:15 exit -- but
+    # changes on two bars a session -- the 13:00 entry and the 15:00 exit -- but
     # the exit is mechanical, fixed in the declaration before any data was seen.
     # Counting it would report two decisions where one was made. This is the one
     # override `build_evidence_document` permits, and it is downward, so it is
@@ -480,7 +490,7 @@ def main(argv: list[str] | None = None) -> int:
             "applicable": False,
             "reason": ("dollar-neutral by construction and flat by the bell -- each "
                        "side is normalised to half the gross book and the position "
-                       "is closed at 15:15, so there is no passive hold of the "
+                       "is closed at 15:00, so there is no passive hold of the "
                        "universe to compare against. The gate exists because A2b "
                        "scored a LONG-ONLY book against an index; this book has no "
                        "net exposure to inherit a breadth premium from"),
@@ -507,7 +517,7 @@ def main(argv: list[str] | None = None) -> int:
         "dollar_neutral": True,
         "execution_assumption": (
             "entry at the 13:00 bucket close earned from the next bar, exit at "
-            "15:15, squared off every session -- never a delivery trade"),
+            "15:00, squared off every session -- never a delivery trade"),
     }
 
     path = write_evidence_document(document, out_dir=args.out_dir)

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -733,6 +734,46 @@ def test_ohlcv_aggregates_the_way_a_bar_must() -> None:
     assert out.iloc[0]["low"] == pytest.approx(first["low"].min())
     assert out.iloc[0]["close"] == pytest.approx(first["close"].iloc[-1])
     assert out.iloc[0]["volume"] == pytest.approx(first["volume"].sum())
+
+
+def test_a_buckets_close_is_not_the_price_at_its_label(tmp_path: Path) -> None:
+    """Pins the defect A13 hit: a bucket labelled "13:00" is left-labelled (its
+    START), so its close is the LAST print before the next boundary -- here,
+    the 13:14 bar, not a price observed at 13:00. A caller matching an exact
+    label and treating the close as "the price at that clock time" is wrong by
+    up to `minutes - 1` minutes. See `resample_intraday`'s docstring and
+    `intraday_reversal_study.py`'s 2026-09-22 EXIT_TIME fix."""
+    from data.research.bar_backtester import resample_intraday
+
+    frame = _intraday_frame(sessions=1, bars=30)  # 09:15..09:44, one bar/minute
+    out = resample_intraday({"X": frame}, minutes=15)["X"]
+
+    bucket_13_00_equiv = out.iloc[0]                  # labelled 09:15
+    last_real_print_in_bucket = frame.iloc[14]         # 09:15 + 14 minutes = 09:29
+    assert out.index[0] == frame.index[0]              # label IS the bucket start
+    assert out.index[0] != frame.index[14]              # label is NOT the close's real time
+    assert bucket_13_00_equiv["close"] == pytest.approx(last_real_print_in_bucket["close"])
+
+
+def test_a13_exit_bucket_closes_before_the_sessions_final_print() -> None:
+    """The regression this bug produced: A13 declared EXIT_TIME="15:15" meaning
+    "before the closing auction / the 15:29 print", but the "15:15" bucket's
+    close WAS that print. Pins the corrected EXIT_TIME="15:00" against a full
+    09:15-15:29 session: its close must be strictly earlier than the session's
+    last real print."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "research"))
+    from data.research.bar_backtester import resample_intraday
+    from data.research.intraday_reversal_study import EXIT_TIME
+
+    stamps = pd.date_range("2024-01-02 09:15", "2024-01-02 15:29", freq="1min")
+    frame = pd.DataFrame({"open": 1.0, "high": 1.0, "low": 1.0,
+                          "close": np.arange(len(stamps), dtype=float),
+                          "volume": 1.0}, index=stamps)
+    out = resample_intraday({"X": frame}, minutes=15)["X"]
+
+    exit_row = out.loc[out.index.time == pd.Timestamp(EXIT_TIME).time()].iloc[0]
+    assert exit_row["close"] < frame["close"].iloc[-1], (
+        "the declared exit bucket's close is the session's final print again")
 
 
 def test_a_bucket_with_no_prints_is_dropped_not_invented() -> None:

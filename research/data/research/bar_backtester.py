@@ -213,6 +213,14 @@ def resample_intraday(
     A bucket with no prints is dropped rather than forward-filled -- the panel is
     a record of what traded, and a fabricated bar is worse than a missing one.
 
+    LABEL SEMANTICS, STATED EXPLICITLY BECAUSE A13 GOT THIS WRONG ONCE: a bucket
+    is labelled by its FLOOR (start) time, standard left-labelled candle
+    convention -- but its `close` is the LAST print inside that bucket, up to
+    `minutes - 1` minutes AFTER the label. The bucket labelled "15:15" at
+    `minutes=15` covers 15:15-15:29 and its close IS the 15:29 print, not a price
+    "at 15:15". A caller wanting a price genuinely before some cutoff must pick
+    the PRECEDING bucket, not the one whose label reads earliest before it.
+
     Sizing note: at the desk's cost floor cash equity supports roughly four round
     trips a session, so 15-minute bars (25 buckets) already offer far more
     decision points than the economics can use. Resampling is therefore not a
