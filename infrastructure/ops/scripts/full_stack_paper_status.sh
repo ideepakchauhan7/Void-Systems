@@ -8,7 +8,7 @@ PYTHON_BIN="${REPO_ROOT}/.venv/bin/python"
 
 HEALTH_PORT="${VOID_SYSTEMS_HEALTH_PORT:-18081}"
 SESSION_DATE="${VOID_SYSTEMS_SESSION_DATE:-$(TZ=Asia/Kolkata date +%Y%m%d)}"
-REPORT_DIR="${VOID_SYSTEMS_FULL_STACK_REPORT_DIR:-data/analytics/session_tests/${SESSION_DATE}}"
+REPORT_DIR="${VOID_SYSTEMS_FULL_STACK_REPORT_DIR:-research/data/analytics/session_tests/${SESSION_DATE}}"
 MANIFEST="${VOID_SYSTEMS_FULL_STACK_MANIFEST:-runtime/full_stack_paper_session.json}"
 BASE="http://127.0.0.1:${HEALTH_PORT}"
 SNAPSHOT="${REPORT_DIR}/status_$(date -u +%Y%m%dT%H%M%SZ).json"

@@ -7,7 +7,7 @@ load_dotenv
 PYTHON_BIN="${REPO_ROOT}/.venv/bin/python"
 
 TRADES_LOG="${VOID_SYSTEMS_TRADES_LOG:-logs/trades.log}"
-REPORT_DIR="${VOID_SYSTEMS_WEEKLY_REPORT_DIR:-data/analytics/weekly}"
+REPORT_DIR="${VOID_SYSTEMS_WEEKLY_REPORT_DIR:-research/data/analytics/weekly}"
 STAMP="$(date -u +%G-W%V)"
 PDF_PATH="${REPORT_DIR}/weekly_report_${STAMP}.pdf"
 JSON_PATH="${REPORT_DIR}/weekly_report_${STAMP}.json"

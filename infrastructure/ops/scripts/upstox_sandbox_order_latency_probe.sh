@@ -9,7 +9,7 @@ fi
 PYTHON_BIN="${REPO_ROOT}/.venv/bin/python"
 
 SESSION_DATE="${VOID_SYSTEMS_SESSION_DATE:-$(TZ=Asia/Kolkata date +%Y%m%d)}"
-REPORT_DIR="${VOID_SYSTEMS_FULL_STACK_REPORT_DIR:-data/analytics/session_tests/${SESSION_DATE}}"
+REPORT_DIR="${VOID_SYSTEMS_FULL_STACK_REPORT_DIR:-research/data/analytics/session_tests/${SESSION_DATE}}"
 RESULTS_JSONL="${VOID_SYSTEMS_TODAY_TEST_RESULTS:-${REPORT_DIR}/today_remaining_tests.jsonl}"
 ARTIFACT="${VOID_SYSTEMS_UPSTOX_ORDER_LATENCY_ARTIFACT:-${REPORT_DIR}/upstox_order_latency_probe.json}"
 

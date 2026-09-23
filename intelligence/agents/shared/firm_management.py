@@ -38,7 +38,7 @@ def today_ist(compact: bool = False) -> str:
 
 
 def ensure_dirs() -> None:
-    for path in (AGENT_LOG_DIR, REPORT_DIR, SIGNAL_DIR, PROPOSAL_DIR, REPO_ROOT / "data" / "analytics", REPO_ROOT / "data" / "eod", REPO_ROOT / "data" / "tax"):
+    for path in (AGENT_LOG_DIR, REPORT_DIR, SIGNAL_DIR, PROPOSAL_DIR, REPO_ROOT / "research" / "data" / "analytics", REPO_ROOT / "research" / "data" / "eod", REPO_ROOT / "research" / "data" / "tax"):
         path.mkdir(parents=True, exist_ok=True)
 
 
@@ -269,7 +269,7 @@ async def api_snapshot() -> dict[str, Any]:
 
 def rolling_returns_from_daily_reports(days: int = 60) -> list[float]:
     returns: list[float] = []
-    for report in load_recent_reports("void-systems/intelligence/agents/reports/daily_*.json", days=days):
+    for report in load_recent_reports("intelligence/agents/reports/daily_*.json", days=days):
         data = report.get("data", {})
         pnl = safe_float(data.get("net_pnl") or data.get("pnl") or data.get("daily_pnl") or data.get("gross_pnl"))
         capital = max(1.0, safe_float(data.get("capital") or data.get("capital_base") or 1_000_000.0))

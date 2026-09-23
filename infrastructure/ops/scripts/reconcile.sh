@@ -7,7 +7,7 @@ load_dotenv
 PYTHON_BIN="${REPO_ROOT}/.venv/bin/python"
 
 LOCAL_LOG="${VOID_SYSTEMS_TRADES_LOG:-logs/trades.log}"
-OUT_DIR="${VOID_SYSTEMS_RECONCILE_DIR:-data/analytics/reconciliation}"
+OUT_DIR="${VOID_SYSTEMS_RECONCILE_DIR:-research/data/analytics/reconciliation}"
 OUT_JSON="${OUT_DIR}/reconcile_$(date -u +%Y%m%d).json"
 BROKER_JSON="${VOID_SYSTEMS_BROKER_ORDERS_JSON:-}"
 REQUIRE_BROKER="${VOID_SYSTEMS_RECONCILE_REQUIRE_BROKER:-false}"

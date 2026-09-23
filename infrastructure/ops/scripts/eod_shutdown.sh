@@ -14,8 +14,8 @@ if [[ "${1:-}" == "--test" ]]; then
 fi
 BASE_URL="${INTERNAL_API_URL:-http://127.0.0.1:${HEALTH_PORT}}"
 PID_FILE="$(trading_pid_file)"
-EOD_DIR="${VOID_SYSTEMS_EOD_DIR:-data/eod}"
-ANALYTICS_EOD_DIR="${VOID_SYSTEMS_ANALYTICS_EOD_DIR:-data/analytics/eod}"
+EOD_DIR="${VOID_SYSTEMS_EOD_DIR:-research/data/eod}"
+ANALYTICS_EOD_DIR="${VOID_SYSTEMS_ANALYTICS_EOD_DIR:-research/data/analytics/eod}"
 DATE_IST="$(TZ=Asia/Kolkata date +%Y%m%d)"
 LOG="logs/eod_${DATE_IST}.log"
 MANIFEST="${ANALYTICS_EOD_DIR}/eod_${DATE_IST}.json"

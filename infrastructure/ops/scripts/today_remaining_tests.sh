@@ -15,10 +15,10 @@ CONFIG_PATH="${VOID_SYSTEMS_CONFIG:-config.yaml}"
 BUILD_DIR="${VOID_SYSTEMS_BUILD_DIR:-build}"
 HEALTH_PORT="${VOID_SYSTEMS_HEALTH_PORT:-18081}"
 SESSION_DATE="${VOID_SYSTEMS_SESSION_DATE:-$(TZ=Asia/Kolkata date +%Y%m%d)}"
-REPORT_DIR="${VOID_SYSTEMS_FULL_STACK_REPORT_DIR:-data/analytics/session_tests/${SESSION_DATE}}"
+REPORT_DIR="${VOID_SYSTEMS_FULL_STACK_REPORT_DIR:-research/data/analytics/session_tests/${SESSION_DATE}}"
 RESULTS_JSONL="${VOID_SYSTEMS_TODAY_TEST_RESULTS:-${REPORT_DIR}/today_remaining_tests.jsonl}"
 SUMMARY_JSON="${VOID_SYSTEMS_TODAY_TEST_SUMMARY:-${REPORT_DIR}/today_remaining_tests_summary.json}"
-SOAK_LEDGER="${VOID_SYSTEMS_SOAK_LEDGER:-data/analytics/session_tests/paper_soak_ledger.jsonl}"
+SOAK_LEDGER="${VOID_SYSTEMS_SOAK_LEDGER:-research/data/analytics/session_tests/paper_soak_ledger.jsonl}"
 
 mkdir -p "${REPORT_DIR}" "$(dirname "${SOAK_LEDGER}")" runtime
 require_file "${PYTHON_BIN}"

@@ -124,7 +124,7 @@ def command_status(_: argparse.Namespace) -> dict[str, Any]:
 
 
 def command_latency(_: argparse.Namespace) -> dict[str, Any]:
-    latest_probe = latest_file(REPO_ROOT / "data" / "analytics" / "session_tests", "upstox_order_latency_probe.json")
+    latest_probe = latest_file(REPO_ROOT / "research" / "data" / "analytics" / "session_tests", "upstox_order_latency_probe.json")
     payload: dict[str, Any] = {"api_base": api_base(), "internal_latency": fetch_json("/internal/latency")}
     if latest_probe:
         payload["latest_sandbox_order_probe"] = read_json(latest_probe, {})
@@ -158,7 +158,7 @@ def command_hermes_report(args: argparse.Namespace) -> dict[str, Any]:
 def command_reports(args: argparse.Namespace) -> dict[str, Any]:
     reports = list_recent_files(REPO_ROOT / "agents" / "reports", limit=args.limit)
     proposals = list_recent_files(REPO_ROOT / "agents" / "proposals", limit=args.limit)
-    eod = list_recent_files(REPO_ROOT / "data" / "analytics" / "eod", limit=args.limit)
+    eod = list_recent_files(REPO_ROOT / "research" / "data" / "analytics" / "eod", limit=args.limit)
     return response("reports", {"reports": reports, "proposals": proposals, "eod_reviews": eod})
 
 

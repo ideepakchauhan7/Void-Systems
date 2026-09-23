@@ -7,7 +7,7 @@ PYTHON_BIN="${REPO_ROOT}/.venv/bin/python"
 
 PID_FILE="${VOID_SYSTEMS_FULL_UNIVERSE_RECORDER_PID:-runtime/full_universe_batch_recorder.pid}"
 LOG_FILE="${VOID_SYSTEMS_FULL_UNIVERSE_RECORDER_LOG:-logs/full_universe_batch_recorder_daemon.log}"
-SIGNAL_FILE="${VOID_SYSTEMS_FULL_UNIVERSE_RECORDER_SIGNAL:-agents/signals/full_universe_batch_recorder.json}"
+SIGNAL_FILE="${VOID_SYSTEMS_FULL_UNIVERSE_RECORDER_SIGNAL:-intelligence/agents/signals/full_universe_batch_recorder.json}"
 SYSTEMD_UNIT="${VOID_SYSTEMS_FULL_UNIVERSE_RECORDER_UNIT:-void-systems-full-universe-recorder.service}"
 
 PID=""

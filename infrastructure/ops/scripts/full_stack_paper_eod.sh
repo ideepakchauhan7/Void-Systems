@@ -7,7 +7,7 @@ load_dotenv
 PYTHON_BIN="${REPO_ROOT}/.venv/bin/python"
 
 SESSION_DATE="${VOID_SYSTEMS_SESSION_DATE:-$(TZ=Asia/Kolkata date +%Y%m%d)}"
-REPORT_DIR="${VOID_SYSTEMS_FULL_STACK_REPORT_DIR:-data/analytics/session_tests/${SESSION_DATE}}"
+REPORT_DIR="${VOID_SYSTEMS_FULL_STACK_REPORT_DIR:-research/data/analytics/session_tests/${SESSION_DATE}}"
 MANIFEST="${VOID_SYSTEMS_FULL_STACK_MANIFEST:-runtime/full_stack_paper_session.json}"
 EOD_REPORT="${REPORT_DIR}/full_stack_eod_${SESSION_DATE}.md"
 
@@ -76,7 +76,7 @@ set -e
 
 stop_pid_file "paper engine" "${EOD_PID_FILE}"
 
-ANALYTICS_EOD="void-systems/research/data/analytics/eod/eod_${SESSION_DATE}.json"
+ANALYTICS_EOD="research/data/analytics/eod/eod_${SESSION_DATE}.json"
 SESSION_EOD="${REPORT_DIR}/eod_${SESSION_DATE}.json"
 if [[ -s "${ANALYTICS_EOD}" ]]; then
   cp "${ANALYTICS_EOD}" "${SESSION_EOD}"

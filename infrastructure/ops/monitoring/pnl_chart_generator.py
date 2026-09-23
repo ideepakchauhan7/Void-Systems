@@ -77,7 +77,7 @@ def _load_intraday_points(date: str) -> tuple[list[datetime], list[float]]:
 
 
 def _load_strategy_pnl(date: str) -> dict[str, float]:
-    for path in [ROOT / f"intelligence/agents/reports/daily_{date}.json", ROOT / f"void-systems/research/data/analytics/eod/eod_{date}.json"]:
+    for path in [ROOT / f"intelligence/agents/reports/daily_{date}.json", ROOT / f"research/data/analytics/eod/eod_{date}.json"]:
         try:
             data = json.loads(path.read_text())
         except Exception:
