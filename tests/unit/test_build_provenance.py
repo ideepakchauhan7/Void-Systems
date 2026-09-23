@@ -105,3 +105,12 @@ def test_cmake_project_version_parses_the_version_out_of_a_project_call(tmp_path
 
 def test_cmake_project_version_is_none_when_the_file_is_missing(tmp_path: Path) -> None:
     assert _cmake_project_version(tmp_path / "does_not_exist.txt") is None
+
+
+def test_default_repo_root_is_this_repository() -> None:
+    # Every other test passes a repo explicitly, which is how a default one level
+    # above the repo (all fields null, evidence reading "unknown build") went unseen.
+    from agents.shared.build_provenance import _REPO_ROOT
+
+    assert (_REPO_ROOT / "CMakeLists.txt").is_file()
+    assert _cmake_project_version(_REPO_ROOT / "CMakeLists.txt") is not None

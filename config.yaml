@@ -30,7 +30,7 @@
   "auto_eod_flatten": true,
   "auto_intraday_squareoff": true,
   "backtest_exchange_bps": 0.35,
-  "backtest_output_dir": "void-systems/research/data/analytics/backtests",
+  "backtest_output_dir": "research/data/analytics/backtests",
   "backtest_sebi_bps": 0.01,
   "backtest_slippage_bps": 2,
   "backtest_stt_bps": 2.5,
@@ -1174,16 +1174,16 @@
     "allow_kill_switch": false,
     "allow_live_orders": false,
     "allow_mutations": false,
-    "bridge_script": "void-systems/infrastructure/ops/scripts/openclaw_bridge.py",
+    "bridge_script": "infrastructure/ops/scripts/openclaw_bridge.py",
     "enabled": true,
-    "hermes_reports_dir": "void-systems/intelligence/agents/reports/hermes",
+    "hermes_reports_dir": "intelligence/agents/reports/hermes",
     "mode": "operator_read_only",
-    "reviews_dir": "void-systems/intelligence/openclaw/reviews",
-    "workspace": "void-systems/intelligence/openclaw/workspace"
+    "reviews_dir": "intelligence/openclaw/reviews",
+    "workspace": "intelligence/openclaw/workspace"
   },
   "network_egress_proxy_url": "",
-  "optimizer_grid_path": "void-systems/research/backtesting/optimizer/default_grid.json",
-  "optimizer_output_dir": "void-systems/research/data/analytics/optimizer",
+  "optimizer_grid_path": "research/backtesting/optimizer/default_grid.json",
+  "optimizer_output_dir": "research/data/analytics/optimizer",
   "optimizer_write_back": false,
   "option_mm_base_spread_ticks": 2,
   "option_mm_expiry_exit_minutes": 15,
@@ -1212,10 +1212,10 @@
   "recording_universe_policy": {
     "active_config_instruments": 500,
     "active_config_scope": "tier_a",
-    "batch_root": "void-systems/research/data/market_data/recording_batches",
+    "batch_root": "research/data/market_data/recording_batches",
     "direct_all_subscription": false,
     "full_universe_instruments": 146172,
-    "full_universe_path": "void-systems/research/data/universe/all_market_universe_latest.json",
+    "full_universe_path": "research/data/universe/all_market_universe_latest.json",
     "reason": "Full-market universe is batched to avoid one oversized Upstox subscription frame and broker/feed limit failures.",
     "requested_scope": "all",
     "updated_ns": 1778617539048989825
@@ -1231,7 +1231,7 @@
     "historical_enabled": true,
     "historical_interval": "day",
     "historical_max_instruments": 500,
-    "lake_root": "void-systems/research/data/lake",
+    "lake_root": "research/data/lake",
     "max_tier_a": 500,
     "max_tier_b": 5000,
     "network_collectors_enabled": true,
@@ -1254,7 +1254,7 @@
     ],
     "option_static_enabled": true,
     "per_category_limit": 100,
-    "universe_output_dir": "void-systems/research/data/universe"
+    "universe_output_dir": "research/data/universe"
   },
   "segment_execution_policy": {
     "BSE_EQ": "market_data_enabled_research_recording_paper_only",
@@ -1281,7 +1281,7 @@
   "startup_require_websocket_tick": true,
   "stat_arb_entry_z": 2.0,
   "stat_arb_exit_z": 0.5,
-  "stat_arb_pairs_path": "void-systems/research/data/analytics/pairs.csv",
+  "stat_arb_pairs_path": "research/data/analytics/pairs.csv",
   "stat_arb_stop_z": 3.5,
   "stat_arb_window": 256,
   "strategy_params": {

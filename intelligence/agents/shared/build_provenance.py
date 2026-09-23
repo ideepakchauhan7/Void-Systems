@@ -24,7 +24,7 @@ from typing import Any
 
 from agents.shared.utils import run_command
 
-_REPO_ROOT = Path(__file__).resolve().parents[4]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _CMAKE_VERSION_RE = re.compile(r"project\([^)]*\bVERSION\s+([0-9]+\.[0-9]+\.[0-9]+)")
 
 

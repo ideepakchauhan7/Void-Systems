@@ -100,6 +100,9 @@ def test_build_diagnostic_config_isolates_output_paths_under_run_dir() -> None:
     assert str(run_dir) in cfg["log_dir"]
     assert str(run_dir) in cfg["metrics_path"]
     assert str(run_dir) in cfg["market_data_recording_dir"]
+    # A shared journal restores an earlier smoke fill, and paper_smoke then never trades.
+    assert str(run_dir) in cfg["order_fill_journal_path"]
+    assert str(run_dir) in cfg["audit_trail_path"]
 
 
 def test_build_diagnostic_config_preserves_unrelated_base_fields() -> None:

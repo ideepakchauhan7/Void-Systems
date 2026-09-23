@@ -126,6 +126,13 @@ def build_diagnostic_config(
             "market_data_recording_enabled": True,
             "market_data_recording_dir": str(run_dir / "ticks"),
             "kill_switch_flag_path": str(run_dir / "kill_switch.flag"),
+            # A per-session journal, not config.yaml's runtime/order_fill_journal.jsonl:
+            # the engine restores positions from the journal at startup, and paper_smoke
+            # never trades a symbol it already holds, so one earlier smoke fill in the
+            # shared journal silences every later session (zero orders). The order
+            # sequence stays shared on purpose so client order ids never repeat.
+            "order_fill_journal_path": str(run_dir / "order_fill_journal.jsonl"),
+            "audit_trail_path": str(run_dir / "audit_trail.jsonl"),
         }
     )
     return cfg
