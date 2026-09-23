@@ -230,6 +230,107 @@ def test_header_and_status_show_engine_strategy_gateway_and_queue(monkeypatch) -
     assert "NOT CONSTRUCTIBLE" in screen and "last reject DAILY_LOSS" in screen
 
 
+def _fake_proc(tmp_path, pid: int, argv: list[str], cwd) -> None:
+    entry = tmp_path / "proc" / str(pid)
+    entry.mkdir(parents=True)
+    (entry / "cmdline").write_bytes(b"\0".join(a.encode() for a in argv) + b"\0")
+    (entry / "cwd").symlink_to(cwd)
+
+
+def test_find_engine_reads_config_and_port_from_the_engines_own_argv(tmp_path) -> None:
+    from ops.monitoring.live_dashboard import engine_config, find_engine
+
+    (tmp_path / "run").mkdir()
+    (tmp_path / "run" / "config.json").write_text(
+        '{"max_gross_exposure": 100000.0, "log_dir": "run/logs", "health_port": 18081}', encoding="utf-8")
+    _fake_proc(tmp_path, 10, ["/usr/bin/python3", "x.py", "--config=nope"], tmp_path)
+    assert find_engine(tmp_path / "proc") is None  # only the engine binaries count
+    _fake_proc(tmp_path, 20, ["./build/trading_firm", "--config=run/config.json", "--health-port=18140"], tmp_path)
+    _fake_proc(tmp_path, 15, ["./build/trading_engine", "--config", "other.json"], tmp_path)
+    engine = find_engine(tmp_path / "proc")
+    assert engine["pid"] == 20 and engine["count"] == 2 and engine["cli_port"] == 18140
+    assert engine["config"] == str(tmp_path / "run" / "config.json")
+    cfg = engine_config(engine)
+    assert cfg["limits"] == {"max_gross_exposure": 100000.0}
+    assert cfg["log_dir"] == str(tmp_path / "run" / "logs")
+
+
+def test_poller_follows_the_engines_port_unless_the_operator_pinned_one(monkeypatch) -> None:
+    fetcher = _dashboard(monkeypatch).fetcher
+    monkeypatch.delenv("INTERNAL_API_URL")
+    fetcher.adopt_engine({"cli_port": 18140}, {"health_port": 18081})
+    assert fetcher.base_url == "http://127.0.0.1:18140"
+    fetcher.adopt_engine({"cli_port": None}, {"health_port": 18081})
+    assert fetcher.base_url == "http://127.0.0.1:18081"
+    monkeypatch.setenv("INTERNAL_API_URL", "http://127.0.0.1:9")
+    fetcher.adopt_engine({"cli_port": 18140}, None)
+    assert fetcher.base_url == "http://127.0.0.1:18081"
+
+
+def test_limits_come_from_the_running_engines_config_never_config_yaml(monkeypatch) -> None:
+    dashboard = _dashboard(monkeypatch, width=220, risk={"gross_exposure_paise": 5_000_000})
+    dashboard.view = 3
+    screen = _screen(dashboard)
+    assert "no trading_firm process found" in screen
+    assert "5,000,000" not in screen  # config.yaml's limit must not stand in for the engine's
+    dashboard.fetcher.data.update(
+        engine_proc={"pid": 42, "count": 1},
+        engine_config={"path": "runtime/s/config.json", "readable": True,
+                       "limits": {"max_gross_exposure": 100000.0, "max_order_value": 100000.0, "max_position_qty": 5}})
+    screen = _screen(dashboard)
+    assert "50.0% of ₹100,000" in screen
+    assert "runtime/s/config.json" in screen and "engine pid 42" in screen
+
+
+def test_status_shows_drops_and_reconnects_from_metrics(monkeypatch) -> None:
+    from ops.monitoring.live_dashboard import parse_metrics
+
+    metrics = parse_metrics("# HELP x\nvoid_systems_dropped_messages_total 3\nvoid_systems_reconnects_total 2\nother 9\n")
+    assert metrics == {"void_systems_dropped_messages_total": 3.0, "void_systems_reconnects_total": 2.0}
+    assert "drops/reconnects 3/2" in _screen(_dashboard(monkeypatch, width=220, metrics=metrics))
+    assert "drops/reconnects N/A (no /metrics)" in _screen(_dashboard(monkeypatch, width=220))
+
+
+def test_execution_view_shows_stages_rejects_and_order_events(tmp_path, monkeypatch) -> None:
+    from ops.monitoring.live_dashboard import trade_events
+
+    log = tmp_path / "trades.log"
+    log.write_text(
+        '{"ts_wall_ns":1790051696759384698,"event":"order_accepted","cl_ord_id":1,"symbol":"NSE_FO|68407","side":"BUY","qty":1,"price_paise":2346155}\n'
+        '{"ts_wall_ns":1790051775080752210,"event":"fill","cl_ord_id":1,"symbol":"NSE_FO|68407","qty":1,"price_paise":2346535}\n'
+        '{"ts_wall_ns":1790051775080752211,"event":"pnl_update"}\n', encoding="utf-8")
+    events = trade_events(log)
+    assert [e["event"] for e in events] == ["fill", "order_accepted"]  # newest first, no pnl rows
+    assert events[0]["side"] == "BUY"  # fills carry no side; joined from order_accepted
+    health = {"mode": "paper", "latency": {"end_to_end": {"count": 11, "p50_us": 10, "p95_us": 25, "p99_us": 25, "avg_us": 7.1},
+                                           # the engine's real shape for an unsampled stage: every field 0
+                                           "fill": {"avg_us": 0, "count": 0, "p50_us": 0, "p95_us": 0, "p99_us": 0, "total_us": 0}},
+              "gateway": {"kind": "paper", "last_reject": "MAX_ORDER_VALUE", "rejects_by_reason": {"MAX_ORDER_VALUE": 4}}}
+    dashboard = _dashboard(monkeypatch, width=220, height=60, health=health, risk={"orders": 5, "fills": 1, "cancels": 0, "rejects": 4},
+                           trade_events=events, log_dir=str(tmp_path))
+    dashboard.view = 2
+    lines = _screen(dashboard).splitlines()
+    row = {name: next(l for l in lines if l.lstrip("│ ").startswith(name + " ")) for name in ("end_to_end", "fill")}
+    assert "25" in row["end_to_end"].split("│")[1] and "N/A" not in row["end_to_end"].split("│")[1]
+    assert "N/A" in row["fill"].split("│")[1]  # zero samples is not a 0 µs latency
+    screen = "\n".join(lines)
+    assert "MAX_ORDER_VALUE" in screen and "23,465.35" in screen and "BUY" in screen
+
+
+def test_logs_view_merges_newest_first_and_redacts_secrets(tmp_path, monkeypatch) -> None:
+    from ops.monitoring.live_dashboard import read_engine_logs
+
+    (tmp_path / "system.log").write_text('{"ts_wall_ns":2,"level":"INFO","event":"startup","access_token":"abc123"}\n', encoding="utf-8")
+    (tmp_path / "errors.log").write_text('{"ts_wall_ns":3,"level":"ERROR","event":"feed_disconnect"}\n', encoding="utf-8")
+    rows = read_engine_logs(tmp_path)
+    assert [r["event"] for r in rows] == ["feed_disconnect", "startup"]
+    dashboard = _dashboard(monkeypatch, width=220, engine_logs=rows, log_dir=str(tmp_path))
+    dashboard.view = 4
+    screen = _screen(dashboard)
+    assert "feed_disconnect" in screen and "access_token=<redacted>" in screen
+    assert "abc123" not in screen
+
+
 def test_arrow_keys_are_parsed() -> None:
     from ops.monitoring.live_dashboard import split_keys
 

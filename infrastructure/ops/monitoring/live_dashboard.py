@@ -65,7 +65,12 @@ RENDER_HZ = 4
 MIN_W, MIN_H = 100, 24
 SIDE_BY_SIDE_MIN_W = 170
 VIEWS = {1: "MARKET", 2: "EXECUTION", 3: "RISK", 4: "LOGS", 5: "RESEARCH"}
-IMPLEMENTED_VIEWS = {1, 3, 5}
+ENGINE_BINARIES = {"trading_firm", "trading_engine"}
+LIMIT_KEYS = ("max_gross_exposure", "max_order_value", "max_position_qty", "max_single_order_qty",
+              "max_open_orders", "max_orders_per_second", "daily_loss_limit")
+LATENCY_STAGES = ("feed_to_signal", "signal", "risk", "gateway", "fill", "end_to_end")
+ENGINE_LOGS = ("system", "errors", "risk", "trades")
+SECRET_HINTS = ("token", "secret", "password", "auth_code", "api_key")
 # Kill switch is on SHIFT-K, not k: k is vim "up", and a destructive action must
 # never share a key with navigation. All of these are disabled (read-only).
 DISABLED_ACTIONS = {"p": "pause strategy", "s": "resume strategy", "c": "cancel selected order",
@@ -249,6 +254,92 @@ def discover_internal_api_url(default: str = DEFAULT_URL) -> str:
     return default.rstrip("/")
 
 
+def cli_value(argv: list[str], flag: str) -> str | None:
+    """Same two spellings engine/main.cpp accepts: --flag=value and --flag value."""
+    for i, arg in enumerate(argv[1:], 1):
+        if arg.startswith(flag + "="):
+            return arg[len(flag) + 1:]
+        if arg == flag and i + 1 < len(argv):
+            return argv[i + 1]
+    return None
+
+
+def find_engine(proc: Path = Path("/proc")) -> dict[str, Any] | None:
+    """The running engine's own argv is the only honest source for which config it
+    loaded and which port it serves: a paper-smoke session runs from
+    runtime/.../config.json on its own port, with limits 50x tighter than config.yaml.
+    Newest engine wins; `count` > 1 is shown so the choice is never silent."""
+    found = []
+    for entry in proc.iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            argv = [a.decode("utf-8", "ignore") for a in (entry / "cmdline").read_bytes().split(b"\0") if a]
+            if not argv or Path(argv[0]).name not in ENGINE_BINARIES:
+                continue
+            cwd = Path(os.readlink(entry / "cwd"))
+        except Exception:
+            continue
+        positional = argv[1] if len(argv) > 1 and not argv[1].startswith("-") else None
+        config = cli_value(argv, "--config") or positional or "config.yaml"
+        # ponytail: VOID_SYSTEMS_HEALTH_PORT in the engine's environ is not read (it can hold
+        # secrets); an engine started that way is still found by the default-port probe.
+        found.append({"pid": int(entry.name), "cwd": str(cwd), "config": str(cwd / config),
+                      "cli_port": safe_int(cli_value(argv, "--health-port")) or None})
+    if not found:
+        return None
+    found.sort(key=lambda e: e["pid"])
+    return {**found[-1], "count": len(found)}
+
+
+def engine_config(engine: dict[str, Any]) -> dict[str, Any]:
+    cfg = as_dict(_json(Path(engine["config"]), None))
+    return {"path": engine["config"], "readable": bool(cfg),
+            "limits": {k: cfg[k] for k in LIMIT_KEYS if k in cfg},
+            "log_dir": str(Path(engine["cwd"]) / str(cfg.get("log_dir") or "logs")),
+            "health_port": safe_int(cfg.get("health_port")) or None}
+
+
+def parse_metrics(text: str) -> dict[str, float]:
+    out: dict[str, float] = {}
+    for line in text.splitlines():
+        if line.startswith("void_systems_"):
+            name, _, value = line.rpartition(" ")
+            with contextlib.suppress(ValueError):
+                out[name] = float(value)
+    return out
+
+
+def read_engine_logs(log_dir: Path, n: int = 60) -> list[dict[str, Any]]:
+    rows = []
+    for name in ENGINE_LOGS:
+        for row in _tail_jsonl(log_dir / f"{name}.log", n):
+            row["_log"] = name
+            rows.append(row)
+    rows.sort(key=lambda r: safe_int(r.get("ts_wall_ns")), reverse=True)
+    return rows[:n]
+
+
+def trade_events(path: Path, n: int = 40) -> list[dict[str, Any]]:
+    """Newest first. Fills carry no side in trades.log; it is joined from order_accepted."""
+    rows = _tail_jsonl(path, 2000)
+    side = {safe_int(r.get("cl_ord_id")): str(r.get("side") or "") for r in rows if r.get("event") == "order_accepted"}
+    out = [{**r, "side": r.get("side") or side.get(safe_int(r.get("cl_ord_id")), "")}
+           for r in rows if str(r.get("event", "")).startswith(("order", "fill"))]
+    return out[::-1][:n]
+
+
+def wall_time(row: dict[str, Any]) -> str:
+    ns = safe_int(row.get("ts_wall_ns"))
+    return datetime.fromtimestamp(ns / 1e9, IST).strftime("%H:%M:%S") if ns > 0 else NA
+
+
+def log_detail(row: dict[str, Any]) -> str:
+    skip = {"ts_ns", "ts_wall_ns", "level", "event", "_log"}
+    return " ".join(f"{k}={'<redacted>' if any(h in k.lower() for h in SECRET_HINTS) else v}"
+                    for k, v in row.items() if k not in skip)
+
+
 # ── file / system sources (run on the poller thread only) ─────────────────────
 
 def read_alerts(n: int = 8) -> list[dict[str, Any]]:
@@ -356,14 +447,32 @@ class DashboardDataFetcher:
             return True
         return False
 
-    def _get(self, endpoint: str) -> Any:
+    def _get_text(self, endpoint: str) -> str:
         with urllib.request.urlopen(self.base_url + endpoint, timeout=0.5) as response:
-            return json.loads(response.read().decode("utf-8"))
+            return response.read().decode("utf-8")
+
+    def _get(self, endpoint: str) -> Any:
+        return json.loads(self._get_text(endpoint))
+
+    def adopt_engine(self, engine: dict[str, Any] | None, config: dict[str, Any] | None) -> None:
+        """Point the poller at the port the running engine actually serves.
+        An explicit INTERNAL_API_URL always wins."""
+        if engine is None or os.getenv("INTERNAL_API_URL"):
+            return
+        port = engine.get("cli_port") or (config or {}).get("health_port")
+        if port:
+            self.base_url = f"http://127.0.0.1:{port}"
 
     def refresh_sync(self) -> None:
         data, last, errors = dict(self.data), dict(self.last_update), dict(self.errors)
         now = time.time()
         test_mode = os.getenv("AGENT_TEST_MODE") == "true"
+        if not test_mode and self._every("engine", 5):  # tests must never see a real engine
+            engine = find_engine()
+            config = engine_config(engine) if engine else None
+            data["engine_proc"], data["engine_config"] = engine, config
+            self.adopt_engine(engine, config)
+        log_dir = Path(as_dict(data.get("engine_config")).get("log_dir") or ROOT / "logs")
         for key, endpoint in ENGINE_ENDPOINTS.items():
             if test_mode:  # no network in tests; nothing is fabricated either
                 errors[key] = None
@@ -387,9 +496,21 @@ class DashboardDataFetcher:
             self._prev_counts = counts
         data["rates"] = rates
 
+        if not test_mode and self._every("metrics", 2):
+            try:
+                data["metrics"] = parse_metrics(self._get_text("/metrics"))
+                last["metrics"] = now
+                errors["metrics"] = None
+            except Exception as exc:
+                errors["metrics"] = f"{type(exc).__name__}: {exc}"[:120]
+        if self._every("logs", 2):
+            data["engine_logs"] = read_engine_logs(log_dir)
+            data["trade_events"] = trade_events(log_dir / "trades.log")
+            data["log_dir"] = str(log_dir)
+
         if self._every("files", 5):
             data["alerts"] = read_alerts()
-            trades = ROOT / "logs/trades.log"
+            trades = log_dir / "trades.log"
             data["position_costs"] = position_costs_from_trades(trades) if trades.exists() else {}
             data["ranked"] = _json(ROOT / "intelligence/agents/proposals/ranked_candidates.json", None)
             data["data_quality"] = _json(ROOT / "intelligence/agents/signals/research_historical_data_quality.json", None)
@@ -542,7 +663,7 @@ class LiveDashboard:
             line2.append(NA, style="grey50")
         line2.append("   ")
         for key, name in VIEWS.items():
-            style = "bold black on cyan" if key == self.view else ("grey62" if key in IMPLEMENTED_VIEWS else "grey35")
+            style = "bold black on cyan" if key == self.view else "grey62"
             line2.append(f"[{key}]{name}", style=style)
             line2.append(" ")
         return Panel(Group(line1, line2), style=PANEL, border_style="grey35", box=box.SQUARE)
@@ -724,8 +845,20 @@ class LiveDashboard:
         row("Unrealized", inr(paise(pnl.get("unrealized_pnl_paise"))))
         row("Week / Month", f"{inr(paise(pnl.get('weekly_pnl_paise')))} / {inr(paise(pnl.get('monthly_pnl_paise')))}")
         row("Max drawdown", inr(paise(pnl.get("max_drawdown_paise"))))
-        row("Gross exposure", inr(paise(risk.get("gross_exposure_paise", pnl.get("gross_exposure_paise")))))
-        row("Exposure limit", NA)
+        gross = paise(risk.get("gross_exposure_paise", pnl.get("gross_exposure_paise")))
+        row("Gross exposure", inr(gross))
+        config = as_dict(d.get("engine_config"))
+        limits = as_dict(config.get("limits"))
+        cap = num(limits.get("max_gross_exposure"))
+        if cap and gross is not None:
+            used = abs(gross) / cap * 100
+            row("Exposure limit", f"{pct_bar(used)} {used:5.1f}% of {inr(cap)}", self.risk_color(used))
+        else:
+            row("Exposure limit", inr(cap) if cap else NA)
+        for key, label in (("max_order_value", "Max order value"), ("max_position_qty", "Max position qty"),
+                           ("max_single_order_qty", "Max order qty"), ("max_open_orders", "Max open orders")):
+            value = num(limits.get(key))
+            row(label, NA if value is None else (inr(value) if key == "max_order_value" else f"{value:,.0f}"))
         row("Orders/Fills/Cxl/Rej", "/".join(str(safe_int(risk.get(k))) if k in risk else NA
                                             for k in ("orders", "fills", "cancels", "rejects")))
         if orders:  # the engine reports 0.0 rates when no orders exist; that is not a rate
@@ -740,8 +873,75 @@ class LiveDashboard:
         guard = risk.get("overnight_position_guard")
         row("Overnight guard", NA if guard is None else (f"ON: {risk.get('overnight_position_guard_reason') or '-'}" if guard else "off"),
             "bold red" if guard else "green")
-        notes = Text("Exposure limit: N/A — not published by the engine (config.yaml reader is Phase 2).", style="grey50")
-        return Group(grid, notes)
+        engine = as_dict(d.get("engine_proc"))
+        if not engine:
+            note = ("Limits: N/A — no trading_firm process found. config.yaml is NOT read as a stand-in: "
+                    "a paper-smoke session runs its own config with different limits.")
+        elif not config.get("readable"):
+            note = f"Limits: N/A — engine pid {engine.get('pid')} config {config.get('path')} is unreadable."
+        else:
+            missing = [k for k in ("max_gross_exposure",) if k not in limits]
+            note = (f"Limits from {config.get('path')} (engine pid {engine.get('pid')}; the engine re-reads it on reload)."
+                    + (f" Not set there, so the engine's built-in default applies: {', '.join(missing)}." if missing else ""))
+        return Group(grid, Text(note, style="grey50"))
+
+    # ── view 2: execution ──
+    def render_execution(self) -> Any:
+        d = self.fetcher.data
+        health, risk = as_dict(d.get("health")), as_dict(d.get("risk"))
+        latency = as_dict(health.get("latency"))
+        stages = data_table("STAGE", {"COUNT": 7, "P50": 7, "P95": 7, "P99": 7, "AVG": 7})
+        for stage in LATENCY_STAGES:
+            s = as_dict(latency.get(stage))
+            count = safe_int(s.get("count"))
+            vals = [f"{safe_float(s.get(k)):,.0f}" if count > 0 and has_value(s.get(k)) else NA
+                    for k in ("p50_us", "p95_us", "p99_us", "avg_us")]
+            stages.add_row(stage, f"{count:,}" if s else NA, *vals)
+
+        flow = Table.grid(padding=(0, 2), expand=True)
+        flow.add_column(style="grey62", no_wrap=True)
+        flow.add_column(justify="right", no_wrap=True)
+        for key in ("orders", "fills", "cancels", "rejects"):
+            flow.add_row(key.capitalize(), str(safe_int(risk[key])) if key in risk else NA)
+        gateway = as_dict(health.get("gateway"))
+        last = str(gateway.get("last_reject") or NA)
+        flow.add_row("Last reject", Text(last, style="yellow" if last not in {NA, "NONE", "None"} else "grey62"))
+        by_reason = as_dict(gateway.get("rejects_by_reason"))
+        for reason, count in sorted(by_reason.items(), key=lambda kv: -safe_int(kv[1])):
+            flow.add_row(f"  {reason}", str(safe_int(count)))
+        if gateway and not by_reason:
+            flow.add_row("  by reason", "none")
+        left = Group(Text("LATENCY µs (in-process only: the ~45 ms broker round trip is not in these)", style="bold grey70"),
+                     stages, Text(""), Text("ORDER FLOW", style="bold grey70"), flow)
+
+        events = d.get("trade_events") if isinstance(d.get("trade_events"), list) else []
+        table = data_table("EVENT", {"QTY": 5, "PRICE": 9, "ID": 4}, ("TIME", "SYMBOL", "SIDE"))
+        for e in events:
+            side = str(e.get("side") or "")
+            px = paise(e.get("price_paise")) if has_value(e.get("price_paise")) else num(e.get("price"))
+            table.add_row(str(e.get("event", NA)), wall_time(e), short_symbol(e.get("symbol", NA)),
+                          Text(side or NA, style="green" if side == "BUY" else ("red" if side == "SELL" else "grey50")),
+                          f"{safe_int(e.get('qty'))}" if has_value(e.get("qty")) else NA, price(px), str(e.get("cl_ord_id", NA)))
+        source = Text(f"From {d.get('log_dir', NA)}/trades.log, newest first.", style="grey50")
+        right = Group(table if events else Text("No order or fill events in trades.log.", style="grey50"), source)
+        return self.split(self.panel(left, "EXECUTION", "health"), self.panel(right, "ORDER EVENTS"))
+
+    # ── view 4: logs ──
+    def render_logs(self) -> Any:
+        d = self.fetcher.data
+        rows = d.get("engine_logs") if isinstance(d.get("engine_logs"), list) else []
+        table = data_table("EVENT", {}, ("TIME", "LOG", "LEVEL"))
+        table.add_column("DETAIL", no_wrap=True, overflow="ellipsis", ratio=1)
+        for r in rows:
+            level = str(r.get("level") or "INFO").upper()
+            style = "red" if level in {"ERROR", "CRITICAL"} else ("yellow" if level.startswith("WARN") else None)
+            table.add_row(str(r.get("event", NA)), wall_time(r), str(r.get("_log", "")), level, log_detail(r), style=style)
+        engine = as_dict(d.get("engine_proc"))
+        where = f"{d.get('log_dir', NA)}" + ("" if engine else " (no engine process: showing the default log dir)")
+        body = Group(table if rows else Text("No engine log lines.", style="grey50"),
+                     Text(f"Newest first, merged from {', '.join(f'{n}.log' for n in ENGINE_LOGS)} in {where}. "
+                          "Fields whose name suggests a secret are redacted.", style="grey50"))
+        return self.panel(body, "ENGINE LOGS")
 
     # ── view 5: research ──
     def render_research(self) -> Any:
@@ -816,12 +1016,20 @@ class LiveDashboard:
             item("e2e p99", f"{safe_float(flat['end_to_end_p99_us']):,.0f} µs (replay)")
         else:
             item("e2e p50/p99", f"{NA} (no samples)")
-        item("drops/reconnects", f"{NA} (/metrics: Phase 2)")
+        metrics = as_dict(d.get("metrics"))
+        drops, reconnects = num(metrics.get("void_systems_dropped_messages_total")), num(metrics.get("void_systems_reconnects_total"))
+        item("drops/reconnects", f"{drops:,.0f}/{reconnects:,.0f}" if drops is not None and reconnects is not None else f"{NA} (no /metrics)")
         queue = as_dict(as_dict(d.get("health")).get("market_data_queue"))
         depth, cap = num(queue.get("depth")), num(queue.get("capacity"))
         item("md queue", f"{depth:,.0f}/{cap:,.0f}" if depth is not None and cap else NA)
         if agents:
             item("agents ok/idle/warn/fail", f"{agents['healthy']}/{agents['idle']}/{agents['degraded']}/{agents['failed']}")
+        engine = as_dict(d.get("engine_proc"))
+        if engine:
+            extra = f" ({engine['count']} engines running: showing the newest)" if safe_int(engine.get("count")) > 1 else ""
+            item("engine", f"pid {engine.get('pid')} port {self.fetcher.base_url.rsplit(':', 1)[-1]}{extra}")
+        else:
+            item("engine", f"{NA} (no process)")
         errors = [f"{k}: {v}" for k, v in self.fetcher.errors.items() if v]
         err = Text(" last error: ", style="grey62")
         err.append(errors[0][:150] if errors else "-", style="red" if errors else "grey50")
@@ -849,7 +1057,7 @@ class LiveDashboard:
         table = Table(box=box.SIMPLE_HEAD, header_style="grey62", style=PANEL)
         table.add_column("KEY")
         table.add_column("ACTION")
-        for key, action in [("1 3 5", "market / risk / research views"), ("2 4", "execution / logs (Phase 2)"),
+        for key, action in [("1 2 3 4 5", "market / execution / risk / logs / research views"),
                             ("j k ↑ ↓", "move selection"), ("[ ]", "previous / next symbol in the depth ladder"), ("r", "refresh now"), ("?", "toggle this help"),
                             ("q", "quit (press twice within 3 s when the engine reports LIVE)")]:
             table.add_row(key, action)
@@ -869,12 +1077,14 @@ class LiveDashboard:
             body = self.render_help()
         elif self.view == 1:
             body = self.render_market()
+        elif self.view == 2:
+            body = self.render_execution()
         elif self.view == 3:
             body = self.render_risk_view()
-        elif self.view == 5:
-            body = self.render_research()
+        elif self.view == 4:
+            body = self.render_logs()
         else:
-            body = self.panel(Text(f"View {self.view} ({VIEWS[self.view]}) is Phase 2 and not implemented yet.", style="grey50"), VIEWS[self.view])
+            body = self.render_research()
         self.layout["body"].update(body)
 
     # ── input ──
