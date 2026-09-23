@@ -331,6 +331,25 @@ def test_logs_view_merges_newest_first_and_redacts_secrets(tmp_path, monkeypatch
     assert "abc123" not in screen
 
 
+def test_log_filter_cycles_and_keeps_old_errors_behind_an_info_flood(tmp_path, monkeypatch) -> None:
+    from ops.monitoring.live_dashboard import read_engine_logs
+
+    (tmp_path / "errors.log").write_text('{"ts_wall_ns":1,"level":"ERROR","event":"feed_disconnect"}\n', encoding="utf-8")
+    (tmp_path / "system.log").write_text("".join(
+        f'{{"ts_wall_ns":{i + 10},"level":"INFO","event":"tick_batch_{i}"}}\n' for i in range(200)), encoding="utf-8")
+    rows = read_engine_logs(tmp_path)
+    assert any(r["event"] == "feed_disconnect" for r in rows)  # 200 newer INFO lines do not evict it
+    dashboard = _dashboard(monkeypatch, width=220, engine_logs=rows, log_dir=str(tmp_path))
+    dashboard.view = 4
+    assert "filter ALL" in _screen(dashboard)
+    dashboard.handle_key("f")
+    dashboard.handle_key("f")
+    screen = _screen(dashboard)
+    assert "filter ERROR (1/61)" in screen and "feed_disconnect" in screen and "tick_batch" not in screen
+    dashboard.handle_key("f")
+    assert "filter ALL" in _screen(dashboard)
+
+
 def test_arrow_keys_are_parsed() -> None:
     from ops.monitoring.live_dashboard import split_keys
 

@@ -311,13 +311,23 @@ def parse_metrics(text: str) -> dict[str, float]:
 
 
 def read_engine_logs(log_dir: Path, n: int = 60) -> list[dict[str, Any]]:
+    """Newest n lines PER FILE, merged: a flood of INFO in system.log must not
+    push errors.log out before the level filter sees it."""
     rows = []
     for name in ENGINE_LOGS:
         for row in _tail_jsonl(log_dir / f"{name}.log", n):
             row["_log"] = name
             rows.append(row)
     rows.sort(key=lambda r: safe_int(r.get("ts_wall_ns")), reverse=True)
-    return rows[:n]
+    return rows
+
+
+LOG_FILTERS = (("ALL", set()), ("WARN+", {"WARN", "WARNING", "ERROR", "CRITICAL"}), ("ERROR", {"ERROR", "CRITICAL"}))
+
+
+def filter_logs(rows: list[dict[str, Any]], mode: int) -> list[dict[str, Any]]:
+    levels = LOG_FILTERS[mode % len(LOG_FILTERS)][1]
+    return [r for r in rows if not levels or str(r.get("level") or "INFO").upper() in levels]
 
 
 def trade_events(path: Path, n: int = 40) -> list[dict[str, Any]]:
@@ -542,6 +552,7 @@ class LiveDashboard:
         self.view = view if view in VIEWS else 1
         self.selected = 0
         self.symbol_index = 0
+        self.log_filter = 0
         self.show_help = False
         self.events: deque[str] = deque(maxlen=50)
         self._quit_armed_at = 0.0
@@ -929,7 +940,9 @@ class LiveDashboard:
     # ── view 4: logs ──
     def render_logs(self) -> Any:
         d = self.fetcher.data
-        rows = d.get("engine_logs") if isinstance(d.get("engine_logs"), list) else []
+        all_rows = d.get("engine_logs") if isinstance(d.get("engine_logs"), list) else []
+        rows = filter_logs(all_rows, self.log_filter)
+        label = LOG_FILTERS[self.log_filter % len(LOG_FILTERS)][0]
         table = data_table("EVENT", {}, ("TIME", "LOG", "LEVEL"))
         table.add_column("DETAIL", no_wrap=True, overflow="ellipsis", ratio=1)
         for r in rows:
@@ -938,10 +951,11 @@ class LiveDashboard:
             table.add_row(str(r.get("event", NA)), wall_time(r), str(r.get("_log", "")), level, log_detail(r), style=style)
         engine = as_dict(d.get("engine_proc"))
         where = f"{d.get('log_dir', NA)}" + ("" if engine else " (no engine process: showing the default log dir)")
-        body = Group(table if rows else Text("No engine log lines.", style="grey50"),
+        empty = "No engine log lines." if not all_rows else f"No {label} lines among the last {len(all_rows)}."
+        body = Group(table if rows else Text(empty, style="grey50"),
                      Text(f"Newest first, merged from {', '.join(f'{n}.log' for n in ENGINE_LOGS)} in {where}. "
                           "Fields whose name suggests a secret are redacted.", style="grey50"))
-        return self.panel(body, "ENGINE LOGS")
+        return self.panel(body, f"ENGINE LOGS · filter {label} ({len(rows)}/{len(all_rows)}) · f to change")
 
     # ── view 5: research ──
     def render_research(self) -> Any:
@@ -1049,7 +1063,7 @@ class LiveDashboard:
 
     @staticmethod
     def render_footer() -> Text:
-        text = Text(" q quit  1-5 views  j/k ↑/↓ select  [ ] symbol  r refresh  ? help   ", style="grey62")
+        text = Text(" q quit  1-5 views  j/k ↑/↓ select  [ ] symbol  f log filter  r refresh  ? help   ", style="grey62")
         text.append("p s c x K: disabled — read-only console, no command reaches the engine", style="grey50")
         return text
 
@@ -1058,7 +1072,8 @@ class LiveDashboard:
         table.add_column("KEY")
         table.add_column("ACTION")
         for key, action in [("1 2 3 4 5", "market / execution / risk / logs / research views"),
-                            ("j k ↑ ↓", "move selection"), ("[ ]", "previous / next symbol in the depth ladder"), ("r", "refresh now"), ("?", "toggle this help"),
+                            ("j k ↑ ↓", "move selection"), ("[ ]", "previous / next symbol in the depth ladder"),
+                            ("f", "logs view: cycle filter ALL / WARN+ / ERROR"), ("r", "refresh now"), ("?", "toggle this help"),
                             ("q", "quit (press twice within 3 s when the engine reports LIVE)")]:
             table.add_row(key, action)
         for key, action in DISABLED_ACTIONS.items():
@@ -1117,6 +1132,8 @@ class LiveDashboard:
             self.selected = max(0, self.selected - 1)
         elif key in {"[", "]"}:
             self.symbol_index += 1 if key == "]" else -1
+        elif key == "f":
+            self.log_filter = (self.log_filter + 1) % len(LOG_FILTERS)
         elif key == "?":
             self.show_help = not self.show_help
         elif key == "r" and self._refresh_now is not None:
