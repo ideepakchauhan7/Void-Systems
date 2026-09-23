@@ -131,6 +131,8 @@ public:
 
     Level best_bid() const { return bids_[0]; }
     Level best_ask() const { return asks_[0]; }
+    const std::array<Level, kBookDepth>& bids() const { return bids_; }
+    const std::array<Level, kBookDepth>& asks() const { return asks_; }
     PriceTicks mid() const {
         const auto bid = best_bid();
         const auto ask = best_ask();

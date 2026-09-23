@@ -152,7 +152,9 @@ public:
             // has no network I/O, so we wrap only the live Upstox gateway.
             // See docs/mft_readiness/core_edit_authorizations/mft-028.md.
             gateway_ = std::make_unique<AsyncOrderGateway>(std::move(gateway_));
+            gateway_kind_ = cfg_.upstox_sandbox ? "upstox_sandbox" : "upstox";
         }
+        publish_api_config_state();
     }
 
     void set_promotion_state(PromotionState state) {
@@ -509,6 +511,19 @@ private:
         Quantity bid_qty = 0;
         Quantity ask_qty = 0;
         uint64_t seq = 0;
+        std::array<Level, kBookDepth> bids{};
+        std::array<Level, kBookDepth> asks{};
+    };
+
+    // Config-derived fields the API thread reports. Both reload paths reassign
+    // cfg_ wholesale on the engine thread, so the API thread must not read cfg_
+    // strings itself; the engine thread publishes a copy here instead (MFT-126).
+    struct ApiConfigState {
+        std::string mode;
+        bool paper_trade = true;
+        std::string active_strategy;
+        bool observe_only = true;
+        bool strategy_constructible = false;
     };
 
     struct IntentPacingState {
@@ -647,6 +662,7 @@ private:
         } else if (strategy_) {
             strategy_->update_config(cfg_);
         }
+        publish_api_config_state();
         logger_.log_fast("system", "INFO", "config_hot_reloaded",
                          std::string("\"config_path\":\"") + cfg_.config_path.string() + "\"");
     }
@@ -679,6 +695,8 @@ private:
         snapshot.bid_qty = book.best_bid().qty;
         snapshot.ask_qty = book.best_ask().qty;
         snapshot.seq = book.sequence();
+        snapshot.bids = book.bids();
+        snapshot.asks = book.asks();
         std::lock_guard<std::mutex> lock(book_snapshot_mutex_);
         for (auto& existing : latest_books_) {
             if (existing.symbol == snapshot.symbol) {
@@ -692,6 +710,19 @@ private:
     std::vector<ApiBookSnapshot> book_snapshot() const {
         std::lock_guard<std::mutex> lock(book_snapshot_mutex_);
         return latest_books_;
+    }
+
+    // Engine thread only: at construction and after every config reload.
+    void publish_api_config_state() {
+        ApiConfigState state{cfg_.mode, cfg_.paper_trade, cfg_.active_strategy, cfg_.observe_only,
+                             is_supported_strategy(cfg_.active_strategy, cfg_.paper_trade)};
+        std::lock_guard<std::mutex> lock(api_config_mutex_);
+        api_config_ = std::move(state);
+    }
+
+    ApiConfigState api_config_state() const {
+        std::lock_guard<std::mutex> lock(api_config_mutex_);
+        return api_config_;
     }
 
     void handle_pending_api_actions(Metrics& metrics) {
@@ -781,6 +812,7 @@ private:
             } else {
                 strategy_->update_config(cfg_);
             }
+            publish_api_config_state();
             logger_.log_fast("system", "INFO", "config_reloaded_by_api",
                              std::string("\"config_path\":\"") + cfg_.config_path.string() +
                                  "\",\"source\":\"" + json_escape(source) +
@@ -931,10 +963,27 @@ public:
         int64_t last_tick = last_tick_wall_ns_.load(std::memory_order_acquire);
         if (last_tick <= 0) last_tick = now_wall;
         const uint64_t ticks_last_min = rolling_rate_tracker_.rate_last_minute(now_wall);
+        const ApiConfigState config = api_config_state();
         std::ostringstream out;
         out << "{\"ok\":true"
-            << ",\"mode\":\"" << json_escape(cfg_.mode) << "\""
-            << ",\"paper_trade\":" << (cfg_.paper_trade ? "true" : "false")
+            << ",\"mode\":\"" << json_escape(config.mode) << "\""
+            << ",\"paper_trade\":" << (config.paper_trade ? "true" : "false")
+            << ",\"strategy\":{\"active\":\"" << json_escape(config.active_strategy) << "\""
+            << ",\"observe_only\":" << (config.observe_only ? "true" : "false")
+            << ",\"constructible\":" << (config.strategy_constructible ? "true" : "false") << "}"
+            << ",\"market_data_queue\":{\"depth\":" << market_data_queue_.size_approx()
+            << ",\"capacity\":" << market_data_queue_.capacity() << "}"
+            << ",\"gateway\":{\"kind\":\"" << gateway_kind_ << "\""
+            << ",\"last_reject\":\"" << to_string(m.last_reject_reason) << "\""
+            << ",\"rejects_by_reason\":{";
+        bool first_reject = true;
+        for (size_t i = 0; i < m.rejects_by_reason.size(); ++i) {
+            if (m.rejects_by_reason[i] == 0) continue;
+            out << (first_reject ? "" : ",") << "\"" << to_string(static_cast<RejectReason>(i)) << "\":"
+                << m.rejects_by_reason[i];
+            first_reject = false;
+        }
+        out << "}}"
             << ",\"paused\":" << (trading_paused_.load(std::memory_order_acquire) ? "true" : "false")
             << ",\"promotion_state\":\"" << to_string(promotion_state_.load(std::memory_order_acquire)) << "\""
             << ",\"risk_locked\":" << (risk_.locked() ? "true" : "false")
@@ -964,9 +1013,26 @@ public:
                 << ",\"bid_qty\":" << b.bid_qty
                 << ",\"ask_qty\":" << b.ask_qty
                 << ",\"seq\":" << b.seq
+                << ",\"bids\":" << render_levels(b.bids)
+                << ",\"asks\":" << render_levels(b.asks)
                 << "}";
         }
         out << "}}\n";
+        return out.str();
+    }
+
+    // [[price_rupees, qty], ...] for populated levels only; an index book or a
+    // shallow snapshot legitimately fills fewer than kBookDepth slots.
+    static std::string render_levels(const std::array<Level, kBookDepth>& levels) {
+        std::ostringstream out;
+        out << "[";
+        bool first = true;
+        for (const auto& level : levels) {
+            if (level.price <= 0 || level.qty <= 0) continue;
+            out << (first ? "" : ",") << "[" << paise_to_rupees(level.price) << "," << level.qty << "]";
+            first = false;
+        }
+        out << "]";
         return out.str();
     }
 
@@ -1166,7 +1232,21 @@ private:
             << ",\"monthly_pnl_paise\":" << pnl_.monthly_pnl()
             << ",\"max_drawdown_paise\":" << pnl_.max_drawdown()
             << ",\"gross_exposure_paise\":" << pnl_.gross_exposure()
-            << "}\n";
+            << ",\"by_symbol\":{";
+        const auto rows = pnl_.symbol_pnl();
+        for (size_t i = 0; i < rows.size(); ++i) {
+            const auto& row = rows[i];
+            if (i) out << ",";
+            out << "\"" << json_escape(row.symbol) << "\":{"
+                << "\"net_qty\":" << row.net_qty
+                << ",\"avg_price\":" << paise_to_rupees(row.avg_price)
+                << ",\"avg_known\":" << (row.avg_known ? "true" : "false")
+                << ",\"mark_price\":" << paise_to_rupees(row.mark)
+                << ",\"realized_pnl_paise\":" << row.realized_pnl
+                << ",\"unrealized_pnl_paise\":" << row.unrealized_pnl
+                << "}";
+        }
+        out << "}}\n";
         return out.str();
     }
 
@@ -1568,6 +1648,9 @@ private:
     Metrics latest_metrics_;
     mutable std::mutex book_snapshot_mutex_;
     std::vector<ApiBookSnapshot> latest_books_;
+    mutable std::mutex api_config_mutex_;
+    ApiConfigState api_config_;
+    const char* gateway_kind_ = "paper";  // set once in the constructor, never changed
     std::atomic<int64_t> last_tick_wall_ns_{0};
     int64_t last_source_ts_ns_ = 0;
     int64_t last_currentts_ns_ = 0;

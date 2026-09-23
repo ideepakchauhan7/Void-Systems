@@ -157,6 +157,45 @@ public:
         return out;
     }
 
+    struct SymbolPnL {
+        std::string symbol;
+        Quantity net_qty = 0;
+        PriceTicks avg_price = 0;  // FIFO average open price of the remaining lots
+        bool avg_known = true;     // false when flat, or a lot was restored from the journal at price 0
+        PriceTicks mark = 0;
+        int64_t realized_pnl = 0;
+        int64_t unrealized_pnl = 0;
+    };
+
+    // Every symbol with an open position or realized P&L, for the read-only API.
+    // Unrealized uses the same formula as unrealized_pnl(), so rows sum to it.
+    std::vector<SymbolPnL> symbol_pnl() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        std::vector<SymbolPnL> out;
+        out.reserve(positions_.size());
+        for (const auto& [symbol, pos] : positions_) {
+            if (pos.net_qty == 0 && pos.realized_pnl == 0) continue;
+            SymbolPnL row;
+            row.symbol = symbol;
+            row.net_qty = pos.net_qty;
+            row.mark = pos.last_price;
+            row.realized_pnl = pos.realized_pnl;
+            int64_t open_qty = 0;
+            int64_t open_notional = 0;
+            for (const auto& lot : pos.lots) {
+                const int64_t qty = std::llabs(lot.qty);
+                if (lot.price <= 0) row.avg_known = false;
+                open_qty += qty;
+                open_notional += qty * lot.price;
+                row.unrealized_pnl += (pos.last_price - lot.price) * qty * (lot.qty > 0 ? 1 : -1);
+            }
+            if (open_qty == 0) row.avg_known = false;
+            row.avg_price = open_qty > 0 ? open_notional / open_qty : 0;
+            out.push_back(std::move(row));
+        }
+        return out;
+    }
+
     // MFT-065: restore positions from journal replay.
     // Since individual fill prices are not provided in the aggregated journal state,
     // we create a single synthetic lot with price 0 to restore net quantity.

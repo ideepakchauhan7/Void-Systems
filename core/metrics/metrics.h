@@ -78,6 +78,8 @@ struct Metrics {
     uint64_t feed_currentts_observations = 0;
     uint64_t feed_currentts_regressions = 0;
     std::array<uint64_t, 32> rejects_by_reason{};
+    // Most recent submission reject, published with the rest of the snapshot.
+    RejectReason last_reject_reason = RejectReason::None;
     LatencyHistogram feed_to_signal_hist;
     LatencyHistogram signal_hist;
     LatencyHistogram risk_hist;
@@ -88,6 +90,7 @@ struct Metrics {
     void record_reject(RejectReason reason) {
         const auto idx = static_cast<size_t>(reason);
         if (idx < rejects_by_reason.size()) rejects_by_reason[idx]++;
+        last_reject_reason = reason;
     }
 
     bool write_csv(const std::filesystem::path& path) const {

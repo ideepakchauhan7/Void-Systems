@@ -259,6 +259,17 @@ public:
         return tail_.load(std::memory_order_acquire) == head_.load(std::memory_order_acquire);
     }
 
+    // Occupancy from the two atomic indices, so any thread may call it. It is a
+    // sample: producer and consumer keep moving while it is read.
+    size_t size_approx() const noexcept {
+        const size_t head = head_.load(std::memory_order_acquire);
+        const size_t tail = tail_.load(std::memory_order_acquire);
+        return (head - tail) & (Capacity - 1);
+    }
+
+    // One slot stays empty to tell full from empty.
+    static constexpr size_t capacity() noexcept { return Capacity - 1; }
+
 private:
     alignas(64) std::array<T, Capacity> buffer_{};
     alignas(64) std::atomic<size_t> head_{0};

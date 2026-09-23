@@ -6085,6 +6085,136 @@ static void test_write_ahead_journal_orders_state_updates() {
     std::filesystem::remove(fixture);
 }
 
+// MFT-126: read-only fields the operator console needs, published by the engine.
+static void test_mft126_symbol_pnl_matches_totals_and_flags_unknown_average() {
+    PositionPnL pnl;
+    pnl.apply_fill({1, "SIM", Side::Buy, 100, rupees_to_paise(100.00), now_ns()});
+    pnl.apply_fill({2, "SIM", Side::Buy, 100, rupees_to_paise(101.00), now_ns()});
+    pnl.apply_fill({3, "SIM", Side::Sell, 150, rupees_to_paise(102.00), now_ns()});
+    pnl.mark("SIM", rupees_to_paise(103.00));
+    pnl.apply_fill({4, "FLAT", Side::Buy, 10, rupees_to_paise(100.00), now_ns()});
+    pnl.apply_fill({5, "FLAT", Side::Sell, 10, rupees_to_paise(105.00), now_ns()});
+
+    int64_t realized = 0, unrealized = 0;
+    bool saw_sim = false, saw_flat = false;
+    for (const auto& row : pnl.symbol_pnl()) {
+        realized += row.realized_pnl;
+        unrealized += row.unrealized_pnl;
+        if (row.symbol == "SIM") {
+            saw_sim = true;
+            assert(row.net_qty == 50);
+            assert(row.avg_known && row.avg_price == rupees_to_paise(101.00));  // FIFO: the 100 lot closed first
+            assert(row.mark == rupees_to_paise(103.00));
+        }
+        if (row.symbol == "FLAT") {
+            saw_flat = true;
+            assert(row.net_qty == 0 && !row.avg_known);  // flat: no average to report
+            assert(row.realized_pnl == rupees_to_paise(50.00));
+        }
+    }
+    assert(saw_sim && saw_flat);
+    assert(realized == pnl.realized_pnl());
+    assert(unrealized == pnl.unrealized_pnl());
+
+    PositionPnL restored;
+    restored.restore_positions({{"R", 7}});
+    const auto rows = restored.symbol_pnl();
+    assert(rows.size() == 1 && rows[0].net_qty == 7);
+    assert(!rows[0].avg_known);  // journal recovery carries no price; never report 0 as an average
+}
+
+static void test_mft126_spsc_size_approx() {
+    SpscQueue<int, 8> queue;
+    assert((queue.size_approx() == 0 && SpscQueue<int, 8>::capacity() == 7));
+    for (int i = 0; i < 3; ++i) assert(queue.push(i));
+    int out = 0;
+    assert(queue.pop(out));
+    assert(queue.size_approx() == 2);
+    while (queue.push(1)) {}
+    assert(queue.size_approx() == 7);  // full, including across the wrap
+}
+
+static ProdConfig mft126_replay_config() {
+    ProdConfig cfg;
+    cfg.symbol = "SIM_REPLAY";
+    cfg.instrument_keys = {"SIM_REPLAY"};
+    cfg.log_dir = "logs/test_mft126";
+    cfg.metrics_path = "logs/test_mft126/metrics.csv";
+    cfg.replay_path = "research/data/market_data/prod_replay.jsonl";
+    cfg.paper_limit_fill_requires_price_through = false;
+    return cfg;
+}
+
+static void test_mft126_health_and_pnl_publish_engine_state() {
+    const ProdConfig cfg = mft126_replay_config();
+    JsonlReplayMarketDataSource replay(cfg.replay_path);
+    assert(replay.is_open());
+    auto system = std::make_unique<TradingSystem>(cfg);
+    system->run_stream(replay);
+    const auto health = nlohmann::json::parse(system->render_health_json());
+    // Real payloads for the operator console's contract check (logs/ is gitignored).
+    std::ofstream(cfg.log_dir / "health.json") << health.dump();
+    std::ofstream(cfg.log_dir / "pnl.json") << system->test_handle_internal_api("GET", "/internal/pnl", "").body;
+    std::ofstream(cfg.log_dir / "positions.json") << system->test_handle_internal_api("GET", "/internal/positions", "").body;
+    std::ofstream(cfg.log_dir / "orders.json") << system->test_handle_internal_api("GET", "/internal/orders", "").body;
+
+    const auto& strategy = health.at("strategy");
+    assert(strategy.at("active") == cfg.active_strategy);
+    assert(strategy.at("observe_only") == cfg.observe_only);
+    assert(strategy.at("constructible") == is_supported_strategy(cfg.active_strategy, cfg.paper_trade));
+
+    const auto& queue = health.at("market_data_queue");
+    assert(queue.at("depth") == 0);  // drained by the end of the replay
+    assert(queue.at("capacity") == kQueueCapacity - 1);
+
+    const auto& gateway = health.at("gateway");
+    assert(gateway.at("kind") == "paper");
+    assert(gateway.at("last_reject").is_string());
+    uint64_t reject_total = 0;
+    for (const auto& [_, count] : gateway.at("rejects_by_reason").items()) reject_total += count.get<uint64_t>();
+    const auto risk = nlohmann::json::parse(system->test_handle_internal_api("GET", "/internal/risk_metrics", "").body);
+    assert(reject_total == risk.at("rejects").get<uint64_t>());
+
+    const auto& book = health.at("instruments").at("SIM_REPLAY");
+    const auto& bids = book.at("bids");
+    const auto& asks = book.at("asks");
+    assert(!bids.empty() && bids.size() <= kBookDepth && !asks.empty() && asks.size() <= kBookDepth);
+    assert(rupees_to_paise(bids[0][0].get<double>()) == rupees_to_paise(book.at("bid").get<double>()));
+    assert(rupees_to_paise(asks[0][0].get<double>()) == rupees_to_paise(book.at("ask").get<double>()));
+    for (size_t i = 1; i < bids.size(); ++i) assert(bids[i][0].get<double>() < bids[i - 1][0].get<double>());
+    for (size_t i = 1; i < asks.size(); ++i) assert(asks[i][0].get<double>() > asks[i - 1][0].get<double>());
+
+    const auto pnl = nlohmann::json::parse(system->test_handle_internal_api("GET", "/internal/pnl", "").body);
+    int64_t unrealized = 0;
+    for (const auto& [_, row] : pnl.at("by_symbol").items()) unrealized += row.at("unrealized_pnl_paise").get<int64_t>();
+    assert(unrealized == pnl.at("unrealized_pnl_paise").get<int64_t>());
+}
+
+// The strategy fields are copied by the engine thread; a hot reload must refresh them.
+static void test_mft126_hot_reload_republishes_strategy_state() {
+    const std::filesystem::path dir = "logs/test_mft126";
+    std::filesystem::create_directories(dir);
+    const std::filesystem::path config_path = dir / "reload.json";
+    const auto write_config = [&](bool observe_only) {
+        std::ofstream out(config_path);
+        out << "{\"symbol\":\"SIM_REPLAY\",\"instrument_keys\":[\"SIM_REPLAY\"],\"log_dir\":\"logs/test_mft126\","
+            << "\"metrics_path\":\"logs/test_mft126/metrics.csv\","
+            << "\"replay_path\":\"research/data/market_data/prod_replay.jsonl\","
+            << "\"observe_only\":" << (observe_only ? "true" : "false") << "}\n";
+    };
+    write_config(true);
+    const ProdConfig cfg = load_config(config_path);
+    auto system = std::make_unique<TradingSystem>(cfg);
+    assert(nlohmann::json::parse(system->render_health_json()).at("strategy").at("observe_only") == true);
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    write_config(false);
+    JsonlReplayMarketDataSource replay(cfg.replay_path);
+    assert(replay.is_open());
+    system->run_stream(replay);
+    assert(nlohmann::json::parse(system->render_health_json()).at("strategy").at("observe_only") == false);
+}
+
 int main() {
 
     test_order_book();
@@ -6183,6 +6313,10 @@ int main() {
     test_alpha_signal_components();
     test_strategy_factory_is_fail_safe();
     test_factory_constructs_only_observe_only_and_paper_smoke();
+    test_mft126_symbol_pnl_matches_totals_and_flags_unknown_average();
+    test_mft126_spsc_size_approx();
+    test_mft126_health_and_pnl_publish_engine_state();
+    test_mft126_hot_reload_republishes_strategy_state();
     test_backtester_analytics_and_optimizer();
     test_scheduler_timing_helpers();
     std::cout << "prod_core_tests passed\n";

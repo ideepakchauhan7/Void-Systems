@@ -1,16 +1,239 @@
 from __future__ import annotations
 
 import asyncio
+import io
 import os
+import pty
+import termios
+import time
+
+from rich.console import Console
 
 
-def test_dashboard_renders_without_data() -> None:
-    os.environ["AGENT_TEST_MODE"] = "true"
-    from ops.monitoring.live_dashboard import LiveDashboard, layout_child_names
+def _dashboard(monkeypatch, *, width: int = 150, height: int = 45, **data):
+    monkeypatch.setenv("AGENT_TEST_MODE", "true")
+    monkeypatch.setenv("INTERNAL_API_URL", "http://127.0.0.1:9")  # no discovery probing
+    from ops.monitoring.live_dashboard import LiveDashboard
 
     dashboard = LiveDashboard(mode="paper")
+    dashboard.console = Console(width=width, height=height, file=io.StringIO())
+    dashboard.fetcher.data = dict(data)
+    now = time.time()
+    dashboard.fetcher.last_update = {key: now for key in data}
+    return dashboard
+
+
+def _screen(dashboard) -> str:
     dashboard.update_layout()
-    assert set(layout_child_names(dashboard.layout)) >= {"header", "top_row", "positions", "mid_row", "agents", "alerts", "footer"}
+    console = Console(width=dashboard.console.width, height=dashboard.console.height, file=io.StringIO(), record=True)
+    console.print(dashboard.layout)
+    return console.export_text()
+
+
+def test_dashboard_renders_every_view_without_data(monkeypatch) -> None:
+    from ops.monitoring.live_dashboard import VIEWS, layout_child_names
+
+    dashboard = _dashboard(monkeypatch)
+    for view in VIEWS:
+        dashboard.view = view
+        screen = _screen(dashboard)
+        assert "MODE UNKNOWN" in screen  # never defaults to PAPER without the engine saying so
+    assert layout_child_names(dashboard.layout) == ["header", "body", "status", "footer"]
+
+
+def test_mode_comes_from_the_engine_not_the_cli_flag(monkeypatch) -> None:
+    dashboard = _dashboard(monkeypatch, health={"mode": "live", "paper_trade": False})
+    screen = _screen(dashboard)
+    assert " LIVE " in screen
+    assert "LAUNCHED AS PAPER" in screen
+
+
+def test_stale_and_offline_engine_are_labelled(monkeypatch) -> None:
+    dashboard = _dashboard(monkeypatch, health={"mode": "paper", "paper_trade": True})
+    dashboard.fetcher.last_update["health"] = time.time() - 10
+    assert "STALE" in _screen(dashboard)
+    dashboard.fetcher.last_update = {}
+    dashboard.fetcher.errors = {"health": "URLError: refused"}
+    screen = _screen(dashboard)
+    assert "OFFLINE" in screen and "URLError: refused" in screen
+
+
+def test_missing_values_are_na_never_zero(monkeypatch) -> None:
+    dashboard = _dashboard(monkeypatch, health={"mode": "paper", "latency": {"end_to_end": {"count": 0, "p50_us": 0, "p99_us": 0}}},
+                           risk={"orders": 0, "fill_rate": 0.0, "reject_rate": 0.0}, pnl={})
+    dashboard.view = 3
+    screen = _screen(dashboard)
+    assert "N/A (no samples)" in screen and "0/0 µs" not in screen
+    assert "₹0" not in screen  # absent P&L is not zero P&L
+    assert "0.0% / 0.0%" not in screen  # no orders means no rate
+
+
+def test_dead_feed_is_not_reported_ok(monkeypatch) -> None:
+    # The engine sets last_tick_timestamp to now when no tick has ever arrived.
+    dashboard = _dashboard(monkeypatch, health={"mode": "paper", "tick_count_per_minute": 0, "last_tick_timestamp": time.time_ns()})
+    assert "NO TICKS" in _screen(dashboard)
+
+
+def test_disabled_actions_call_nothing_and_are_audited(monkeypatch) -> None:
+    import urllib.request
+
+    import ops.monitoring.live_dashboard as ld
+
+    dashboard = _dashboard(monkeypatch)
+    audits = []
+    monkeypatch.setattr(ld, "log_agent", lambda *a, **k: audits.append(k))
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(AssertionError("network call")))
+    for key in ["p", "s", "c", "x", "K"]:
+        dashboard.handle_key(key)
+    dashboard.handle_key("k")  # lowercase k is navigation, never the kill switch
+    assert [a["key"] for a in audits] == ["p", "s", "c", "x", "K"]
+    assert all(a["executed"] is False for a in audits)
+    assert dashboard.running
+
+
+def test_quit_needs_a_second_press_only_when_live(monkeypatch) -> None:
+    live = _dashboard(monkeypatch, health={"mode": "live", "paper_trade": False})
+    live.handle_key("q")
+    assert live.running
+    live.handle_key("q")
+    assert not live.running
+    paper = _dashboard(monkeypatch, health={"mode": "paper", "paper_trade": True})
+    paper.handle_key("q")
+    assert not paper.running
+
+
+def test_raw_terminal_restores_attributes_after_an_exception() -> None:
+    from ops.monitoring.live_dashboard import raw_terminal
+
+    master, slave = pty.openpty()
+    try:
+        before = termios.tcgetattr(slave)
+        try:
+            with raw_terminal(slave):
+                assert not termios.tcgetattr(slave)[3] & termios.ICANON
+                raise RuntimeError("boom")
+        except RuntimeError:
+            pass
+        assert termios.tcgetattr(slave) == before
+    finally:
+        os.close(master)
+        os.close(slave)
+
+
+def test_malformed_payloads_and_small_terminals_do_not_crash(monkeypatch) -> None:
+    from ops.monitoring.live_dashboard import VIEWS
+
+    dashboard = _dashboard(monkeypatch, health="garbage", orders={"orders": "x"}, positions=[1, 2],
+                           ranked={"a": 1}, risk=None, pnl=[None], alerts="nope", system=7)
+    for view in VIEWS:
+        dashboard.view = view
+        _screen(dashboard)
+    small = _dashboard(monkeypatch, width=60, height=20)
+    assert "needs 100x24" in _screen(small)
+
+
+def test_poller_keeps_the_last_good_value_when_a_read_fails(monkeypatch) -> None:
+    dashboard = _dashboard(monkeypatch)
+    monkeypatch.delenv("AGENT_TEST_MODE")
+    replies = iter([{"mode": "paper"}, {}, {}, {}, {}])
+
+    def fake_get(endpoint):
+        try:
+            return next(replies)
+        except StopIteration:
+            raise OSError("engine gone") from None
+
+    monkeypatch.setattr(dashboard.fetcher, "_get", fake_get)
+    dashboard.fetcher.refresh_sync()
+    assert dashboard.fetcher.data["health"] == {"mode": "paper"}
+    dashboard.fetcher.refresh_sync()
+    assert dashboard.fetcher.data["health"] == {"mode": "paper"}  # kept, and shown STALE once old
+    assert "engine gone" in dashboard.fetcher.errors["health"]
+
+
+def test_prices_are_never_truncated_at_any_supported_width(monkeypatch) -> None:
+    # Found by the pty end-to-end run: at 160 columns prices rendered as "1,334…".
+    health = {"mode": "paper", "instruments": {"NSE_EQ|INE002A01018": {"bid": 1334.2, "ask": 1334.4, "mid": 1334.3,
+              "ltp": 1334.3, "bid_qty": 520, "ask_qty": 310, "seq": 88121}}}
+    orders = {"orders": [{"client_order_id": 7, "symbol": "NSE_EQ|INE002A01018", "side": "BUY", "status": "OPEN",
+                          "qty": 10, "filled_qty": 0, "leaves_qty": 10, "price": 12345.65}]}
+    for width in (100, 160, 220):
+        screen = _screen(_dashboard(monkeypatch, width=width, height=40, health=health, orders=orders))
+        for figure in ("1,334.20", "1,334.40", "12,345.65", "88121"):
+            assert figure in screen, (width, figure)
+
+
+MFT126_HEALTH = {
+    "mode": "paper", "paper_trade": True,
+    "strategy": {"active": "observe_only", "observe_only": True, "constructible": True},
+    "market_data_queue": {"depth": 3, "capacity": 4095},
+    "gateway": {"kind": "paper", "last_reject": "NONE", "rejects_by_reason": {}},
+    "instruments": {
+        "NSE_EQ|AAA": {"bid": 100.0, "ask": 100.1, "bids": [[100.0, 50], [99.9, 70]], "asks": [[100.1, 40], [100.2, 90]]},
+        "NSE_EQ|BBB": {"bid": 200.0, "ask": 200.2, "bids": [[200.0, 5]], "asks": [[200.2, 6]]},
+    },
+}
+
+
+def test_depth_ladder_marks_our_resting_order_and_switches_symbol(monkeypatch) -> None:
+    orders = {"orders": [{"client_order_id": 1, "symbol": "NSE_EQ|AAA", "side": "BUY", "status": "OPEN",
+                          "qty": 5, "filled_qty": 0, "leaves_qty": 5, "price": 99.9}]}
+    dashboard = _dashboard(monkeypatch, width=220, health=MFT126_HEALTH, orders=orders)
+    screen = _screen(dashboard)
+    assert "DEPTH · AAA" in screen and "99.90" in screen and "◀ our BUY" in screen
+    dashboard.handle_key("]")
+    assert "DEPTH · BBB" in _screen(dashboard)
+
+
+def test_depth_ladder_is_na_on_an_engine_without_depth(monkeypatch) -> None:
+    health = {"mode": "paper", "instruments": {"NSE_EQ|AAA": {"bid": 100.0, "ask": 100.1}}}
+    assert "does not publish depth" in _screen(_dashboard(monkeypatch, width=220, health=health))
+
+
+def test_positions_use_engine_per_symbol_pnl(monkeypatch) -> None:
+    positions = {"positions": {"NSE_EQ|AAA": {"qty": 10, "mark_price": 105.0, "value": 1050.0},
+                               "NSE_EQ|RRR": {"qty": 7, "mark_price": 50.0, "value": 350.0}}}
+    pnl = {"by_symbol": {
+        "NSE_EQ|AAA": {"net_qty": 10, "avg_price": 100.0, "avg_known": True, "mark_price": 105.0,
+                       "realized_pnl_paise": 12345, "unrealized_pnl_paise": 5000},
+        "NSE_EQ|RRR": {"net_qty": 7, "avg_price": 0.0, "avg_known": False, "mark_price": 50.0,
+                       "realized_pnl_paise": 0, "unrealized_pnl_paise": 35000},
+        "NSE_EQ|FLAT": {"net_qty": 0, "avg_price": 0.0, "avg_known": False, "mark_price": 80.0,
+                        "realized_pnl_paise": -2500, "unrealized_pnl_paise": 0}}}
+    dashboard = _dashboard(monkeypatch, width=220, positions=positions, pnl=pnl)
+    dashboard.view = 3
+    screen = _screen(dashboard)
+    aaa = next(line for line in screen.splitlines() if "AAA" in line)
+    assert "100.00" in aaa and "₹50" in aaa and "₹123" in aaa  # avg, unrealized, realized from the engine
+    flat = next(line for line in screen.splitlines() if "FLAT" in line)
+    assert "-₹25" in flat  # closed today: realized P&L still shown
+    rrr = next(line for line in screen.splitlines() if "RRR" in line).split("││")[0]  # positions panel only
+    assert rrr.count("N/A") == 2 and "₹350" in rrr  # restored lot: AVG and UNREAL unknown, value still real
+    assert "from the engine" in screen
+    # Found against real engine output: a restored position with no book has no mark, and the
+    # engine then reports value 0. Unknown mark means unknown value, never a false zero.
+    nomark = _dashboard(monkeypatch, width=220, positions={"positions": {"NSE_FO|1": {"qty": 1, "mark_price": 0, "value": 0}}},
+                        pnl={"by_symbol": {"NSE_FO|1": {"net_qty": 1, "avg_known": False, "realized_pnl_paise": 0}}})
+    nomark.view = 3
+    row = next(line for line in _screen(nomark).splitlines() if " 1 " in line and "+1" in line).split("││")[0]
+    assert "N/A" in row and row.count("₹0") <= 1  # only REALIZED may be a genuine ₹0
+
+
+def test_header_and_status_show_engine_strategy_gateway_and_queue(monkeypatch) -> None:
+    screen = _screen(_dashboard(monkeypatch, width=220, health=MFT126_HEALTH))
+    assert "observe_only (observe-only)" in screen
+    assert "GATEWAY paper" in screen
+    assert "md queue 3/4,095" in screen
+    unbuildable = dict(MFT126_HEALTH, strategy={"active": "old_hft", "observe_only": False, "constructible": False},
+                       gateway={"kind": "upstox", "last_reject": "DAILY_LOSS"})
+    screen = _screen(_dashboard(monkeypatch, width=220, health=unbuildable))
+    assert "NOT CONSTRUCTIBLE" in screen and "last reject DAILY_LOSS" in screen
+
+
+def test_arrow_keys_are_parsed() -> None:
+    from ops.monitoring.live_dashboard import split_keys
+
+    assert split_keys("j\x1b[Ak\x1b[Bq") == ["j", "up", "k", "down", "q"]
 
 
 def test_pnl_panel_colors() -> None:
@@ -28,48 +251,6 @@ def test_risk_panel_thresholds() -> None:
     assert LiveDashboard.risk_color(75) == "bright_yellow"
     assert LiveDashboard.risk_color(90) == "bright_red"
     assert "bright_red" in LiveDashboard.risk_color(100)
-
-
-def test_kill_switch_requires_double_confirm() -> None:
-    from ops.monitoring.live_dashboard import LiveDashboard
-
-    dashboard = LiveDashboard(mode="paper")
-    assert not dashboard.confirm_kill_switch("Y")
-    assert not dashboard.kill_switch_confirmed
-    assert dashboard.confirm_kill_switch("KILL")
-    assert dashboard.kill_switch_confirmed
-
-
-def test_dashboard_hft_latency_tracker() -> None:
-    from ops.monitoring.live_dashboard import LiveDashboard
-
-    dashboard = LiveDashboard(mode="paper")
-    data = {
-        "latency": {"feed_to_signal_p50_us": 8, "feed_to_signal_p95_us": 12},
-        "health": {
-            "ok": True,
-            "tick_count_per_minute": 1000,
-            "latency": {
-                "signal": {"p50_us": 1, "p95_us": 2, "p99_us": 3},
-                "risk": {"p50_us": 1, "p95_us": 2, "p99_us": 4},
-                "gateway": {"p50_us": 5, "p95_us": 8, "p99_us": 10},
-                "fill": {"p50_us": 6, "p95_us": 9, "p99_us": 11},
-                "end_to_end": {"p50_us": 20, "p95_us": 30, "p99_us": 40},
-            },
-        },
-        "risk": {"orders": 7, "fills": 5, "cancels": 1, "rejects": 1, "book_gaps": 2, "stale_feed_events": 3},
-    }
-    merged = dashboard.dashboard_latency(data)
-    assert merged["risk_p99_us"] == 4
-    assert merged["fill_p99_us"] == 11
-    assert merged["hft_orders"] == 7
-    compact = str(dashboard.render_latency(merged))
-    assert "Risk check" in compact
-    assert "ORD/FILL/REJ" in compact
-    dashboard.show_latency_detail = True
-    detail = str(dashboard.render_latency(merged))
-    assert "p50" in detail
-    assert "End-to-end" in detail
 
 
 def test_prometheus_metrics_exported() -> None:
