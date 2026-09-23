@@ -39,6 +39,7 @@
 
 #ifdef __linux__
 #include <arpa/inet.h>
+#include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
@@ -2794,6 +2795,45 @@ static void test_upstox_currentts_timestamp_marker() {
     assert(ticks[0].timestamp_is_source);
     assert(l2[0].source_ts_from_currentts);
     assert(l2[0].source_ts_ns == 2000ULL * 1'000'000ULL);
+}
+
+static void test_upstox_feed_run_times_out_a_silent_peer() {
+    // A peer that completes TCP and then never speaks. Before MFT-125 every
+    // network call was blocking, Beast applies no timeout to blocking calls,
+    // and run() hung here forever -- which is how the 2026-09-22 session died.
+    const int listener = ::socket(AF_INET, SOCK_STREAM, 0);
+    assert(listener >= 0);
+    sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    addr.sin_port = 0;
+    assert(::bind(listener, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0);
+    assert(::listen(listener, 8) == 0);  // never accepted: the kernel backlog completes TCP
+    socklen_t len = sizeof(addr);
+    assert(::getsockname(listener, reinterpret_cast<sockaddr*>(&addr), &len) == 0);
+
+    UpstoxFeedOptions options;
+    options.access_token = "token";
+    options.instrument_keys = {"NSE_FO|1"};
+    options.feed_url_override = "wss://127.0.0.1:" + std::to_string(ntohs(addr.sin_port)) + "/feed";
+    options.pre_resolve_dns = false;
+    options.heartbeat_timeout_ms = 1000;
+    options.max_reconnect_attempts = 2;
+    UpstoxFeedHandler handler(options);
+
+    int disconnects = 0;
+    const auto t0 = std::chrono::steady_clock::now();
+    const size_t delivered = handler.run([&](const NormalizedMessage& msg) {
+        if (msg.type == NormalizedMessage::Type::Disconnect) ++disconnects;
+        return true;
+    }, 10, 20000);
+    const auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - t0).count();
+    ::close(listener);
+
+    assert(delivered == 0);
+    assert(disconnects == 2);          // each attempt fails and is reported, then the budget ends
+    assert(elapsed_ms < 6000);         // ~2 x 1 s handshake bound, far inside the 20 s runtime
 }
 
 static void test_upstox_order_payload_and_auth_url() {
@@ -6104,6 +6144,7 @@ int main() {
     test_trading_system_feed_staleness_watchdog();
     test_upstox_instrument_master_parse_and_rounding();
     test_upstox_feed_decode_full_market_depth();
+    test_upstox_feed_run_times_out_a_silent_peer();
     test_upstox_feed_decode_current_five_level_depth();
     test_upstox_shallow_depth_drop_is_observable();
     test_upstox_currentts_timestamp_marker();

@@ -53,6 +53,8 @@ struct UpstoxFeedOptions {
     int socket_busy_poll_us = 0;
     int socket_receive_buffer_bytes = 1 * 1024 * 1024;
     bool tcp_quick_ack = true;
+    // Skips the authorize call and connects here instead. Test-only.
+    std::string feed_url_override;
 };
 
 class UpstoxFeedHandler {

@@ -27,6 +27,7 @@
 #include <openssl/ssl.h>
 
 #include <iostream>
+#include <limits>
 #include <algorithm>
 #include <chrono>
 #include <stdexcept>
@@ -269,6 +270,8 @@ size_t UpstoxFeedHandler::run(const MarketDataSink& sink, size_t max_messages, u
     // not an external packet-loss or vendor-integrity proof.
     uint64_t seq = 0;
     const int attempts = std::max(1, options_.max_reconnect_attempts);
+    const int op_timeout_ms = std::max(1000, options_.heartbeat_timeout_ms);
+    const std::string& control_symbol = options_.instrument_keys.front();
     const auto start = std::chrono::steady_clock::now();
     const auto deadline = max_runtime_ms == 0
         ? std::chrono::steady_clock::time_point::max()
@@ -277,16 +280,20 @@ size_t UpstoxFeedHandler::run(const MarketDataSink& sink, size_t max_messages, u
         return std::chrono::steady_clock::now() >= deadline;
     };
     auto remaining_ms = [&]() -> int {
-        if (deadline == std::chrono::steady_clock::time_point::max()) return options_.heartbeat_timeout_ms;
+        if (deadline == std::chrono::steady_clock::time_point::max()) return std::numeric_limits<int>::max();
         const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(
             deadline - std::chrono::steady_clock::now()).count();
-        return static_cast<int>(std::max<int64_t>(1, remaining));
+        return static_cast<int>(std::clamp<int64_t>(remaining, 1, std::numeric_limits<int>::max()));
     };
 
     for (int attempt = 1; attempt <= attempts && delivered < max_messages && !runtime_expired(); ++attempt) {
+        size_t delivered_this_connection = 0;
         try {
-            const ParsedUrl url = parse_url(authorize_redirect_url());
+            const ParsedUrl url = parse_url(options_.feed_url_override.empty()
+                                                ? authorize_redirect_url()
+                                                : options_.feed_url_override);
             if (runtime_expired()) break;
+            if (logger_) logger_->log("system", "INFO", "upstox_feed_connecting", {{"attempt", attempt}, {"host", url.host}});
 
             net::io_context ioc;
             ssl::context ctx(ssl::context::tlsv12_client);
@@ -294,11 +301,39 @@ size_t UpstoxFeedHandler::run(const MarketDataSink& sink, size_t max_messages, u
             ctx.set_verify_mode(ssl::verify_peer);
             ctx.set_verify_callback(ssl::host_name_verification(url.host));
 
-            beast::ssl_stream<beast::tcp_stream> stream(ioc, ctx);
-            if (!SSL_set_tlsext_host_name(stream.native_handle(), url.host.c_str())) {
+            websocket::stream<beast::ssl_stream<beast::tcp_stream>> ws(ioc, ctx);
+            auto& lowest = beast::get_lowest_layer(ws);
+            if (!SSL_set_tlsext_host_name(ws.next_layer().native_handle(), url.host.c_str())) {
                 beast::error_code ec{static_cast<int>(::ERR_get_error()), net::error::get_ssl_category()};
                 throw beast::system_error{ec};
             }
+
+            // Beast: "Timeouts are not available when performing blocking
+            // calls." Every network step is therefore an async operation driven
+            // here with a hard bound; a blocking call hung the 2026-09-22 session.
+            auto drive = [&](auto initiate, int limit_ms) -> beast::error_code {
+                beast::error_code result;
+                bool done = false;
+                initiate([&](beast::error_code ec, auto&&...) { result = ec; done = true; });
+                // run_one_until, not run_for: the websocket's idle timer is
+                // always pending, and run_for would wait it out on every step.
+                const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(std::max(1, limit_ms));
+                ioc.restart();
+                while (!done && ioc.run_one_until(until) > 0) {}
+                if (!done) {
+                    beast::error_code ignored;
+                    lowest.socket().close(ignored);
+                    ioc.restart();
+                    while (!done && ioc.run_one() > 0) {}
+                    result = net::error::timed_out;
+                }
+                return result;
+            };
+            auto require = [](beast::error_code ec) {
+                if (ec) throw beast::system_error{ec};
+            };
+            const int step_ms = std::min(op_timeout_ms, remaining_ms());
+
             bool connected = false;
             if (options_.pre_resolve_dns) {
                 if (auto resolved = DnsCache::resolve_ipv4(
@@ -306,29 +341,35 @@ size_t UpstoxFeedHandler::run(const MarketDataSink& sink, size_t max_messages, u
                     beast::error_code endpoint_ec;
                     const auto address = net::ip::make_address(resolved->address, endpoint_ec);
                     if (!endpoint_ec) {
-                        beast::get_lowest_layer(stream).connect(tcp::endpoint(address, static_cast<unsigned short>(std::stoi(url.port))));
+                        const tcp::endpoint endpoint(address, static_cast<unsigned short>(std::stoi(url.port)));
+                        require(drive([&](auto handler) { lowest.async_connect(endpoint, handler); }, step_ms));
                         connected = true;
                     }
                 }
             }
             if (!connected) {
                 tcp::resolver resolver(ioc);
-                auto results = resolver.resolve(tcp::v4(), url.host, url.port);
-                beast::get_lowest_layer(stream).connect(results);
+                const auto results = resolver.resolve(tcp::v4(), url.host, url.port);
+                require(drive([&](auto handler) { lowest.async_connect(results, handler); }, step_ms));
             }
-            apply_socket_tuning(beast::get_lowest_layer(stream).socket(),
+            apply_socket_tuning(lowest.socket(),
                                 options_.socket_busy_poll_us,
                                 options_.socket_receive_buffer_bytes,
                                 options_.tcp_quick_ack);
-            stream.handshake(ssl::stream_base::client);
+            require(drive([&](auto handler) {
+                ws.next_layer().async_handshake(ssl::stream_base::client, handler);
+            }, step_ms));
 
-            websocket::stream<beast::ssl_stream<beast::tcp_stream>> ws(std::move(stream));
             ws.set_option(websocket::stream_base::decorator([token = options_.access_token](websocket::request_type& req) {
                 req.set(http::field::user_agent, "VoidSystems/upstox-feed-v3");
                 req.set(http::field::authorization, "Bearer " + token);
             }));
-            auto timeout = websocket::stream_base::timeout::suggested(beast::role_type::client);
-            timeout.idle_timeout = std::chrono::milliseconds(std::max(1000, options_.heartbeat_timeout_ms));
+            // With async reads these are live: a ping goes out after half the
+            // idle interval, and a stream silent for the whole of it fails the
+            // read, so a dead connection is detected instead of waited on.
+            websocket::stream_base::timeout timeout{};
+            timeout.handshake_timeout = std::chrono::milliseconds(op_timeout_ms);
+            timeout.idle_timeout = std::chrono::milliseconds(op_timeout_ms);
             timeout.keep_alive_pings = true;
             ws.set_option(timeout);
             ws.control_callback([this](websocket::frame_type kind, beast::string_view) {
@@ -340,7 +381,7 @@ size_t UpstoxFeedHandler::run(const MarketDataSink& sink, size_t max_messages, u
             pmd.client_enable = false;
             ws.set_option(pmd);
             ws.read_message_max(16 * 1024 * 1024);
-            ws.handshake(url.host, url.target);
+            require(drive([&](auto handler) { ws.async_handshake(url.host, url.target, handler); }, step_ms));
 
             const nlohmann::json sub = {
                 {"guid", "void-systems-upstox-" + std::to_string(now_ns())},
@@ -349,33 +390,38 @@ size_t UpstoxFeedHandler::run(const MarketDataSink& sink, size_t max_messages, u
             };
             const std::string subscription = sub.dump();
             ws.binary(true);
-            ws.write(net::buffer(subscription));
+            require(drive([&](auto handler) { ws.async_write(net::buffer(subscription), handler); }, step_ms));
+            if (logger_) logger_->log("system", "INFO", "upstox_feed_subscribed", {{"attempt", attempt}});
+            else fprintf(stderr, "[FEED] attempt %d subscribed\n", attempt);
+
             bool subscription_control_seen = false;
             beast::flat_buffer buffer;
             std::vector<Tick> ticks;
             std::vector<NormalizedMessage> l2_messages;
             ticks.reserve(options_.instrument_keys.size());
             l2_messages.reserve(options_.instrument_keys.size());
+            std::string disconnect_reason;
 
             while (delivered < max_messages && !runtime_expired()) {
-                beast::error_code ec;
-                beast::get_lowest_layer(ws).expires_after(
-                    std::chrono::milliseconds(std::max(1, std::min(std::max(1000, options_.heartbeat_timeout_ms), remaining_ms()))));
-                ws.read(buffer, ec);
+                // Liveness is the idle timer's job; this bound is only the runtime deadline.
+                const beast::error_code ec = drive([&](auto handler) { ws.async_read(buffer, handler); }, remaining_ms());
 #if defined(__linux__) && defined(TCP_QUICKACK)
-                if (options_.tcp_quick_ack) {
+                if (options_.tcp_quick_ack && lowest.socket().is_open()) {
                     const int value = 1;
-                    (void)::setsockopt(beast::get_lowest_layer(ws).socket().native_handle(),
-                                       IPPROTO_TCP, TCP_QUICKACK, &value, sizeof(value));
+                    (void)::setsockopt(lowest.socket().native_handle(), IPPROTO_TCP, TCP_QUICKACK, &value, sizeof(value));
                 }
 #endif
                 if (ec) {
-                    emit_control_event(sink, NormalizedMessage::Type::Disconnect, options_.instrument_keys.front());
+                    // The read's only hard bound is the runtime deadline; a dead
+                    // stream fails with Beast's own idle-timeout error instead.
+                    if (ec == net::error::timed_out || runtime_expired()) break;
+                    disconnect_reason = ec.message();
+                    if (!emit_control_event(sink, NormalizedMessage::Type::Disconnect, control_symbol)) return delivered;
                     break;
                 }
                 if (ws.got_text()) {
                     buffer.consume(buffer.size());
-                    if (!emit_control_event(sink, NormalizedMessage::Type::Heartbeat, options_.instrument_keys.front())) return delivered;
+                    if (!emit_control_event(sink, NormalizedMessage::Type::Heartbeat, control_symbol)) return delivered;
                     continue;
                 }
 
@@ -383,33 +429,51 @@ size_t UpstoxFeedHandler::run(const MarketDataSink& sink, size_t max_messages, u
                     buffer.consume(buffer.size());
                     if (!subscription_control_seen && delivered == 0) {
                         subscription_control_seen = true;
-                        if (!emit_control_event(sink, NormalizedMessage::Type::Heartbeat, options_.instrument_keys.front())) return delivered;
+                        if (!emit_control_event(sink, NormalizedMessage::Type::Heartbeat, control_symbol)) return delivered;
                         continue;
                     }
-                    if (!emit_control_event(sink, NormalizedMessage::Type::Malformed, options_.instrument_keys.front())) return delivered;
+                    if (!emit_control_event(sink, NormalizedMessage::Type::Malformed, control_symbol)) return delivered;
                     continue;
                 }
                 for (auto& msg : l2_messages) {
                     msg.seq = ++seq;
                     if (!sink(msg)) return delivered;
-                    if (msg.type != NormalizedMessage::Type::FeedDrop) ++delivered;
+                    if (msg.type != NormalizedMessage::Type::FeedDrop) {
+                        ++delivered;
+                        ++delivered_this_connection;
+                    }
                     if (delivered >= max_messages) break;
                 }
                 buffer.consume(buffer.size());
             }
 
-            beast::error_code ec;
-            ws.close(websocket::close_code::normal, ec);
-            if (delivered >= max_messages) break;
+            if (lowest.socket().is_open()) {
+                (void)drive([&](auto handler) { ws.async_close(websocket::close_code::normal, handler); },
+                            std::min(op_timeout_ms, remaining_ms()));
+            }
+            if (!logger_) {
+                fprintf(stderr, "[FEED] attempt %d ended after %zu messages: %s\n",
+                        attempt, delivered_this_connection, disconnect_reason.c_str());
+            } else {
+                logger_->log("system", "WARN", "upstox_feed_disconnected",
+                             {{"attempt", attempt},
+                              {"delivered_this_connection", delivered_this_connection},
+                              {"reason", disconnect_reason}});
+            }
         } catch (const std::exception& e) {
             if (logger_) logger_->log("system", "ERROR", "upstox_feed_error", {{"attempt", attempt}, {"error", e.what()}});
-            if (!emit_control_event(sink, NormalizedMessage::Type::Disconnect, options_.instrument_keys.empty() ? "" : options_.instrument_keys.front())) {
+            else fprintf(stderr, "[FEED] attempt %d error: %s\n", attempt, e.what());
+            if (!emit_control_event(sink, NormalizedMessage::Type::Disconnect, control_symbol)) {
                 return delivered;
             }
-            if (attempt < attempts && !runtime_expired()) {
-                const auto backoff = std::min<int>(reconnect_backoff_ms(attempt), remaining_ms());
-                std::this_thread::sleep_for(std::chrono::milliseconds(backoff));
-            }
+        }
+        if (delivered >= max_messages || runtime_expired()) break;
+        // The budget bounds CONSECUTIVE failures. Counting every connection of
+        // a multi-hour session would end the feed after a few routine drops.
+        if (delivered_this_connection > 0) attempt = 0;
+        if (attempt < attempts) {
+            const auto backoff = std::min<int>(reconnect_backoff_ms(std::max(1, attempt)), remaining_ms());
+            std::this_thread::sleep_for(std::chrono::milliseconds(backoff));
         }
     }
 
