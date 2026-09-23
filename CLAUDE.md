@@ -1945,6 +1945,30 @@ close: gross remains near zero against a >10 bps hurdle either way, and
 is. Corpus: 115 documents (114 distinct `alpha_name`s), 16 families, 0
 promotable — unchanged, superseded-document count moved 14→15.
 
+**2026-09-23 — five retail order-flow scalps tested on a 1-minute proxy (`orderflow_proxy_study.py`; a measurement — no candidate documents, no trial budget). NONE clears cost, and none has a gross edge to clear it with. The prediction recorded in the module before the run held on every cell. Do not buy tick data to re-test these five.**
+
+The five are the standard retail order-flow playbook for 1-lot index options: OFI momentum (S1), absorption fade at PDH/PDL/VWAP (S2), liquidity-sweep fade (S3), CVD divergence (S4), one-lot tape scalp (S5). 1–5 minute holds, 5–8 bps stops, trading only 09:20–11:14 and 13:30–15:09. All rules and constants are fixed in the module.
+
+**The data had to be built first, and it is new.** Neither Upstox nor any vendor sells F&O trade-level history — Upstox's finest history is 1-minute bars (no seconds), and vendors report that **NSE bars them from reselling historical tick data**. The only exact source is NSE Data & Analytics' Historical Order & Trade Data (every order event plus trades carrying both order numbers, so aggressor side is exact; pricing not public). `expired_instruments.py --interval 1minute` now builds **continuous 1-minute NIFTY and BANKNIFTY futures with open interest**: 176,135 / 171,260 bars, 471 / 458 sessions, 2024-09 → 2026-08-20, 22 / 21 contracts, zero NaNs, 1-minute return correlation with the index 0.86 / 0.83. `oi_change` is measured within one contract only, like returns (pinned by a new test). **It is written to `lake/normalized/futures/`, deliberately outside `market_data/`**: 14 sessions since 2026-08-03 run to 15:39 and the historical gate would read them as corrupt. Two data facts a user of it must handle: each session's first bar carries the OVERNIGHT OI change (up to 273k on roll days against a p99 of 59k), and the series stops where the last expired contract does — the live contract is not in the expired-instruments API.
+
+**Buy/sell volume is a proxy**, bulk volume classification: `Phi(r / sigma)` on each bar's own return. On 1-minute bars that makes signed volume nearly a function of the bar's return, so S1 and S5 are, in substance, short-horizon momentum. Stated in the module before the run.
+
+**Cost, in bps of the underlying for a 1-lot ATM option at delta 0.5:** 0.95 (tick-floor spread) / 1.61 (Abdi-Ranaldo) / 3.23 (Corwin-Schultz).
+
+| pooled, both indices | trades | hit | gross bps | t | net @ tick floor |
+|---|---|---|---|---|---|
+| S1 OFI momentum | 8,854 | 0.381 | **−0.28** | **−5.47** | −1.23 |
+| S2 absorption fade | 498 | 0.454 | −0.10 | −0.39 | −1.04 |
+| S3 sweep fade | 2,022 | 0.474 | −0.06 | −0.41 | −1.00 |
+| S4 delta divergence | 245 | 0.384 | −0.41 | −1.15 | −1.36 |
+| S5 one-lot tape | 2,703 | 0.452 | −0.15 | −1.47 | −1.09 |
+
+**No hit rate beats the random-entry control with the same exit geometry (0.45–0.47 at ~0.0 bps)** — the win rates this playbook advertises are set by where the stop and target sit, not by the signal. Both eras are near zero in every cell. The best single cell, S2 on BANKNIFTY at +0.26 bps (t = 0.84), is noise.
+
+**S1's significant loss is bid-ask bounce, and that is the reusable finding.** 1-minute close-to-close autocorrelation is −0.046 / −0.039, while open-to-close is ≈0.00 — so the reversal lives in the closing prints, not in prices a book can trade. A rule that buys an up-bar is buying the ask side of the bounce. The inverted rule would gross ~+0.28 against a 0.95 floor, fails by 3×, and was not run because it would be chosen after seeing this result. **Any future 1-minute study must measure autocorrelation open-to-close before reading a negative IC as mean reversion.**
+
+**What this does not settle.** A proxy can hide what exact aggressor data would show, and 1-minute bars cannot see inside the minute. But the point that decides it is arithmetic rather than signal: at a 5–8 bps target, cost is 12–40% of every winner, so the signal would need to predict direction far better than anything measured at this horizon in this programme (A13 ~1 bps per session; bank pairs 0.53 bps). **Recommendation recorded: do not buy NSE order-level data to re-test these five.**
+
 ## Promotion Gates
 
 Nothing gets promoted toward live by judgement call; each stage is gated by a dated evidence artifact. Chain, in order:

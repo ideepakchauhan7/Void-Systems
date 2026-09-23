@@ -49,6 +49,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 from data.research.futures_series import (  # noqa: E402
     DEFAULT_ROLL_BUFFER_SESSIONS,
     ContractBars,
+    continuous_minute_series,
     continuous_series,
     naive_splice_bias_bps,
     roll_diagnostics,
@@ -68,6 +69,14 @@ DEFAULT_UNDERLYINGS = (
     "NSE_INDEX|Nifty Fin Service",
     "NSE_INDEX|NIFTY MID SELECT",
 )
+
+
+MAX_MINUTE_REQUEST_DAYS = 60
+# Minute pulls cover one monthly contract's held window plus the prior month's
+# overlap, which supplies the previous bar the first held return is measured from.
+MINUTE_LOOKBACK_DAYS = 50
+FUTURES_MINUTE_ROOT = Path("research/data/lake/normalized/futures")
+DEFAULT_REPORT = Path("research/data/universe/futures_series.json")
 
 
 class ExpiredInstrumentsError(RuntimeError):
@@ -148,7 +157,7 @@ class Client:
             f"/v2/expired-instruments/historical-candle/{encoded}/{interval}/{to_date}/{from_date}")
         rows = (payload.get("data") or {}).get("candles") or []
         if not rows:
-            return pd.DataFrame(columns=["open", "high", "low", "close", "volume"])
+            return pd.DataFrame(columns=["open", "high", "low", "close", "volume", "oi"])
         frame = pd.DataFrame(rows, columns=["ts", "open", "high", "low", "close", "volume", "oi"])
         stamps = pd.to_datetime(frame["ts"], format="ISO8601").dt.tz_localize(None)
         # `.normalize()` here was a silent minute-data destroyer: it truncated every
@@ -160,7 +169,7 @@ class Client:
         # scalar conversion fails, which is how that surfaced on real data.
         frame["ts"] = stamps.dt.normalize() if is_daily_interval(interval) else stamps
         frame = (
-            frame.set_index("ts")[["open", "high", "low", "close", "volume"]]
+            frame.set_index("ts")[["open", "high", "low", "close", "volume", "oi"]]
             .astype(float).sort_index()
         )
         return frame[~frame.index.duplicated(keep="first")]
@@ -184,9 +193,25 @@ def collect_contracts(
         if not contract:
             continue
         expiry_ts = pd.Timestamp(expiry)
-        start = (expiry_ts - pd.Timedelta(days=lookback_days)).strftime("%Y-%m-%d")
+        start = expiry_ts - pd.Timedelta(days=lookback_days)
         try:
-            bars = client.candles(contract["instrument_key"], interval, start, expiry)
+            if is_daily_interval(interval):
+                bars = client.candles(contract["instrument_key"], interval,
+                                      start.strftime("%Y-%m-%d"), expiry)
+            else:
+                # A 60-day 1minute window was measured to return in full (15,750
+                # bars, no truncation); chunk anything wider rather than trust it.
+                pieces = []
+                chunk_start = start
+                while chunk_start <= expiry_ts:
+                    chunk_end = min(chunk_start + pd.Timedelta(days=MAX_MINUTE_REQUEST_DAYS), expiry_ts)
+                    pieces.append(client.candles(contract["instrument_key"], interval,
+                                                 chunk_start.strftime("%Y-%m-%d"),
+                                                 chunk_end.strftime("%Y-%m-%d")))
+                    chunk_start = chunk_end + pd.Timedelta(days=1)
+                bars = pd.concat([p for p in pieces if not p.empty]) if any(
+                    not p.empty for p in pieces) else pieces[0]
+                bars = bars[~bars.index.duplicated(keep="first")].sort_index()
         except ExpiredInstrumentsError:
             continue
         if bars.empty:
@@ -215,7 +240,10 @@ def write_series(series: pd.DataFrame, name: str, lake_root: Path, unit: str = "
                 "ts": pd.Timestamp(timestamp).tz_localize("Asia/Kolkata").isoformat(),
                 "open": row["open"], "high": row["high"],
                 "low": row["low"], "close": row["close"],
-                "volume": row["volume"], "oi": 0,
+                "volume": row["volume"],
+                "oi": float(row.get("oi", 0.0)),
+                "oi_change": float(row.get("oi_change", 0.0)),
+                "roll": bool(row.get("roll", False)),
             }) + "\n")
     return path
 
@@ -227,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--roll-buffer", type=int, default=DEFAULT_ROLL_BUFFER_SESSIONS)
     parser.add_argument("--rps", type=float, default=1.0)
     parser.add_argument("--lake-root", type=Path, default=Path("research/data/lake/normalized/market_data"))
-    parser.add_argument("--out", type=Path, default=Path("research/data/universe/futures_series.json"))
+    parser.add_argument("--out", type=Path, default=DEFAULT_REPORT)
     parser.add_argument("--dry-run", action="store_true", help="List expiries only; no candle fetch.")
     args = parser.parse_args(argv)
 
@@ -251,24 +279,40 @@ def main(argv: list[str] | None = None) -> int:
         if args.dry_run:
             continue
 
-        contracts = collect_contracts(client, underlying, interval=args.interval)
-        series = continuous_series(contracts, roll_buffer_sessions=args.roll_buffer)
+        daily = is_daily_interval(args.interval)
+        contracts = collect_contracts(
+            client, underlying, interval=args.interval,
+            lookback_days=200 if daily else MINUTE_LOOKBACK_DAYS)
+        series = (continuous_series(contracts, roll_buffer_sessions=args.roll_buffer) if daily
+                  else continuous_minute_series(contracts, roll_buffer_sessions=args.roll_buffer))
         if series.empty:
             print("   no futures contracts resolved; skipped")
             continue
 
         name = safe_name(underlying)
-        path = write_series(series, name, args.lake_root)
+        # Minute futures stay outside market_data/: the historical gate judges bars
+        # against 09:15-15:30 and would read every post-2026-08-03 F&O session
+        # (which runs to 15:39) as corrupt.
+        path = (write_series(series, name, args.lake_root) if daily
+                else write_series(series, name, FUTURES_MINUTE_ROOT, unit="minutes"))
         diagnostics = roll_diagnostics(contracts, series)
-        diagnostics["naive_splice_bias_bps_per_roll"] = round(
-            naive_splice_bias_bps(contracts, args.roll_buffer), 2)
+        if daily:
+            diagnostics["naive_splice_bias_bps_per_roll"] = round(
+                naive_splice_bias_bps(contracts, args.roll_buffer), 2)
+        else:
+            diagnostics["bars"] = diagnostics.pop("sessions")
+            diagnostics["sessions"] = int(pd.DatetimeIndex(series.index).normalize().nunique())
+            diagnostics["naive_splice_bias_bps_per_roll"] = None
         report[name] = diagnostics
+        bias = diagnostics["naive_splice_bias_bps_per_roll"]
         print(f"   {diagnostics['contracts']} contracts -> {diagnostics['sessions']} sessions, "
-              f"{diagnostics['rolls']} rolls, "
-              f"naive splice would invent {diagnostics['naive_splice_bias_bps_per_roll']:+.2f} bps/roll")
+              f"{diagnostics['rolls']} rolls"
+              + (f", naive splice would invent {bias:+.2f} bps/roll" if bias is not None else ""))
         print(f"   wrote {path}")
 
     if report and not args.dry_run:
+        if not is_daily_interval(args.interval) and args.out == DEFAULT_REPORT:
+            args.out = args.out.with_name(f"futures_series_{args.interval}.json")
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"\nwrote {args.out}")

@@ -215,15 +215,22 @@ def continuous_minute_series(
             continue
         rolled = previous_key is not None and key != previous_key
 
+        has_oi = "oi" in bars.columns
         for timestamp, bar in in_session.iterrows():
             earlier = bars.index[bars.index < timestamp]
+            oi_change = 0.0
             if earlier.empty:
                 # No prior bar in THIS contract, so no return can be formed without
                 # inventing one. The bar is carried flat instead.
                 step = 0.0
             else:
-                previous_close = float(bars.loc[earlier[-1], "close"])
+                previous = bars.loc[earlier[-1]]
+                previous_close = float(previous["close"])
                 step = (float(bar["close"]) / previous_close - 1.0) if previous_close > 0 else 0.0
+                # Same-contract rule as the return: OI across a roll would be the
+                # new contract's whole open interest counted as fresh positioning.
+                if has_oi:
+                    oi_change = float(bar["oi"]) - float(previous["oi"])
 
             close_price = price * (1.0 + step)
             raw_close = float(bar["close"])
@@ -235,6 +242,8 @@ def continuous_minute_series(
                 "low": float(bar["low"]) * scale,
                 "close": close_price,
                 "volume": float(bar.get("volume", 0.0)),
+                "oi": float(bar["oi"]) if has_oi else 0.0,
+                "oi_change": oi_change,
                 # Marked on the session's FIRST bar only: the roll is one event, and
                 # flagging all 375 bars would make roll counts meaningless.
                 "roll": rolled and timestamp == in_session.index[0],

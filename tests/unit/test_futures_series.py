@@ -269,3 +269,19 @@ def test_intrabar_shape_survives_the_rescaling() -> None:
     assert (series["high"] >= series["low"] - 1e-9).all()
     assert (series["high"] >= series["close"] - 1e-9).all()
     assert (series["low"] <= series["close"] + 1e-9).all()
+
+
+def test_oi_change_is_measured_within_one_contract_never_across_a_roll() -> None:
+    near, far = two_overlapping_minute_contracts()
+    near_bars = near.bars.assign(oi=1_000.0 + np.arange(len(near.bars)))
+    # The far contract carries a vastly larger book, so an OI change taken across
+    # the roll would show a +1e6 "buildup" that nobody actually traded.
+    far_bars = far.bars.assign(oi=1_000_000.0 + 2.0 * np.arange(len(far.bars)))
+    series = continuous_minute_series(
+        [ContractBars(near.instrument_key, near.expiry, near_bars),
+         ContractBars(far.instrument_key, far.expiry, far_bars)],
+        roll_buffer_sessions=1)
+    rolled = series.index[series["roll"].to_numpy()]
+    assert len(rolled) == 1
+    assert series.loc[rolled[0], "oi_change"] == pytest.approx(2.0)
+    assert series["oi_change"].abs().max() <= 2.0
