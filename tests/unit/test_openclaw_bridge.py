@@ -29,7 +29,7 @@ class OpenClawBridgeTests(unittest.TestCase):
     def test_hermes_reads_skill_registry_without_execution(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            skill_dir = root / "agents" / "proposals" / "hermes_skills" / "skill-one"
+            skill_dir = root / "intelligence" / "agents" / "proposals" / "hermes_skills" / "skill-one"
             skill_dir.mkdir(parents=True)
             (skill_dir / "skill.json").write_text(json.dumps({
                 "id": "skill-one",
@@ -59,7 +59,7 @@ class OpenClawBridgeTests(unittest.TestCase):
     def test_review_notes_write_only_under_openclaw_reviews_and_redact(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with mock.patch.object(bridge, "REPO_ROOT", root), mock.patch.object(bridge, "REVIEW_ROOT", root / "openclaw" / "reviews"):
+            with mock.patch.object(bridge, "REPO_ROOT", root), mock.patch.object(bridge, "REVIEW_ROOT", root / "intelligence" / "openclaw" / "reviews"):
                 result = bridge.command_review(argparse.Namespace(
                     title="Session observation",
                     body='Observed latency. access_token="secret-token-value"',
@@ -71,7 +71,7 @@ class OpenClawBridgeTests(unittest.TestCase):
             created = result["created"]
             md_path = Path(created["markdown_path"])
             json_path = Path(created["json_path"])
-            self.assertTrue(str(md_path).startswith(str(root / "openclaw" / "reviews")))
+            self.assertTrue(str(md_path).startswith(str(root / "intelligence" / "openclaw" / "reviews")))
             self.assertTrue(md_path.exists())
             self.assertTrue(json_path.exists())
             self.assertNotIn("secret-token-value", md_path.read_text(encoding="utf-8"))
@@ -80,10 +80,10 @@ class OpenClawBridgeTests(unittest.TestCase):
     def test_reviews_lists_notes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            notes = root / "openclaw" / "reviews" / "20260512"
+            notes = root / "intelligence" / "openclaw" / "reviews" / "20260512"
             notes.mkdir(parents=True)
             (notes / "note.md").write_text("# Note\n", encoding="utf-8")
-            with mock.patch.object(bridge, "REVIEW_ROOT", root / "openclaw" / "reviews"):
+            with mock.patch.object(bridge, "REVIEW_ROOT", root / "intelligence" / "openclaw" / "reviews"):
                 result = bridge.command_reviews(argparse.Namespace(limit=5))
             self.assertTrue(result["ok"])
             self.assertEqual(len(result["reviews"]), 1)
@@ -91,7 +91,7 @@ class OpenClawBridgeTests(unittest.TestCase):
     def test_skill_status_updates_skill_and_writes_review_note(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            skill_dir = root / "agents" / "proposals" / "hermes_skills" / "skill-one"
+            skill_dir = root / "intelligence" / "agents" / "proposals" / "hermes_skills" / "skill-one"
             skill_dir.mkdir(parents=True)
             (skill_dir / "skill.json").write_text(json.dumps({
                 "id": "skill-one",
@@ -100,7 +100,7 @@ class OpenClawBridgeTests(unittest.TestCase):
                 "risk_level": "LOW",
             }), encoding="utf-8")
             (skill_dir / "SKILL_PROPOSAL.md").write_text("# Skill One\n", encoding="utf-8")
-            with mock.patch.object(bridge, "REPO_ROOT", root), mock.patch.object(bridge, "REVIEW_ROOT", root / "openclaw" / "reviews"):
+            with mock.patch.object(bridge, "REPO_ROOT", root), mock.patch.object(bridge, "REVIEW_ROOT", root / "intelligence" / "openclaw" / "reviews"):
                 result = bridge.command_skill_status(argparse.Namespace(
                     id="skill-one",
                     status="REVIEWED",

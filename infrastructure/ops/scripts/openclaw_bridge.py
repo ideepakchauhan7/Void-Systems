@@ -21,7 +21,7 @@ from agents.shared.hermes.review_report import HermesReviewReport
 from agents.shared.hermes.skill_registry import HermesSkillRegistry
 
 DEFAULT_API_URL = "http://127.0.0.1:18081"
-REVIEW_ROOT = REPO_ROOT / "openclaw" / "reviews"
+REVIEW_ROOT = REPO_ROOT / "intelligence" / "openclaw" / "reviews"
 DANGEROUS_WORDS = {
     "buy",
     "sell",
@@ -133,10 +133,10 @@ def command_latency(_: argparse.Namespace) -> dict[str, Any]:
 
 
 def command_hermes(_: argparse.Namespace) -> dict[str, Any]:
-    db_path = REPO_ROOT / "agents" / "agents.db"
+    db_path = REPO_ROOT / "intelligence" / "agents" / "agents.db"
     latest = sqlite_kv(db_path, "hermes_latest_summary")
     latest_report = sqlite_kv(db_path, "hermes_latest_review_report")
-    skills = list_skill_files(REPO_ROOT / "agents" / "proposals" / "hermes_skills", limit=20)
+    skills = list_skill_files(REPO_ROOT / "intelligence" / "agents" / "proposals" / "hermes_skills", limit=20)
     return response("hermes", {"latest_summary": latest or {}, "latest_report": latest_report or {}, "proposed_skills": skills})
 
 
@@ -156,14 +156,14 @@ def command_hermes_report(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def command_reports(args: argparse.Namespace) -> dict[str, Any]:
-    reports = list_recent_files(REPO_ROOT / "agents" / "reports", limit=args.limit)
-    proposals = list_recent_files(REPO_ROOT / "agents" / "proposals", limit=args.limit)
+    reports = list_recent_files(REPO_ROOT / "intelligence" / "agents" / "reports", limit=args.limit)
+    proposals = list_recent_files(REPO_ROOT / "intelligence" / "agents" / "proposals", limit=args.limit)
     eod = list_recent_files(REPO_ROOT / "research" / "data" / "analytics" / "eod", limit=args.limit)
     return response("reports", {"reports": reports, "proposals": proposals, "eod_reviews": eod})
 
 
 def command_logs(args: argparse.Namespace) -> dict[str, Any]:
-    log_dir = REPO_ROOT / "agents" / "logs"
+    log_dir = REPO_ROOT / "intelligence" / "agents" / "logs"
     files = sorted(log_dir.glob("*.jsonl"), key=lambda path: path.stat().st_mtime if path.exists() else 0, reverse=True)
     entries: list[dict[str, Any]] = []
     for path in files[: max(1, args.files)]:
@@ -244,7 +244,7 @@ def command_skill_status(args: argparse.Namespace) -> dict[str, Any]:
     if not reason:
         return response("skill_status", {"skill_id": requested_id, "reason": "reason is required"}, ok=False)
 
-    registry = HermesSkillRegistry(REPO_ROOT / "agents" / "proposals" / "hermes_skills")
+    registry = HermesSkillRegistry(REPO_ROOT / "intelligence" / "agents" / "proposals" / "hermes_skills")
     safe_id = HermesSkillRegistry._safe_id(requested_id)
     skill_path = registry.root / safe_id / "skill.json"
     if not skill_path.exists():
