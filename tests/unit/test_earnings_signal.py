@@ -547,7 +547,12 @@ def test_no_research_module_calls_pct_change_without_declaring_fill_method() -> 
     import re
 
     offenders = []
-    for path in sorted(pathlib.Path("void-systems/research/data/research").glob("*.py")):
+    # Path is relative to the repo root (pytest's rootdir). A glob that matches
+    # nothing makes this guard pass silently, which it did from the layout
+    # flattening until 2026-09-23 -- so an empty match is itself a failure.
+    sources = sorted(pathlib.Path("research/data/research").glob("*.py"))
+    assert sources, "no research modules found; run pytest from the repo root"
+    for path in sources:
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if re.search(r"\.pct_change\(\s*\)", line):
                 offenders.append(f"{path}:{n}")

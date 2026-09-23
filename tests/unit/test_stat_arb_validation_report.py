@@ -22,7 +22,7 @@ def test_venv_python_resolves_to_the_venv_under_repo_root() -> None:
 
 def test_repo_root_resolves_to_the_actual_repository_root() -> None:
     assert (REPO_ROOT / "CMakeLists.txt").exists()
-    assert (REPO_ROOT / "void-systems" / "intelligence" / "agents" / "research" / "stat_arb_validation_report.py").exists()
+    assert (REPO_ROOT / "intelligence" / "agents" / "research" / "stat_arb_validation_report.py").exists()
 
 
 def test_build_report_uses_venv_python_for_every_python_subprocess(monkeypatch) -> None:
@@ -62,7 +62,7 @@ def test_no_bare_python3_string_constant_appears_anywhere_in_the_module() -> Non
     the technique MFT-107/111/115 established -- so this fix's own
     explanatory comment, which names the replaced literal by description,
     cannot trip a false positive either way."""
-    source = Path("void-systems/intelligence/agents/research/stat_arb_validation_report.py").read_text(encoding="utf-8")
+    source = Path("intelligence/agents/research/stat_arb_validation_report.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     string_constants = {
         node.value

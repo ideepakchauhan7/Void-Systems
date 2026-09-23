@@ -790,7 +790,7 @@ Single Python test:
 AGENT_TEST_MODE=true .venv/bin/python -m pytest void-systems/tests/unit/test_memory.py::MemoryTests::test_short_term_rolls -q
 ```
 
-Three tests in `test_instrument_universe_agent.py` and `test_paper_universe_tuner.py` are deselected in CI (`.github/workflows/build-and-test.yml`) because they build the universe from a live 44MB `void-systems/research/data/reference_data/instruments.json`. They are data-freshness dependent, not flaky — run them locally after `.venv/bin/python void-systems/intelligence/agents/research/instrument_universe_agent.py --run-once`.
+**CI (`.github/workflows/build-and-test.yml`, restored 2026-09-23) runs everything, deselecting nothing**: C++ build, the five test binaries, then pytest in the SAME job. It must stay one job — `test_india_costs.py` and `test_cost_parity.py` skip when `./build/test_india_transaction_costs` is absent, so a separate Python job would silently drop the C++/Python cost cross-check. Import paths come from `pytest.ini` (`intelligence research infrastructure`), which is why the command above works without `PYTHONPATH`. The universe tests in `test_instrument_universe_agent.py` and `test_paper_universe_tuner.py` read the tracked `research/data/reference_data/instruments.json`; refreshing that file (`instrument_universe_agent.py --run-once`) can change their results, so re-run them after a refresh.
 
 Agent smoke tests — every agent should support `--test` (sets `AGENT_TEST_MODE=true`: bypasses market-hour gating, disables Telegram/Ollama/broker calls, no-ops pause/kill/reload/config-write) and ideally `--run-once`:
 

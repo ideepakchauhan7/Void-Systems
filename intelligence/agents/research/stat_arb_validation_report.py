@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-sys.path.append(str(Path(__file__).resolve().parents[4]))
+sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from agents.shared.firm_management import log_agent, write_report
 from agents.shared.utils import read_json, write_json
@@ -20,7 +20,7 @@ from agents.shared.utils import read_json, write_json
 
 IST = ZoneInfo("Asia/Kolkata")
 AGENT = "stat_arb_validation_report"
-REPO_ROOT = Path(__file__).resolve().parents[4]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 # MFT-116: unlike orchestrator.py/session_manager.py, this report is a
 # standalone tool an operator runs directly from a shell -- there is no
 # guarantee the launching interpreter is itself the venv one (that is
@@ -121,7 +121,7 @@ def load_config_gate() -> dict[str, Any]:
 
 def collect_data_quality(dates: list[str]) -> dict[str, Any]:
     reports: list[dict[str, Any]] = []
-    report_root = REPO_ROOT / "void-systems/research/data/analytics/research"
+    report_root = REPO_ROOT / "research/data/analytics/research"
     if dates:
         paths = [report_root / f"data_quality_{compact_date(date)}.json" for date in dates]
     else:
@@ -161,7 +161,7 @@ def collect_data_quality(dates: list[str]) -> dict[str, Any]:
 
 
 def collect_sandbox_order_ack() -> dict[str, Any]:
-    probes = sorted((REPO_ROOT / "void-systems/research/data/analytics/session_tests").glob("*/upstox_order_latency_probe.json"))
+    probes = sorted((REPO_ROOT / "research/data/analytics/session_tests").glob("*/upstox_order_latency_probe.json"))
     if not probes:
         return gate("BLOCKED", "No sandbox order-ack probe artifact found.", {})
     path = probes[-1]
@@ -181,7 +181,7 @@ def collect_sandbox_order_ack() -> dict[str, Any]:
 
 
 def collect_pair_research() -> dict[str, Any]:
-    pairs = read_json(REPO_ROOT / "void-systems/research/data/analytics/cointegrated_pairs.json", [])
+    pairs = read_json(REPO_ROOT / "research/data/analytics/cointegrated_pairs.json", [])
     if not isinstance(pairs, list):
         return gate("FAIL", "cointegrated_pairs.json is not a list.", {})
     active = [row for row in pairs if isinstance(row, dict) and row.get("status") == "ACTIVE"]
@@ -198,7 +198,7 @@ def collect_pair_research() -> dict[str, Any]:
 
 
 def collect_backtest_gate(backtester_result: dict[str, Any]) -> dict[str, Any]:
-    historical = sorted((REPO_ROOT / "void-systems/research/data/analytics").glob("stat_arb_backtest_*.json"))
+    historical = sorted((REPO_ROOT / "research/data/analytics").glob("stat_arb_backtest_*.json"))
     synthetic_ok = backtester_result.get("returncode") == 0
     if historical:
         return gate("PASS", "Historical stat-arb backtest artifacts found.", {"artifacts": [str(p) for p in historical[-5:]]})
@@ -211,7 +211,7 @@ def collect_backtest_gate(backtester_result: dict[str, Any]) -> dict[str, Any]:
 
 def collect_paper_sessions() -> dict[str, Any]:
     # Stat-arb was intentionally introduced with activation blocked, so existing paper sessions are not stat-arb clean sessions.
-    manifests = sorted((REPO_ROOT / "void-systems/research/data/analytics/session_tests").glob("*/full_stack_eod_*.md"))
+    manifests = sorted((REPO_ROOT / "research/data/analytics/session_tests").glob("*/full_stack_eod_*.md"))
     return gate(
         "BLOCKED",
         "Need five clean stat-arb paper sessions after activation is explicitly approved for paper.",
@@ -329,10 +329,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     payload = build_report(args.dates, skip_tests=args.skip_tests)
     stamp = now_ist().strftime("%Y%m%d_%H%M%S")
-    json_path = write_report(f"void-systems/intelligence/agents/reports/stat_arb_validation_{stamp}.json", payload)
-    md_path = REPO_ROOT / "void-systems/intelligence/agents/reports" / f"stat_arb_validation_{stamp}.md"
+    json_path = write_report(f"intelligence/agents/reports/stat_arb_validation_{stamp}.json", payload)
+    md_path = REPO_ROOT / "intelligence/agents/reports" / f"stat_arb_validation_{stamp}.md"
     write_markdown(payload, md_path)
-    latest_signal = REPO_ROOT / "void-systems/intelligence/agents/signals/stat_arb_validation_latest.json"
+    latest_signal = REPO_ROOT / "intelligence/agents/signals/stat_arb_validation_latest.json"
     write_json(latest_signal, {"generated_at": payload["generated_at"], "activation_recommendation": payload["activation_recommendation"], "blocking_gates": payload["blocking_gates"], "report": str(json_path), "markdown": str(md_path)})
     log_agent(AGENT, "INFO", "stat_arb_validation_complete", recommendation=payload["activation_recommendation"], report=str(json_path), markdown=str(md_path), blocking_gates=payload["blocking_gates"])
     print(json.dumps({"status": "OK", "recommendation": payload["activation_recommendation"], "report": str(json_path), "markdown": str(md_path), "blocking_gates": payload["blocking_gates"]}, separators=(",", ":")))

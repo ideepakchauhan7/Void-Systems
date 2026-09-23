@@ -1,0 +1,68 @@
+# Builds the C++ engine and runs every test suite on each push and PR.
+#
+# The original build-and-test.yml never came across the layout flattening, so
+# from then until this file nothing built the code or ran a test in CI
+# (docs/mft_readiness/evidence/mft-092-control-repair-2026-09-21.md).
+#
+# ONE job on purpose: test_india_costs.py and test_cost_parity.py cross-check
+# the Python cost mirror against ./build/test_india_transaction_costs and SKIP
+# when that binary is absent. A separate Python job would never have it, so the
+# one check that catches C++/Python cost drift would silently never run.
+#
+# ubuntu-24.04 is pinned rather than ubuntu-latest: marketDataFeedv3.pb.h is
+# checked in pre-generated, and it must match the libprotobuf the distro ships.
+name: build-and-test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config libboost-system-dev libboost-thread-dev \
+            libssl-dev libprotobuf-dev protobuf-compiler nlohmann-json3-dev \
+            zlib1g-dev libcurl4-openssl-dev
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHFT_ENABLE_DPDK=OFF -DHFT_ENABLE_LTO=OFF
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      # The Release build defines NDEBUG; each binary that uses assert()
+      # re-includes <cassert> after #undef NDEBUG, so the asserts are live.
+      # latency_regression and perf_bench are benchmarks, not tests, and
+      # shared runners are too noisy to gate on them.
+      - name: C++ tests
+        run: |
+          set -e
+          for t in prod_core_tests test_fair_value_calc test_regime_filter \
+                   test_slippage_model test_india_transaction_costs; do
+            echo "::group::$t"
+            ./build/$t
+            echo "::endgroup::"
+          done
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: intelligence/agents/requirements.txt
+      - name: Install Python dependencies
+        run: pip install -r intelligence/agents/requirements.txt
+      # Import paths come from pytest.ini at the repo root. -rs lists any skip,
+      # so a cross-check that stopped running shows up in the log.
+      - name: Python tests
+        env:
+          AGENT_TEST_MODE: "true"
+        run: python -m pytest tests/unit -q -rs

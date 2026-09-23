@@ -103,7 +103,7 @@ def test_supervisor_does_not_restart_after_successful_child_exit(tmp_path: Path)
     result = subprocess.run(
         [
             "python3",
-            "void-systems/infrastructure/ops/scripts/stat_arb_paper_supervisor.py",
+            "infrastructure/ops/scripts/stat_arb_paper_supervisor.py",
             "--binary",
             "/bin/true",
             "--config",
@@ -118,7 +118,7 @@ def test_supervisor_does_not_restart_after_successful_child_exit(tmp_path: Path)
             str(log),
         ],
         check=False,
-        cwd=Path(__file__).resolve().parents[3],
+        cwd=Path(__file__).resolve().parents[2],
         capture_output=True,
         text=True,
     )

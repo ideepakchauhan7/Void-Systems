@@ -51,9 +51,9 @@ def test_cython_build_command_uses_sys_executable() -> None:
 def test_launch_agent_script_passes_the_resolved_interpreter_to_popen(monkeypatch) -> None:
     monkeypatch.delenv("PYTHON_BIN", raising=False)
     monkeypatch.setattr(subprocess, "Popen", _RecordingPopen)
-    proc = ProcessOptimizer.launch_agent_script("some_agent", "void-systems/intelligence/agents/some_agent.py")
+    proc = ProcessOptimizer.launch_agent_script("some_agent", "intelligence/agents/some_agent.py")
     assert proc.argv[0] == sys.executable
-    assert proc.argv[1:] == ["void-systems/intelligence/agents/some_agent.py", "--mode", "paper"]
+    assert proc.argv[1:] == ["intelligence/agents/some_agent.py", "--mode", "paper"]
 
 
 def test_no_bare_python3_string_constant_appears_anywhere_in_the_module() -> None:
@@ -61,7 +61,7 @@ def test_no_bare_python3_string_constant_appears_anywhere_in_the_module() -> Non
     the technique MFT-107/111/115 established -- so this fix's own
     explanatory comments, which name the replaced default by description,
     cannot trip a false positive either way."""
-    source = Path("void-systems/intelligence/agents/shared/process_optimizer.py").read_text(encoding="utf-8")
+    source = Path("intelligence/agents/shared/process_optimizer.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     string_constants = {
         node.value

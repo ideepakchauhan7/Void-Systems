@@ -14,8 +14,8 @@ from data.research.pairs_confirmation_study import (
 )
 from data.research.pairs_study import ENTRY_Z, LOOKBACKS, SCREENS, label_for
 
-A4_UNIVERSE = Path("void-systems/research/data/universe/nifty50_daily_universe.txt")
-CONFIRM_UNIVERSE = Path("void-systems/research/data/universe/confirmation50_daily_universe.txt")
+A4_UNIVERSE = Path("research/data/universe/nifty50_daily_universe.txt")
+CONFIRM_UNIVERSE = Path("research/data/universe/confirmation50_daily_universe.txt")
 
 
 # --------------------------------------------------------------------------
