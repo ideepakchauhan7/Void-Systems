@@ -1,5 +1,10 @@
 # GUI Research and Recommendation — 2026-09-16
 
+> **Status 2026-09-23:** the Phase-1 implementation (`apps/operator-console/`,
+> `agents/shared/operator_console_schemas.py`, `tests/unit/test_operator_console.py`)
+> was removed at the operator's request. This document is kept as the decision
+> record; recover the code from git history if the console is revived.
+
 ## Decision
 
 Build a **browser-based, read-only operator console** for the first release.
