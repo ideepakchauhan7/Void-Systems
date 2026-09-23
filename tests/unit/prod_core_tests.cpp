@@ -4312,9 +4312,11 @@ static void test_async_gateway_submit_does_not_block_message_thread() {
 static void test_async_gateway_queue_overflow_returns_reject() {
 #ifdef __linux__
     std::atomic<bool> block_handler{true};
+    std::atomic<bool> handler_entered{false};
     RawMultiHttpServer order_server;
-    assert(order_server.start([&block_handler](std::string_view method, std::string_view path) {
+    assert(order_server.start([&block_handler, &handler_entered](std::string_view method, std::string_view path) {
         if (method == "POST" && path == "/order/place") {
+            handler_entered.store(true, std::memory_order_release);
             while (block_handler.load(std::memory_order_acquire)) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(5));
             }
@@ -4355,6 +4357,18 @@ static void test_async_gateway_queue_overflow_returns_reject() {
     L2OrderBook book("SIM_MFT028_OVF");
     assert(book.apply_snapshot(1, bids(), asks(), 0));
     OrderIntent intent("SIM_MFT028_OVF", Side::Buy, OrderType::Limit, 10, book.best_bid().price, "mft028_ovf");
+
+    // Park the single worker inside the blocked handler BEFORE filling the
+    // queue. Otherwise the worker's first pop can land between the fill loop's
+    // first rejected submit and the overflow submit below, freeing a slot and
+    // making overflow_id nonzero -- a scheduling race that failed CI once
+    // (run on 66b9cfdb) and passed on the runs either side of it.
+    assert(async_gw.submit(intent, book) != 0);
+    const auto park_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (!handler_entered.load(std::memory_order_acquire)) {
+        assert(std::chrono::steady_clock::now() < park_deadline);
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
 
     int queued = 0;
     for (int i = 0; i < 200; ++i) {
