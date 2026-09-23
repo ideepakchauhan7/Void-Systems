@@ -1,0 +1,12 @@
+# docker-compose builds from the repo root, and Dockerfile.trading-engine does
+# `COPY . .`. Without this file that sends ~19 GB of context (the git history,
+# the 12 GB research lake, the venv) and bakes it into the image.
+.git
+.venv
+build
+graphify-out
+research/data/lake
+logs
+runtime
+intelligence/agents/reports
+**/__pycache__

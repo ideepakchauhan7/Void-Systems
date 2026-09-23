@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-sys.path.append(str(Path(__file__).resolve().parents[4]))
+sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from agents.shared.firm_management import log_agent, write_report
 from agents.shared.utils import read_json, write_json
@@ -20,7 +20,7 @@ from agents.shared.utils import read_json, write_json
 
 IST = ZoneInfo("Asia/Kolkata")
 AGENT = "stat_arb_capture_profile"
-REPO_ROOT = Path(__file__).resolve().parents[4]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 CORE_UNDERLYINGS = [
     "NIFTY",
@@ -157,7 +157,7 @@ def target_date(value: str) -> date:
 
 
 def db_rows() -> list[dict[str, Any]]:
-    db_path = REPO_ROOT / "void-systems/research/data/universe/instrument_catalog.sqlite"
+    db_path = REPO_ROOT / "research/data/universe/instrument_catalog.sqlite"
     if not db_path.exists():
         return []
     con = sqlite3.connect(db_path)
@@ -376,7 +376,7 @@ def clean_blockers(key_batches: list[list[str]], missing: list[dict[str, str]], 
 
 def write_batches(profile: dict[str, Any]) -> list[str]:
     session_date = profile["session_date"]
-    root = REPO_ROOT / "void-systems/research/data/market_data/recording_batches" / session_date / "stat_arb_clean"
+    root = REPO_ROOT / "research/data/market_data/recording_batches" / session_date / "stat_arb_clean"
     root.mkdir(parents=True, exist_ok=True)
     paths: list[str] = []
     for batch in profile["batches"]:
@@ -400,7 +400,7 @@ def write_batches(profile: dict[str, Any]) -> list[str]:
 def readiness(profile: dict[str, Any], batch_paths: list[str]) -> dict[str, Any]:
     base_config = REPO_ROOT / "config.yaml"
     engine = REPO_ROOT / "build/trading_firm"
-    latest_validation = read_json(REPO_ROOT / "void-systems/intelligence/agents/signals/stat_arb_validation_latest.json", {})
+    latest_validation = read_json(REPO_ROOT / "intelligence/agents/signals/stat_arb_validation_latest.json", {})
     env_exists = (REPO_ROOT / ".env").exists()
     gates = {
         "profile_single_batch": {
@@ -444,9 +444,9 @@ def readiness(profile: dict[str, Any], batch_paths: list[str]) -> dict[str, Any]
         "gates": gates,
         "blocked_gates": blocked,
         "recommended_start_command": (
-            f"void-systems/infrastructure/ops/scripts/start_stat_arb_clean_recorder.sh --date {profile['session_date']} --wait-for-market-open"
+            f"infrastructure/ops/scripts/start_stat_arb_clean_recorder.sh --date {profile['session_date']} --wait-for-market-open"
         ),
-        "post_session_gate_command": f"python3 void-systems/intelligence/agents/research/stat_arb_capture_quality_gate.py --date {profile['session_date']}",
+        "post_session_gate_command": f"python3 intelligence/agents/research/stat_arb_capture_quality_gate.py --date {profile['session_date']}",
     }
 
 
@@ -498,11 +498,11 @@ def run(session_date: str, *, max_instruments: int, batch_size: int, option_widt
     batch_paths = write_batches(profile)
     readiness_payload = readiness(profile, batch_paths)
     session_key = profile["session_date"]
-    profile_path = write_report(f"void-systems/research/data/universe/stat_arb_clean_capture_profile_{session_key}.json", profile)
-    write_json(REPO_ROOT / "void-systems/research/data/universe/stat_arb_clean_capture_profile_latest.json", profile)
-    write_json(REPO_ROOT / "void-systems/intelligence/agents/signals/stat_arb_clean_capture_profile.json", profile)
-    readiness_path = write_report(f"void-systems/intelligence/agents/reports/stat_arb_clean_capture_readiness_{session_key}.json", readiness_payload)
-    md_path = REPO_ROOT / "void-systems/intelligence/agents/reports" / f"stat_arb_clean_capture_readiness_{session_key}.md"
+    profile_path = write_report(f"research/data/universe/stat_arb_clean_capture_profile_{session_key}.json", profile)
+    write_json(REPO_ROOT / "research/data/universe/stat_arb_clean_capture_profile_latest.json", profile)
+    write_json(REPO_ROOT / "intelligence/agents/signals/stat_arb_clean_capture_profile.json", profile)
+    readiness_path = write_report(f"intelligence/agents/reports/stat_arb_clean_capture_readiness_{session_key}.json", readiness_payload)
+    md_path = REPO_ROOT / "intelligence/agents/reports" / f"stat_arb_clean_capture_readiness_{session_key}.md"
     write_markdown(profile, readiness_payload, md_path)
     log_agent(
         AGENT,
@@ -520,8 +520,8 @@ def run(session_date: str, *, max_instruments: int, batch_size: int, option_widt
         "instrument_count": profile["instrument_count"],
         "batch_count": len(profile["batches"]),
         "profile_path": str(profile_path),
-        "latest_profile": "void-systems/research/data/universe/stat_arb_clean_capture_profile_latest.json",
-        "signal": "void-systems/intelligence/agents/signals/stat_arb_clean_capture_profile.json",
+        "latest_profile": "research/data/universe/stat_arb_clean_capture_profile_latest.json",
+        "signal": "intelligence/agents/signals/stat_arb_clean_capture_profile.json",
         "readiness_path": str(readiness_path),
         "readiness_markdown": str(md_path),
         "batch_paths": batch_paths,

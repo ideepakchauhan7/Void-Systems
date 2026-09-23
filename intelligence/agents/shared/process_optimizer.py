@@ -23,8 +23,8 @@ PYPY_AGENTS = {
 }
 
 CYTHON_MODULES = [
-    "void-systems/intelligence/agents/shared/fast_api_client.py",
-    "void-systems/intelligence/agents/shared/log_parser.py",
+    "intelligence/agents/shared/fast_api_client.py",
+    "intelligence/agents/shared/log_parser.py",
 ]
 
 

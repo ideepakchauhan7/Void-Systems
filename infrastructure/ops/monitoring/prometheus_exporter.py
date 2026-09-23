@@ -24,7 +24,7 @@ from agents.shared.utils import read_json  # noqa: E402
 
 AGENT = "prometheus_exporter"
 ROOT = Path(__file__).resolve().parents[3]
-LATENCY_PATHS = [ROOT / "void-systems/core/logs/latency.log", ROOT / "logs/latency.log"]
+LATENCY_PATHS = [ROOT / "logs/latency.log"]
 ALERT_PATHS = [ROOT / "intelligence/agents/logs/alerts.jsonl", ROOT / "logs/alerts.log"]
 METRIC_DEFS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "pnl_today_gross_inr": ("gauge", "Gross intraday PnL in INR", ()),

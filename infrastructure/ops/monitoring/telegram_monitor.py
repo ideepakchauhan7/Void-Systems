@@ -281,7 +281,7 @@ class TelegramMonitor:
         return "\n\n".join(sections)[:4096]
 
     def latest_latency(self) -> dict[str, Any]:
-        for path in [ROOT / "void-systems/core/logs/latency.log", ROOT / "logs/latency.log"]:
+        for path in [ROOT / "logs/latency.log"]:
             rows = _read_jsonl_tail(path, 10)
             if rows:
                 return rows[-1]

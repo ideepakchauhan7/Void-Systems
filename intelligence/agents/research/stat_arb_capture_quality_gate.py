@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-sys.path.append(str(Path(__file__).resolve().parents[4]))
+sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from agents.shared.firm_management import log_agent
 from agents.shared.utils import read_json, write_json
@@ -16,7 +16,7 @@ from data.research.data_quality_gate import audit_session_data, compact_date
 
 IST = ZoneInfo("Asia/Kolkata")
 AGENT = "stat_arb_capture_quality_gate"
-REPO_ROOT = Path(__file__).resolve().parents[4]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def default_session_date() -> str:
@@ -25,15 +25,15 @@ def default_session_date() -> str:
 
 def root_for_date(date_key: str) -> Path:
     key = compact_date(date_key)
-    return Path("void-systems/research/data/market_data/full_universe_live_ticks") / key / "stat_arb_clean"
+    return Path("research/data/market_data/full_universe_live_ticks") / key / "stat_arb_clean"
 
 
 def load_profile(date_key: str) -> dict:
     key = compact_date(date_key)
-    profile = read_json(REPO_ROOT / f"void-systems/research/data/universe/stat_arb_clean_capture_profile_{key}.json", {})
+    profile = read_json(REPO_ROOT / f"research/data/universe/stat_arb_clean_capture_profile_{key}.json", {})
     if isinstance(profile, dict) and profile:
         return profile
-    latest = read_json(REPO_ROOT / "void-systems/research/data/universe/stat_arb_clean_capture_profile_latest.json", {})
+    latest = read_json(REPO_ROOT / "research/data/universe/stat_arb_clean_capture_profile_latest.json", {})
     return latest if isinstance(latest, dict) else {}
 
 
@@ -100,21 +100,21 @@ def run(date_key: str, expected_session_seconds: int, expected_min_instruments: 
     payload["scope"] = "stat_arb_clean"
     payload["root"] = str(root)
     payload["profile"] = {
-        "path": f"void-systems/research/data/universe/stat_arb_clean_capture_profile_{key}.json",
+        "path": f"research/data/universe/stat_arb_clean_capture_profile_{key}.json",
         "instrument_count": profile_count,
     }
     payload["notes"] = list(payload.get("notes", [])) + [
         "This is a narrow stat-arb validation gate. It does not permit broad alpha promotion.",
         "Strategy activation remains separately blocked by stat_arb_validation_report.",
     ]
-    out_dir = REPO_ROOT / "void-systems/research/data/analytics/research"
+    out_dir = REPO_ROOT / "research/data/analytics/research"
     report_path = out_dir / f"stat_arb_capture_quality_{key}.json"
     latest_path = out_dir / "stat_arb_capture_quality_latest.json"
-    signal_path = REPO_ROOT / "void-systems/intelligence/agents/signals/stat_arb_capture_quality.json"
+    signal_path = REPO_ROOT / "intelligence/agents/signals/stat_arb_capture_quality.json"
     write_json(report_path, payload)
     write_json(latest_path, payload)
     write_json(signal_path, payload)
-    md_path = REPO_ROOT / "void-systems/intelligence/agents/reports" / f"stat_arb_capture_quality_{key}.md"
+    md_path = REPO_ROOT / "intelligence/agents/reports" / f"stat_arb_capture_quality_{key}.md"
     md_path.parent.mkdir(parents=True, exist_ok=True)
     write_markdown(payload, md_path)
     log_agent(

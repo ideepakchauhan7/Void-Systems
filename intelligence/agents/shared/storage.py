@@ -7,8 +7,14 @@ from pathlib import Path
 from typing import Any
 
 
+# intelligence/agents/agents.db, anchored to this file rather than the caller's
+# cwd: the old cwd-relative default plus mkdir(parents=True) silently created a
+# shadow tree (void-systems/intelligence/agents/) inside the repo.
+DEFAULT_DB_PATH = Path(__file__).resolve().parents[1] / "agents.db"
+
+
 class SQLiteStore:
-    def __init__(self, path: str | Path = "void-systems/intelligence/agents/agents.db") -> None:
+    def __init__(self, path: str | Path = DEFAULT_DB_PATH) -> None:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._init()

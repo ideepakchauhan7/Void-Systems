@@ -24,9 +24,9 @@ class HermesReviewReport:
         registry: HermesSkillRegistry | None = None,
     ) -> None:
         self.repo_root = Path(repo_root)
-        self.store = store or SQLiteStore(self.repo_root / "agents" / "agents.db")
+        self.store = store or SQLiteStore(self.repo_root / "intelligence" / "agents" / "agents.db")
         self.memory = memory or LongTermMemory()
-        self.registry = registry or HermesSkillRegistry(self.repo_root / "agents" / "proposals" / "hermes_skills")
+        self.registry = registry or HermesSkillRegistry(self.repo_root / "intelligence" / "agents" / "proposals" / "hermes_skills")
 
     def generate(self, persist_review_memory: bool = True) -> dict[str, Any]:
         latest = self._latest_hermes_summary()
@@ -69,7 +69,7 @@ class HermesReviewReport:
         latest = self.store.get_json("hermes_latest_review_report", {})
         if isinstance(latest, dict) and latest:
             return latest
-        path = self._latest_file(self.repo_root / "agents" / "reports" / "hermes", "hermes_review_*.json")
+        path = self._latest_file(self.repo_root / "intelligence" / "agents" / "reports" / "hermes", "hermes_review_*.json")
         if path:
             return self._read_json(path, {})
         return {}
@@ -79,7 +79,7 @@ class HermesReviewReport:
         return latest if isinstance(latest, dict) else {}
 
     def _read_openclaw_reviews(self, limit: int) -> list[dict[str, Any]]:
-        root = self.repo_root / "openclaw" / "reviews"
+        root = self.repo_root / "intelligence" / "openclaw" / "reviews"
         if not root.exists():
             return []
         rows: list[dict[str, Any]] = []
@@ -126,7 +126,7 @@ class HermesReviewReport:
         }
 
     def _read_recent_agent_logs(self, max_files: int, lines_per_file: int) -> list[dict[str, Any]]:
-        log_dir = self.repo_root / "agents" / "logs"
+        log_dir = self.repo_root / "intelligence" / "agents" / "logs"
         if not log_dir.exists():
             return []
         files = sorted(log_dir.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
@@ -165,7 +165,7 @@ class HermesReviewReport:
         return remembered
 
     def _write_report(self, report: dict[str, Any]) -> dict[str, str]:
-        out_dir = self.repo_root / "agents" / "reports" / "hermes"
+        out_dir = self.repo_root / "intelligence" / "agents" / "reports" / "hermes"
         out_dir.mkdir(parents=True, exist_ok=True)
         stem = f"hermes_review_{time.strftime('%Y%m%d_%H%M%S')}"
         json_path = out_dir / f"{stem}.json"

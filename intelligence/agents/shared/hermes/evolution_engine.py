@@ -157,7 +157,7 @@ class HermesEvolutionEngine:
             ),
             "test_plan": (
                 "Run unit tests for Hermes redaction/registry/engine, then run orchestrator --test. "
-                "Verify generated files remain under void-systems/intelligence/agents/proposals/hermes_skills."
+                "Verify generated files remain under intelligence/agents/proposals/hermes_skills."
             ),
             "risk_level": "LOW",
             "confidence": 0.6,

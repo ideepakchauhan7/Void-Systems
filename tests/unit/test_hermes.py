@@ -110,7 +110,7 @@ class HermesTests(unittest.TestCase):
     def test_review_report_persists_openclaw_review_outcomes_to_memory(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            reviews = root / "openclaw" / "reviews" / "20260512"
+            reviews = root / "intelligence" / "openclaw" / "reviews" / "20260512"
             reviews.mkdir(parents=True)
             review_doc = {
                 "metadata": {
@@ -126,18 +126,18 @@ class HermesTests(unittest.TestCase):
                 "body": "Accepted as review-only playbook.",
             }
             (reviews / "review.json").write_text(json.dumps(review_doc), encoding="utf-8")
-            logs = root / "agents" / "logs"
+            logs = root / "intelligence" / "agents" / "logs"
             logs.mkdir(parents=True)
             (logs / "agents.jsonl").write_text(
                 '{"agent":"feed_health_agent","level":"WARNING","message":"stale feed recovered"}\n',
                 encoding="utf-8",
             )
-            registry = HermesSkillRegistry(root / "agents" / "proposals" / "hermes_skills")
+            registry = HermesSkillRegistry(root / "intelligence" / "agents" / "proposals" / "hermes_skills")
             registry.propose({"id": "skill-one", "title": "Skill One"})
             memory = LongTermMemory(root / "memory.sqlite")
             report = HermesReviewReport(
                 root,
-                store=SQLiteStore(root / "agents" / "agents.db"),
+                store=SQLiteStore(root / "intelligence" / "agents" / "agents.db"),
                 memory=memory,
                 registry=registry,
             ).generate(persist_review_memory=True)
@@ -146,6 +146,19 @@ class HermesTests(unittest.TestCase):
             remembered = memory.read("orchestrator", "20260512-review")
             self.assertEqual(remembered["decision"], "ACCEPTED")
             self.assertTrue(Path(report["paths"]["markdown_path"]).exists())
+
+
+def test_default_paths_are_the_real_agent_directories_whatever_the_cwd() -> None:
+    """Both defaults used to be cwd-relative "void-systems/intelligence/agents/..."
+    strings, and both constructors mkdir(parents=True) -- so every default-built
+    store and registry silently wrote into a shadow tree inside the repo."""
+    from agents.shared.hermes import skill_registry
+    from agents.shared import storage
+
+    agents_dir = Path(__file__).resolve().parents[2] / "intelligence" / "agents"
+    assert storage.DEFAULT_DB_PATH == agents_dir / "agents.db"
+    assert skill_registry.DEFAULT_ROOT == agents_dir / "proposals" / "hermes_skills"
+    assert storage.DEFAULT_DB_PATH.is_absolute() and skill_registry.DEFAULT_ROOT.is_absolute()
 
 
 if __name__ == "__main__":

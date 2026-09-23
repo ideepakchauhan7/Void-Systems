@@ -12,12 +12,16 @@ from agents.shared.hermes.memory_ingestor import HermesMemoryIngestor
 
 IST = ZoneInfo("Asia/Kolkata")
 STATUSES = {"PROPOSED", "REVIEWED", "REJECTED", "ARCHIVED"}
+# intelligence/agents/proposals/hermes_skills, anchored to this file for the same
+# reason as storage.DEFAULT_DB_PATH: a cwd-relative default wrote proposals into
+# a shadow void-systems/ tree that no reviewer ever looked at.
+DEFAULT_ROOT = Path(__file__).resolve().parents[2] / "proposals" / "hermes_skills"
 
 
 class HermesSkillRegistry:
     """Stores review-only Hermes skill proposals as inert artifacts."""
 
-    def __init__(self, root: str | Path = "void-systems/intelligence/agents/proposals/hermes_skills") -> None:
+    def __init__(self, root: str | Path = DEFAULT_ROOT) -> None:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
 

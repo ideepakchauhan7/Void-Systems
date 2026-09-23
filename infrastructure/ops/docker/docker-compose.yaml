@@ -15,10 +15,10 @@ services:
   # See void-systems/docs/mft_readiness/core_edit_authorizations/mft-084.md.
   trading-engine:
     build:
-      context: ../../../..
-      dockerfile: void-systems/infrastructure/ops/docker/Dockerfile.trading-engine
+      context: ../../..
+      dockerfile: infrastructure/ops/docker/Dockerfile.trading-engine
     volumes:
-      - ../../../../logs:/app/logs
+      - ../../../logs:/app/logs
     network_mode: host
     environment:
       VOID_SYSTEMS_MODE: paper
@@ -70,12 +70,22 @@ services:
     depends_on:
       - prometheus
 
+  # The exporter imports agents.shared.*, which needs the pinned requirements
+  # (numpy, pandas, ...) -- a bare python:3.12-slim image never had them, so
+  # this service could not start. The code itself stays bind-mounted.
   prometheus_exporter:
-    image: python:3.12-slim
+    build:
+      context: ../../..
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        COPY intelligence/agents/requirements.txt /tmp/requirements.txt
+        RUN pip install --no-cache-dir -r /tmp/requirements.txt
     working_dir: /app
     volumes:
-      - ../../../..:/app
-    command: ["python3", "void-systems/infrastructure/ops/monitoring/prometheus_exporter.py", "--port", "9108"]
+      - ../../..:/app
+    environment:
+      PYTHONPATH: /app/intelligence:/app/research:/app/infrastructure
+    command: ["python3", "infrastructure/ops/monitoring/prometheus_exporter.py", "--port", "9108"]
     network_mode: host
     restart: unless-stopped
 
