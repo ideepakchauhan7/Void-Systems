@@ -107,6 +107,10 @@ def test_token_reads_encrypted_vault_without_plaintext_export(tmp_path: Path, mo
     secret = "test-upstox-api-secret"
     token_path = tmp_path / "upstox_token.enc"
     token_path.write_text(encrypt_token_envelope(json.dumps({"access_token": "vault-token"}), secret), encoding="utf-8")
+    # _token() loads ./.env and falls back to ./runtime/upstox_token.*, both
+    # relative to CWD. From the repo root that re-injected the REAL token into
+    # os.environ (unscoped by monkeypatch) and printed it on assertion failure.
+    monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("UPSTOX_ACCESS_TOKEN", raising=False)
     monkeypatch.setenv("UPSTOX_SECRET_KEY", secret)
     monkeypatch.setenv("UPSTOX_TOKEN_FILE", str(token_path))
