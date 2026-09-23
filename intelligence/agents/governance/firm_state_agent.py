@@ -11,7 +11,7 @@ from typing import Any
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from agents.shared.agent_base import AgentBase
-from agents.shared.firm_management import latest_file, load_recent_reports, read_json, safe_float, summarize_fills, load_internal_fills, today_ist, write_report
+from agents.shared.firm_management import REPO_ROOT, latest_file, load_recent_reports, read_json, safe_float, summarize_fills, load_internal_fills, today_ist, write_report
 
 
 class FirmStateAgent(AgentBase):
@@ -37,7 +37,7 @@ class FirmStateAgent(AgentBase):
             "action_description": snapshot["action_description"],
             "hermes_summary": summary,
         }
-        path = write_report("void-systems/intelligence/agents/governance/morning_briefing.json", payload)
+        path = write_report("intelligence/agents/governance/morning_briefing.json", payload)
         self.log("INFO", "firm_briefing_written", path=str(path), risk_level=payload["risk_level"])
         if os.getenv("AGENT_TEST_MODE") != "true":
             await self.alert(
@@ -57,10 +57,11 @@ class FirmStateAgent(AgentBase):
         if not isinstance(pos_rows, list):
             pos_rows = []
         cfg = self.router.config
-        reports = load_recent_reports("void-systems/intelligence/agents/reports/*.json", days=2)
-        proposals = len(list(Path("void-systems/intelligence/agents/proposals").glob("*")))
-        active = read_json("void-systems/intelligence/agents/signals/market_regime.json", {}).get("enabled_strategies", [])
-        disabled = read_json("void-systems/intelligence/agents/signals/market_regime.json", {}).get("disabled_strategies", [])
+        reports = load_recent_reports("intelligence/agents/reports/*.json", days=2)
+        proposals = len(list((REPO_ROOT / "intelligence/agents/proposals").glob("*")))
+        regime = read_json(REPO_ROOT / "intelligence/agents/signals/market_regime.json", {})
+        active = regime.get("enabled_strategies", [])
+        disabled = regime.get("disabled_strategies", [])
         open_positions = len([p for p in pos_rows if safe_float(p.get("qty") or p.get("quantity")) != 0])
         margin = safe_float(risk.get("available_margin") or risk.get("margin_available") or pnl.get("available_margin"))
         capital = safe_float(risk.get("gross_exposure") or pnl.get("capital") or pnl.get("portfolio_value"))
@@ -101,7 +102,7 @@ def main() -> int:
         os.environ["AGENT_TEST_MODE"] = "true"
     agent = FirmStateAgent()
     result = asyncio.run(agent.run_once())
-    print(json.dumps({"ok": True, "risk_level": result["risk_level"], "path": "void-systems/intelligence/agents/governance/morning_briefing.json"}))
+    print(json.dumps({"ok": True, "risk_level": result["risk_level"], "path": "intelligence/agents/governance/morning_briefing.json"}))
     return 0
 
 
