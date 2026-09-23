@@ -26,13 +26,6 @@
       "warmup_at": "09:00"
     }
   },
-  "failover": {
-    "primary_engine_host": "127.0.0.1",
-    "secondary_engine_host": "127.0.0.1",
-    "primary_ssh_user": "eventstreet",
-    "heartbeat_interval_sec": 5,
-    "timeout_ms": 15000
-  },
   "allow_live_start_with_open_positions": false,
   "auto_eod_flatten": true,
   "auto_intraday_squareoff": true,
