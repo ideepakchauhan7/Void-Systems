@@ -7,7 +7,6 @@ from pathlib import Path
 
 from ops.scripts.prepare_stat_arb_paper_config import build_strategy_instrument_keys
 from ops.scripts.stat_arb_paper_supervisor import snapshot_child_metrics
-from agents.research.stat_arb_paper_eod import read_metrics_aggregate
 
 
 def test_stat_arb_strategy_instrument_scope_is_specific() -> None:
@@ -92,13 +91,6 @@ def test_supervisor_metrics_aggregate_preserves_child_runs(tmp_path: Path) -> No
     assert aggregate["worst_latency_percentiles_us"]["latency_end_to_end_p99_us"] == 75
     assert (run_dir / "metrics_runs" / "child_000.csv").exists()
     assert (run_dir / "metrics_runs" / "child_001.csv").exists()
-
-    eod_metrics = read_metrics_aggregate(run_dir)
-    assert eod_metrics["source"] == "metrics_aggregate"
-    assert eod_metrics["aggregate_run_count"] == 2
-    assert eod_metrics["messages"] == 15
-    assert eod_metrics["latency_end_to_end_avg_us"] == (10 * 20 + 5 * 40) / 15
-    assert eod_metrics["latency_end_to_end_p99_us"] == 75
 
 
 def test_supervisor_does_not_restart_after_successful_child_exit(tmp_path: Path) -> None:

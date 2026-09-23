@@ -23,12 +23,6 @@ RULE_BASED = {
     "position_reconciliation_agent",
     "signal_generation_agent",
     "drawdown_control_agent",
-    "data_pipeline",
-    "statistical_engine",
-    "backtest_runner",
-    "session_manager",
-    "intraday_monitor",
-    "var_calculator",
     "full_reconcile",
     "tax_tracker",
     "sebi_monitor",
@@ -47,7 +41,6 @@ QWEN7 = {
     "compliance_agent",
     "reporting_agent",
     "deployment_agent",
-    "strategy_lifecycle_manager",
     "alternative_data_agent",
     "news_sentiment_agent",
 }
@@ -64,15 +57,11 @@ QWEN14 = {
     "performance_attribution_agent",
     "firm_state_agent",
     "alpha_candidate_ranker",
-    "incident_postmortem",
     "instrument_universe_agent",
 }
 DEEPSEEK14 = {
     "parameter_optimization_agent",
     "smart_order_routing_agent",
-    "weekly_board_agent",
-    "capital_decision_support_agent",
-    "risk_limit_reviewer",
 }
 DEEPSEEK32 = {"alpha_research_agent", "orchestrator"}
 
