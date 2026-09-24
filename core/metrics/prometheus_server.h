@@ -9,27 +9,15 @@
 #include "apps/trading-core/pnl/pnl_engine.h"
 #include "core/metrics/metrics.h"
 
+#include "core/net/http_server.h"
+
 #include <algorithm>
-#include <array>
-#include <atomic>
-#include <cerrno>
-#include <cstring>
 #include <mutex>
 #include <sstream>
 #include <string>
 #include <string_view>
-#include <thread>
 #include <utility>
 #include <vector>
-
-#ifdef __linux__
-#include <arpa/inet.h>
-#include <fcntl.h>
-#include <netinet/in.h>
-#include <sys/select.h>
-#include <sys/socket.h>
-#include <unistd.h>
-#endif
 
 namespace hft::prod {
 
@@ -54,54 +42,17 @@ public:
     PrometheusMetricsServer& operator=(const PrometheusMetricsServer&) = delete;
     ~PrometheusMetricsServer() { stop(); }
 
+    // MFT-127: served by core/net/http_server.h (Boost.Beast). The raw-socket
+    // loop it replaced read each request with one recv(), so a request split
+    // across TCP writes was parsed from its first fragment.
     bool start(int port) {
-        if (port < 0 || running_.load(std::memory_order_acquire)) return false;
-#ifdef __linux__
-        const int fd = ::socket(AF_INET, SOCK_STREAM, 0);
-        if (fd < 0) return false;
-
-        int yes = 1;
-        (void)::setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
-
-        sockaddr_in addr{};
-        addr.sin_family = AF_INET;
-        addr.sin_addr.s_addr = htonl(INADDR_ANY);
-        addr.sin_port = htons(static_cast<uint16_t>(port));
-        if (::bind(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0) {
-            ::close(fd);
-            return false;
-        }
-        if (::listen(fd, 16) != 0) {
-            ::close(fd);
-            return false;
-        }
-        sockaddr_in bound{};
-        socklen_t bound_len = sizeof(bound);
-        if (::getsockname(fd, reinterpret_cast<sockaddr*>(&bound), &bound_len) == 0) {
-            port_.store(ntohs(bound.sin_port), std::memory_order_release);
-        } else {
-            port_.store(port, std::memory_order_release);
-        }
-        listen_fd_.store(fd, std::memory_order_release);
-        running_.store(true, std::memory_order_release);
-        worker_ = std::thread([this] { serve_loop(); });
-        return true;
-#else
-        (void)port;
-        return false;
-#endif
+        return server_.start("0.0.0.0", port,
+            [this](const HttpServer::Request& request, const std::string&) { return handle(request); });
     }
 
-    void stop() {
-        if (!running_.exchange(false, std::memory_order_acq_rel)) return;
-#ifdef __linux__
-        const int fd = listen_fd_.exchange(-1, std::memory_order_acq_rel);
-        if (fd >= 0) ::close(fd);
-#endif
-        if (worker_.joinable()) worker_.join();
-    }
+    void stop() { server_.stop(); }
 
-    int port() const { return port_.load(std::memory_order_acquire); }
+    int port() const { return server_.port(); }
 
     void publish(const Metrics& metrics, const PositionPnL& pnl, bool risk_locked) {
         PrometheusMetricsSnapshot next;
@@ -234,79 +185,19 @@ private:
         out << "void_systems_latency_us_count{stage=\"" << stage << "\"} " << cumulative << "\n";
     }
 
-#ifdef __linux__
-    void serve_loop() {
-        while (running_.load(std::memory_order_acquire)) {
-            const int fd = listen_fd_.load(std::memory_order_acquire);
-            if (fd < 0) break;
-            fd_set read_fds;
-            FD_ZERO(&read_fds);
-            FD_SET(fd, &read_fds);
-            timeval timeout{};
-            timeout.tv_sec = 0;
-            timeout.tv_usec = 200000;
-            const int ready = ::select(fd + 1, &read_fds, nullptr, nullptr, &timeout);
-            if (ready <= 0) continue;
-            sockaddr_in client{};
-            socklen_t len = sizeof(client);
-            const int client_fd = ::accept(fd, reinterpret_cast<sockaddr*>(&client), &len);
-            if (client_fd < 0) continue;
-            handle_client(client_fd);
-            ::close(client_fd);
+    HttpReply handle(const HttpServer::Request& request) const {
+        std::string_view path(request.target().data(), request.target().size());
+        if (const size_t query = path.find('?'); query != std::string_view::npos) {
+            path = path.substr(0, query);
         }
+        if (path == "/metrics") return {200, "text/plain; version=0.0.4", render_prometheus()};
+        if (path == "/healthz" || path == "/readyz" || path == "/") return {200, "text/plain", "ok\n"};
+        return {404, "text/plain", "not found\n"};
     }
-
-    void handle_client(int client_fd) const {
-        std::array<char, 1024> request{};
-        const ssize_t n = ::recv(client_fd, request.data(), request.size() - 1, 0);
-        std::string_view path = "/";
-        if (n > 0) {
-            std::string_view req(request.data(), static_cast<size_t>(n));
-            const size_t first_space = req.find(' ');
-            if (first_space != std::string_view::npos) {
-                const size_t second_space = req.find(' ', first_space + 1);
-                if (second_space != std::string_view::npos) {
-                    path = req.substr(first_space + 1, second_space - first_space - 1);
-                }
-            }
-        }
-
-        std::string body;
-        std::string status = "200 OK";
-        std::string content_type = "text/plain; version=0.0.4";
-        if (path == "/metrics") {
-            body = render_prometheus();
-        } else if (path == "/healthz" || path == "/readyz" || path == "/") {
-            body = "ok\n";
-            content_type = "text/plain";
-        } else {
-            status = "404 Not Found";
-            body = "not found\n";
-            content_type = "text/plain";
-        }
-
-        std::ostringstream response;
-        response << "HTTP/1.1 " << status << "\r\n"
-                 << "Content-Type: " << content_type << "\r\n"
-                 << "Content-Length: " << body.size() << "\r\n"
-                 << "Connection: close\r\n\r\n"
-                 << body;
-        const std::string text = response.str();
-        size_t sent = 0;
-        while (sent < text.size()) {
-            const ssize_t wrote = ::send(client_fd, text.data() + sent, text.size() - sent, MSG_NOSIGNAL);
-            if (wrote <= 0) break;
-            sent += static_cast<size_t>(wrote);
-        }
-    }
-#endif
 
     mutable std::mutex snapshot_mutex_;
     PrometheusMetricsSnapshot snapshot_;
-    std::atomic<bool> running_{false};
-    std::atomic<int> listen_fd_{-1};
-    std::atomic<int> port_{0};
-    std::thread worker_;
+    HttpServer server_;  // last: destroyed (and stopped) before the snapshot its thread reads
 };
 
 } // namespace hft::prod

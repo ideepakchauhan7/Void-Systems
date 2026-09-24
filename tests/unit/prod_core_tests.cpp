@@ -1850,6 +1850,115 @@ static void test_internal_api_server_captures_source_address() {
 #endif
 }
 
+// MFT-127: TCP delivers a byte stream, not messages -- one HTTP request can
+// arrive across several reads. Both servers used a single recv() and parsed
+// whatever it returned, so a request split between writes lost its tail: the
+// internal API would see a POST with no secret header (401) or no body, and the
+// metrics server would parse "GET /met" as path "/" and answer the health page.
+// This client writes the request in pieces with a gap between each, and gives
+// its own socket a receive timeout so a server that never answers fails the
+// assert instead of hanging the test binary.
+static std::string http_exchange_in_pieces(int port, const std::vector<std::string>& pieces, int gap_ms) {
+    const int fd = ::socket(AF_INET, SOCK_STREAM, 0);
+    assert(fd >= 0);
+    timeval rcv_timeout{};
+    rcv_timeout.tv_sec = 3;
+    assert(::setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &rcv_timeout, sizeof(rcv_timeout)) == 0);
+    sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(static_cast<uint16_t>(port));
+    assert(::inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr) == 1);
+    assert(::connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0);
+    for (size_t i = 0; i < pieces.size(); ++i) {
+        if (i > 0) std::this_thread::sleep_for(std::chrono::milliseconds(gap_ms));
+        // A server that answered early and closed makes this write fail;
+        // stop writing and read what it said, so the assert below reports it.
+        if (::send(fd, pieces[i].data(), pieces[i].size(), MSG_NOSIGNAL) != static_cast<ssize_t>(pieces[i].size())) break;
+    }
+    std::string response;
+    char buffer[2048];
+    for (;;) {
+        const ssize_t n = ::recv(fd, buffer, sizeof(buffer), 0);
+        if (n <= 0) break;
+        response.append(buffer, static_cast<size_t>(n));
+    }
+    ::close(fd);
+    return response;
+}
+
+static void test_http_servers_read_a_request_split_across_writes() {
+#ifdef __linux__
+    ::setenv("INTERNAL_API_SECRET", "mft127-split-test", 1);
+    std::string seen_method, seen_path, seen_body;
+    InternalAPIServer api;
+    assert(api.start(0, [&](std::string_view method, std::string_view path, std::string_view body) {
+        seen_method = std::string(method);
+        seen_path = std::string(path);
+        seen_body = std::string(body);
+        return InternalApiResponse{200, "application/json", "{\"ok\":true}\n"};
+    }));
+    const std::string body = R"({"reason":"split across three writes"})";
+    const std::string api_response = http_exchange_in_pieces(api.port(), {
+        "POST /internal/killswitch?src=test HTTP/1.1\r\nHost: 127.0.0.1\r\n",
+        "X-Internal-Api-Secret: mft127-split-test\r\nContent-Length: " + std::to_string(body.size()) + "\r\n\r\n",
+        body,
+    }, 50);
+    assert(api_response.find("HTTP/1.1 200 OK") != std::string::npos);
+    assert(seen_method == "POST");
+    assert(seen_path == "/internal/killswitch");  // query string still stripped
+    assert(seen_body == body);                     // the whole body, not the first read's worth
+    api.stop();
+    ::unsetenv("INTERNAL_API_SECRET");
+
+    PrometheusMetricsServer metrics_server;
+    Metrics metrics;
+    metrics.messages = 11;
+    PositionPnL pnl;
+    metrics_server.publish(metrics, pnl, false);
+    assert(metrics_server.start(0));
+    const std::string metrics_response = http_exchange_in_pieces(metrics_server.port(), {
+        "GET /met", "rics HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n",
+    }, 50);
+    assert(metrics_response.find("HTTP/1.1 200 OK") != std::string::npos);
+    assert(metrics_response.find("void_systems_messages_total 11") != std::string::npos);
+    metrics_server.stop();
+#endif
+}
+
+// MFT-127: the internal API served one connection at a time with a blocking
+// recv() and no read timeout, so a local process that connected and sent
+// nothing held the server -- and with it the kill switch endpoint --
+// indefinitely. An idle connection must not stop another client being served.
+static void test_internal_api_server_is_not_blocked_by_an_idle_client() {
+#ifdef __linux__
+    InternalAPIServer server;
+    assert(server.start(0, [](std::string_view, std::string_view, std::string_view) {
+        return InternalApiResponse{200, "application/json", "{\"ok\":true}\n"};
+    }));
+
+    const int idle_fd = ::socket(AF_INET, SOCK_STREAM, 0);
+    assert(idle_fd >= 0);
+    sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(static_cast<uint16_t>(server.port()));
+    assert(::inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr) == 1);
+    assert(::connect(idle_fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));  // let the server accept it
+
+    const auto t0 = std::chrono::steady_clock::now();
+    const std::string response = http_exchange_in_pieces(server.port(), {
+        "GET /internal/health HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n",
+    }, 0);
+    const auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - t0).count();
+    assert(response.find("HTTP/1.1 200 OK") != std::string::npos);
+    assert(elapsed_ms < 1000);  // served alongside the idle client, not after it
+
+    ::close(idle_fd);  // closed before stop(): the old server's worker was stuck in recv() on it
+    server.stop();
+#endif
+}
+
 // MFT-086: proves the TradingSystem-level wiring -- kill/pause/resume/reload
 // all capture and log a "reason" (previously missing entirely for resume
 // and reload) and a "source" field to a durable log file. Driven through
@@ -6557,6 +6666,8 @@ int main() {
     test_internal_api_server_requires_secret_on_post();
     test_internal_api_server_is_loopback_bound();
     test_internal_api_server_captures_source_address();
+    test_http_servers_read_a_request_split_across_writes();
+    test_internal_api_server_is_not_blocked_by_an_idle_client();
     test_control_actions_log_wall_clock_source_and_reason();
     test_hot_reload_safe_fields();
     test_load_config_throws_on_missing_file();
