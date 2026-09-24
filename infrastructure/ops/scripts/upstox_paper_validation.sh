@@ -110,12 +110,21 @@ cmake --build build -j2
 # MFT-045: Run core tests including the deterministic risk matrix replay,
 # and verify that the risk matrix report was honestly generated.
 mkdir -p runtime
-rm -f runtime/risk_matrix_report.json
+rm -f runtime/risk_matrix_report.json runtime/token_refresh_report.json
 risk_tests_passed=false
+token_refresh_passed=false
 if ./build/prod_core_tests; then
   if [[ -f "runtime/risk_matrix_report.json" ]] && grep -q '"all_reasons_exercised"[[:space:]]*:[[:space:]]*true' runtime/risk_matrix_report.json; then
     risk_tests_passed=true
   fi
+  # MFT-128: measured by prod_core_tests (the feed re-reads the token before each
+  # reconnect), not declared by the operator.
+  if [[ -f "runtime/token_refresh_report.json" ]] && grep -q '"passed"[[:space:]]*:[[:space:]]*true' runtime/token_refresh_report.json; then
+    token_refresh_passed=true
+  fi
+fi
+if [[ -n "${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-}" ]]; then
+  echo "ignoring UPSTOX_TOKEN_REFRESH_TEST_PASSED=${UPSTOX_TOKEN_REFRESH_TEST_PASSED}: measured by prod_core_tests" >&2
 fi
 
 mkdir -p "$(dirname "${MANIFEST}")" logs/upstox_validation
@@ -172,7 +181,7 @@ for session in $(seq 1 "${SESSIONS}"); do
     reconnect_test=true
   fi
   cat >> "${MANIFEST}" <<JSON
-{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-false},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${UPSTOX_KILL_SWITCH_US:-0},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us}}
+{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${token_refresh_passed},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${UPSTOX_KILL_SWITCH_US:-0},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us}}
 JSON
   if [[ "${status}" -ne 0 ]]; then
     cat "${output_path}" >&2

@@ -288,6 +288,7 @@ size_t UpstoxFeedHandler::run(const MarketDataSink& sink, size_t max_messages, u
 
     for (int attempt = 1; attempt <= attempts && delivered < max_messages && !runtime_expired(); ++attempt) {
         size_t delivered_this_connection = 0;
+        refresh_access_token();  // MFT-128: a token refreshed mid-session is used from the next attempt
         try {
             const ParsedUrl url = parse_url(options_.feed_url_override.empty()
                                                 ? authorize_redirect_url()
@@ -509,6 +510,22 @@ bool UpstoxFeedHandler::tick_to_l2_snapshot(const Tick& tick, uint64_t seq, Norm
     }
     out.checksum = checksum_book.compute_checksum();
     return true;
+}
+
+void UpstoxFeedHandler::refresh_access_token() {
+    if (!options_.token_source) return;
+    std::string fresh;
+    try {
+        fresh = options_.token_source();
+    } catch (...) {
+        return;  // a failing lookup must never cost us a working token
+    }
+    if (fresh.empty() || fresh == options_.access_token) return;
+    options_.access_token = std::move(fresh);
+    ++token_refreshes_;
+    if (logger_) {
+        logger_->log("system", "INFO", "upstox_feed_token_refreshed", {{"refreshes", token_refreshes_}});
+    }
 }
 
 std::string UpstoxFeedHandler::authorize_redirect_url() const {

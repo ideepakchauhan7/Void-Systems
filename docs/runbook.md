@@ -95,7 +95,7 @@ infrastructure/ops/scripts/start_paper_validation_session.sh   # before 09:15 IS
 
 It runs `upstox_paper_validation.sh` as its own systemd user unit (`void-paper-session`), so the session survives the terminal, the app that started it, or a desktop restart (2026-09-22 and 2026-09-24 sessions died with the process group that launched them).
 
-`pnl_reconciled` is measured after each session by `infrastructure/ops/scripts/paper_pnl_reconcile.py` (journal fills vs `trades.log`, and the engine's realized P&L vs an independent recomputation); `UPSTOX_PNL_RECONCILED` is ignored. `UPSTOX_TOKEN_REFRESH_TEST_PASSED` is still an operator declaration with no measurement behind it, and the validator fails the session without it -- an open gap, not a step to satisfy by exporting `true`.
+`pnl_reconciled` is measured after each session by `infrastructure/ops/scripts/paper_pnl_reconcile.py` (journal fills vs `trades.log`, and the engine's realized P&L vs an independent recomputation); `UPSTOX_PNL_RECONCILED` is ignored. `token_refresh_test_passed` is measured the same way `risk_tests_passed` is: `prod_core_tests` writes `runtime/token_refresh_report.json` after proving the live feed adopts a refreshed token before its next reconnect (MFT-128); `UPSTOX_TOKEN_REFRESH_TEST_PASSED` is ignored. That test does not prove Upstox accepts the new token -- only a live refresh can.
 
 Preview the planned session windows without building or connecting:
 
