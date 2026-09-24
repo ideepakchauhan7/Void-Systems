@@ -44,6 +44,24 @@
 #include <unistd.h>
 #endif
 
+#include <gtest/gtest.h>
+#include <stdexcept>
+
+// This file's ~1,070 checks are plain assert()s, which abort the whole binary on
+// the first failure. Under GoogleTest an exception thrown from a test is reported
+// as that test's failure and the run continues with the next one, so assert here
+// throws instead. Defined after every #include on purpose: <cassert>, which other
+// headers pull in, redefines assert each time it is included. An assert that
+// fails on a thread a test started still terminates the process, as it did before.
+struct TestAssertionFailure : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
+#undef assert
+#define assert(expr)                                                                    \
+    ((expr) ? void(0)                                                                   \
+            : throw TestAssertionFailure(std::string(__FILE__ ":") + std::to_string(__LINE__) + \
+                                         ": assert(" #expr ") failed"))
+
 using namespace hft::prod;
 namespace up = com::upstox::marketdatafeederv3udapi::rpc::proto;
 
@@ -6626,116 +6644,114 @@ static void test_sandbox_shadow_places_then_cancels_accepted_paper_orders() {
     }
 }
 
-int main() {
-
-    test_order_book();
-    test_multi_symbol_book_isolation();
-    test_queue_overflow_detection();
-    test_oms();
-    test_partial_fill_then_cancel();
-    test_order_manager_persisted_sequence_survives_a_restart();
-    test_order_manager_persisted_sequence_starts_at_one_and_is_optional();
-    test_order_manager_slot_warning_and_exhaustion();
-    test_pnl_fifo();
-    test_pnl_brokerage_once_per_order();
-    test_india_session_manager_phases();
-    test_india_session_manager_segment_hours();
-    test_risk();
-    test_overnight_position_guard_blocks_entries_until_acknowledged();
-    test_india_market_hours_risk_gate();
-    test_india_session_manager_holiday_calendar();
-    test_india_fo_lot_position_and_circuit_rules();
-    test_open_order_exposure_blocks();
-    test_dll_kill_switch_cancels_and_flattens();
-    test_operator_kill_switch_flag_stops_running_session();
-    test_tif_bracket_and_throttle();
-    test_paper_fill_crossing_semantics();
-    test_paper_limit_price_through_semantics();
-    test_paper_gateway_reevaluates_resting_order_against_new_book();
-    test_passive_strategy_min_fill_rate_interaction();
-    test_paper_gateway_charges_canonical_cost_stack();
-    test_paper_gateway_fee_model_matches_backtest_cost_model();
-    test_paper_ltp_fill_semantics();
-    test_simulated_drop_reconnect_metrics();
-    test_kill_switch_latency_under_100ms();
-    test_market_data_queue_overflow();
-    test_broker_latency_non_blocking();
-    test_feed_burst_stability();
-    test_prometheus_metrics_endpoint();
-    test_startup_reconciliation_matches_mismatch_and_empty_journal();
-    test_internal_api_server_requires_secret_on_post();
-    test_internal_api_server_is_loopback_bound();
-    test_internal_api_server_captures_source_address();
-    test_http_servers_read_a_request_split_across_writes();
-    test_internal_api_server_is_not_blocked_by_an_idle_client();
-    test_control_actions_log_wall_clock_source_and_reason();
-    test_hot_reload_safe_fields();
-    test_load_config_throws_on_missing_file();
-    test_load_config_throws_on_malformed_json();
-    test_config_hot_reload_refuses_malformed_edit_and_keeps_last_good();
-    test_integration_and_chaos();
-    test_live_feed_disabled_paper_requires_no_credentials();
-    test_replay_fidelity_fixture();
-    test_feed_timestamp_quality_metrics();
-    test_index_one_level_book_and_replay();
-    test_observe_only_strategy_emits_no_orders();
-    test_paper_smoke_strategy_is_paper_only();
-    test_observe_only_flag_stops_a_strategy_that_would_trade();
-    test_strategy_requotes_existing_order_instead_of_hitting_open_cap();
-    test_quote_cooldown_limits_requotes();
-    test_paper_smoke_holds_at_most_one_share();
-    test_kill_switch_api_path_is_timed_for_the_manifest();
-    test_configurable_heartbeat_path();
-    test_trading_system_feed_staleness_watchdog();
-    test_upstox_instrument_master_parse_and_rounding();
-    test_upstox_feed_decode_full_market_depth();
-    test_upstox_feed_run_times_out_a_silent_peer();
-    test_upstox_feed_rereads_token_before_each_reconnect();
-    test_sandbox_shadow_places_then_cancels_accepted_paper_orders();
-    test_upstox_feed_decode_current_five_level_depth();
-    test_upstox_shallow_depth_drop_is_observable();
-    test_upstox_currentts_timestamp_marker();
-    test_upstox_order_payload_and_auth_url();
-    test_upstox_algo_name_header();
-    test_upstox_auth_encrypted_token_vault();
-    test_upstox_auth_extract_bounded_error_detail();
-    test_trading_system_health_json_has_no_fictitious_placeholders();
-    test_trading_system_tick_count_per_minute_rolling_rate();
-    test_trading_system_render_prometheus_metrics_emits_all_counters();
-    test_audit_event_has_dual_clocks();
-    test_audit_trail_persists_to_file();
-    test_audit_trail_overflow_raises_instead_of_dropping();
-    test_write_ahead_journal_orders_state_updates();
-    test_upstox_gateway_enforces_order_throttle();
-    test_upstox_gateway_reconciles_ambiguous_placement_after_a_timeout();
-    test_upstox_gateway_reports_transport_failure_when_reconciliation_also_finds_nothing();
-    test_upstox_gateway_reports_transport_failure_on_a_non_2xx_placement_response();
-    test_upstox_gateway_reports_broker_rejection_on_a_2xx_response_with_no_order_id();
-    test_upstox_gateway_reports_broker_rejection_from_polled_order_status();
-    test_upstox_gateway_update_config_refreshes_access_token();
-    test_upstox_gateway_prices_multi_price_fill_from_trade_endpoint();
-    test_upstox_gateway_ambiguous_reconciliation_is_idempotent_on_duplicate_calls();
-    test_upstox_gateway_cancel_divergence_broker_ok_local_fail();
-    test_upstox_gateway_cancel_divergence_ambiguous_del_reconciles_from_broker();
-    test_async_gateway_submit_does_not_block_message_thread();
-    test_async_gateway_queue_overflow_returns_reject();
-    test_async_gateway_submit_then_cancel_ordering();
-    test_risk_gate_per_symbol_notional_cap();
-    test_risk_gate_position_holding_time_cap();
-    test_dns_cache_localhost();
-    test_upstox_paper_validation_report();
-    test_risk_matrix_deterministic_replay_exercises_every_reject_reason();
-    test_startup_validator_local_gates();
-    test_startup_validator_instrument_expiry();
-    test_alpha_signal_components();
-    test_strategy_factory_is_fail_safe();
-    test_factory_constructs_only_observe_only_and_paper_smoke();
-    test_mft126_symbol_pnl_matches_totals_and_flags_unknown_average();
-    test_mft126_spsc_size_approx();
-    test_mft126_health_and_pnl_publish_engine_state();
-    test_mft126_hot_reload_republishes_strategy_state();
-    test_backtester_analytics_and_optimizer();
-    test_scheduler_timing_helpers();
-    std::cout << "prod_core_tests passed\n";
-    return 0;
-}
+// One GoogleTest case per test function, in the order main() used to call them
+// (GoogleTest runs a file's tests in registration order). Run one with
+// ./build/prod_core_tests --gtest_filter=ProdCore.<name>, or via ctest -R.
+TEST(ProdCore, order_book) { test_order_book(); }
+TEST(ProdCore, multi_symbol_book_isolation) { test_multi_symbol_book_isolation(); }
+TEST(ProdCore, queue_overflow_detection) { test_queue_overflow_detection(); }
+TEST(ProdCore, oms) { test_oms(); }
+TEST(ProdCore, partial_fill_then_cancel) { test_partial_fill_then_cancel(); }
+TEST(ProdCore, order_manager_persisted_sequence_survives_a_restart) { test_order_manager_persisted_sequence_survives_a_restart(); }
+TEST(ProdCore, order_manager_persisted_sequence_starts_at_one_and_is_optional) { test_order_manager_persisted_sequence_starts_at_one_and_is_optional(); }
+TEST(ProdCore, order_manager_slot_warning_and_exhaustion) { test_order_manager_slot_warning_and_exhaustion(); }
+TEST(ProdCore, pnl_fifo) { test_pnl_fifo(); }
+TEST(ProdCore, pnl_brokerage_once_per_order) { test_pnl_brokerage_once_per_order(); }
+TEST(ProdCore, india_session_manager_phases) { test_india_session_manager_phases(); }
+TEST(ProdCore, india_session_manager_segment_hours) { test_india_session_manager_segment_hours(); }
+TEST(ProdCore, risk) { test_risk(); }
+TEST(ProdCore, overnight_position_guard_blocks_entries_until_acknowledged) { test_overnight_position_guard_blocks_entries_until_acknowledged(); }
+TEST(ProdCore, india_market_hours_risk_gate) { test_india_market_hours_risk_gate(); }
+TEST(ProdCore, india_session_manager_holiday_calendar) { test_india_session_manager_holiday_calendar(); }
+TEST(ProdCore, india_fo_lot_position_and_circuit_rules) { test_india_fo_lot_position_and_circuit_rules(); }
+TEST(ProdCore, open_order_exposure_blocks) { test_open_order_exposure_blocks(); }
+TEST(ProdCore, dll_kill_switch_cancels_and_flattens) { test_dll_kill_switch_cancels_and_flattens(); }
+TEST(ProdCore, operator_kill_switch_flag_stops_running_session) { test_operator_kill_switch_flag_stops_running_session(); }
+TEST(ProdCore, tif_bracket_and_throttle) { test_tif_bracket_and_throttle(); }
+TEST(ProdCore, paper_fill_crossing_semantics) { test_paper_fill_crossing_semantics(); }
+TEST(ProdCore, paper_limit_price_through_semantics) { test_paper_limit_price_through_semantics(); }
+TEST(ProdCore, paper_gateway_reevaluates_resting_order_against_new_book) { test_paper_gateway_reevaluates_resting_order_against_new_book(); }
+TEST(ProdCore, passive_strategy_min_fill_rate_interaction) { test_passive_strategy_min_fill_rate_interaction(); }
+TEST(ProdCore, paper_gateway_charges_canonical_cost_stack) { test_paper_gateway_charges_canonical_cost_stack(); }
+TEST(ProdCore, paper_gateway_fee_model_matches_backtest_cost_model) { test_paper_gateway_fee_model_matches_backtest_cost_model(); }
+TEST(ProdCore, paper_ltp_fill_semantics) { test_paper_ltp_fill_semantics(); }
+TEST(ProdCore, simulated_drop_reconnect_metrics) { test_simulated_drop_reconnect_metrics(); }
+TEST(ProdCore, kill_switch_latency_under_100ms) { test_kill_switch_latency_under_100ms(); }
+TEST(ProdCore, market_data_queue_overflow) { test_market_data_queue_overflow(); }
+TEST(ProdCore, broker_latency_non_blocking) { test_broker_latency_non_blocking(); }
+TEST(ProdCore, feed_burst_stability) { test_feed_burst_stability(); }
+TEST(ProdCore, prometheus_metrics_endpoint) { test_prometheus_metrics_endpoint(); }
+TEST(ProdCore, startup_reconciliation_matches_mismatch_and_empty_journal) { test_startup_reconciliation_matches_mismatch_and_empty_journal(); }
+TEST(ProdCore, internal_api_server_requires_secret_on_post) { test_internal_api_server_requires_secret_on_post(); }
+TEST(ProdCore, internal_api_server_is_loopback_bound) { test_internal_api_server_is_loopback_bound(); }
+TEST(ProdCore, internal_api_server_captures_source_address) { test_internal_api_server_captures_source_address(); }
+TEST(ProdCore, http_servers_read_a_request_split_across_writes) { test_http_servers_read_a_request_split_across_writes(); }
+TEST(ProdCore, internal_api_server_is_not_blocked_by_an_idle_client) { test_internal_api_server_is_not_blocked_by_an_idle_client(); }
+TEST(ProdCore, control_actions_log_wall_clock_source_and_reason) { test_control_actions_log_wall_clock_source_and_reason(); }
+TEST(ProdCore, hot_reload_safe_fields) { test_hot_reload_safe_fields(); }
+TEST(ProdCore, load_config_throws_on_missing_file) { test_load_config_throws_on_missing_file(); }
+TEST(ProdCore, load_config_throws_on_malformed_json) { test_load_config_throws_on_malformed_json(); }
+TEST(ProdCore, config_hot_reload_refuses_malformed_edit_and_keeps_last_good) { test_config_hot_reload_refuses_malformed_edit_and_keeps_last_good(); }
+TEST(ProdCore, integration_and_chaos) { test_integration_and_chaos(); }
+TEST(ProdCore, live_feed_disabled_paper_requires_no_credentials) { test_live_feed_disabled_paper_requires_no_credentials(); }
+TEST(ProdCore, replay_fidelity_fixture) { test_replay_fidelity_fixture(); }
+TEST(ProdCore, feed_timestamp_quality_metrics) { test_feed_timestamp_quality_metrics(); }
+TEST(ProdCore, index_one_level_book_and_replay) { test_index_one_level_book_and_replay(); }
+TEST(ProdCore, observe_only_strategy_emits_no_orders) { test_observe_only_strategy_emits_no_orders(); }
+TEST(ProdCore, paper_smoke_strategy_is_paper_only) { test_paper_smoke_strategy_is_paper_only(); }
+TEST(ProdCore, observe_only_flag_stops_a_strategy_that_would_trade) { test_observe_only_flag_stops_a_strategy_that_would_trade(); }
+TEST(ProdCore, strategy_requotes_existing_order_instead_of_hitting_open_cap) { test_strategy_requotes_existing_order_instead_of_hitting_open_cap(); }
+TEST(ProdCore, quote_cooldown_limits_requotes) { test_quote_cooldown_limits_requotes(); }
+TEST(ProdCore, paper_smoke_holds_at_most_one_share) { test_paper_smoke_holds_at_most_one_share(); }
+TEST(ProdCore, kill_switch_api_path_is_timed_for_the_manifest) { test_kill_switch_api_path_is_timed_for_the_manifest(); }
+TEST(ProdCore, configurable_heartbeat_path) { test_configurable_heartbeat_path(); }
+TEST(ProdCore, trading_system_feed_staleness_watchdog) { test_trading_system_feed_staleness_watchdog(); }
+TEST(ProdCore, upstox_instrument_master_parse_and_rounding) { test_upstox_instrument_master_parse_and_rounding(); }
+TEST(ProdCore, upstox_feed_decode_full_market_depth) { test_upstox_feed_decode_full_market_depth(); }
+TEST(ProdCore, upstox_feed_run_times_out_a_silent_peer) { test_upstox_feed_run_times_out_a_silent_peer(); }
+TEST(ProdCore, upstox_feed_rereads_token_before_each_reconnect) { test_upstox_feed_rereads_token_before_each_reconnect(); }
+TEST(ProdCore, sandbox_shadow_places_then_cancels_accepted_paper_orders) { test_sandbox_shadow_places_then_cancels_accepted_paper_orders(); }
+TEST(ProdCore, upstox_feed_decode_current_five_level_depth) { test_upstox_feed_decode_current_five_level_depth(); }
+TEST(ProdCore, upstox_shallow_depth_drop_is_observable) { test_upstox_shallow_depth_drop_is_observable(); }
+TEST(ProdCore, upstox_currentts_timestamp_marker) { test_upstox_currentts_timestamp_marker(); }
+TEST(ProdCore, upstox_order_payload_and_auth_url) { test_upstox_order_payload_and_auth_url(); }
+TEST(ProdCore, upstox_algo_name_header) { test_upstox_algo_name_header(); }
+TEST(ProdCore, upstox_auth_encrypted_token_vault) { test_upstox_auth_encrypted_token_vault(); }
+TEST(ProdCore, upstox_auth_extract_bounded_error_detail) { test_upstox_auth_extract_bounded_error_detail(); }
+TEST(ProdCore, trading_system_health_json_has_no_fictitious_placeholders) { test_trading_system_health_json_has_no_fictitious_placeholders(); }
+TEST(ProdCore, trading_system_tick_count_per_minute_rolling_rate) { test_trading_system_tick_count_per_minute_rolling_rate(); }
+TEST(ProdCore, trading_system_render_prometheus_metrics_emits_all_counters) { test_trading_system_render_prometheus_metrics_emits_all_counters(); }
+TEST(ProdCore, audit_event_has_dual_clocks) { test_audit_event_has_dual_clocks(); }
+TEST(ProdCore, audit_trail_persists_to_file) { test_audit_trail_persists_to_file(); }
+TEST(ProdCore, audit_trail_overflow_raises_instead_of_dropping) { test_audit_trail_overflow_raises_instead_of_dropping(); }
+TEST(ProdCore, write_ahead_journal_orders_state_updates) { test_write_ahead_journal_orders_state_updates(); }
+TEST(ProdCore, upstox_gateway_enforces_order_throttle) { test_upstox_gateway_enforces_order_throttle(); }
+TEST(ProdCore, upstox_gateway_reconciles_ambiguous_placement_after_a_timeout) { test_upstox_gateway_reconciles_ambiguous_placement_after_a_timeout(); }
+TEST(ProdCore, upstox_gateway_reports_transport_failure_when_reconciliation_also_finds_nothing) { test_upstox_gateway_reports_transport_failure_when_reconciliation_also_finds_nothing(); }
+TEST(ProdCore, upstox_gateway_reports_transport_failure_on_a_non_2xx_placement_response) { test_upstox_gateway_reports_transport_failure_on_a_non_2xx_placement_response(); }
+TEST(ProdCore, upstox_gateway_reports_broker_rejection_on_a_2xx_response_with_no_order_id) { test_upstox_gateway_reports_broker_rejection_on_a_2xx_response_with_no_order_id(); }
+TEST(ProdCore, upstox_gateway_reports_broker_rejection_from_polled_order_status) { test_upstox_gateway_reports_broker_rejection_from_polled_order_status(); }
+TEST(ProdCore, upstox_gateway_update_config_refreshes_access_token) { test_upstox_gateway_update_config_refreshes_access_token(); }
+TEST(ProdCore, upstox_gateway_prices_multi_price_fill_from_trade_endpoint) { test_upstox_gateway_prices_multi_price_fill_from_trade_endpoint(); }
+TEST(ProdCore, upstox_gateway_ambiguous_reconciliation_is_idempotent_on_duplicate_calls) { test_upstox_gateway_ambiguous_reconciliation_is_idempotent_on_duplicate_calls(); }
+TEST(ProdCore, upstox_gateway_cancel_divergence_broker_ok_local_fail) { test_upstox_gateway_cancel_divergence_broker_ok_local_fail(); }
+TEST(ProdCore, upstox_gateway_cancel_divergence_ambiguous_del_reconciles_from_broker) { test_upstox_gateway_cancel_divergence_ambiguous_del_reconciles_from_broker(); }
+TEST(ProdCore, async_gateway_submit_does_not_block_message_thread) { test_async_gateway_submit_does_not_block_message_thread(); }
+TEST(ProdCore, async_gateway_queue_overflow_returns_reject) { test_async_gateway_queue_overflow_returns_reject(); }
+TEST(ProdCore, async_gateway_submit_then_cancel_ordering) { test_async_gateway_submit_then_cancel_ordering(); }
+TEST(ProdCore, risk_gate_per_symbol_notional_cap) { test_risk_gate_per_symbol_notional_cap(); }
+TEST(ProdCore, risk_gate_position_holding_time_cap) { test_risk_gate_position_holding_time_cap(); }
+TEST(ProdCore, dns_cache_localhost) { test_dns_cache_localhost(); }
+TEST(ProdCore, upstox_paper_validation_report) { test_upstox_paper_validation_report(); }
+TEST(ProdCore, risk_matrix_deterministic_replay_exercises_every_reject_reason) { test_risk_matrix_deterministic_replay_exercises_every_reject_reason(); }
+TEST(ProdCore, startup_validator_local_gates) { test_startup_validator_local_gates(); }
+TEST(ProdCore, startup_validator_instrument_expiry) { test_startup_validator_instrument_expiry(); }
+TEST(ProdCore, alpha_signal_components) { test_alpha_signal_components(); }
+TEST(ProdCore, strategy_factory_is_fail_safe) { test_strategy_factory_is_fail_safe(); }
+TEST(ProdCore, factory_constructs_only_observe_only_and_paper_smoke) { test_factory_constructs_only_observe_only_and_paper_smoke(); }
+TEST(ProdCore, mft126_symbol_pnl_matches_totals_and_flags_unknown_average) { test_mft126_symbol_pnl_matches_totals_and_flags_unknown_average(); }
+TEST(ProdCore, mft126_spsc_size_approx) { test_mft126_spsc_size_approx(); }
+TEST(ProdCore, mft126_health_and_pnl_publish_engine_state) { test_mft126_health_and_pnl_publish_engine_state(); }
+TEST(ProdCore, mft126_hot_reload_republishes_strategy_state) { test_mft126_hot_reload_republishes_strategy_state(); }
+TEST(ProdCore, backtester_analytics_and_optimizer) { test_backtester_analytics_and_optimizer(); }
+TEST(ProdCore, scheduler_timing_helpers) { test_scheduler_timing_helpers(); }

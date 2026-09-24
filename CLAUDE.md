@@ -767,16 +767,18 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHFT_ENABLE_DPDK=OFF -DHFT_ENABL
 cmake --build build -j2
 ```
 
-C++ tests are hand-rolled `assert`-based binaries — no ctest, no gtest, **no per-test filtering**. The binary is the unit of granularity:
+C++ tests are GoogleTest (v1.15.2, fetched at configure time and pinned by hash in `CMakeLists.txt`; nothing to install) and registered with ctest, so a single test can be run on its own. Run from the repo root — the tests read repo files by relative path:
 
 ```bash
-./build/prod_core_tests
-./build/test_fair_value_calc
-./build/test_regime_filter
-./build/test_slippage_model
-./build/latency_regression
+./build/prod_core_tests                                   # everything in one binary
+./build/prod_core_tests --gtest_filter='ProdCore.*internal_api*'
+ctest --test-dir build --output-on-failure                # every test, each in its own process
+ctest --test-dir build -R india_transaction --output-on-failure
+./build/latency_regression                                # benchmarks, not tests: not in ctest
 ./build/perf_bench
 ```
+
+`prod_core_tests` keeps its ~1,070 `assert()` checks, but in that file `assert` throws, so a failure is reported against its test (`ProdCore.<name>`, file:line) and the run continues instead of aborting at the first one. New tests there can use either `assert` or GoogleTest's `EXPECT_*`/`ASSERT_*`; the four small binaries use `EXPECT_*`. `test_india_transaction_costs` still prints the `round_trip_bps @ 10L/leg` line that `test_india_costs.py` and `test_cost_parity.py` parse.
 
 Python tests run from the repo root — there is no `conftest.py`, no packaging, and tests import `agents.*` directly, so CWD must be the repo root. **Use `.venv/bin/python`, not bare `python3`** — this is the interpreter research and tests are actually run under, and it is what `void-systems/intelligence/agents/requirements.txt` pins exact dependency versions against (see the single-interpreter policy note in Working Rules below; disagreement over which interpreter this exact command meant was itself one of the incidents that note records):
 

@@ -223,4 +223,31 @@ target_link_libraries(test_slippage_model quant_components)
 add_executable(test_india_transaction_costs tests/unit/test_india_transaction_costs.cpp)
 target_link_libraries(test_india_transaction_costs void_systems_common)
 
+# ---- GoogleTest ------------------------------------------------------------
+# A pinned release fetched at configure time and checked against its hash.
+# GoogleTest is not installed on the build hosts, and fetching keeps dev, CI and
+# Docker on the same version without a system package.
+include(FetchContent)
+FetchContent_Declare(googletest
+    URL https://github.com/google/googletest/releases/download/v1.15.2/googletest-1.15.2.tar.gz
+    URL_HASH SHA256=7b42b4d6ed48810c5362c265a17faebe90dc2373c885e5216439d37927f02926
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
+set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+enable_testing()
+include(GoogleTest)
+foreach(test_target prod_core_tests test_fair_value_calc test_regime_filter
+                    test_slippage_model test_india_transaction_costs)
+    target_link_libraries(${test_target} GTest::gtest_main)
+    # The tests read repo files by relative path (holiday calendar, fixtures),
+    # so ctest runs them from the source root, as CI always has. PRE_TEST lists
+    # the tests when ctest runs rather than executing every binary at build time.
+    gtest_discover_tests(${test_target}
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        DISCOVERY_MODE PRE_TEST)
+endforeach()
+
 install(TARGETS trading_engine trading_firm backtest_runner optimizer_runner RUNTIME DESTINATION bin)
