@@ -55,6 +55,9 @@ def test_build_diagnostic_config_enables_paper_smoke() -> None:
     assert cfg["use_live_feed"] is True
     assert cfg["symbol"] == "NSE_FO|1"
     assert cfg["instrument_keys"] == ["NSE_FO|1"]
+    # MFT-129: shadowed to the Upstox sandbox, paced well under its ~10/s limit.
+    assert cfg["sandbox_shadow_orders"] is True
+    assert 0 < cfg["sandbox_shadow_calls_per_second"] <= 5
 
 
 def test_build_diagnostic_config_never_permits_live_execution() -> None:

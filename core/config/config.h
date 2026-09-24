@@ -103,6 +103,11 @@ struct ProdConfig {
     uint64_t feed_staleness_timeout_ms = 15000;
     int max_reconnect_attempts = 5;
     bool upstox_sandbox = true;
+    // MFT-129: in PAPER mode, also place (then cancel) each accepted order on the Upstox
+    // sandbox to measure the broker's ack/reject/rate-limit behaviour. Paper stays
+    // authoritative. Every sandbox call (place and cancel) is paced to this rate.
+    bool sandbox_shadow_orders = false;
+    uint64_t sandbox_shadow_calls_per_second = 4;
     std::string upstox_market_data_mode = "full";
     std::string upstox_order_base_url = "https://api-hft.upstox.com/v3";
     std::string upstox_account_base_url = "https://api.upstox.com";
@@ -308,6 +313,8 @@ inline ProdConfig load_config(const std::filesystem::path& path) {
     cfg.feed_staleness_timeout_ms = j.value("feed_staleness_timeout_ms", cfg.feed_staleness_timeout_ms);
     cfg.max_reconnect_attempts = j.value("max_reconnect_attempts", cfg.max_reconnect_attempts);
     cfg.upstox_sandbox = j.value("upstox_sandbox", cfg.upstox_sandbox);
+    cfg.sandbox_shadow_orders = j.value("sandbox_shadow_orders", cfg.sandbox_shadow_orders);
+    cfg.sandbox_shadow_calls_per_second = j.value("sandbox_shadow_calls_per_second", cfg.sandbox_shadow_calls_per_second);
     cfg.upstox_market_data_mode = j.value("upstox_market_data_mode", cfg.upstox_market_data_mode);
     cfg.upstox_order_base_url = j.value("upstox_order_base_url", cfg.upstox_order_base_url);
     cfg.upstox_account_base_url = j.value("upstox_account_base_url", cfg.upstox_account_base_url);

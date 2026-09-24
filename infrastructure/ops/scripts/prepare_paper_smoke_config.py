@@ -133,6 +133,11 @@ def build_diagnostic_config(
             # sequence stays shared on purpose so client order ids never repeat.
             "order_fill_journal_path": str(run_dir / "order_fill_journal.jsonl"),
             "audit_trail_path": str(run_dir / "audit_trail.jsonl"),
+            # MFT-129: also place (then cancel) every accepted paper order on the
+            # Upstox SANDBOX to measure real ack latency, rejects and 429s. Paper stays
+            # authoritative; without UPSTOX_SANDBOX_ACCESS_TOKEN the engine runs paper-only.
+            "sandbox_shadow_orders": True,
+            "sandbox_shadow_calls_per_second": 4,
         }
     )
     return cfg
@@ -185,6 +190,7 @@ def main() -> int:
             "observe_only": False,
             "enable_live_execution": False,
             "execution_reports_enabled": False,
+            "sandbox_shadow_orders": cfg["sandbox_shadow_orders"],
             "enforce_fo_lot_size": False,
             "max_order_value": cfg["max_order_value"],
             "max_gross_exposure": cfg["max_gross_exposure"],

@@ -51,6 +51,8 @@ code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 \
   -H "Authorization: Bearer ${UPSTOX_ACCESS_TOKEN}" -H "Accept: application/json" \
   https://api.upstox.com/v2/user/profile || true)"
 [[ "${code}" == "200" ]] || { echo "Upstox token check returned HTTP ${code}; refresh it first." >&2; exit 4; }
+# MFT-129: not fatal -- without it the engine runs paper-only and logs sandbox_shadow_disabled.
+[[ -n "${UPSTOX_SANDBOX_ACCESS_TOKEN:-}" ]] || echo "warning: UPSTOX_SANDBOX_ACCESS_TOKEN not set; orders will NOT be shadowed to the sandbox." >&2
 
 if [[ "${WAIT}" == true ]]; then
   now="$(date +%s)"; open="$(TZ=Asia/Kolkata date -d 'today 09:15' +%s)"

@@ -180,8 +180,19 @@ for session in $(seq 1 "${SESSIONS}"); do
   if [[ "${reconnects}" -gt 0 && "${malformed}" -eq 0 ]]; then
     reconnect_test=true
   fi
+  # MFT-129: what the Upstox sandbox did with the shadowed orders, only when shadowing
+  # ran (the engine appends broker_* rows to metrics.csv). The validator ignores these.
+  broker_fields=",\"broker_shadow\":false"
+  if grep -q '^broker_shadow_queued,' "${metrics_path}"; then
+    broker_fields=",\"broker_shadow\":true"
+    for key in broker_shadow_queued broker_shadow_dropped broker_accepted broker_rejected broker_rate_limited \
+               broker_cancelled broker_cancel_failed broker_ack_samples broker_ack_p50_us broker_ack_p95_us \
+               broker_ack_p99_us broker_ack_max_us; do
+      broker_fields+=",\"${key}\":$(metric_value "${metrics_path}" "${key}")"
+    done
+  fi
   cat >> "${MANIFEST}" <<JSON
-{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${token_refresh_passed},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${UPSTOX_KILL_SWITCH_US:-0},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us}}
+{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${token_refresh_passed},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${UPSTOX_KILL_SWITCH_US:-0},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us}${broker_fields}}
 JSON
   if [[ "${status}" -ne 0 ]]; then
     cat "${output_path}" >&2

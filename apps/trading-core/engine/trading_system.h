@@ -12,6 +12,7 @@
 #include "markets/connectivity/gateway/execution_gateway.h"
 #include "markets/connectivity/gateway/UpstoxOrderGateway.hpp"
 #include "markets/connectivity/gateway/AsyncOrderGateway.hpp"
+#include "markets/connectivity/gateway/SandboxShadowGateway.hpp"
 #include "markets/connectivity/session/session_manager.h"
 #include "markets/connectivity/upstox/UpstoxAuth.hpp"
 #include "apps/trading-core/orderbook/l2_book.h"
@@ -153,6 +154,21 @@ public:
             // See docs/mft_readiness/core_edit_authorizations/mft-028.md.
             gateway_ = std::make_unique<AsyncOrderGateway>(std::move(gateway_));
             gateway_kind_ = cfg_.upstox_sandbox ? "upstox_sandbox" : "upstox";
+        } else if (cfg_.sandbox_shadow_orders) {
+            // MFT-129: paper stays authoritative; each accepted order is also placed,
+            // then cancelled, on the Upstox sandbox. SANDBOX token only -- no fallback
+            // to the live one. See docs/mft_readiness/core_edit_authorizations/mft-129.md.
+            const auto sandbox_token = UpstoxAuth::env_or_dotenv("UPSTOX_SANDBOX_ACCESS_TOKEN");
+            if (sandbox_token && !sandbox_token->empty()) {
+                auto shadow = std::make_unique<SandboxShadowGateway>(
+                    std::move(gateway_), SandboxShadowGateway::sandbox_transport(*sandbox_token),
+                    cfg_.sandbox_shadow_calls_per_second, &logger_);
+                sandbox_shadow_ = shadow.get();
+                gateway_ = std::move(shadow);
+                gateway_kind_ = "paper+sandbox_shadow";
+            } else {
+                sandbox_shadow_missing_token_ = true;
+            }
         }
         publish_api_config_state();
     }
@@ -407,6 +423,10 @@ public:
         // nothing. That is precisely the silent substitution this warning is
         // meant to end, so it must not itself be silent.
         warn_if_strategy_unsupported();
+        if (sandbox_shadow_missing_token_) {
+            logger_.log_fast("system", "WARN", "sandbox_shadow_disabled",
+                             "\"reason\":\"UPSTOX_SANDBOX_ACCESS_TOKEN missing\",\"effect\":\"paper_only\"");
+        }
         if (cfg_.health_port > 0) {
             if (internal_api_server_.start(cfg_.health_port,
                     [this](std::string_view method, std::string_view path, std::string_view body) {
@@ -626,7 +646,12 @@ private:
         }
         log_latency_snapshot_if_due(metrics);
         write_heartbeat_if_due();
-        metrics.write_csv(cfg_.metrics_path);
+        // MFT-129: let the last shadowed orders reach the sandbox (and be cancelled)
+        // before the numbers are written. Bounded: ~2 orders/s at the default pace.
+        if (sandbox_shadow_ && !sandbox_shadow_->drain(std::chrono::seconds(10))) {
+            logger_.log_fast("system", "WARN", "sandbox_shadow_drain_timeout", "\"timeout_s\":10");
+        }
+        if (metrics.write_csv(cfg_.metrics_path)) append_sandbox_shadow_csv(cfg_.metrics_path);
         logger_.log_fast("system", "INFO", "shutdown",
                          std::string("\"realized_paise\":") + std::to_string(pnl_.realized_pnl()) +
                              ",\"unrealized_paise\":" + std::to_string(pnl_.unrealized_pnl()) +
@@ -984,6 +1009,7 @@ public:
             first_reject = false;
         }
         out << "}}"
+            << ",\"sandbox_shadow\":" << render_sandbox_shadow_json()
             << ",\"paused\":" << (trading_paused_.load(std::memory_order_acquire) ? "true" : "false")
             << ",\"promotion_state\":\"" << to_string(promotion_state_.load(std::memory_order_acquire)) << "\""
             << ",\"risk_locked\":" << (risk_.locked() ? "true" : "false")
@@ -1440,6 +1466,44 @@ private:
         if (out.is_open()) out << now << "\n";
     }
 
+    // MFT-129: what the Upstox sandbox did with the shadowed paper orders.
+    std::string render_sandbox_shadow_json() const {
+        if (!sandbox_shadow_) {
+            return std::string("{\"enabled\":false,\"reason\":\"") +
+                   (!cfg_.paper_trade ? "not_paper" : !cfg_.sandbox_shadow_orders ? "off" : "no_sandbox_token") + "\"}";
+        }
+        const SandboxShadowStats s = sandbox_shadow_->stats();
+        std::ostringstream out;
+        out << "{\"enabled\":true,\"queued\":" << s.queued << ",\"dropped\":" << s.dropped
+            << ",\"accepted\":" << s.accepted << ",\"rejected\":" << s.rejected
+            << ",\"rate_limited\":" << s.rate_limited << ",\"cancelled\":" << s.cancelled
+            << ",\"cancel_failed\":" << s.cancel_failed << ",\"ack_samples\":" << s.ack_samples
+            << ",\"ack_p50_us\":" << s.ack_p50_us << ",\"ack_p95_us\":" << s.ack_p95_us
+            << ",\"ack_p99_us\":" << s.ack_p99_us << ",\"ack_max_us\":" << s.ack_max_us
+            << ",\"last_error\":\"" << json_escape(s.last_error) << "\"}";
+        return out.str();
+    }
+
+    // Appended after Metrics::write_csv so metrics.csv (and the validation manifest
+    // built from it) carries the broker's side next to paper's.
+    void append_sandbox_shadow_csv(const std::filesystem::path& path) const {
+        if (!sandbox_shadow_) return;
+        const SandboxShadowStats s = sandbox_shadow_->stats();
+        std::ofstream out(path, std::ios::app);
+        out << "broker_shadow_queued," << s.queued << "\n"
+            << "broker_shadow_dropped," << s.dropped << "\n"
+            << "broker_accepted," << s.accepted << "\n"
+            << "broker_rejected," << s.rejected << "\n"
+            << "broker_rate_limited," << s.rate_limited << "\n"
+            << "broker_cancelled," << s.cancelled << "\n"
+            << "broker_cancel_failed," << s.cancel_failed << "\n"
+            << "broker_ack_samples," << s.ack_samples << "\n"
+            << "broker_ack_p50_us," << s.ack_p50_us << "\n"
+            << "broker_ack_p95_us," << s.ack_p95_us << "\n"
+            << "broker_ack_p99_us," << s.ack_p99_us << "\n"
+            << "broker_ack_max_us," << s.ack_max_us << "\n";
+    }
+
     // `is_supported_strategy` existed but was called only from the unit tests, so
     // a config naming a strategy this build cannot construct ran observe-only in
     // silence -- exactly what the factory's own comment promised would not
@@ -1651,6 +1715,8 @@ private:
     mutable std::mutex api_config_mutex_;
     ApiConfigState api_config_;
     const char* gateway_kind_ = "paper";  // set once in the constructor, never changed
+    SandboxShadowGateway* sandbox_shadow_ = nullptr;  // owned by gateway_ when set (MFT-129)
+    bool sandbox_shadow_missing_token_ = false;
     std::atomic<int64_t> last_tick_wall_ns_{0};
     int64_t last_source_ts_ns_ = 0;
     int64_t last_currentts_ns_ = 0;

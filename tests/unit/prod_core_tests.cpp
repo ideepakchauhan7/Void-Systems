@@ -6298,6 +6298,123 @@ static void test_mft126_hot_reload_republishes_strategy_state() {
     assert(nlohmann::json::parse(system->render_health_json()).at("strategy").at("observe_only") == false);
 }
 
+// MFT-129: every accepted paper order is placed, then cancelled, on the sandbox;
+// paper stays authoritative and rejects never leave the process. Fake transport only.
+static void test_sandbox_shadow_places_then_cancels_accepted_paper_orders() {
+    assert(std::string(kUpstoxSandboxOrderBase) == "https://api-sandbox.upstox.com/v3");
+    ProdConfig cfg;
+    cfg.max_single_order_qty = 100;
+    cfg.max_position_qty = 1000;
+    cfg.max_open_orders = 10;
+    cfg.max_order_value_paise = rupees_to_paise(100000.0);
+    cfg.max_gross_exposure_paise = rupees_to_paise(1000000.0);
+    FixedL2BookStore books_store;
+    assert(books_store.apply(snapshot_msg("SIM", 1)));
+    const auto* book = books_store.find("SIM");
+    assert(book);
+    const PriceTicks bid = book->best_bid().price;
+
+    struct Call { std::string method, path, body; };
+    const auto wait_for = [](const std::function<bool()>& done) {
+        for (int i = 0; i < 2000 && !done(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        assert(done());
+    };
+
+    {  // accepted -> cancelled (after one 429 on cancel), 429 on place, reject on place
+        OrderManager oms;
+        PositionPnL pnl;
+        RiskGate risk(cfg);
+        std::mutex mu;
+        std::vector<Call> calls;
+        int places = 0, cancels = 0;
+        SandboxShadowGateway::Transport fake = [&](const std::string& m, const std::string& path, const std::string& body) {
+            std::lock_guard<std::mutex> lock(mu);
+            calls.push_back({m, path, body});
+            if (m == "POST") {
+                ++places;
+                if (places == 1) return UpstoxHttpResponse{200, R"({"status":"success","data":{"order_ids":["SBX1"]}})", ""};
+                if (places == 2) return UpstoxHttpResponse{429, R"({"status":"error"})", ""};
+                return UpstoxHttpResponse{400, R"({"status":"error","errors":[{"message":"bad"}]})", ""};
+            }
+            return ++cancels == 1 ? UpstoxHttpResponse{429, "", ""} : UpstoxHttpResponse{200, R"({"status":"success"})", ""};
+        };
+        SandboxShadowGateway shadow(std::make_unique<PaperExecutionGateway>(oms, pnl, risk, nullptr, 1.0),
+                                    fake, 1000);
+        for (int i = 0; i < 3; ++i) {
+            OrderIntent intent{"SIM", Side::Buy, OrderType::Limit, 1, bid - 1 - i, "shadow_" + std::to_string(i)};
+            assert(shadow.submit(intent, *book) != 0);
+            assert(shadow.last_reject() == RejectReason::None);
+        }
+        OrderIntent too_big{"SIM", Side::Buy, OrderType::Limit, 500, bid - 10, "too_big"};
+        shadow.submit(too_big, *book);
+        assert(shadow.last_reject() != RejectReason::None);  // paper's own risk verdict passes through
+
+        assert(shadow.drain(std::chrono::seconds(5)));  // what finish_session relies on
+        wait_for([&] { const auto s = shadow.stats(); return s.accepted + s.rate_limited + s.rejected == 3 && s.cancelled == 1; });
+        const auto s = shadow.stats();
+        assert(s.enabled && s.queued == 3 && s.dropped == 0);  // the risk-rejected order was never shadowed
+        assert(s.accepted == 1 && s.rate_limited == 1 && s.rejected == 1);
+        assert(s.cancelled == 1 && s.cancel_failed == 0);
+        assert(s.ack_samples == 1 && s.ack_max_us >= s.ack_p50_us);
+        assert(s.last_error.find("HTTP 400") == 0);
+        std::lock_guard<std::mutex> lock(mu);
+        assert(calls.size() == 5);  // 3 places + cancel retried once after 429
+        assert(calls[0].method == "POST" && calls[0].path == "/order/place");
+        assert(calls[0].body.find("void_shadow_") != std::string::npos);
+        size_t deletes = 0;
+        for (const auto& c : calls) {
+            if (c.method != "DELETE") continue;
+            ++deletes;
+            assert(c.path == "/order/cancel?order_id=SBX1");
+        }
+        assert(deletes == 2);
+    }
+
+    {  // a cancel the sandbox refuses is counted, not retried forever
+        OrderManager oms;
+        PositionPnL pnl;
+        RiskGate risk(cfg);
+        std::atomic<int> deletes{0};
+        SandboxShadowGateway shadow(
+            std::make_unique<PaperExecutionGateway>(oms, pnl, risk, nullptr, 1.0),
+            [&](const std::string& m, const std::string&, const std::string&) {
+                if (m == "POST") return UpstoxHttpResponse{200, R"({"data":{"order_id":"SBX2"}})", ""};
+                ++deletes;
+                return UpstoxHttpResponse{500, "", ""};
+            },
+            1000);
+        OrderIntent intent{"SIM", Side::Buy, OrderType::Limit, 1, bid - 1, "shadow_cf"};
+        assert(shadow.submit(intent, *book) != 0);
+        wait_for([&] { return shadow.stats().cancel_failed == 1; });
+        assert(shadow.stats().accepted == 1 && shadow.stats().cancelled == 0 && deletes.load() == 1);
+    }
+
+    {  // no transport (no sandbox token) = shadow off, paper unchanged
+        OrderManager oms;
+        PositionPnL pnl;
+        RiskGate risk(cfg);
+        SandboxShadowGateway shadow(std::make_unique<PaperExecutionGateway>(oms, pnl, risk, nullptr, 1.0),
+                                    SandboxShadowGateway::Transport{}, 4);
+        OrderIntent intent{"SIM", Side::Buy, OrderType::Limit, 1, bid - 1, "shadow_off"};
+        assert(shadow.submit(intent, *book) != 0);
+        const auto s = shadow.stats();
+        assert(!s.enabled && s.queued == 0);
+        assert(oms.open_order_count() == 1);
+    }
+
+    {  // the engine keeps shadowing off unless asked, and says why in /internal/health
+        ProdConfig engine_cfg = cfg;
+        engine_cfg.paper_trade = true;
+        engine_cfg.health_port = 0;
+        engine_cfg.log_dir = std::filesystem::temp_directory_path() / "void_mft129_shadow_off";
+        auto system = std::make_unique<TradingSystem>(engine_cfg);  // too big for the stack
+        const auto health = nlohmann::json::parse(system->render_health_json());
+        assert(health.at("sandbox_shadow").at("enabled") == false);
+        assert(health.at("sandbox_shadow").at("reason") == "off");
+        assert(health.at("gateway").at("kind") == "paper");
+    }
+}
+
 int main() {
 
     test_order_book();
@@ -6359,6 +6476,7 @@ int main() {
     test_upstox_feed_decode_full_market_depth();
     test_upstox_feed_run_times_out_a_silent_peer();
     test_upstox_feed_rereads_token_before_each_reconnect();
+    test_sandbox_shadow_places_then_cancels_accepted_paper_orders();
     test_upstox_feed_decode_current_five_level_depth();
     test_upstox_shallow_depth_drop_is_observable();
     test_upstox_currentts_timestamp_marker();
