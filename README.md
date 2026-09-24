@@ -361,8 +361,9 @@ universe directly from a current `void-systems/research/data/reference_data/inst
 `void-systems/intelligence/agents/research/instrument_universe_agent.py --run-once`) and are excluded
 from CI for that reason, not because they're unreliable.
 
-CI (`.github/workflows/build-and-test.yml`) runs the full C++ build, all four
-C++ test binaries, and the Python suite above on every push and pull request.
+CI (`.github/workflows/build-and-test.yml`) runs the full C++ build, all five
+C++ test binaries, and the Python suite above on every push and pull request,
+one job per component. See `docs/ci_pipeline.md` for the diagram.
 
 Live-negative acceptance:
 
