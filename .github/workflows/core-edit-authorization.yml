@@ -23,7 +23,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Full history so origin/<base> resolves as a ref. Diffing against the
           # merge-base rather than github.event.before is deliberate: `before` is the
