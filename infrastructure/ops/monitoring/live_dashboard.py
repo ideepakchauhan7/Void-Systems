@@ -300,6 +300,15 @@ def engine_config(engine: dict[str, Any]) -> dict[str, Any]:
             "health_port": safe_int(cfg.get("health_port")) or None}
 
 
+def carry_engine_config(engine: dict[str, Any] | None, config: dict[str, Any] | None,
+                        previous: dict[str, Any] | None) -> dict[str, Any] | None:
+    """After the engine exits, keep the LAST engine's config (marked exited) so its
+    session logs, orders and limits stay in view instead of falling back to logs/."""
+    if engine is not None or not previous:
+        return config
+    return {**previous, "exited": True}
+
+
 def parse_metrics(text: str) -> dict[str, float]:
     out: dict[str, float] = {}
     for line in text.splitlines():
@@ -508,7 +517,8 @@ class DashboardDataFetcher:
         test_mode = os.getenv("AGENT_TEST_MODE") == "true"
         if not test_mode and self._every("engine", 5):  # tests must never see a real engine
             engine = find_engine()
-            config = engine_config(engine) if engine else None
+            config = carry_engine_config(engine, engine_config(engine) if engine else None,
+                                         as_dict(data.get("engine_config")))
             data["engine_proc"], data["engine_config"] = engine, config
             self.adopt_engine(engine, config)
         log_dir = Path(as_dict(data.get("engine_config")).get("log_dir") or ROOT / "logs")
@@ -711,16 +721,19 @@ class LiveDashboard:
     def feed_status(self, health: dict[str, Any], engine_label: str) -> tuple[str, str]:
         if not health:
             return NA, "grey50"
+        # A feed can only be OK while the engine reporting it is: from a stale or
+        # offline engine the last snapshot says nothing about the feed now.
+        if engine_label != "OK":
+            return f"UNKNOWN (engine {engine_label.lower()})", "bold yellow"
         ticks = safe_int(health.get("tick_count_per_minute"))
         # The engine reports last_tick = now when no tick has arrived yet, so the
         # age alone would read "0s" on a dead feed; the tick count is the tell.
         if ticks == 0:
             return "NO TICKS (1m)", "bold yellow"
         age = ns_age_seconds(health.get("last_tick_timestamp"))
-        suffix = "" if engine_label == "OK" else " (as of last read)"
         if health.get("feed_stale") is True:
-            return f"STALE {age_label(age)}{suffix}", "bold red"
-        return f"OK {age_label(age)} {ticks}/min{suffix}", "green"
+            return f"STALE {age_label(age)}", "bold red"
+        return f"OK {age_label(age)} {ticks}/min", "green"
 
     @staticmethod
     def risk_status(health: dict[str, Any], risk: dict[str, Any]) -> tuple[str, str]:
@@ -934,7 +947,9 @@ class LiveDashboard:
         row("Overnight guard", NA if guard is None else (f"ON: {risk.get('overnight_position_guard_reason') or '-'}" if guard else "off"),
             "bold red" if guard else "green")
         engine = as_dict(d.get("engine_proc"))
-        if not engine:
+        if not engine and config.get("exited") and config.get("readable"):
+            note = f"Limits from the LAST engine's config {config.get('path')} — that engine has exited."
+        elif not engine:
             note = ("Limits: N/A — no trading_firm process found. config.yaml is NOT read as a stand-in: "
                     "a paper-smoke session runs its own config with different limits.")
         elif not config.get("readable"):
@@ -999,7 +1014,13 @@ class LiveDashboard:
             style = "red" if level in {"ERROR", "CRITICAL"} else ("yellow" if level.startswith("WARN") else None)
             table.add_row(str(r.get("event", NA)), wall_time(r), str(r.get("_log", "")), level, log_detail(r), style=style)
         engine = as_dict(d.get("engine_proc"))
-        where = f"{d.get('log_dir', NA)}" + ("" if engine else " (no engine process: showing the default log dir)")
+        if engine:
+            suffix = ""
+        elif as_dict(d.get("engine_config")).get("exited"):
+            suffix = " (engine exited: last session's logs)"
+        else:
+            suffix = " (no engine process: showing the default log dir)"
+        where = f"{d.get('log_dir', NA)}{suffix}"
         empty = "No engine log lines." if not all_rows else f"No {label} lines among the last {len(all_rows)}."
         body = Group(table if rows else Text(empty, style="grey50"),
                      Text(f"Newest first, merged from {', '.join(f'{n}.log' for n in ENGINE_LOGS)} in {where}. "

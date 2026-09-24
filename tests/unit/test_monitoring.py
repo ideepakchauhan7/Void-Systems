@@ -371,6 +371,33 @@ def test_orders_panel_keeps_filled_orders_visible(monkeypatch) -> None:
     assert "FILLED" in screen and "PARTIAL" in screen and "REJECTED" in screen and "23,312.60" in screen
 
 
+def test_feed_is_never_ok_while_the_engine_is_stale(monkeypatch) -> None:
+    # 2026-09-24: 76 min after the session ended the header still said "FEED OK" in green.
+    health = {"mode": "paper", "tick_count_per_minute": 233, "last_tick_timestamp": time.time_ns()}
+    dashboard = _dashboard(monkeypatch, width=220, health=health)
+    assert "FEED OK" in _screen(dashboard)
+    dashboard.fetcher.last_update["health"] = time.time() - 76 * 60
+    screen = _screen(dashboard)
+    assert "FEED OK" not in screen and "UNKNOWN (engine stale" in screen
+
+
+def test_an_exited_engines_session_stays_in_view(monkeypatch) -> None:
+    from ops.monitoring.live_dashboard import carry_engine_config
+
+    last = {"path": "runtime/s/config.json", "readable": True, "log_dir": "runtime/s/logs",
+            "limits": {"max_gross_exposure": 100000.0}}
+    assert carry_engine_config({"pid": 1}, {"path": "new"}, last) == {"path": "new"}  # a live engine wins
+    assert carry_engine_config(None, None, None) is None                               # never saw one
+    kept = carry_engine_config(None, None, last)
+    assert kept["exited"] is True and kept["log_dir"] == "runtime/s/logs"
+    dashboard = _dashboard(monkeypatch, width=220, engine_config=kept, log_dir="runtime/s/logs",
+                           engine_logs=[{"ts_wall_ns": 1, "level": "INFO", "event": "startup"}])
+    dashboard.view = 4
+    assert "engine exited: last session's logs" in _screen(dashboard)
+    dashboard.view = 3
+    assert "LAST engine's config runtime/s/config.json" in _screen(dashboard)
+
+
 def test_arrow_keys_are_parsed() -> None:
     from ops.monitoring.live_dashboard import split_keys
 
