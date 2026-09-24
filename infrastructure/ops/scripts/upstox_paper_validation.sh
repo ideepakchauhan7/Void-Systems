@@ -30,6 +30,12 @@ DRY_RUN="${UPSTOX_PAPER_DRY_RUN:-false}"
 # runs would leave a one-session manifest. Default false keeps the original
 # single-invocation behaviour byte for byte.
 APPEND="${UPSTOX_PAPER_APPEND:-false}"
+# Evidence sessions should run committed code only. start_paper_validation_session.sh
+# builds a clean checkout of HEAD and passes its build dir here; the tests then run in
+# that checkout (fixtures and runtime/ reports from committed files). Unset = build
+# and test this working tree, as before.
+BIN_DIR="${VOID_SYSTEMS_BIN_DIR:-}"
+TEST_DIR="${VOID_SYSTEMS_TEST_DIR:-.}"
 
 metric_value() {
   local path="$1"
@@ -104,29 +110,40 @@ if [[ -z "${UPSTOX_ACCESS_TOKEN:-}" ]]; then
   exit 2
 fi
 
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHFT_ENABLE_DPDK=OFF -DHFT_ENABLE_LTO=OFF
-cmake --build build -j2
+if [[ -z "${BIN_DIR}" ]]; then
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHFT_ENABLE_DPDK=OFF -DHFT_ENABLE_LTO=OFF
+  cmake --build build -j2
+  BIN_DIR="$(pwd)/build"
+  engine_commit="$(git rev-parse HEAD)"
+  engine_tree_clean=false
+  git diff --quiet HEAD -- && engine_tree_clean=true
+else
+  engine_commit="$(git -C "${TEST_DIR}" rev-parse HEAD)"
+  engine_tree_clean=false
+  [[ -z "$(git -C "${TEST_DIR}" status --porcelain --untracked-files=no)" ]] && engine_tree_clean=true
+fi
+echo "engine binaries: ${BIN_DIR} (commit ${engine_commit}, clean=${engine_tree_clean})" >&2
 
 # MFT-045: Run core tests including the deterministic risk matrix replay,
 # and verify that the risk matrix report was honestly generated.
-mkdir -p runtime
-rm -f runtime/risk_matrix_report.json runtime/token_refresh_report.json runtime/kill_switch_report.json
+mkdir -p runtime "${TEST_DIR}/runtime"
+rm -f "${TEST_DIR}"/runtime/{risk_matrix_report,token_refresh_report,kill_switch_report}.json
 risk_tests_passed=false
 token_refresh_passed=false
 # Fails closed: an unmeasured kill switch is recorded far over the validator's 100 ms limit.
 kill_switch_us=999999999
-if ./build/prod_core_tests; then
-  if [[ -f "runtime/risk_matrix_report.json" ]] && grep -q '"all_reasons_exercised"[[:space:]]*:[[:space:]]*true' runtime/risk_matrix_report.json; then
+if (cd "${TEST_DIR}" && "${BIN_DIR}/prod_core_tests"); then
+  if [[ -f "${TEST_DIR}/runtime/risk_matrix_report.json" ]] && grep -q '"all_reasons_exercised"[[:space:]]*:[[:space:]]*true' "${TEST_DIR}/runtime/risk_matrix_report.json"; then
     risk_tests_passed=true
   fi
   # MFT-128: measured by prod_core_tests (the feed re-reads the token before each
   # reconnect), not declared by the operator.
-  if [[ -f "runtime/token_refresh_report.json" ]] && grep -q '"passed"[[:space:]]*:[[:space:]]*true' runtime/token_refresh_report.json; then
+  if [[ -f "${TEST_DIR}/runtime/token_refresh_report.json" ]] && grep -q '"passed"[[:space:]]*:[[:space:]]*true' "${TEST_DIR}/runtime/token_refresh_report.json"; then
     token_refresh_passed=true
   fi
   # MFT-102: the operator API kill path, timed by prod_core_tests (max over its runs).
-  if [[ -f "runtime/kill_switch_report.json" ]] && grep -q '"passed"[[:space:]]*:[[:space:]]*true' runtime/kill_switch_report.json; then
-    kill_switch_us="$(.venv/bin/python -c 'import json; print(int(json.load(open("runtime/kill_switch_report.json"))["max_us"]))')"
+  if [[ -f "${TEST_DIR}/runtime/kill_switch_report.json" ]] && grep -q '"passed"[[:space:]]*:[[:space:]]*true' "${TEST_DIR}/runtime/kill_switch_report.json"; then
+    kill_switch_us="$(.venv/bin/python -c 'import json, sys; print(int(json.load(open(sys.argv[1]))["max_us"]))' "${TEST_DIR}/runtime/kill_switch_report.json")"
   fi
 fi
 if [[ -n "${UPSTOX_KILL_SWITCH_US:-}" ]]; then
@@ -151,7 +168,7 @@ for session in $(seq 1 "${SESSIONS}"); do
   output_path="logs/upstox_validation/${session_id}.out"
   metrics_path="logs/upstox_validation/${session_id}_metrics.csv"
   set +e
-  VOID_SYSTEMS_USE_LIVE_FEED=true VOID_SYSTEMS_METRICS_PATH="${metrics_path}" ./build/trading_firm \
+  VOID_SYSTEMS_USE_LIVE_FEED=true VOID_SYSTEMS_METRICS_PATH="${metrics_path}" "${BIN_DIR}/trading_firm" \
     --mode=paper \
     --config="${CONFIG_PATH}" \
     --duration-sec="${SESSION_SECONDS}" \
@@ -207,7 +224,7 @@ for session in $(seq 1 "${SESSIONS}"); do
     done
   fi
   cat >> "${MANIFEST}" <<JSON
-{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${token_refresh_passed},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${kill_switch_us},"avg_inter_tick_gap_us":${avg_inter_tick_gap_us},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us}${broker_fields}}
+{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${token_refresh_passed},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${kill_switch_us},"avg_inter_tick_gap_us":${avg_inter_tick_gap_us},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us},"engine_commit":"${engine_commit}","engine_tree_clean":${engine_tree_clean}${broker_fields}}
 JSON
   if [[ "${status}" -ne 0 ]]; then
     cat "${output_path}" >&2
@@ -229,4 +246,4 @@ if [[ "${recorded}" -lt "${REQUIRED_SESSIONS}" ]]; then
   exit 0
 fi
 
-./build/trading_firm --config="${CONFIG_PATH}" --validate-upstox-paper-manifest "${MANIFEST}"
+"${BIN_DIR}/trading_firm" --config="${CONFIG_PATH}" --validate-upstox-paper-manifest "${MANIFEST}"
