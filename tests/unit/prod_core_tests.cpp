@@ -2472,6 +2472,64 @@ static void test_paper_smoke_holds_at_most_one_share() {
     assert(paced_metrics.fills == 1);
 }
 
+// MFT-102: kill_switch_us MEASURED, not declared. Times the real operator path --
+// POST /internal/killswitch, then the engine acting on it with the next market-data
+// message -- from a live paper_smoke position and from a resting order, repeated.
+// What it cannot see is how long a live session waits for that next message; the
+// validation script records the session's average tick gap beside this figure.
+static void test_kill_switch_api_path_is_timed_for_the_manifest() {
+    std::vector<uint64_t> samples;
+    const auto one_run = [&](const std::string& tag, uint64_t quote_books) {
+        ProdConfig cfg = smoke_config(tag);
+        auto system = std::make_unique<TradingSystem>(cfg);
+        size_t open_before = 0, positions_before = 0;
+        const Metrics metrics = system->run_callback_stream([&](const MarketDataSink& sink) {
+            uint64_t seq = 1;
+            for (; seq <= quote_books; ++seq) {  // walk up while quoting, then hold so the cross fills
+                const uint64_t step = std::min<uint64_t>(seq, std::min<uint64_t>(quote_books, PaperSmokeStrategy::kMaxIntents));
+                sink(moving_bid_snapshot(cfg.symbol, seq, rupees_to_paise(100.00) + static_cast<PriceTicks>(step) * kDefaultTickPaise));
+            }
+            open_before = nlohmann::json::parse(system->test_handle_internal_api("GET", "/internal/orders", "").body).at("orders").size();
+            positions_before = nlohmann::json::parse(system->test_handle_internal_api("GET", "/internal/positions", "").body).at("count").get<size_t>();
+            const int64_t t0 = now_ns();
+            system->test_handle_internal_api("POST", "/internal/killswitch", R"({"reason":"mft102 kill timing"})");
+            sink(moving_bid_snapshot(cfg.symbol, seq, rupees_to_paise(100.00)));  // the engine acts on it here
+            samples.push_back(static_cast<uint64_t>((now_ns() - t0) / 1000));
+            return static_cast<size_t>(seq);
+        });
+        assert(metrics.kill_switches == 1);
+        assert(open_before + positions_before > 0);  // there was something to kill
+        assert(nlohmann::json::parse(system->test_handle_internal_api("GET", "/internal/orders", "").body).at("orders").empty());
+        assert(nlohmann::json::parse(system->test_handle_internal_api("GET", "/internal/positions", "").body).at("count") == 0);
+        return std::make_pair(open_before, positions_before);
+    };
+    for (int i = 0; i < 5; ++i) {
+        const auto resting = one_run("kill_resting_" + std::to_string(i), 3);
+        assert(resting.first == 1 && resting.second == 0);
+        const auto held = one_run("kill_position_" + std::to_string(i), PaperSmokeStrategy::kMaxIntents + 5);
+        assert(held.second == 1);
+    }
+    std::sort(samples.begin(), samples.end());
+    const uint64_t max_us = samples.back();
+    assert(max_us < 100'000);
+
+    std::filesystem::create_directories("runtime");
+    std::ofstream out("runtime/kill_switch_report.json");
+    assert(out.is_open());
+    out << nlohmann::json{{"test", "test_kill_switch_api_path_is_timed_for_the_manifest"},
+                          {"passed", true},
+                          {"samples", samples.size()},
+                          {"median_us", samples[samples.size() / 2]},
+                          {"max_us", max_us},
+                          {"proves", "POST /internal/killswitch -> orders cancelled and position flattened, "
+                                     "through the engine, once the next market-data message is processed"},
+                          {"does_not_prove", "the wait for that next message in a live session "
+                                             "(see avg_inter_tick_gap_us in the manifest)"},
+                          {"generated_at_utc_ns", std::chrono::duration_cast<std::chrono::nanoseconds>(
+                              std::chrono::system_clock::now().time_since_epoch()).count()}}.dump(2)
+        << "\n";
+}
+
 static void test_quote_cooldown_limits_requotes() {
     // quote_cooldown_ms paces repricing. With a cooldown longer than the test
     // run, the first quote goes out and every later reprice is suppressed.
@@ -6515,6 +6573,7 @@ int main() {
     test_strategy_requotes_existing_order_instead_of_hitting_open_cap();
     test_quote_cooldown_limits_requotes();
     test_paper_smoke_holds_at_most_one_share();
+    test_kill_switch_api_path_is_timed_for_the_manifest();
     test_configurable_heartbeat_path();
     test_trading_system_feed_staleness_watchdog();
     test_upstox_instrument_master_parse_and_rounding();

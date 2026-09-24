@@ -110,9 +110,11 @@ cmake --build build -j2
 # MFT-045: Run core tests including the deterministic risk matrix replay,
 # and verify that the risk matrix report was honestly generated.
 mkdir -p runtime
-rm -f runtime/risk_matrix_report.json runtime/token_refresh_report.json
+rm -f runtime/risk_matrix_report.json runtime/token_refresh_report.json runtime/kill_switch_report.json
 risk_tests_passed=false
 token_refresh_passed=false
+# Fails closed: an unmeasured kill switch is recorded far over the validator's 100 ms limit.
+kill_switch_us=999999999
 if ./build/prod_core_tests; then
   if [[ -f "runtime/risk_matrix_report.json" ]] && grep -q '"all_reasons_exercised"[[:space:]]*:[[:space:]]*true' runtime/risk_matrix_report.json; then
     risk_tests_passed=true
@@ -122,6 +124,13 @@ if ./build/prod_core_tests; then
   if [[ -f "runtime/token_refresh_report.json" ]] && grep -q '"passed"[[:space:]]*:[[:space:]]*true' runtime/token_refresh_report.json; then
     token_refresh_passed=true
   fi
+  # MFT-102: the operator API kill path, timed by prod_core_tests (max over its runs).
+  if [[ -f "runtime/kill_switch_report.json" ]] && grep -q '"passed"[[:space:]]*:[[:space:]]*true' runtime/kill_switch_report.json; then
+    kill_switch_us="$(.venv/bin/python -c 'import json; print(int(json.load(open("runtime/kill_switch_report.json"))["max_us"]))')"
+  fi
+fi
+if [[ -n "${UPSTOX_KILL_SWITCH_US:-}" ]]; then
+  echo "ignoring UPSTOX_KILL_SWITCH_US=${UPSTOX_KILL_SWITCH_US}: measured by prod_core_tests" >&2
 fi
 if [[ -n "${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-}" ]]; then
   echo "ignoring UPSTOX_TOKEN_REFRESH_TEST_PASSED=${UPSTOX_TOKEN_REFRESH_TEST_PASSED}: measured by prod_core_tests" >&2
@@ -167,6 +176,12 @@ for session in $(seq 1 "${SESSIONS}"); do
   malformed="$(metric_value "${metrics_path}" malformed_messages)"
   feed_to_signal_us="$(metric_value "${metrics_path}" feed_to_signal_us)"
   signal_to_order_us="$(metric_value "${metrics_path}" oms_us)"
+  # The engine acts on an API/flag kill when the next message arrives, so a live kill
+  # also waits up to one tick gap; recorded beside kill_switch_us, not hidden in it.
+  avg_inter_tick_gap_us=0
+  if [[ "${messages}" -gt 1 ]]; then
+    avg_inter_tick_gap_us="$(( $(metric_value "${metrics_path}" feed_inter_tick_gap_us) / (messages - 1) ))"
+  fi
   # MFT-102 wants pnl_reconciled MEASURED, not declared: recompute this session's
   # P&L from its journal and compare with what the engine booked.
   if [[ -n "${UPSTOX_PNL_RECONCILED:-}" ]]; then
@@ -192,7 +207,7 @@ for session in $(seq 1 "${SESSIONS}"); do
     done
   fi
   cat >> "${MANIFEST}" <<JSON
-{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${token_refresh_passed},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${UPSTOX_KILL_SWITCH_US:-0},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us}${broker_fields}}
+{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${token_refresh_passed},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${kill_switch_us},"avg_inter_tick_gap_us":${avg_inter_tick_gap_us},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us}${broker_fields}}
 JSON
   if [[ "${status}" -ne 0 ]]; then
     cat "${output_path}" >&2

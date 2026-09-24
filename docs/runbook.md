@@ -116,7 +116,7 @@ Validation acceptance checks:
 - the reconnect simulation gate passed
 - token-refresh evidence is marked passed
 - risk tests passed through `prod_core_tests`
-- kill-switch latency is below `paper_validation_kill_switch_us`
+- kill-switch latency is below `paper_validation_kill_switch_us` — measured by `prod_core_tests` through `POST /internal/killswitch` (`runtime/kill_switch_report.json`, max of 10 runs); `UPSTOX_KILL_SWITCH_US` is ignored and a missing report fails the gate. The engine acts on a kill when the next market-data message arrives, so the manifest also records the session's `avg_inter_tick_gap_us` — a live kill waits for up to one such gap on top of `kill_switch_us`
 - PnL reconciliation evidence is marked passed
 - feed-to-signal and signal-to-order latency are within configured thresholds
 
