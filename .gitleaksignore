@@ -1,0 +1,19 @@
+# gitleaks false positives, each suppressed by exact fingerprint
+# (commit:file:rule:line). The generic-api-key rule itself stays on, so a real
+# leak anywhere else still fails CI. Each entry was checked against its source
+# on 2026-09-24. The first three are the ones MFT-089 triaged on 2026-09-08.
+
+# Instrument-identifier constant; the rule fired on the name "KEY".
+7086d9fa855ca13ef048d8c9aa7f0415329af83a:research/data/research/straddle_study.py:generic-api-key:83
+# Template operators copy to .env: every credential line is blank, and the match
+# runs from the blank SMTP_PASSWORD= into the next line's integer.
+7086d9fa855ca13ef048d8c9aa7f0415329af83a:intelligence/agents/.env.example:generic-api-key:25
+# CSV column-header names for the instrument master, not credentials.
+7086d9fa855ca13ef048d8c9aa7f0415329af83a:research/data/reference_data/UpstoxInstrumentMaster.cpp:generic-api-key:312
+# MFT-089's evidence note quotes the straddle_study.py constant above.
+7086d9fa855ca13ef048d8c9aa7f0415329af83a:docs/mft_readiness/evidence/mft-089-2026-09-08.md:generic-api-key:60
+# "mft-105-interop-secret": a fixed test fixture shared by the C++ and Python
+# token-vault interop tests so each can decrypt the other's golden file.
+7086d9fa855ca13ef048d8c9aa7f0415329af83a:tests/unit/test_upstox_token_vault.py:generic-api-key:29
+7086d9fa855ca13ef048d8c9aa7f0415329af83a:tests/unit/test_upstox_token_vault.py:generic-api-key:123
+7086d9fa855ca13ef048d8c9aa7f0415329af83a:tests/unit/prod_core_tests.cpp:generic-api-key:2879

@@ -5,8 +5,14 @@ one job per component. GitHub also draws this graph live on each run's summary p
 
 ```mermaid
 flowchart LR
-    subgraph gov["Governance (PRs only)"]
+    subgraph gov["Pull requests only (own workflows)"]
         cea["core-edit-authorization<br/>MFT-092 record check"]
+        dr["dependency-review<br/>blocks vulnerable new deps"]
+    end
+
+    subgraph sec["Security (MFT-089)"]
+        audit["deps-audit<br/>pip-audit on pinned requirements"]
+        leaks["secret-scan<br/>gitleaks, full history"]
     end
 
     config["config<br/>config.yaml is JSON<br/>test groups cover every file"]
@@ -34,6 +40,7 @@ flowchart LR
     build --> t1 & t2 & t3 & t4 & t5
     build -- "cost binary (artifact)" --> research
     t1 & t2 & t3 & t4 & t5 & agents & ops & research --> gate
+    audit & leaks --> gate
 ```
 
 ## Components
@@ -46,7 +53,17 @@ flowchart LR
 | `python-test: agents` | tests that import `agents` | config |
 | `python-test: ops` | all other tests | config |
 | `python-research` | tests that import `data`, plus the cost cross-check against the C++ binary. **Fails** if the binary is missing, where the old single job would have skipped it | build-cpp |
+| `deps-audit` | `pip-audit` finds no known vulnerability in any pinned Python package | — |
+| `secret-scan` | `gitleaks` finds no secret in the full git history; reviewed false positives are listed by fingerprint in `.gitleaksignore` | — |
 | `build-and-test` | green only if every job above is green. It keeps the old status-check name for branch protection | all |
 | `core-edit-authorization` | separate workflow, pull requests only (MFT-092) | — |
+| `dependency-review` | separate workflow, pull requests only; fails a PR that adds a dependency with a moderate-or-worse known vulnerability | — |
+
+## Dependency security
+
+- **Dependabot alerts** and **Dependabot security updates** are on (repository settings). A vulnerable package gets an alert and a fix PR automatically.
+- **Dependabot version updates** (`.github/dependabot.yml`) cover GitHub Actions only, weekly, in one grouped PR. Python pins are not bumped automatically, because a library version change can change research results (MFT-073). A pin moves when there is a security fix or a person decides to move it.
+- **When `deps-audit` goes red with no code change**, a new advisory was published. Bump the pin (and re-run any study the package affects), or add `--ignore-vuln <ID>` to the job with a written reason.
+- **Not covered:** the C++ toolchain's apt packages, which get patches from Ubuntu on `apt-get update`, and GoogleTest, which is pinned by SHA-256 in `CMakeLists.txt`.
 
 `infrastructure/ops/scripts/ci_test_groups.py` puts each test file in a group based on what it imports, so a new test file is always in a group. Run it with `--demo` to check.

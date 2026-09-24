@@ -5,6 +5,7 @@
 #   config ─┬─ build-cpp ─┬─ cpp-test (matrix: one job per test binary)
 #           │             └─ python-research  (needs the cost binary)
 #           └─ python-test (matrix: agents, ops)
+#   deps-audit, secret-scan  (security, no dependencies, run in parallel)
 #   all of the above ─► build-and-test  (single gate, the status-check name)
 #
 # The C++/Python cost cross-check (test_india_costs.py, test_cost_parity.py)
@@ -16,8 +17,8 @@
 # ubuntu-24.04 is pinned rather than ubuntu-latest: marketDataFeedv3.pb.h is
 # checked in pre-generated, and it must match the libprotobuf the distro ships.
 #
-# The MFT-092 core-edit check stays in its own workflow
-# (core-edit-authorization.yml), because it runs on pull requests only.
+# Two PR-only checks live in their own workflows because they have nothing to
+# run on a push: core-edit-authorization.yml (MFT-092) and dependency-review.yml.
 name: build-and-test
 
 on:
@@ -136,10 +137,40 @@ jobs:
           AGENT_TEST_MODE: "true"
         run: python -m pytest -q -rs $(python infrastructure/ops/scripts/ci_test_groups.py research)
 
+  # MFT-089 (restored 2026-09-24; lost in the layout flattening like MFT-092).
+  # Fails when a pinned Python package has a known vulnerability. A new advisory
+  # can turn master red with no code change, and that is the point: fix it by
+  # bumping the pin (a research change, see MFT-073), or add
+  # `--ignore-vuln <ID>` here with a written reason. Never delete the job.
+  deps-audit:
+    name: security (Python dependency audit)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run --spec pip-audit==2.9.0 pip-audit -r intelligence/agents/requirements.txt
+
+  # MFT-089: scans the full git history for secrets. Known false positives are
+  # suppressed one by one in .gitleaksignore, and the rules themselves stay on.
+  # The raw CLI is used, pinned and checksum-verified, rather than
+  # gitleaks-action, which needs a paid license on organization repositories.
+  secret-scan:
+    name: security (secret scan)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks 8.30.1 (checksum-verified)
+        run: |
+          curl -sSLO https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks_8.30.1_linux_x64.tar.gz" | sha256sum -c
+          tar xzf gitleaks_8.30.1_linux_x64.tar.gz gitleaks
+      - run: ./gitleaks git . --redact -v
+
   # One stable check name for branch protection (it was `build-and-test` before
   # the split, see docs/mft_readiness/PROGRESS.md), green only if all are green.
   build-and-test:
-    needs: [config, build-cpp, cpp-test, python-test, python-research]
+    needs: [config, build-cpp, cpp-test, python-test, python-research, deps-audit, secret-scan]
     if: always()
     runs-on: ubuntu-24.04
     steps:

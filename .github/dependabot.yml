@@ -1,0 +1,20 @@
+# Dependabot VERSION updates, GitHub Actions only.
+#
+# Python is left out on purpose. requirements.txt pins exact versions (MFT-073),
+# because a silent library change already moved recorded research results once
+# (pandas padding changed A8's returns). A routine version bump is a research
+# change and needs a human decision, not a weekly bot PR. Python packages with a
+# known VULNERABILITY still get a PR: that comes from Dependabot security updates
+# (a repository setting), which does not need an entry here. CI's pip-audit job
+# fails in the meantime.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "CI"
