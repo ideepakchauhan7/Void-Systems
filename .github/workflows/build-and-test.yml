@@ -34,7 +34,7 @@ jobs:
     name: config (JSON-parseable)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # config.yaml is read by nlohmann::json; YAML-only syntax breaks the engine.
       - run: python3 -c "import json; json.load(open('config.yaml'))"
       - run: python3 infrastructure/ops/scripts/ci_test_groups.py --demo
@@ -44,7 +44,7 @@ jobs:
     needs: config
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -61,7 +61,7 @@ jobs:
         run: |
           tar -cf cpp-tests.tar build/prod_core_tests build/test_fair_value_calc \
             build/test_regime_filter build/test_slippage_model build/test_india_transaction_costs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: cpp-tests
           path: cpp-tests.tar
@@ -77,8 +77,8 @@ jobs:
         test: [prod_core_tests, test_fair_value_calc, test_regime_filter,
                test_slippage_model, test_india_transaction_costs]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: cpp-tests
       - run: tar -xf cpp-tests.tar
@@ -100,8 +100,8 @@ jobs:
       matrix:
         component: [agents, ops]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -118,15 +118,15 @@ jobs:
     needs: build-cpp
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: cpp-tests
       - name: Unpack cost binary (fail rather than let the cross-check skip)
         run: |
           tar -xf cpp-tests.tar build/test_india_transaction_costs
           test -x build/test_india_transaction_costs
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -146,7 +146,7 @@ jobs:
     name: security (Python dependency audit)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: pipx run --spec pip-audit==2.9.0 pip-audit -r intelligence/agents/requirements.txt
 
   # MFT-089: scans the full git history for secrets. Known false positives are
@@ -157,7 +157,7 @@ jobs:
     name: security (secret scan)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install gitleaks 8.30.1 (checksum-verified)
