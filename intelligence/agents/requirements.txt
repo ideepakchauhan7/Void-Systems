@@ -50,6 +50,10 @@ requests==2.34.2
 # standard, well-audited choice rather than hand-rolling one. Not imported
 # by name anywhere except agents/shared/upstox_token_vault.py.
 cryptography==50.0.1
+# Read-only SQL over the candle lake for browsing and charts
+# (research/data/research/lake_warehouse.py). Never on the research path:
+# studies still read the lake through load_bars. Operator-approved 2026-09-24.
+duckdb==1.5.5
 # The candle lake is written in whichever format the writing interpreter can
 # produce (data/lake/write_parquet_or_jsonl) -- an interpreter without
 # pyarrow silently falls back to jsonl, and a study reading a lake with
