@@ -176,6 +176,10 @@ class SandboxClient:
         self.prefix = parsed.path.rstrip("/")
         self.token = token
         self.conn = http.client.HTTPSConnection(self.host, timeout=15)
+        # Upstox answers back-to-back calls with 429 "Too Many Request Sent" (first
+        # run, 2026-09-24: ~13 calls inside a second), so space them out.
+        self.min_gap_s = max(0, env_int("VOID_SYSTEMS_UPSTOX_SANDBOX_MIN_GAP_MS", 150)) / 1000.0
+        self.last_request = 0.0
 
     def close(self) -> None:
         try:
@@ -194,6 +198,10 @@ class SandboxClient:
         if payload is not None:
             body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
             headers["Content-Type"] = "application/json"
+        wait = self.last_request + self.min_gap_s - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        self.last_request = time.monotonic()
         start = time.perf_counter_ns()
         try:
             self.conn.request(method, self.prefix + path, body=body, headers=headers)
