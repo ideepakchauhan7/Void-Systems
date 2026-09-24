@@ -17,8 +17,8 @@
 # ubuntu-24.04 is pinned rather than ubuntu-latest: marketDataFeedv3.pb.h is
 # checked in pre-generated, and it must match the libprotobuf the distro ships.
 #
-# Two PR-only checks live in their own workflows because they have nothing to
-# run on a push: core-edit-authorization.yml (MFT-092) and dependency-review.yml.
+# The MFT-092 core-edit check stays in its own workflow
+# (core-edit-authorization.yml), because it runs on pull requests only.
 name: build-and-test
 
 on:

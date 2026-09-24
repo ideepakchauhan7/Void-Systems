@@ -4930,6 +4930,15 @@ static void test_risk_gate_per_symbol_notional_cap() {
 // Boundary breach rejects non-reducing orders with RejectReason::PositionLimit,
 // while allowing reduce-only exit path orders and triggering soft warnings/alerts.
 static void test_risk_gate_position_holding_time_cap() {
+    // now_ns() is steady_clock, i.e. time since boot. Section 2 backdates a fill
+    // 65 s, which is <= 0 on a machine up less than that, and a zero or negative
+    // open timestamp reads as age 0. A freshly booted CI runner hit exactly this.
+    // Wait out the shortfall (at most ~70 s, once) rather than change the engine.
+    constexpr int64_t kMinUptimeNs = 70LL * 1'000'000'000LL;
+    if (now_ns() < kMinUptimeNs) {
+        std::this_thread::sleep_for(std::chrono::nanoseconds(kMinUptimeNs - now_ns()));
+    }
+
     // 1. Test FIFO lot position age tracking in PositionPnL directly
     {
         PositionPnL pnl;
