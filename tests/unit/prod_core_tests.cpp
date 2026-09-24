@@ -2428,6 +2428,50 @@ static void test_strategy_requotes_existing_order_instead_of_hitting_open_cap() 
     assert(metrics.cancels == 0);
 }
 
+// MFT-101 (2026-09-24): paper_smoke placed two BUYs and ended long 2. Its one-time
+// crossing order went out as a SECOND order beside the resting quote, then the market
+// fell through that quote and paper filled it too (reevaluate_open_orders). The cross
+// must reprice the resting quote instead, so the session never holds more than 1.
+static void test_paper_smoke_holds_at_most_one_share() {
+    ProdConfig cfg = smoke_config("one_share");
+    std::vector<NormalizedMessage> messages;
+    uint64_t seq = 1;
+    for (; seq <= PaperSmokeStrategy::kMaxIntents + 5; ++seq) {  // spend the quote budget, then cross
+        messages.push_back(moving_bid_snapshot(cfg.symbol, seq,
+                                               rupees_to_paise(100.00) + static_cast<PriceTicks>(seq) * kDefaultTickPaise));
+    }
+    for (int i = 0; i < 5; ++i, ++seq) {  // then the market drops through any resting buy
+        messages.push_back(moving_bid_snapshot(cfg.symbol, seq, rupees_to_paise(50.00)));
+    }
+    auto system = std::make_unique<TradingSystem>(cfg);
+    const Metrics metrics = system->run_messages(messages);
+
+    assert(metrics.orders == 1);  // one order, repriced -- never a second beside it
+    assert(metrics.fills == 1);   // and the fill path is still exercised
+    assert(metrics.amends > 0);
+    const auto positions = nlohmann::json::parse(system->test_handle_internal_api("GET", "/internal/positions", "").body);
+    assert(positions.at("positions").at(cfg.symbol).at("qty") == 1);
+
+
+    // Live sessions run with a quote cooldown, which drops reprices; the cross must
+    // retry at that pace and still fill, rather than burn its retries while dropped.
+    ProdConfig paced = smoke_config("one_share_cooldown");
+    paced.quote_cooldown_ms = 20;
+    auto paced_system = std::make_unique<TradingSystem>(paced);
+    const Metrics paced_metrics = paced_system->run_callback_stream([&](const MarketDataSink& sink) {
+        size_t n = 0;
+        for (uint64_t i = 1; i <= PaperSmokeStrategy::kMaxIntents + 20; ++i, ++n) {
+            const uint64_t step = std::min<uint64_t>(i, PaperSmokeStrategy::kMaxIntents);  // then the price holds
+            if (i > PaperSmokeStrategy::kMaxIntents) std::this_thread::sleep_for(std::chrono::milliseconds(8));
+            sink(moving_bid_snapshot(paced.symbol, i,
+                                     rupees_to_paise(100.00) + static_cast<PriceTicks>(step) * kDefaultTickPaise));
+        }
+        return n;
+    });
+    assert(paced_metrics.orders == 1);
+    assert(paced_metrics.fills == 1);
+}
+
 static void test_quote_cooldown_limits_requotes() {
     // quote_cooldown_ms paces repricing. With a cooldown longer than the test
     // run, the first quote goes out and every later reprice is suppressed.
@@ -6470,6 +6514,7 @@ int main() {
     test_observe_only_flag_stops_a_strategy_that_would_trade();
     test_strategy_requotes_existing_order_instead_of_hitting_open_cap();
     test_quote_cooldown_limits_requotes();
+    test_paper_smoke_holds_at_most_one_share();
     test_configurable_heartbeat_path();
     test_trading_system_feed_staleness_watchdog();
     test_upstox_instrument_master_parse_and_rounding();

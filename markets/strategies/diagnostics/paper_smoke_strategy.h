@@ -29,7 +29,8 @@
 //      and a reload could flip the mode underneath a running strategy.
 //   2. It quotes ONE symbol -- the first it is shown -- and never more, so it
 //      cannot fan out across a universe.
-//   3. It never sends more than `kMaxIntents` intents in a session. A pacing
+//   3. It never sends more than 2 x `kMaxIntents` intents in a session (quotes,
+//      then paced crosses), and never holds more than one share. A pacing
 //      bug in the engine would otherwise be able to spend the whole order
 //      budget, and the point of this class is to test that budget, not to
 //      exhaust it.
@@ -58,11 +59,10 @@ public:
     // A session's worth of intents. Small on purpose: this is a smoke test, and
     // the order budget it is testing is 10/sec against a broker cap.
     static constexpr int kMaxIntents = 50;
-    // Tag for the one deliberately marketable order. It differs from the quote's
-    // tag so `reconcile_existing_intent` does not match it against the resting
-    // order and amend it instead of submitting it.
+    // One tag for everything, so the engine only ever holds ONE paper_smoke order:
+    // `reconcile_existing_intent` reprices the resting quote rather than opening
+    // a second order beside it -- including for the cross below.
     static constexpr const char* kQuoteTag = "paper_smoke";
-    static constexpr const char* kCrossTag = "paper_smoke_cross";
 
     explicit PaperSmokeStrategy(ProdConfig cfg) : cfg_(std::move(cfg)) {}
 
@@ -86,17 +86,17 @@ public:
         const PriceTicks bid = book.best_bid().price;
         if (bid <= 0) return;
 
-        // Once the quoting budget is spent, take liquidity exactly once so the
-        // FILL path is exercised too.
+        // Once the quoting budget is spent, reprice the resting quote THROUGH the
+        // ask so the FILL path is exercised too; paper fills it on the next book
+        // (`reevaluate_open_orders`, MFT-027).
         //
-        // This is not a preference for aggression -- it is forced by the paper
-        // gateway. `PaperExecutionGateway::maybe_fill` runs only from `submit`;
-        // `amend` merely reprices the record. A resting order is therefore never
-        // re-evaluated against later books and CAN NEVER FILL IN PAPER, however
-        // far the market trades through it. A passive strategy would show zero
-        // fills here no matter how good it was.
+        // MFT-101 (2026-09-24): this used to be a SECOND order under its own tag,
+        // on the belief that a resting paper order could never fill. It can, so
+        // the cross filled and then the market fell through the still-resting
+        // quote and filled that too: long 2 from a strategy meant to hold 1. Using
+        // the quote's own tag makes the cross an amend of the one order.
         if (intents_sent_ >= kMaxIntents) {
-            if (crossed_) return;
+            if (pnl.net_qty(symbol) != 0 || cross_intents_ >= kMaxIntents) return;
             const PriceTicks ask = book.best_ask().price;
             if (ask <= 0 || ask <= bid) return;
             // Strictly THROUGH the ask, not at it: `crosses_limit` under
@@ -104,10 +104,17 @@ public:
             // buy, so an order priced at the touch rests instead of filling.
             // One spread through is unambiguous.
             const PriceTicks through = ask + (ask - bid);
-            OrderIntent cross(symbol, Side::Buy, OrderType::Limit,
-                              /*qty=*/1, through, /*tag=*/kCrossTag);
-            out_intents.push_back(std::move(cross));
-            crossed_ = true;
+            // The engine drops a reprice inside `quote_cooldown_ms`, so retry at
+            // that pace -- even at an unchanged price, since the last attempt may
+            // have been dropped -- and not on every tick, so the bounded retries
+            // are not spent while each one is still being dropped.
+            const int64_t now = now_ns();
+            const int64_t cooldown_ns = static_cast<int64_t>(cfg_.quote_cooldown_ms) * 1'000'000LL;
+            if (last_cross_ns_ > 0 && now - last_cross_ns_ < cooldown_ns) return;
+            out_intents.emplace_back(symbol, Side::Buy, OrderType::Limit, /*qty=*/1, through, /*tag=*/kQuoteTag);
+            last_quote_ = through;
+            last_cross_ns_ = now;
+            ++cross_intents_;
             return;
         }
 
@@ -139,7 +146,8 @@ private:
     std::string symbol_;
     PriceTicks last_quote_ = 0;
     int intents_sent_ = 0;
-    bool crossed_ = false;
+    int cross_intents_ = 0;
+    int64_t last_cross_ns_ = 0;
 };
 
 } // namespace hft::prod
