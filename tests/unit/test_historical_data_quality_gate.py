@@ -531,3 +531,38 @@ def test_each_unit_gets_its_own_artifacts(tmp_path) -> None:
     assert minutes["latest"] != days["latest"]
     assert json.loads(Path(minutes["latest"]).read_text())["classification"] == "PARTIAL"
     assert json.loads(Path(days["latest"]).read_text())["classification"] == "RESEARCH_CLEAN"
+
+
+def test_session_window_is_per_exchange_and_per_era(tmp_path: Path) -> None:
+    """NFO ran to 15:39 from 2026-08-03 while NSE cash stayed at 15:29. A 15:35
+    options bar is in-session after the change, out before it, and a 15:35 cash
+    bar is out on both dates."""
+    from data.research import historical_data_quality_gate as gate
+
+    timings = tmp_path / "session_timings.json"
+    timings.write_text(json.dumps({"sessions": {
+        "NSE": [["20150601", 555, 929]],
+        "NFO": [["20150601", 555, 929], ["20260803", 555, 939]],
+    }}))
+    gate.set_session_timings(gate.load_session_timings(timings))
+    try:
+        late = 15 * 60 + 35 - (9 * 60 + 15)
+        stats: dict = {}
+        accumulate_day_stats([
+            bar("NSE_FO|1", "20260731", late), bar("NSE_FO|1", "20260803", late),
+            bar("NSE_EQ|A", "20260803", late), bar("MCX_FO|1", "20260803", late),
+        ], stats)
+        assert stats[("NSE_FO|1", "20260731")].out_of_session == 1
+        assert stats[("NSE_FO|1", "20260803")].out_of_session == 0
+        assert stats[("NSE_EQ|A", "20260803")].out_of_session == 1
+        assert stats[("MCX_FO|1", "20260803")].out_of_session == 1  # unmapped -> constant window
+        assert gate.session_window("NSE_FO|1", "20100101") == (555, 929)  # before first change point
+    finally:
+        gate.set_session_timings({})
+
+
+def test_missing_timings_file_falls_back_to_the_constant_window(tmp_path: Path) -> None:
+    from data.research import historical_data_quality_gate as gate
+
+    gate.set_session_timings(gate.load_session_timings(tmp_path / "absent.json"))
+    assert gate.session_window("NSE_FO|1", "20260803") == (9 * 60 + 15, 15 * 60 + 29)

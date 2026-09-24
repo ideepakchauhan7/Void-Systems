@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime
@@ -53,6 +54,40 @@ DEFAULT_SIGNAL_PATH = Path("intelligence/agents/signals/research_historical_data
 SESSION_START_MINUTE = 9 * 60 + 15
 SESSION_END_MINUTE = 15 * 60 + 29
 NORMAL_SESSION_MINUTES = SESSION_END_MINUTE - SESSION_START_MINUTE + 1
+
+# The session window is per-segment and per-era, not a constant: NSE extended the
+# equity-derivatives session to 15:40 on 2026-08-03 while cash stayed at 15:30.
+# `session_timings.json` holds per-exchange change points built from Upstox
+# /v2/market/timings by `upstox_market_info.py --build-timings`; without it, or
+# before its first change point, the constant window above applies. MCX is left
+# unmapped on purpose -- Upstox reports 23:30 for January 2018, when MCX actually
+# ran to 23:55 in winter, so its history is today's rule back-applied.
+DEFAULT_SESSION_TIMINGS = Path("research/data/universe/session_timings.json")
+SEGMENT_EXCHANGE = {"NSE_EQ": "NSE", "NSE_INDEX": "NSE", "NSE_FO": "NFO", "BSE_EQ": "BSE",
+                    "BSE_INDEX": "BSE", "BSE_FO": "BFO", "NCD_FO": "CDS", "BCD_FO": "BCD"}
+_SESSION_CHANGES: dict[str, tuple[list[str], list[tuple[int, int]]]] = {}
+
+
+def load_session_timings(path: Path = DEFAULT_SESSION_TIMINGS) -> dict[str, list[list[Any]]]:
+    return json.loads(path.read_text())["sessions"] if path.is_file() else {}
+
+
+def set_session_timings(sessions: dict[str, list[list[Any]]]) -> None:
+    """`sessions` maps exchange -> [[YYYYMMDD, first_minute, last_minute], ...] sorted
+    by date; each entry holds from its date until the next one."""
+    global _SESSION_CHANGES
+    _SESSION_CHANGES = {ex: ([p[0] for p in pts], [(p[1], p[2]) for p in pts]) for ex, pts in sessions.items()}
+
+
+def session_window(instrument_key: str, date_key: str) -> tuple[int, int]:
+    """(first, last) bar minute-of-day, inclusive, for this instrument on this date."""
+    changes = _SESSION_CHANGES.get(SEGMENT_EXCHANGE.get(instrument_key.split("|", 1)[0], ""))
+    if changes:
+        i = bisect_right(changes[0], date_key) - 1
+        if i >= 0:
+            return changes[1][i]
+    return SESSION_START_MINUTE, SESSION_END_MINUTE
+
 
 # A date whose median bar count across the universe falls below this fraction of
 # the expected count is treated as a short MARKET session (e.g. Muhurat), not as
@@ -228,6 +263,10 @@ def unit_has_session_hours(unit: str) -> bool:
 def accumulate_day_stats(records: Iterable[dict[str, Any]], stats: dict[tuple[str, str], DayStats]) -> None:
     """Folds candle records into per-(instrument, date) statistics. Records are
     accumulated rather than held so a multi-year lake can be audited in one pass."""
+    # Rows arrive grouped by (instrument, date), so the window is looked up once
+    # per group rather than per bar, and nothing is added to DayStats.
+    window_key: tuple[str, str] | None = None
+    first_minute, last_minute = SESSION_START_MINUTE, SESSION_END_MINUTE
     for row in records:
         instrument = str(row.get("instrument_key", ""))
         timestamp = str(row.get("ts", ""))
@@ -256,7 +295,10 @@ def accumulate_day_stats(records: Iterable[dict[str, Any]], stats: dict[tuple[st
                 day.duplicate_timestamps += 1
             else:
                 day.seen_minute_mask |= bit
-            if minute < SESSION_START_MINUTE or minute > SESSION_END_MINUTE:
+            if key != window_key:
+                window_key = key
+                first_minute, last_minute = session_window(instrument, date_key)
+            if minute < first_minute or minute > last_minute:
                 day.out_of_session += 1
 
         open_, high, low, close = (_finite(row.get(k)) for k in ("open", "high", "low", "close"))
@@ -546,6 +588,7 @@ def audit_historical_lake(
     lake_root: Path = DEFAULT_LAKE_ROOT,
     unit: str = "minutes",
     interval: int = 1,
+    session_timings: Path = DEFAULT_SESSION_TIMINGS,
 ) -> dict[str, Any]:
     """MFT-013: multiprocessing across instruments was tried and reverted.
     Each dataset's records only ever produce keys scoped to its own
@@ -568,6 +611,7 @@ def audit_historical_lake(
     person who reaches for `multiprocessing` on this function does not
     repeat the same measurement.
     """
+    set_session_timings(load_session_timings(session_timings))
     candle_dir = f"intraday_{unit}_{interval}"
     datasets = [d for d in discover_datasets(lake_root) if d.startswith(candle_dir + "/")]
     stats: dict[tuple[str, str], DayStats] = {}
@@ -581,6 +625,7 @@ def audit_historical_lake(
     metrics = summarize_lake(stats, expected_bars=expected_bars, unit=unit)
     metrics["files_read"] = files_read
     metrics["datasets"] = len(datasets)
+    metrics["session_timings"] = str(session_timings) if _SESSION_CHANGES else "constant 09:15-15:29"
     quality = classify_historical_quality(metrics)
     return {
         "generated_at": datetime.now(IST).isoformat(),
@@ -665,6 +710,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lake-root", type=Path, default=DEFAULT_LAKE_ROOT)
     parser.add_argument("--unit", default="minutes")
     parser.add_argument("--interval", type=int, default=1)
+    parser.add_argument("--session-timings", type=Path, default=DEFAULT_SESSION_TIMINGS)
     parser.add_argument("--analytics-root", type=Path, default=DEFAULT_ANALYTICS_ROOT)
     parser.add_argument("--signal-path", type=Path, default=DEFAULT_SIGNAL_PATH)
     parser.add_argument("--no-write", action="store_true", help="Print the report without writing artifacts.")
@@ -674,7 +720,8 @@ def main(argv: list[str] | None = None) -> int:
                              "candidate in the repo, so promoting must be deliberate.")
     args = parser.parse_args(argv)
 
-    payload = audit_historical_lake(lake_root=args.lake_root, unit=args.unit, interval=args.interval)
+    payload = audit_historical_lake(lake_root=args.lake_root, unit=args.unit, interval=args.interval,
+                                    session_timings=args.session_timings)
     payload["unit"] = args.unit
     payload["interval"] = args.interval
     if not args.no_write:

@@ -1,0 +1,67 @@
+{
+  "built_at": "2026-09-24T22:26:44.380252+05:30",
+  "format": "exchange -> [[YYYYMMDD, first_bar_minute, last_bar_minute]], each holding until the next",
+  "sessions": {
+    "BCD": [
+      [
+        "20150603",
+        540,
+        1019
+      ]
+    ],
+    "BFO": [
+      [
+        "20150603",
+        555,
+        929
+      ],
+      [
+        "20260803",
+        555,
+        939
+      ]
+    ],
+    "BSE": [
+      [
+        "20150603",
+        555,
+        929
+      ]
+    ],
+    "CDS": [
+      [
+        "20150603",
+        540,
+        1019
+      ]
+    ],
+    "NFO": [
+      [
+        "20150603",
+        555,
+        929
+      ],
+      [
+        "20260803",
+        555,
+        939
+      ]
+    ],
+    "NSE": [
+      [
+        "20150603",
+        555,
+        929
+      ]
+    ]
+  },
+  "source": "Upstox /v2/market/timings (upstox_market_info.py)",
+  "trusted_exchanges": [
+    "NSE",
+    "NFO",
+    "BSE",
+    "BFO",
+    "CDS",
+    "BCD"
+  ]
+}
