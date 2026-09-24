@@ -1,12 +1,12 @@
 {
   "active_strategy": "paper_smoke",
   "base_config": "config.yaml",
-  "config_path": "runtime/paper_smoke_session/20260908_104036/config.json",
-  "generated_at": "2026-09-08T10:40:36.747812+05:30",
+  "config_path": "runtime/paper_smoke_session/20260924_122317/config.json",
+  "generated_at": "2026-09-24T12:23:17.724927+05:30",
   "instrument_key": "NSE_FO|68407",
-  "launch_command": "./build/trading_firm --config=runtime/paper_smoke_session/20260908_104036/config.json --duration-sec=1800 --health-port=18140",
+  "launch_command": "./build/trading_firm --config=runtime/paper_smoke_session/20260924_122317/config.json --duration-sec=10903 --health-port=18140",
   "not_launched_by_this_script": true,
-  "run_dir": "runtime/paper_smoke_session/20260908_104036",
+  "run_dir": "runtime/paper_smoke_session/20260924_122317",
   "safety": {
     "config_yaml_mutated": false,
     "daily_loss_limit": 500.0,
@@ -18,5 +18,5 @@
     "max_orders_per_second": 10,
     "observe_only": false
   },
-  "ts_ns": 1788844236747809734
+  "ts_ns": 1790232797724924888
 }
