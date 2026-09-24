@@ -90,11 +90,12 @@ export UPSTOX_SANDBOX=true
 Phase 7 requires five full normal-market sessions using real Upstox market data and internal paper execution. The default window length is `22500` seconds, matching 09:15-15:30 IST. The validation runner waits for the next eligible weekday 09:15 IST start when `UPSTOX_WAIT_FOR_MARKET=true`, which is the default.
 
 ```bash
-export UPSTOX_ACCESS_TOKEN=<token>
-export UPSTOX_TOKEN_REFRESH_TEST_PASSED=true
-export UPSTOX_PNL_RECONCILED=true
-ops/scripts/upstox_paper_validation.sh
+infrastructure/ops/scripts/start_paper_validation_session.sh   # before 09:15 IST, token refreshed in .env
 ```
+
+It runs `upstox_paper_validation.sh` as its own systemd user unit (`void-paper-session`), so the session survives the terminal, the app that started it, or a desktop restart (2026-09-22 and 2026-09-24 sessions died with the process group that launched them).
+
+`pnl_reconciled` is measured after each session by `infrastructure/ops/scripts/paper_pnl_reconcile.py` (journal fills vs `trades.log`, and the engine's realized P&L vs an independent recomputation); `UPSTOX_PNL_RECONCILED` is ignored. `UPSTOX_TOKEN_REFRESH_TEST_PASSED` is still an operator declaration with no measurement behind it, and the validator fails the session without it -- an open gap, not a step to satisfy by exporting `true`.
 
 Preview the planned session windows without building or connecting:
 

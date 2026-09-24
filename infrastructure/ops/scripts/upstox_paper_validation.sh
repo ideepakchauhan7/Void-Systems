@@ -158,12 +158,21 @@ for session in $(seq 1 "${SESSIONS}"); do
   malformed="$(metric_value "${metrics_path}" malformed_messages)"
   feed_to_signal_us="$(metric_value "${metrics_path}" feed_to_signal_us)"
   signal_to_order_us="$(metric_value "${metrics_path}" oms_us)"
+  # MFT-102 wants pnl_reconciled MEASURED, not declared: recompute this session's
+  # P&L from its journal and compare with what the engine booked.
+  if [[ -n "${UPSTOX_PNL_RECONCILED:-}" ]]; then
+    echo "ignoring UPSTOX_PNL_RECONCILED=${UPSTOX_PNL_RECONCILED}: pnl_reconciled is measured by paper_pnl_reconcile.py" >&2
+  fi
+  pnl_reconciled=false
+  if .venv/bin/python infrastructure/ops/scripts/paper_pnl_reconcile.py --config "${CONFIG_PATH}" >> "${output_path}" 2>&1; then
+    pnl_reconciled=true
+  fi
   reconnect_test="${UPSTOX_RECONNECT_TEST_PASSED:-true}"
   if [[ "${reconnects}" -gt 0 && "${malformed}" -eq 0 ]]; then
     reconnect_test=true
   fi
   cat >> "${MANIFEST}" <<JSON
-{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-false},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${UPSTOX_PNL_RECONCILED:-false},"kill_switch_us":${UPSTOX_KILL_SWITCH_US:-0},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us}}
+{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-false},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${UPSTOX_KILL_SWITCH_US:-0},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us}}
 JSON
   if [[ "${status}" -ne 0 ]]; then
     cat "${output_path}" >&2
