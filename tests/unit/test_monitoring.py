@@ -461,3 +461,24 @@ def test_telegram_commands() -> None:
             await monitor.close()
 
     asyncio.run(run())
+
+
+def test_execution_view_shows_the_sandbox_shadow(monkeypatch) -> None:
+    from ops.monitoring.live_dashboard import sandbox_shadow_rows
+
+    assert sandbox_shadow_rows({}) == [("Sandbox shadow", "N/A", "grey50")]
+    assert sandbox_shadow_rows({"sandbox_shadow": {"enabled": False, "reason": "no_sandbox_token"}})[0][1] == \
+        "off (no_sandbox_token)"
+    shadow = {"enabled": True, "queued": 3, "accepted": 2, "rejected": 0, "rate_limited": 1, "dropped": 0,
+              "cancelled": 1, "cancel_failed": 1, "ack_samples": 2, "ack_p50_us": 45100, "ack_p95_us": 124799,
+              "ack_p99_us": 124799, "ack_max_us": 124799, "last_error": "HTTP 429 "}
+    rows = {label: (value, style) for label, value, style in sandbox_shadow_rows({"sandbox_shadow": shadow})}
+    assert rows["Ack ms p50 / p95"][0] == "45.1 / 124.8"
+    assert rows["Cancel failed"] == ("1", "red")          # an order left open on the sandbox is loud
+    assert rows["Rate-limited 429"] == ("1", "yellow")
+    assert rows["Rejected"] == ("0", None)
+
+    dashboard = _dashboard(monkeypatch, width=220, health={"mode": "paper", "sandbox_shadow": shadow})
+    dashboard.view = 2
+    screen = _screen(dashboard)
+    assert "Upstox sandbox shadow" in screen and "45.1 / 124.8" in screen

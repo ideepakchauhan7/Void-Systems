@@ -377,6 +377,36 @@ def order_history(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return sorted(orders.values(), key=lambda o: safe_int(o.get("ts_wall_ns")), reverse=True)
 
 
+def sandbox_shadow_rows(health: dict[str, Any]) -> list[tuple[str, str, str | None]]:
+    """MFT-129: what the Upstox sandbox did with the shadowed paper orders (label, value, style)."""
+    s = health.get("sandbox_shadow")
+    if not isinstance(s, dict):
+        return [("Sandbox shadow", NA, "grey50")]  # engine predates MFT-129
+    if s.get("enabled") is not True:
+        return [("Sandbox shadow", f"off ({s.get('reason', NA)})", "grey50")]
+    sampled = safe_int(s.get("ack_samples")) > 0
+    ms = lambda key: f"{safe_int(s.get(key)) / 1000:,.1f}" if sampled else NA  # noqa: E731
+
+    def count(key: str, bad: str | None = None) -> tuple[str, str | None]:
+        n = safe_int(s.get(key))
+        return f"{n:,}", (bad if n > 0 else None)
+
+    rows = [
+        ("Ack ms p50 / p95", f"{ms('ack_p50_us')} / {ms('ack_p95_us')}", None),
+        ("Ack ms p99 / max", f"{ms('ack_p99_us')} / {ms('ack_max_us')}", None),
+        ("Shadowed", *count("queued")),
+        ("Accepted", *count("accepted")),
+        ("Rejected", *count("rejected", "yellow")),
+        ("Rate-limited 429", *count("rate_limited", "yellow")),
+        ("Dropped (queue full)", *count("dropped", "yellow")),
+        ("Cancelled", *count("cancelled")),
+        ("Cancel failed", *count("cancel_failed", "red")),  # left open on the sandbox
+    ]
+    if s.get("last_error"):
+        rows.append(("Last error", str(s["last_error"])[:60], "yellow"))
+    return rows
+
+
 def wall_time(row: dict[str, Any]) -> str:
     ns = safe_int(row.get("ts_wall_ns"))
     return datetime.fromtimestamp(ns / 1e9, IST).strftime("%H:%M:%S") if ns > 0 else NA
@@ -988,6 +1018,13 @@ class LiveDashboard:
             flow.add_row("  by reason", "none")
         left = Group(Text("LATENCY µs (in-process only: the ~45 ms broker round trip is not in these)", style="bold grey70"),
                      stages, Text(""), Text("ORDER FLOW", style="bold grey70"), flow)
+        # Compact and wrapping, at the top of the roomier panel: it must stay visible when the
+        # view stacks on a narrow terminal and the EXECUTION panel clips.
+        broker = Text()
+        for label, value, style in sandbox_shadow_rows(health):
+            broker.append(f"{label} ", style="grey62")
+            broker.append(value, style=style or "")
+            broker.append("   ")
 
         events = d.get("trade_events") if isinstance(d.get("trade_events"), list) else []
         table = data_table("EVENT", {"QTY": 5, "PRICE": 9, "ID": 4}, ("TIME", "SYMBOL", "SIDE"))
@@ -998,7 +1035,8 @@ class LiveDashboard:
                           Text(side or NA, style="green" if side == "BUY" else ("red" if side == "SELL" else "grey50")),
                           f"{safe_int(e.get('qty'))}" if has_value(e.get("qty")) else NA, price(px), str(e.get("cl_ord_id", NA)))
         source = Text(f"From {d.get('log_dir', NA)}/trades.log, newest first.", style="grey50")
-        right = Group(table if events else Text("No order or fill events in trades.log.", style="grey50"), source)
+        right = Group(Text("BROKER · Upstox sandbox shadow (place then cancel; never fills)", style="bold grey70"), broker,
+                      Text(""), table if events else Text("No order or fill events in trades.log.", style="grey50"), source)
         return self.split(self.panel(left, "EXECUTION", "health"), self.panel(right, "ORDER EVENTS"))
 
     # ── view 4: logs ──
