@@ -1,0 +1,66 @@
+{
+  "date": "2026-09-24",
+  "date_key": "20260924",
+  "generated_at": "2026-09-24T15:33:07.100601+05:30",
+  "classification": "OPS_ONLY",
+  "alpha_allowed": false,
+  "reason": "Data is useful for recorder/feed operations only, not alpha research.",
+  "recommended_use": [
+    "recorder_validation",
+    "feed_stability_debug",
+    "monitoring_validation"
+  ],
+  "metrics": {
+    "expected_session_seconds": 22500,
+    "expected_min_instruments": 1,
+    "tick_files": 1,
+    "meta_files": 0,
+    "lines_read": 39401,
+    "sampled": false,
+    "parse_errors": 0,
+    "parse_error_rate": 0.0,
+    "malformed_rows": 0,
+    "event_counts": {
+      "heartbeat": 1,
+      "malformed": 12,
+      "snapshot": 39388
+    },
+    "snapshot_events": 39400,
+    "heartbeat_events": 1,
+    "disconnect_events": 0,
+    "unique_instruments": 1,
+    "active_instruments": 1,
+    "active_seconds": 10902.477,
+    "coverage_ratio": 0.484555,
+    "max_global_gap_seconds": 3.288,
+    "stale_ticks": 0,
+    "stale_rate": 0.0,
+    "source_buckets": {
+      "runtime/paper_smoke_session/20260924_122317/ticks/20260924": 1
+    },
+    "source_bucket_count": 1,
+    "file_count_ratio_vs_expected_instruments": 1.0,
+    "top_instruments": [
+      {
+        "instrument_key": "NSE_FO|68407",
+        "ticks": 39401,
+        "snapshots": 39400,
+        "active_seconds": 10902.477,
+        "max_gap_seconds": 3.288,
+        "stale_ticks": 0
+      }
+    ]
+  },
+  "thresholds": {
+    "expected_session_seconds": 22500,
+    "expected_min_instruments": 1,
+    "clean_min_coverage_ratio": 0.9,
+    "clean_max_parse_error_rate": 0.001,
+    "clean_max_stale_rate": 0.02,
+    "clean_max_global_gap_seconds": 120.0,
+    "clean_disconnect_events": 0
+  },
+  "notes": [
+    "coverage_ratio=0.485 below clean threshold"
+  ]
+}

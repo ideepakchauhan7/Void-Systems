@@ -1,0 +1,3 @@
+{"ts_ns":13565245339539,"ts_wall_ns":1790232848461836249,"level":"INFO","event":"order_accepted","cl_ord_id":1,"symbol":"NSE_FO|68407","side":"BUY","qty":1,"price_paise":2321345}
+{"ts_ns":13574099146226,"ts_wall_ns":1790232857315642929,"level":"INFO","event":"fill","cl_ord_id":1,"symbol":"NSE_FO|68407","qty":1,"price_paise":2321345}
+{"ts_ns":13574099154745,"ts_wall_ns":1790232857315651488,"level":"INFO","event":"pnl_update","realized_paise":-2514,"unrealized_paise":0}

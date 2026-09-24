@@ -1,0 +1,9 @@
+{
+  "git_sha": "9f6ea65044f4e650a3a1b25a3b61aa3f27305ad9",
+  "git_sha_short": "9f6ea65044f4",
+  "git_describe": "9f6ea650-dirty",
+  "git_branch": "master",
+  "dirty": true,
+  "cmake_project_version": "3.0.0",
+  "trading_firm_sha256": "229eabc02a9e91a4675d8c2773283ac97d8d8c42ccf3acbb1809644ec60f1990"
+}

@@ -339,6 +339,35 @@ def trade_events(path: Path, n: int = 40) -> list[dict[str, Any]]:
     return out[::-1][:n]
 
 
+def order_history(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One row per client order id from trades.log events, newest first. The engine's
+    /internal/orders lists OPEN orders only, so a fill makes an order vanish from it;
+    this is the record of what was placed and how it ended."""
+    orders: dict[int, dict[str, Any]] = {}
+    for e in sorted(events, key=lambda r: safe_int(r.get("ts_wall_ns"))):
+        cid = safe_int(e.get("cl_ord_id"))
+        if not cid:
+            continue
+        o = orders.setdefault(cid, {"cl_ord_id": cid, "side": "", "qty": 0, "filled": 0, "status": "ACCEPTED",
+                                    "symbol": e.get("symbol"), "price_paise": None, "ts_wall_ns": e.get("ts_wall_ns")})
+        event = str(e.get("event", ""))
+        if event == "order_accepted":
+            o.update(side=str(e.get("side") or ""), qty=safe_int(e.get("qty")), price_paise=e.get("price_paise"),
+                     ts_wall_ns=e.get("ts_wall_ns"))
+        elif event == "fill":
+            o["filled"] += safe_int(e.get("qty"))
+            o["fill_price_paise"] = e.get("price_paise")
+            o["status"] = "FILLED" if o["qty"] and o["filled"] >= o["qty"] else "PARTIAL"
+        elif event == "order_requote_amended" and has_value(e.get("price_paise")):
+            o["price_paise"] = e.get("price_paise")
+        elif "cancel" in event:
+            o["status"] = "CANCELLED"
+        elif "reject" in event or "failed" in event:
+            o["status"] = "REJECTED"
+        o["side"] = o["side"] or str(e.get("side") or "")
+    return sorted(orders.values(), key=lambda o: safe_int(o.get("ts_wall_ns")), reverse=True)
+
+
 def wall_time(row: dict[str, Any]) -> str:
     ns = safe_int(row.get("ts_wall_ns"))
     return datetime.fromtimestamp(ns / 1e9, IST).strftime("%H:%M:%S") if ns > 0 else NA
@@ -516,7 +545,7 @@ class DashboardDataFetcher:
         if self._every("logs", 2):
             data["engine_logs"] = read_engine_logs(log_dir)
             data["trade_events"] = trade_events(log_dir / "trades.log")
-            data["log_dir"] = str(log_dir)
+            data["log_dir"] = str(log_dir.relative_to(ROOT) if log_dir.is_relative_to(ROOT) else log_dir)
 
         if self._every("files", 5):
             data["alerts"] = read_alerts()
@@ -735,7 +764,7 @@ class LiveDashboard:
             body = Group(table, Text(""), self.render_ladder(symbol, as_dict(instruments[symbol]), ours.get(symbol, [])))
         note = Text("Trade tape and aggressor side: N/A — Upstox publishes neither per trade.", style="grey50")
         return self.split(self.panel(Group(body, note), "MARKET", "health"),
-                          self.panel(self.render_orders(), "OPEN ORDERS", "orders"))
+                          self.panel(self.render_orders(), "ORDERS", "orders"))
 
     def render_ladder(self, symbol: str, book: dict[str, Any], ours: list[dict[str, Any]]) -> Any:
         """Five levels per side from the engine's own book. A level where one of
@@ -778,17 +807,37 @@ class LiveDashboard:
         return split
 
     def render_orders(self) -> Any:
-        rows = orders_list(self.fetcher.data.get("orders"))
-        if not rows:
-            return Text("No open orders.", style="grey50")
-        table = data_table("SYMBOL", {"QTY": 5, "FILLED": 6, "PRICE": 9, "ID": 4}, ("SIDE", "STATUS"))
-        for i, o in enumerate(rows):
-            side = str(o.get("side", "?"))
-            table.add_row(short_symbol(o.get("symbol", NA)), Text(side, style="green" if side == "BUY" else "red"),
-                          str(o.get("status", NA)), f"{safe_int(o.get('qty'))}", f"{safe_int(o.get('filled_qty'))}",
-                          price(o.get("price")), str(o.get("client_order_id", o.get("id", NA))),
-                          style="bold black on cyan" if i == self.selected else None)
-        return table
+        d = self.fetcher.data
+        rows = orders_list(d.get("orders"))
+        parts: list[Any] = [Text(f"OPEN ({len(rows)}) · engine /internal/orders", style="bold grey70")]
+        if rows:
+            table = data_table("SYMBOL", {"QTY": 5, "FILLED": 6, "PRICE": 9, "ID": 4}, ("SIDE", "STATUS"))
+            for i, o in enumerate(rows):
+                side = str(o.get("side", "?"))
+                table.add_row(short_symbol(o.get("symbol", NA)), Text(side, style="green" if side == "BUY" else "red"),
+                              str(o.get("status", NA)), f"{safe_int(o.get('qty'))}", f"{safe_int(o.get('filled_qty'))}",
+                              price(o.get("price")), str(o.get("client_order_id", o.get("id", NA))),
+                              style="bold black on cyan" if i == self.selected else None)
+            parts.append(table)
+        else:
+            parts.append(Text("None open right now (a filled order leaves this list).", style="grey50"))
+
+        events = d.get("trade_events") if isinstance(d.get("trade_events"), list) else []
+        history = order_history(events)
+        parts += [Text(""), Text(f"TODAY ({len(history)}) · {d.get('log_dir', NA)}/trades.log", style="bold grey70")]
+        if history:
+            done = data_table("SYMBOL", {"QTY": 5, "FILLED": 6, "PRICE": 9, "FILL PX": 9, "ID": 4}, ("TIME", "SIDE", "STATUS"))
+            colour = {"FILLED": "green", "PARTIAL": "yellow", "REJECTED": "red", "CANCELLED": "grey62"}
+            for o in history:
+                side, status = str(o["side"] or NA), str(o["status"])
+                done.add_row(short_symbol(o.get("symbol", NA)), wall_time(o),
+                             Text(side, style="green" if side == "BUY" else ("red" if side == "SELL" else "grey50")),
+                             Text(status, style=colour.get(status, "cyan")), f"{o['qty']}", f"{o['filled']}",
+                             price(paise(o.get("price_paise"))), price(paise(o.get("fill_price_paise"))), str(o["cl_ord_id"]))
+            parts.append(done)
+        else:
+            parts.append(Text("No orders in trades.log yet.", style="grey50"))
+        return Group(*parts)
 
     # ── view 3: positions & risk ──
     def render_risk_view(self) -> Any:

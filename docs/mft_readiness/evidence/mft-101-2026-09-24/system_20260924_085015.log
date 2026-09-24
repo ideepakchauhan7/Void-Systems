@@ -1,0 +1,6 @@
+{"ts_ns":2218796464636,"ts_wall_ns":1790221502012961420,"level":"INFO","event":"internal_api_server_started","port":18140}
+{"ts_ns":2218796570640,"ts_wall_ns":1790221502013067441,"level":"INFO","event":"journal_recovery_complete","orders":0,"positions":0}
+{"ts_ns":2218816243134,"ts_wall_ns":1790221502032739888,"level":"INFO","event":"startup","paper_trade":true,"symbol":"NSE_FO|68407"}
+{"ts_ns":2218817711009,"ts_wall_ns":1790221502034207804,"level":"INFO","event":"market_data_recorder_start","enabled":true,"dir":"runtime/paper_smoke_session/20260924_085015/ticks"}
+{"ts_ns":2219059072754,"ts_wall_ns":1790221502275569439,"level":"INFO","event":"config_hot_reloaded","config_path":"runtime/paper_smoke_session/20260924_085015/config.json"}
+{"ts_ns":2219080789113,"ts_wall_ns":1790221502297285791,"level":"INFO","event":"session_phase_changed","phase":"NORMAL","ist_seconds":33302}

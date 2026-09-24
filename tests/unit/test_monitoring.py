@@ -350,6 +350,27 @@ def test_log_filter_cycles_and_keeps_old_errors_behind_an_info_flood(tmp_path, m
     assert "filter ALL" in _screen(dashboard)
 
 
+def test_orders_panel_keeps_filled_orders_visible(monkeypatch) -> None:
+    # The engine's /internal/orders lists OPEN orders only: an order that fills
+    # vanishes from it, so the panel must also show today's orders from trades.log.
+    from ops.monitoring.live_dashboard import order_history
+
+    events = [
+        {"ts_wall_ns": 3, "event": "fill", "cl_ord_id": 2, "side": "BUY", "qty": 1, "price_paise": 2331260},
+        {"ts_wall_ns": 2, "event": "order_accepted", "cl_ord_id": 2, "symbol": "NSE_FO|68407", "side": "BUY", "qty": 1, "price_paise": 2331260},
+        {"ts_wall_ns": 1, "event": "order_accepted", "cl_ord_id": 1, "symbol": "NSE_FO|68407", "side": "BUY", "qty": 2, "price_paise": 2328135},
+        {"ts_wall_ns": 4, "event": "fill", "cl_ord_id": 1, "side": "BUY", "qty": 1, "price_paise": 2328135},
+        {"ts_wall_ns": 5, "event": "order_accepted", "cl_ord_id": 3, "symbol": "NSE_FO|68407", "side": "SELL", "qty": 1, "price_paise": 2330000},
+        {"ts_wall_ns": 6, "event": "order_rejected", "cl_ord_id": 3},
+    ]
+    history = order_history(events)
+    assert [(o["cl_ord_id"], o["status"]) for o in history] == [(3, "REJECTED"), (2, "FILLED"), (1, "PARTIAL")]
+    dashboard = _dashboard(monkeypatch, width=220, height=50, orders={"orders": [], "count": 0}, trade_events=events)
+    screen = _screen(dashboard)
+    assert "OPEN (0)" in screen and "TODAY (3)" in screen
+    assert "FILLED" in screen and "PARTIAL" in screen and "REJECTED" in screen and "23,312.60" in screen
+
+
 def test_arrow_keys_are_parsed() -> None:
     from ops.monitoring.live_dashboard import split_keys
 
