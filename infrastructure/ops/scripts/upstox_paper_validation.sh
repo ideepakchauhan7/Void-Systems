@@ -184,6 +184,11 @@ for session in $(seq 1 "${SESSIONS}"); do
   malformed="$(metric_value "${metrics_path}" malformed_messages)"
   feed_to_signal_us="$(metric_value "${metrics_path}" feed_to_signal_us)"
   signal_to_order_us="$(metric_value "${metrics_path}" oms_us)"
+  # oms_us sums every gateway call (submits, amends, cancels); the validator averages over this.
+  gateway_ops="$(metric_value "${metrics_path}" latency_gateway_count)"
+  # MFT-135: times the engine was serviced with no tick arriving; > 0 shows a kill
+  # waits at most one 25 ms idle poll rather than one inter-tick gap.
+  idle_polls="$(metric_value "${metrics_path}" idle_polls)"
   # The engine acts on an API/flag kill when the next message arrives, so a live kill
   # also waits up to one tick gap; recorded beside kill_switch_us, not hidden in it.
   avg_inter_tick_gap_us=0
@@ -215,7 +220,7 @@ for session in $(seq 1 "${SESSIONS}"); do
     done
   fi
   cat >> "${MANIFEST}" <<JSON
-{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-false},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${kill_switch_us},"avg_inter_tick_gap_us":${avg_inter_tick_gap_us},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us},"engine_commit":"${engine_commit}","engine_tree_clean":${engine_tree_clean}${broker_fields}}
+{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-false},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${kill_switch_us},"avg_inter_tick_gap_us":${avg_inter_tick_gap_us},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us},"gateway_ops":${gateway_ops},"idle_polls":${idle_polls},"engine_commit":"${engine_commit}","engine_tree_clean":${engine_tree_clean}${broker_fields}}
 JSON
   if [[ "${status}" -ne 0 ]]; then
     cat "${output_path}" >&2

@@ -53,6 +53,9 @@ struct UpstoxFeedOptions {
     int socket_busy_poll_us = 0;
     int socket_receive_buffer_bytes = 1 * 1024 * 1024;
     bool tcp_quick_ack = true;
+    // > 0: while no frame arrives, hand the sink a Type::Idle message every this
+    // many ms so the engine can service its kill switch and watchdogs (MFT-135).
+    int idle_poll_ms = 0;
     // Skips the authorize call and connects here instead. Test-only.
     std::string feed_url_override;
 };

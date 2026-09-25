@@ -190,7 +190,9 @@ int main(int argc, char** argv) {
             metrics = system->run_callback_stream(
                 [&](const hft::prod::MarketDataSink& sink) {
                     const uint64_t max_runtime_ms = cfg.duration_sec == 0 ? 0 : cfg.duration_sec * 1000ULL;
-                    delivered = hft::prod::run_upstox_feed(cfg, sink, nullptr, cfg.live_max_messages, max_runtime_ms);
+                    // 25 ms idle poll: a kill or a stalled feed is acted on within ~25 ms
+                    // even when no tick arrives (MFT-135).
+                    delivered = hft::prod::run_upstox_feed(cfg, sink, nullptr, cfg.live_max_messages, max_runtime_ms, 25);
                     return delivered;
                 });
             if (delivered == 0) {

@@ -36,7 +36,8 @@ size_t run_upstox_feed(
     const MarketDataSink& sink,
     AsyncJsonLogger* logger,
     size_t max_messages,
-    uint64_t max_runtime_ms) {
+    uint64_t max_runtime_ms,
+    int idle_poll_ms) {
     if (!sink || max_messages == 0) return 0;
 
     std::string access_token;
@@ -72,6 +73,7 @@ size_t run_upstox_feed(
     options.socket_busy_poll_us = cfg.socket_busy_poll_us;
     options.socket_receive_buffer_bytes = cfg.socket_receive_buffer_bytes;
     options.tcp_quick_ack = cfg.tcp_quick_ack;
+    options.idle_poll_ms = idle_poll_ms;
     auto handler = std::make_unique<UpstoxFeedHandler>(std::move(options), logger);
     return handler->run(sink, max_messages, max_runtime_ms);
 }

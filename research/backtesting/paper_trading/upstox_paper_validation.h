@@ -41,6 +41,9 @@ struct UpstoxPaperSessionResult {
     bool risk_tests_passed = false;
     bool pnl_reconciled = false;
     uint64_t kill_switch_us = 0;
+    // Gateway calls (submits, amends, cancels) that oms_us sums over. 0 = a record
+    // from before this field, averaged over orders as it always was.
+    uint64_t gateway_ops = 0;
     Metrics metrics;
 };
 
@@ -92,7 +95,8 @@ inline UpstoxPaperValidationReport validate_upstox_paper_sessions(
             cfg.max_feed_to_signal_us) {
             report.fail("feed-to-signal latency threshold breached: " + session.session_id);
         }
-        if (avg_latency(session.metrics.oms_us, std::max<uint64_t>(1, session.metrics.orders)) >
+        const uint64_t order_calls = session.gateway_ops > 0 ? session.gateway_ops : session.metrics.orders;
+        if (avg_latency(session.metrics.oms_us, std::max<uint64_t>(1, order_calls)) >
             cfg.max_signal_to_order_us) {
             report.fail("signal-to-order latency threshold breached: " + session.session_id);
         }
@@ -121,7 +125,8 @@ inline bool append_upstox_paper_session_manifest(
         {"orders", session.metrics.orders},
         {"fills", session.metrics.fills},
         {"feed_to_signal_us", session.metrics.feed_to_signal_us},
-        {"signal_to_order_us", session.metrics.oms_us}
+        {"signal_to_order_us", session.metrics.oms_us},
+        {"gateway_ops", session.gateway_ops}
     };
     out << j.dump() << "\n";
     return true;
@@ -151,6 +156,7 @@ inline std::vector<UpstoxPaperSessionResult> load_upstox_paper_session_manifest(
         session.metrics.fills = j.value("fills", 0ULL);
         session.metrics.feed_to_signal_us = j.value("feed_to_signal_us", 0ULL);
         session.metrics.oms_us = j.value("signal_to_order_us", 0ULL);
+        session.gateway_ops = j.value("gateway_ops", 0ULL);
         sessions.push_back(session);
     }
     return sessions;

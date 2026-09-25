@@ -144,6 +144,9 @@ private:
             case NormalizedMessage::Type::Heartbeat:
                 j["type"] = "heartbeat";
                 break;
+            case NormalizedMessage::Type::Idle:
+                j["type"] = "idle";
+                break;
             case NormalizedMessage::Type::Disconnect:
                 j["type"] = "disconnect";
                 break;

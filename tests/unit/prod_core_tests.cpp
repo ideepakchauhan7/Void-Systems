@@ -2650,11 +2650,43 @@ static void test_kill_switch_api_path_is_timed_for_the_manifest() {
                           {"max_us", max_us},
                           {"proves", "POST /internal/killswitch -> orders cancelled and position flattened, "
                                      "through the engine, once the next market-data message is processed"},
-                          {"does_not_prove", "the wait for that next message in a live session "
-                                             "(see avg_inter_tick_gap_us in the manifest)"},
+                          {"does_not_prove", "the wait for that next message in a live session, bounded since "
+                                             "MFT-135 by the feed's 25 ms idle poll (see avg_inter_tick_gap_us)"},
                           {"generated_at_utc_ns", std::chrono::duration_cast<std::chrono::nanoseconds>(
                               std::chrono::system_clock::now().time_since_epoch()).count()}}.dump(2)
         << "\n";
+}
+
+static void test_kill_switch_acts_on_an_idle_poll_without_a_tick() {
+    // MFT-135: the live feed hands the sink an Idle message while no frame arrives.
+    // A kill queued between ticks must run on that, not wait for the next tick.
+    ProdConfig cfg = smoke_config("kill_idle");
+    auto system = std::make_unique<TradingSystem>(cfg);
+    const uint64_t books = PaperSmokeStrategy::kMaxIntents + 5;
+    size_t held_before = 0, held_after = 99, open_after = 99;
+    const Metrics metrics = system->run_callback_stream([&](const MarketDataSink& sink) {
+        for (uint64_t seq = 1; seq <= books; ++seq) {
+            const uint64_t step = std::min<uint64_t>(seq, PaperSmokeStrategy::kMaxIntents);
+            sink(moving_bid_snapshot(cfg.symbol, seq, rupees_to_paise(100.00) + static_cast<PriceTicks>(step) * kDefaultTickPaise));
+        }
+        held_before = nlohmann::json::parse(system->test_handle_internal_api("GET", "/internal/positions", "").body).at("count").get<size_t>();
+        system->test_handle_internal_api("POST", "/internal/killswitch", R"({"reason":"mft135 idle kill"})");
+        NormalizedMessage idle;
+        idle.type = NormalizedMessage::Type::Idle;
+        idle.symbol = cfg.symbol;
+        assert(sink(idle));
+        // Checked here, inside the feed: run_callback_stream would otherwise act on the
+        // kill after the producer returns and hide a sink that ignored Idle.
+        held_after = nlohmann::json::parse(system->test_handle_internal_api("GET", "/internal/positions", "").body).at("count").get<size_t>();
+        open_after = nlohmann::json::parse(system->test_handle_internal_api("GET", "/internal/orders", "").body).at("orders").size();
+        return static_cast<size_t>(books);
+    });
+    assert(held_before == 1);
+    assert(held_after == 0);
+    assert(open_after == 0);
+    assert(metrics.kill_switches == 1);
+    assert(metrics.idle_polls == 1);
+    assert(metrics.messages == books);  // Idle is not market data
 }
 
 static void test_quote_cooldown_limits_requotes() {
@@ -5596,6 +5628,20 @@ static void test_upstox_paper_validation_report() {
     sessions[0].risk_tests_passed = false;
     report = validate_upstox_paper_sessions(sessions, cfg);
     assert(!report.passed);
+
+    // MFT-136: oms_us sums every gateway call. 1 submit + 1 amend at 900 us each is
+    // 1,800 us over 2 calls, within a 1,000 us limit; averaged over orders it breached.
+    sessions[0].risk_tests_passed = true;
+    sessions[0].metrics.orders = 1;
+    sessions[0].metrics.oms_us = 1800;
+    report = validate_upstox_paper_sessions(sessions, cfg);
+    assert(!report.passed);  // no gateway_ops: an older record keeps the old average
+    sessions[0].gateway_ops = 2;
+    report = validate_upstox_paper_sessions(sessions, cfg);
+    assert(report.passed);
+    sessions[0].gateway_ops = 1;  // a genuinely slow single call still fails
+    report = validate_upstox_paper_sessions(sessions, cfg);
+    assert(!report.passed);
 }
 
 static void test_startup_validator_local_gates() {
@@ -6644,6 +6690,7 @@ TEST(ProdCore, strategy_requotes_existing_order_instead_of_hitting_open_cap) { t
 TEST(ProdCore, quote_cooldown_limits_requotes) { test_quote_cooldown_limits_requotes(); }
 TEST(ProdCore, paper_smoke_holds_at_most_one_share) { test_paper_smoke_holds_at_most_one_share(); }
 TEST(ProdCore, kill_switch_api_path_is_timed_for_the_manifest) { test_kill_switch_api_path_is_timed_for_the_manifest(); }
+TEST(ProdCore, kill_switch_acts_on_an_idle_poll_without_a_tick) { test_kill_switch_acts_on_an_idle_poll_without_a_tick(); }
 TEST(ProdCore, configurable_heartbeat_path) { test_configurable_heartbeat_path(); }
 TEST(ProdCore, trading_system_feed_staleness_watchdog) { test_trading_system_feed_staleness_watchdog(); }
 TEST(ProdCore, upstox_instrument_master_parse_and_rounding) { test_upstox_instrument_master_parse_and_rounding(); }

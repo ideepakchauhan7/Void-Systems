@@ -25,7 +25,8 @@ size_t run_upstox_feed(
     const MarketDataSink& sink,
     AsyncJsonLogger* logger,
     size_t max_messages,
-    uint64_t max_runtime_ms = 0);
+    uint64_t max_runtime_ms = 0,
+    int idle_poll_ms = 0);
 
 } // namespace hft::prod
 

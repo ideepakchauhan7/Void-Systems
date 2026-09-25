@@ -27,7 +27,8 @@ inline bool is_index_instrument_key(std::string_view symbol) {
 }
 
 struct NormalizedMessage {
-    enum class Type { Snapshot, Update, Malformed, Disconnect, Heartbeat, FeedDrop } type = Type::Malformed;
+    // Idle: no market data for UpstoxFeedOptions::idle_poll_ms; carries no data (MFT-135).
+    enum class Type { Snapshot, Update, Malformed, Disconnect, Heartbeat, FeedDrop, Idle } type = Type::Malformed;
     std::string symbol;
     uint64_t seq = 0;
     std::array<Level, kBookDepth> bids{};

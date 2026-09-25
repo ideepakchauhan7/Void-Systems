@@ -225,6 +225,10 @@ public:
         start_session(metrics);
         MarketDataSink sink = [this, &metrics](const NormalizedMessage& msg) {
             if (session_manager_.should_shutdown_feed()) return false;
+            if (msg.type == NormalizedMessage::Type::Idle) {
+                service_idle(metrics);
+                return !session_manager_.should_shutdown_feed();
+            }
             const bool queued = enqueue_market_data(msg, metrics);
             drain_market_data_queue(metrics);
             return queued;
@@ -235,6 +239,19 @@ public:
         maybe_check_overnight_position_guard(metrics);
         finish_session(metrics);
         return metrics;
+    }
+
+    // MFT-135: the live feed only calls the sink when a frame arrives, so without
+    // this nothing below ran between ticks -- a queued /internal/killswitch waited
+    // for the next tick and, on a stalled feed, never ran. Mirrors run_stream's idle
+    // branch; an Idle message never reaches a book, a counter or the recorder.
+    void service_idle(Metrics& metrics) {
+        metrics.idle_polls++;
+        maybe_check_kill_switch_flag(metrics);
+        maybe_check_feed_staleness();
+        handle_pending_api_actions(metrics);
+        maybe_check_overnight_position_guard(metrics);
+        publish_metrics(metrics);
     }
 
     // MFT-062: allows manual market-data injection for degradation testing

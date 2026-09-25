@@ -56,6 +56,7 @@ struct Metrics {
     uint64_t signal_us = 0;
     uint64_t risk_us = 0;
     uint64_t oms_us = 0;
+    uint64_t idle_polls = 0;  // MFT-135: engine serviced while the live feed was silent
     uint64_t paper_fill_us = 0;
     uint64_t end_to_end_us = 0;
     uint64_t messages = 0;
@@ -119,6 +120,7 @@ struct Metrics {
         out << "shallow_depth_drops," << shallow_depth_drops << "\n";
         out << "malformed_messages," << malformed_messages << "\n";
         out << "heartbeats," << heartbeats << "\n";
+        out << "idle_polls," << idle_polls << "\n";
         out << "kill_switches," << kill_switches << "\n";
         out << "soft_limit_warnings," << soft_limit_warnings << "\n";
         out << "feed_inter_tick_gap_us," << feed_inter_tick_gap_us << "\n";

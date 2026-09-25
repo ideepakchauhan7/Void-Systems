@@ -404,7 +404,34 @@ size_t UpstoxFeedHandler::run(const MarketDataSink& sink, size_t max_messages, u
 
             while (delivered < max_messages && !runtime_expired()) {
                 // Liveness is the idle timer's job; this bound is only the runtime deadline.
-                const beast::error_code ec = drive([&](auto handler) { ws.async_read(buffer, handler); }, remaining_ms());
+                beast::error_code ec;
+                if (options_.idle_poll_ms <= 0) {
+                    ec = drive([&](auto handler) { ws.async_read(buffer, handler); }, remaining_ms());
+                } else {
+                    // The read stays pending across slices: cancelling a websocket read
+                    // mid-frame leaves the stream unusable. Each silent slice is an Idle.
+                    bool done = false;
+                    ws.async_read(buffer, [&](beast::error_code e, std::size_t) { ec = e; done = true; });
+                    const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(remaining_ms());
+                    bool keep_running = true;
+                    while (!done) {
+                        const auto slice = std::min(until, std::chrono::steady_clock::now() +
+                                                               std::chrono::milliseconds(options_.idle_poll_ms));
+                        ioc.restart();
+                        while (!done && ioc.run_one_until(slice) > 0) {}
+                        if (done) break;
+                        if (std::chrono::steady_clock::now() >= until ||
+                            !(keep_running = emit_control_event(sink, NormalizedMessage::Type::Idle, control_symbol))) {
+                            beast::error_code ignored;
+                            lowest.socket().close(ignored);
+                            ioc.restart();
+                            while (!done && ioc.run_one() > 0) {}
+                            ec = net::error::timed_out;
+                            break;
+                        }
+                    }
+                    if (!keep_running) return delivered;
+                }
 #if defined(__linux__) && defined(TCP_QUICKACK)
                 if (options_.tcp_quick_ack && lowest.socket().is_open()) {
                     const int value = 1;
