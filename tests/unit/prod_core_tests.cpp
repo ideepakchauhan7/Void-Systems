@@ -6851,6 +6851,89 @@ static void test_mft152_execution_profiles_config() {
     assert(reloaded.execution_profiles.empty());  // a restart, never a hot reload
 }
 
+// MFT-152 step 3a: write a journal through the real OMS, the way a session does.
+static void mft152_journal_fill(OrderManager& oms, const std::string& symbol, Side side, Quantity qty,
+                                double price, Product product) {
+    OrderIntent intent(symbol, side, OrderType::Limit, qty, rupees_to_paise(price), "mft152");
+    intent.product = product;
+    const OrderId id = oms.submit(intent);
+    assert(id != 0);
+    assert(oms.acknowledge(id, "EX-" + std::to_string(id)));
+    assert(oms.on_fill(id, qty, rupees_to_paise(price)).has_value());
+}
+
+static std::filesystem::path mft152_write_journal(const std::string& name, bool with_intraday) {
+    const auto journal_path = std::filesystem::temp_directory_path() / ("void_systems_mft152_" + name + ".jsonl");
+    const auto sequence_path = std::filesystem::temp_directory_path() / ("void_systems_mft152_" + name + ".seq");
+    std::filesystem::remove(journal_path);
+    std::filesystem::remove(sequence_path);
+    WriteAheadJournal journal;
+    assert(journal.open(journal_path));
+    OrderManager oms;
+    assert(oms.enable_persisted_order_sequence(sequence_path));
+    oms.set_journal(&journal);
+    mft152_journal_fill(oms, "SIM_DEL", Side::Buy, 10, 100.0, Product::Delivery);
+    mft152_journal_fill(oms, "SIM_DEL", Side::Buy, 10, 110.0, Product::Delivery);  // avg 105
+    mft152_journal_fill(oms, "SIM_DEL", Side::Sell, 5, 120.0, Product::Delivery);  // reduce: cost stays 105
+    mft152_journal_fill(oms, "SIM_FLAT", Side::Buy, 5, 50.0, Product::Unset);
+    mft152_journal_fill(oms, "SIM_FLAT", Side::Sell, 5, 51.0, Product::Unset);     // flat: gone
+    if (with_intraday) mft152_journal_fill(oms, "SIM_MIS", Side::Buy, 4, 50.0, Product::Unset);
+    journal.close();
+    std::filesystem::remove(sequence_path);
+    return journal_path;
+}
+
+// Step 3a: replay keeps each open position's product and average cost, and
+// restore puts them back -- so a delivery book survives a restart as delivery,
+// and a restored position is carried at cost, not at zero.
+static void test_mft152_restart_keeps_product_and_cost() {
+    const auto path = mft152_write_journal("replay", true);
+    const JournalReplayState state = replay_write_ahead_journal(path);
+    assert(state.valid);
+    assert(state.positions.at("SIM_DEL") == 15);
+    assert(state.position_states.at("SIM_DEL").product == Product::Delivery);
+    assert(state.position_states.at("SIM_DEL").avg_price == rupees_to_paise(105.0));
+    assert(state.position_states.at("SIM_MIS").product == Product::Unset);
+    assert(state.position_states.at("SIM_MIS").avg_price == rupees_to_paise(50.0));
+    assert(state.position_states.count("SIM_FLAT") == 0);
+    assert(product_from_journal("") == Product::Unset);  // pre-MFT-152 lines carry no product
+
+    PositionPnL pnl;
+    pnl.restore_positions(state.positions, state.position_states);
+    assert(pnl.position_product("SIM_DEL") == Product::Delivery);
+    const auto intraday = pnl.open_intraday_positions();
+    assert(intraday.size() == 1 && intraday[0].first == "SIM_MIS");
+    assert(pnl.total_pnl() == 0);  // restored at cost: nothing unrealized until a mark
+    pnl.mark("SIM_DEL", rupees_to_paise(106.0));
+    pnl.mark("SIM_MIS", rupees_to_paise(50.0));
+    // (106 - 105) x 15. Before step 3a the cost was 0 and this read 106 x 15.
+    assert(pnl.total_pnl() == rupees_to_paise(15.0));
+    std::filesystem::remove(path);
+}
+
+// Step 3a: live start with open broker positions is admitted only when every
+// open journal position is a delivery holding (MFT-064 separately requires the
+// broker to match the journal exactly). Intraday leftovers still refuse.
+static void test_mft152_live_start_admits_only_journaled_delivery() {
+    const nlohmann::json broker = {{"data", {{{"instrument_token", "SIM_DEL"}, {"quantity", 15}}}}};
+    const nlohmann::json empty = {{"data", nlohmann::json::array()}};
+    const auto delivery_only = mft152_write_journal("delivery_only", false);
+    const auto with_intraday = mft152_write_journal("with_intraday", true);
+    const auto missing = std::filesystem::temp_directory_path() / "void_systems_mft152_missing.jsonl";
+    std::filesystem::remove(missing);
+
+    assert(StartupValidator::live_start_positions_allowed(false, broker, delivery_only));
+    std::string reason;
+    assert(!StartupValidator::live_start_positions_allowed(false, broker, with_intraday, &reason));
+    assert(reason.find("non-delivery") != std::string::npos);
+    assert(!StartupValidator::live_start_positions_allowed(false, broker, missing, &reason));
+    assert(StartupValidator::live_start_positions_allowed(false, empty, with_intraday));
+    assert(StartupValidator::live_start_positions_allowed(true, broker, with_intraday));
+
+    std::filesystem::remove(delivery_only);
+    std::filesystem::remove(with_intraday);
+}
+
 TEST(ProdCore, order_book) { test_order_book(); }
 TEST(ProdCore, multi_symbol_book_isolation) { test_multi_symbol_book_isolation(); }
 TEST(ProdCore, queue_overflow_detection) { test_queue_overflow_detection(); }
@@ -6965,3 +7048,5 @@ TEST(ProdCore, mft152_upstox_payload_uses_the_intent_product) { test_mft152_upst
 TEST(ProdCore, mft152_risk_gate_product_rules) { test_mft152_risk_gate_product_rules(); }
 TEST(ProdCore, mft152_session_flatten_leaves_delivery_positions) { test_mft152_session_flatten_leaves_delivery_positions(); }
 TEST(ProdCore, mft152_execution_profiles_config) { test_mft152_execution_profiles_config(); }
+TEST(ProdCore, mft152_restart_keeps_product_and_cost) { test_mft152_restart_keeps_product_and_cost(); }
+TEST(ProdCore, mft152_live_start_admits_only_journaled_delivery) { test_mft152_live_start_admits_only_journaled_delivery(); }

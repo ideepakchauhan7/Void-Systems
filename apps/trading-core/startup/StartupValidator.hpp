@@ -66,6 +66,17 @@ public:
                                                const nlohmann::json& broker_positions,
                                                const nlohmann::json& broker_orders);
 
+    // MFT-040 + MFT-152 step 3a: may a live session start while the broker
+    // reports open positions? Yes if allow_live_start_with_open_positions, or
+    // if every open position in the journal is a delivery holding -- together
+    // with MFT-064's exact journal/broker match, that admits a start only when
+    // every broker position is a journaled delivery holding. Any intraday
+    // leftover still refuses. Static so it can be tested without a broker.
+    static bool live_start_positions_allowed(bool allow_live_start_with_open_positions,
+                                             const nlohmann::json& broker_positions,
+                                             const std::filesystem::path& journal_path,
+                                             std::string* reason = nullptr);
+
 private:
     void validate_connectivity(StartupValidationReport& report,
                                const StartupValidationOptions& options,

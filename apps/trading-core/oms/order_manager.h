@@ -255,7 +255,21 @@ struct JournalOrderProjection {
     Quantity qty = 0;
     Quantity filled_qty = 0;
     PriceTicks price = 0;
+    Product product = Product::Unset;  // MFT-152; absent on pre-step-1 lines
 };
+
+// MFT-152 step 3a: what an open position looked like at the end of the
+// journal -- its product and the moving-average cost of the open quantity.
+struct JournalPositionState {
+    Product product = Product::Unset;
+    PriceTicks avg_price = 0;
+};
+
+inline Product product_from_journal(const std::string& text) {
+    if (text == "DELIVERY") return Product::Delivery;
+    if (text == "INTRADAY") return Product::Intraday;
+    return Product::Unset;
+}
 
 struct JournalReplayState {
     bool file_exists = false;
@@ -264,6 +278,8 @@ struct JournalReplayState {
     std::string error;
     std::unordered_map<OrderId, JournalOrderProjection> orders;
     std::unordered_map<std::string, Quantity> positions;
+    // MFT-152 step 3a: only for symbols whose net position is non-zero.
+    std::unordered_map<std::string, JournalPositionState> position_states;
 
     bool empty() const { return record_count == 0; }
 };
@@ -320,6 +336,7 @@ inline JournalReplayState replay_write_ahead_journal(const std::filesystem::path
         order.qty = record.value("qty", Quantity{0});
         order.filled_qty = record.value("filled_qty", Quantity{0});
         order.price = record.value("price", PriceTicks{0});
+        order.product = product_from_journal(record.value("product", std::string{}));
 
         if (event == "fill") {
             const Quantity fill_qty = record.value("fill_qty", Quantity{0});
@@ -329,7 +346,29 @@ inline JournalReplayState replay_write_ahead_journal(const std::filesystem::path
                 return state;
             }
             const Quantity signed_qty = order.side == "BUY" ? fill_qty : -fill_qty;
-            state.positions[order.symbol] += signed_qty;
+            Quantity& net = state.positions[order.symbol];
+            const Quantity before = net;
+            net += signed_qty;
+            // MFT-152 step 3a: product and average cost of the open quantity,
+            // following PositionPnL -- product set on open from flat, a fill
+            // on the same side re-averages, a reducing fill keeps the cost, and
+            // a fill that crosses zero opens the remainder at its own price.
+            const PriceTicks fill_price = record.value("fill_price", PriceTicks{0});
+            if (net == 0) {
+                state.position_states.erase(order.symbol);
+            } else {
+                JournalPositionState& pos = state.position_states[order.symbol];
+                const bool opened = before == 0;
+                const bool crossed = !opened && ((before > 0) != (net > 0));
+                if (opened || crossed) {
+                    pos.product = order.product;
+                    pos.avg_price = fill_price;
+                } else if ((before > 0) == (signed_qty > 0)) {
+                    const __int128 cost = static_cast<__int128>(pos.avg_price) * std::llabs(before) +
+                                          static_cast<__int128>(fill_price) * std::llabs(signed_qty);
+                    pos.avg_price = static_cast<PriceTicks>(cost / std::llabs(net));
+                }
+            }
         }
         ++state.record_count;
     }

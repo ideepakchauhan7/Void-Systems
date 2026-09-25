@@ -221,14 +221,27 @@ public:
     // MFT-065: restore positions from journal replay.
     // Since individual fill prices are not provided in the aggregated journal state,
     // we create a single synthetic lot with price 0 to restore net quantity.
-    void restore_positions(const std::unordered_map<std::string, Quantity>& recovered_positions) {
+    // MFT-152 step 3a: `states` (from the journal replay) carries each open
+    // position's product and average cost. Before this, every restored lot had
+    // cost 0, so the first mark() showed the whole position value as unrealized
+    // profit -- flattering total_pnl() and hiding a real loss from the daily
+    // loss limit after a restart. The open time stays 0 (age 0), as before:
+    // the journal's timestamps are steady-clock and mean nothing after a reboot.
+    void restore_positions(const std::unordered_map<std::string, Quantity>& recovered_positions,
+                           const std::unordered_map<std::string, JournalPositionState>& states = {}) {
         std::lock_guard<std::mutex> lock(mutex_);
         positions_.clear();
         for (const auto& [symbol, qty] : recovered_positions) {
             if (qty == 0) continue;
             Position& pos = positions_[symbol];
             pos.net_qty = qty;
-            pos.lots.push_back({qty, 0, 0});
+            PriceTicks cost = 0;
+            if (const auto it = states.find(symbol); it != states.end()) {
+                pos.product = it->second.product;
+                cost = it->second.avg_price;
+            }
+            pos.lots.push_back({qty, cost, 0});
+            pos.last_price = cost;
         }
         recompute_rollups_locked();
         update_drawdown_locked(current_total_pnl_locked());

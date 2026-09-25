@@ -488,7 +488,7 @@ public:
             JournalReplayState state = replay_write_ahead_journal(cfg_.order_fill_journal_path);
             if (state.valid) {
                 oms_.restore_state(state.orders);
-                pnl_.restore_positions(state.positions);
+                pnl_.restore_positions(state.positions, state.position_states);  // MFT-152 step 3a
                 logger_.log_fast("system", "INFO", "journal_recovery_complete",
                                  std::string("\"orders\":") + std::to_string(state.orders.size()) +
                                  ",\"positions\":" + std::to_string(state.positions.size()));

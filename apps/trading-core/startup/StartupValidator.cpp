@@ -508,10 +508,36 @@ void StartupValidator::validate_capital(StartupValidationReport& report,
         report.fail("open-order reconciliation check failed: broker open-order snapshot unavailable");
     } else {
         reconcile_journal_with_broker(report, cfg_.order_fill_journal_path, positions, open_orders);
-        if (contains_open_position_json(positions) && !cfg_.allow_live_start_with_open_positions) {
-            report.fail("broker reports open positions and allow_live_start_with_open_positions=false");
+        std::string reason;
+        if (!live_start_positions_allowed(cfg_.allow_live_start_with_open_positions, positions,
+                                          cfg_.order_fill_journal_path, &reason)) {
+            report.fail(reason);
         }
     }
+}
+
+bool StartupValidator::live_start_positions_allowed(bool allow_live_start_with_open_positions,
+                                                     const nlohmann::json& broker_positions,
+                                                     const std::filesystem::path& journal_path,
+                                                     std::string* reason) {
+    if (!contains_open_position_json(broker_positions) || allow_live_start_with_open_positions) return true;
+    const JournalReplayState journal = replay_write_ahead_journal(journal_path);
+    bool any_open = false;
+    bool all_delivery = journal.valid;
+    for (const auto& [symbol, qty] : journal.positions) {
+        if (qty == 0) continue;
+        any_open = true;
+        const auto it = journal.position_states.find(symbol);
+        if (it == journal.position_states.end() || !is_delivery(it->second.product)) all_delivery = false;
+    }
+    if (any_open && all_delivery) return true;
+    if (reason) {
+        *reason = any_open
+            ? "broker reports open positions, the journal holds a non-delivery position, and "
+              "allow_live_start_with_open_positions=false"
+            : "broker reports open positions and allow_live_start_with_open_positions=false";
+    }
+    return false;
 }
 
 void StartupValidator::validate_system(StartupValidationReport& report,
