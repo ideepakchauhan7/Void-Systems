@@ -1,0 +1,1040 @@
+{
+  "base_url": "https://api-sandbox.upstox.com/v3",
+  "detail": "completed",
+  "details_supported": false,
+  "events": [
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 81.612021,
+        "ok": true,
+        "order_id": "260925170245191",
+        "platform_latency_ms": 27.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 44.5803,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 1,
+      "lifecycle_total_ms": 532.02964,
+      "modify": {
+        "error": "",
+        "latency_ms": 50.544322,
+        "ok": true,
+        "order_id": "260925170245191",
+        "platform_latency_ms": 5.0,
+        "status": 200
+      },
+      "order_id": "260925170245191",
+      "place": {
+        "error": "",
+        "latency_ms": 120.077631,
+        "ok": true,
+        "order_id": "260925170245191",
+        "platform_latency_ms": 4.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 56.916528,
+        "ok": true,
+        "order_id": "260925170245718",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 42.780571,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 2,
+      "lifecycle_total_ms": 575.666303,
+      "modify": {
+        "error": "",
+        "latency_ms": 45.160601,
+        "ok": true,
+        "order_id": "260925170245718",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170245718",
+      "place": {
+        "error": "",
+        "latency_ms": 44.724006,
+        "ok": true,
+        "order_id": "260925170245718",
+        "platform_latency_ms": 1.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 55.667452,
+        "ok": true,
+        "order_id": "260925170246316",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 43.493468,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 3,
+      "lifecycle_total_ms": 599.083431,
+      "modify": {
+        "error": "",
+        "latency_ms": 45.05712,
+        "ok": true,
+        "order_id": "260925170246316",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170246316",
+      "place": {
+        "error": "",
+        "latency_ms": 41.437709,
+        "ok": true,
+        "order_id": "260925170246316",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 57.748746,
+        "ok": true,
+        "order_id": "260925170246918",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 42.649628,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 4,
+      "lifecycle_total_ms": 602.460257,
+      "modify": {
+        "error": "",
+        "latency_ms": 44.468291,
+        "ok": true,
+        "order_id": "260925170246918",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170246918",
+      "place": {
+        "error": "",
+        "latency_ms": 44.539888,
+        "ok": true,
+        "order_id": "260925170246918",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 56.195287,
+        "ok": true,
+        "order_id": "260925170247523",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 44.873561,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 5,
+      "lifecycle_total_ms": 598.790268,
+      "modify": {
+        "error": "",
+        "latency_ms": 46.252456,
+        "ok": true,
+        "order_id": "260925170247523",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170247523",
+      "place": {
+        "error": "",
+        "latency_ms": 49.93273,
+        "ok": true,
+        "order_id": "260925170247523",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 57.892491,
+        "ok": true,
+        "order_id": "260925170248118",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 43.164219,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 6,
+      "lifecycle_total_ms": 602.045441,
+      "modify": {
+        "error": "",
+        "latency_ms": 45.313586,
+        "ok": true,
+        "order_id": "260925170248118",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170248118",
+      "place": {
+        "error": "",
+        "latency_ms": 43.386062,
+        "ok": true,
+        "order_id": "260925170248118",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 60.502447,
+        "ok": true,
+        "order_id": "260925170248721",
+        "platform_latency_ms": 11.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 43.895501,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 7,
+      "lifecycle_total_ms": 602.975343,
+      "modify": {
+        "error": "",
+        "latency_ms": 42.950096,
+        "ok": true,
+        "order_id": "260925170248721",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170248721",
+      "place": {
+        "error": "",
+        "latency_ms": 46.425245,
+        "ok": true,
+        "order_id": "260925170248721",
+        "platform_latency_ms": 1.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 55.465875,
+        "ok": true,
+        "order_id": "260925170249320",
+        "platform_latency_ms": 11.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 42.004689,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 8,
+      "lifecycle_total_ms": 595.412638,
+      "modify": {
+        "error": "",
+        "latency_ms": 45.444852,
+        "ok": true,
+        "order_id": "260925170249320",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170249320",
+      "place": {
+        "error": "",
+        "latency_ms": 43.768748,
+        "ok": true,
+        "order_id": "260925170249320",
+        "platform_latency_ms": 1.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 56.564452,
+        "ok": true,
+        "order_id": "260925170249919",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 44.88199,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 9,
+      "lifecycle_total_ms": 601.427659,
+      "modify": {
+        "error": "",
+        "latency_ms": 44.326624,
+        "ok": true,
+        "order_id": "260925170249919",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      },
+      "order_id": "260925170249919",
+      "place": {
+        "error": "",
+        "latency_ms": 43.079731,
+        "ok": true,
+        "order_id": "260925170249919",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 55.822011,
+        "ok": true,
+        "order_id": "260925170250519",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 42.971655,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 10,
+      "lifecycle_total_ms": 599.622384,
+      "modify": {
+        "error": "",
+        "latency_ms": 44.190642,
+        "ok": true,
+        "order_id": "260925170250519",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      },
+      "order_id": "260925170250519",
+      "place": {
+        "error": "",
+        "latency_ms": 42.794681,
+        "ok": true,
+        "order_id": "260925170250519",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 57.690681,
+        "ok": true,
+        "order_id": "260925170251122",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 41.267875,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 11,
+      "lifecycle_total_ms": 602.216174,
+      "modify": {
+        "error": "",
+        "latency_ms": 44.689611,
+        "ok": true,
+        "order_id": "260925170251122",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170251122",
+      "place": {
+        "error": "",
+        "latency_ms": 45.968511,
+        "ok": true,
+        "order_id": "260925170251122",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 56.250132,
+        "ok": true,
+        "order_id": "260925170251723",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 42.568613,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 12,
+      "lifecycle_total_ms": 598.893776,
+      "modify": {
+        "error": "",
+        "latency_ms": 45.453827,
+        "ok": true,
+        "order_id": "260925170251723",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170251723",
+      "place": {
+        "error": "",
+        "latency_ms": 46.073051,
+        "ok": true,
+        "order_id": "260925170251723",
+        "platform_latency_ms": 1.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 57.829411,
+        "ok": true,
+        "order_id": "260925170252322",
+        "platform_latency_ms": 9.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 41.708445,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 13,
+      "lifecycle_total_ms": 601.932315,
+      "modify": {
+        "error": "",
+        "latency_ms": 43.763365,
+        "ok": true,
+        "order_id": "260925170252322",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170252322",
+      "place": {
+        "error": "",
+        "latency_ms": 43.58062,
+        "ok": true,
+        "order_id": "260925170252322",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 56.44541,
+        "ok": true,
+        "order_id": "260925170252924",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 43.002543,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 14,
+      "lifecycle_total_ms": 598.926838,
+      "modify": {
+        "error": "",
+        "latency_ms": 46.530234,
+        "ok": true,
+        "order_id": "260925170252924",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170252924",
+      "place": {
+        "error": "",
+        "latency_ms": 47.218982,
+        "ok": true,
+        "order_id": "260925170252924",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 57.517518,
+        "ok": true,
+        "order_id": "260925170253521",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 44.813897,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 15,
+      "lifecycle_total_ms": 601.406938,
+      "modify": {
+        "error": "",
+        "latency_ms": 45.77519,
+        "ok": true,
+        "order_id": "260925170253521",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170253521",
+      "place": {
+        "error": "",
+        "latency_ms": 42.947466,
+        "ok": true,
+        "order_id": "260925170253521",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 56.207547,
+        "ok": true,
+        "order_id": "260925170254121",
+        "platform_latency_ms": 9.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 42.527192,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 16,
+      "lifecycle_total_ms": 599.011246,
+      "modify": {
+        "error": "",
+        "latency_ms": 44.774918,
+        "ok": true,
+        "order_id": "260925170254121",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170254121",
+      "place": {
+        "error": "",
+        "latency_ms": 41.841961,
+        "ok": true,
+        "order_id": "260925170254121",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 74.001079,
+        "ok": true,
+        "order_id": "260925170254721",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 43.611316,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 17,
+      "lifecycle_total_ms": 618.135874,
+      "modify": {
+        "error": "",
+        "latency_ms": 43.8002,
+        "ok": true,
+        "order_id": "260925170254721",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170254721",
+      "place": {
+        "error": "",
+        "latency_ms": 41.932443,
+        "ok": true,
+        "order_id": "260925170254721",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 54.860272,
+        "ok": true,
+        "order_id": "260925170255320",
+        "platform_latency_ms": 9.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 41.249495,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 18,
+      "lifecycle_total_ms": 581.184361,
+      "modify": {
+        "error": "",
+        "latency_ms": 43.477483,
+        "ok": true,
+        "order_id": "260925170255320",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      },
+      "order_id": "260925170255320",
+      "place": {
+        "error": "",
+        "latency_ms": 40.961312,
+        "ok": true,
+        "order_id": "260925170255320",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 54.977189,
+        "ok": true,
+        "order_id": "260925170255924",
+        "platform_latency_ms": 9.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 43.494586,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 19,
+      "lifecycle_total_ms": 600.515506,
+      "modify": {
+        "error": "",
+        "latency_ms": 44.622552,
+        "ok": true,
+        "order_id": "260925170255924",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170255924",
+      "place": {
+        "error": "",
+        "latency_ms": 45.147527,
+        "ok": true,
+        "order_id": "260925170255924",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 53.958046,
+        "ok": true,
+        "order_id": "260925170256525",
+        "platform_latency_ms": 9.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 42.214893,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 20,
+      "lifecycle_total_ms": 599.387855,
+      "modify": {
+        "error": "",
+        "latency_ms": 45.010779,
+        "ok": true,
+        "order_id": "260925170256525",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170256525",
+      "place": {
+        "error": "",
+        "latency_ms": 44.070269,
+        "ok": true,
+        "order_id": "260925170256525",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 56.105276,
+        "ok": true,
+        "order_id": "260925170257123",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 41.342704,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 21,
+      "lifecycle_total_ms": 602.493323,
+      "modify": {
+        "error": "",
+        "latency_ms": 45.730076,
+        "ok": true,
+        "order_id": "260925170257123",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170257123",
+      "place": {
+        "error": "",
+        "latency_ms": 42.036533,
+        "ok": true,
+        "order_id": "260925170257123",
+        "platform_latency_ms": 1.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 53.611941,
+        "ok": true,
+        "order_id": "260925170257724",
+        "platform_latency_ms": 9.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 43.477706,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 22,
+      "lifecycle_total_ms": 597.726747,
+      "modify": {
+        "error": "",
+        "latency_ms": 43.040513,
+        "ok": true,
+        "order_id": "260925170257724",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      },
+      "order_id": "260925170257724",
+      "place": {
+        "error": "",
+        "latency_ms": 43.767166,
+        "ok": true,
+        "order_id": "260925170257724",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 55.389403,
+        "ok": true,
+        "order_id": "260925170258323",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 41.635065,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 23,
+      "lifecycle_total_ms": 602.204456,
+      "modify": {
+        "error": "",
+        "latency_ms": 44.32878,
+        "ok": true,
+        "order_id": "260925170258323",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170258323",
+      "place": {
+        "error": "",
+        "latency_ms": 43.065677,
+        "ok": true,
+        "order_id": "260925170258323",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 53.72037,
+        "ok": true,
+        "order_id": "260925170258928",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 42.108393,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 24,
+      "lifecycle_total_ms": 598.676818,
+      "modify": {
+        "error": "",
+        "latency_ms": 42.404404,
+        "ok": true,
+        "order_id": "260925170258928",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170258928",
+      "place": {
+        "error": "",
+        "latency_ms": 47.183334,
+        "ok": true,
+        "order_id": "260925170258928",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    },
+    {
+      "cancel": {
+        "error": "",
+        "latency_ms": 53.534159,
+        "ok": true,
+        "order_id": "260925170259523",
+        "platform_latency_ms": 10.0,
+        "status": 200
+      },
+      "details": {
+        "error": "[{'errorCode': 'UDAPI100060', 'message': 'Resource not Found.', 'propertyPath': None, 'invalidValue': None, 'error_code': 'UDAPI100060', 'property_path': None, 'invalid_value': None}]",
+        "latency_ms": 45.752784,
+        "ok": false,
+        "order_id": "",
+        "platform_latency_ms": 0.0,
+        "status": 404,
+        "unsupported": true
+      },
+      "iteration": 25,
+      "lifecycle_total_ms": 600.079564,
+      "modify": {
+        "error": "",
+        "latency_ms": 41.986279,
+        "ok": true,
+        "order_id": "260925170259523",
+        "platform_latency_ms": 3.0,
+        "status": 200
+      },
+      "order_id": "260925170259523",
+      "place": {
+        "error": "",
+        "latency_ms": 41.49671,
+        "ok": true,
+        "order_id": "260925170259523",
+        "platform_latency_ms": 2.0,
+        "status": 200
+      }
+    }
+  ],
+  "instrument": "NSE_EQ|INE002A01018",
+  "internal_engine": {
+    "available": false,
+    "end_to_end_p99_us": 0.0,
+    "health_error": "<urlopen error [Errno 111] Connection refused>",
+    "health_url": "http://127.0.0.1:18081/internal/health",
+    "latency_error": "<urlopen error [Errno 111] Connection refused>",
+    "latency_url": "http://127.0.0.1:18081/internal/latency"
+  },
+  "iterations_requested": 25,
+  "price": 1.0,
+  "quantity": 1,
+  "status": "PASS",
+  "summary": {
+    "cancel_ack_ms": {
+      "avg": 57.859429760000005,
+      "count": 25,
+      "max": 81.612021,
+      "min": 53.534159,
+      "p50": 56.207547,
+      "p95": 74.001079,
+      "p99": 81.612021
+    },
+    "combined_internal_plus_place_ack_p99_ms": 120.077631,
+    "details_ms": {
+      "avg": 43.04284356,
+      "count": 25,
+      "max": 45.752784,
+      "min": 41.249495,
+      "p50": 42.971655,
+      "p95": 44.88199,
+      "p99": 45.752784
+    },
+    "details_supported": false,
+    "internal_end_to_end_p99_ms": 0.0,
+    "iterations_completed": 25,
+    "lifecycle_total_ms": {
+      "avg": 596.4922062,
+      "count": 25,
+      "max": 618.135874,
+      "min": 532.02964,
+      "p50": 599.622384,
+      "p95": 602.975343,
+      "p99": 618.135874
+    },
+    "modify_ack_ms": {
+      "avg": 44.763872039999995,
+      "count": 25,
+      "max": 50.544322,
+      "min": 41.986279,
+      "p50": 44.689611,
+      "p95": 46.530234,
+      "p99": 50.544322
+    },
+    "place_ack_ms": {
+      "avg": 47.09831972,
+      "count": 25,
+      "max": 120.077631,
+      "min": 40.961312,
+      "p50": 43.767166,
+      "p95": 49.93273,
+      "p99": 120.077631
+    },
+    "upstox_platform_cancel_latency_ms": {
+      "avg": 10.52,
+      "count": 25,
+      "max": 27.0,
+      "min": 9.0,
+      "p50": 10.0,
+      "p95": 11.0,
+      "p99": 27.0
+    },
+    "upstox_platform_place_latency_ms": {
+      "avg": 1.88,
+      "count": 25,
+      "max": 4.0,
+      "min": 1.0,
+      "p50": 2.0,
+      "p95": 2.0,
+      "p99": 4.0
+    }
+  },
+  "ts_ns": 1790335965059313714
+}
