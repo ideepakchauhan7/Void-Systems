@@ -78,6 +78,8 @@ New entries go to Notion; add them here too only if you want the repo copy to st
 68. 2026-09-22 — A13 exit time mislabelled; re-run (REJECT 4/10)
 69. 2026-09-23 — Five retail order-flow scalps on a 1-minute proxy (All fail; do not buy tick data)
 70. 2026-09-24 — Historical gate session window per exchange and date (Calibration)
+71. 2026-09-25 — Paper validation replays an a2mom rebalance basket (MFT-134) (Governance)
+72. 2026-09-25 — Slippage sweep on a2mom_12m1_quintile_longonly (MFT-132) (Survives 20 bps; t = 2 at ~40 bps)
 
 ---
 
@@ -2249,3 +2251,24 @@ Three decisions worth keeping:
 Why: a monthly rebalance, held for about 3 months, would see at most one real rebalance in five consecutive daily sessions. The two options not chosen were a campaign spanning a real rebalance date, which spends calendar time, and infrastructure-only sessions plus a separate dry run, which never tests the strategy inside a session.
 
 Only sessions that replay the basket count toward the five. `paper_smoke` sessions remain infrastructure evidence. This decision does not register anything. Replay code is strategy code, so MFT-022 still requires the approved promotion pack before any factory entry. The basket choice, the pass criteria and the session shape remain open and need their own records. The instrument scope this depends on was built the same day (MFT-137: 564 `NSE_EQ` keys, fingerprint `03fd1c3ebf16`, 0 unresolved).
+
+## 72 · Slippage sweep on a2mom_12m1_quintile_longonly (MFT-132)
+
+*2026-09-25 · Sensitivity · A2 momentum · status: Current*
+
+**2026-09-25 — MFT-132: the parent's declared cell re-run unchanged at 2, 5, 10 and 20 bps of slippage per side (`momentum_slippage_sweep.py`). THE SELECTION EXCESS SURVIVES 20 BPS NET OF ALL COSTS AT t = 2.40, AND SIGNIFICANCE IS LOST ONLY AROUND 40 BPS PER SIDE, ABOUT 100× THE MEASURED 0.40 BPS MEDIAN HALF-SPREAD.** A sensitivity, not a candidate: no document in `data/analytics/` (corpus still 131 files), no trial spent. Output archived at `docs/mft_readiness/promotion_evidence_pack/evidence/slippage_sweep_a2mom_20260925.json`. Record: `docs/mft_readiness/evidence/mft-132-2026-09-25.md`.
+
+**The parent's +10.06%/yr is GROSS, which the pack never said.** `universe_benchmark` comes from `benchmarks.held_period_returns`, which charges no cost at all, so re-running the cell at higher slippage leaves it unchanged. The sweep therefore also charges each month's book return the costs the backtester books for that month's rebalance (statutory plus slippage, per fill, over the ₹5M capital). The universe hold is still charged nothing, so the net figure is a lower bound.
+
+| slippage/side | net_edge bps/RT | test Sharpe | cost drag bps/yr | **net excess bps/yr** | **net t** |
+|---|---|---|---|---|---|
+| 2 (parent) | 825.11 | 1.290 | 126.9 | **850.6** | **2.758** |
+| 5 | 820.10 | 1.282 | 142.7 | 831.5 | 2.698 |
+| 10 | 811.75 | 1.269 | 169.2 | 799.8 | 2.600 |
+| 20 | 795.06 | 1.243 | 222.1 | 736.5 | 2.402 |
+
+Break-even slippage per side (linear fit; beyond 20 bps it is extrapolated): net t = 2.0 at **~40 bps**; net excess zero at **~141 bps**; `net_edge_bps` meets its 178.48 hurdle at ~389 bps. Each bp of slippage costs ~5.3 bps/yr of excess on a one-way turnover of 4.8× capital a year. The 2026-09-17 share-based replay (`momentum_net_validation.py`, 2021–2026 only) measured 4.4 bps/yr per bp between 2 and 4 bps. That run is independent, and the slopes agree.
+
+**The prediction was wrong on its middle claims.** Written in the module before the run: net excess above +8%/yr and t above 2.5 at 20 bps. Measured: +7.37%/yr at t = 2.40. Turnover is 4.8× a year, not the 3–4× assumed, and costs at the parent's own 2 bps take 127 bps/yr and 0.47 of t off the gross figure (~116 bps/yr of it statutory). The break-even (>100 bps) and hurdle claims were right.
+
+**Reproduction.** Fingerprint `03fd1c3ebf16` matches, and at 2 bps `net_edge_bps` (825.11) and test Sharpe (1.290) match the parent exactly. **The gross excess does not quite match: +1004.2 bps/yr, t = 3.229, against the parent's +1006.2, t = 3.243.** Only the early-era book moved (76.7 against 77.0 bps/mo, early t 2.102 against 2.117). The benchmark, the late era, 2,783 sessions and 1,291 members are identical. Cause: `research/data/lake/reference/pit_panel/` was rebuilt 2026-09-19 12:49 through 2026-09-18, and the sweep cuts it back to the parent's last session (2026-09-04). No record or hash pins the panel the parent ran on, and the candidate-scoped PIT gate binds the evidence document's sha256 but not the panel's. The sensitivity is a difference between slippage levels on one panel, so it is unaffected; the 0.2% drift in the gross reading is recorded rather than explained.
