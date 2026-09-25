@@ -9,7 +9,8 @@ later from a CSV column all happening to read `Done`.
 ## The rule
 
 **A phase is not "exited" merely because every backlog item MASTER_PLAN.md
-lists under it shows `Done` in `BACKLOG.csv`.** That is a necessary
+lists under it shows `Done` in Linear** (the backlog's home since
+2026-09-25; `BACKLOG.csv` before that). That is a necessary
 precondition, not the decision itself — per this backlog's own standing
 rule (see `docs/mft_readiness/core_edit_authorizations/README.md`'s
 identical discipline for core edits), **a Claude Code session may compile

@@ -1,0 +1,53 @@
+{
+  "declared_at_utc": "2026-09-24T13:01:15.342360+00:00",
+  "sha256": {
+    "research/data/lake/normalized/futures/intraday_minutes_1/NSE_FUT_Nifty_50/date=continuous/continuous.jsonl": "64ec592c68e3052c68191fecd90fbde60fe8bda84796f517ca9d171d752a2948",
+    "research/data/lake/normalized/futures/intraday_minutes_1/NSE_FUT_Nifty_Bank/date=continuous/continuous.jsonl": "8bc01d1d88f1b990c0550db57fa3671687fa72b241935f4c865a7683b31cb32b",
+    "research/data/research/india_costs.py": "7a7c8df53329f278a01b7b98dd300badc37281ce0ea289ce0e41d63de9fc6345",
+    "research/data/research/mtf_context_study.py": "df3372c6a83bacf28c5771676e6f53e315ddfc8c1a79997b9115a904cb142359",
+    "research/data/research/orderflow_proxy_study.py": "f050955225e2a331710eb5b72d6383c24b803a50f6caa0475cfe56fb45dfa7b0"
+  },
+  "spec": {
+    "activation_allowed": false,
+    "arms": [
+      "baseline",
+      "mtf30"
+    ],
+    "availability": "Timestamps label minute starts; at signal t close, decision time is t+1 minute. No overnight context carry. No entries before first complete 30-minute candle in either arm.",
+    "bootstrap_seed": 20260924,
+    "context": "Sign of last completed same-session 30-minute close/open return; bins anchored 09:15 IST; require all 30 minute bars; incomplete bin or doji blocks filtered entry.",
+    "costs": "Reuse all three existing option-equivalent cost scenarios unchanged. Fixed delta 0.5 and premium/spot 0.575%; no observed option quotes, variable Greeks, impact, historical lot-size or fills. A positive result cannot establish tradability.",
+    "delays_extra_minutes": [
+      0,
+      1
+    ],
+    "entry": "Unchanged S1 entry: rising 3-bar bulk-classified flow >0.6 and prior 3-bar breakout.",
+    "execution": "Next-bar open, or one additional minute delay; pending entry reserves position. Independent nonoverlap per symbol/arm. Stop wins same-bar ties; gap stops use open. Time exit is precommitted fourth-bar close. No entry outside original windows, across a missing minute or across sessions.",
+    "exits": {
+      "bars": 4,
+      "flow_exit": null,
+      "stop_bps": 5.0,
+      "target_bps": 8.0
+    },
+    "hypothesis": "Completed 30-minute trend alignment improves S1-entry fixed-exit net expectancy.",
+    "inference": "Paired daily equal-symbol-weight net PnL (zero on no-trade days); seeded 2000 circular five-session block bootstrap; report 95% CI. Sum-of-trade bps is an exposure-normalized diagnostic, not portfolio return.",
+    "prediction": "The filter reduces activity but is unlikely to produce positive net expectancy.",
+    "promotion_allowed": false,
+    "quality": "Validate unique minute-start timestamps, finite positive OHLC, OHLC bounds, nonnegative volume. Exclude sessions with <300 bars; require contiguous five-bar formation and full execution path. No RESEARCH_CLEAN certification is asserted.",
+    "screen": "Further evidence only if >=100 filtered evaluation trades per symbol per delay; filtered net mean positive for BOTH symbols and BOTH temporal splits under ALL costs/delays; evaluation paired daily lift lower 95% CI >0 under ALL costs/delays. This is a diagnostic screen, never a promotion gate.",
+    "split": "First half of intersection of eligible sessions diagnostic; exclude one boundary session; remaining sessions chronological evaluation. No tuning. History was already explored by prior five-rule study; this is NOT pristine out-of-sample evidence.",
+    "trial_ledger": {
+      "cost_scenarios_per_cell": 3,
+      "instrument_replay_cells": 8,
+      "new_signal_constructions": 2,
+      "note": "One unfiltered fixed-exit construction and one filtered construction. Both counted; delays/costs are declared sensitivities. Retain every output. No new global ranker family or alpha candidate emitted; retain this search history for any future formal family.",
+      "prior_proxy_rules_examined": 5,
+      "replay_configurations": 4,
+      "total_costed_cells_per_split": 24
+    },
+    "underlyings": [
+      "NSE_FUT_Nifty_50",
+      "NSE_FUT_Nifty_Bank"
+    ]
+  }
+}

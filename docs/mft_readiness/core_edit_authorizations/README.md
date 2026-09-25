@@ -54,7 +54,7 @@ A blanket authorization ("core edits are fine for the rest of this backlog")
 would make the control meaningless — MFT-092 exists specifically because
 `core/` and `connectivity/` are the two directories a bug in can misprice
 risk or misroute an order, and the backlog's own protected-directory rule
-(`docs/mft_readiness/SESSION_PROMPT.md`) already required a specific,
+(then in `SESSION_PROMPT.md`, now in the repo-root `CLAUDE.md`) already required a specific,
 named authorization before any such edit. This directory is where that
 specific naming actually lives, rather than a promise in a session's own
 conversational memory that the next session has no way to verify.
@@ -66,7 +66,7 @@ backlog items that directly depend on it (MFT-003, 006, 007, 008, 011, 024,
 026, 027, 030, 031, 038, 047, 049, 068, 074, 084, 106, 110, 117 as of
 2026-09-09), nor the further items gated on those transitively. It makes
 those items *dependency-eligible* — their one blocking dependency now shows
-`Done` in `BACKLOG.csv` — but each one still needs its own record created
+`Done` in the backlog (Linear since 2026-09-25) — but each one still needs its own record created
 here, with its own named approval, before any editing starts. Do not read a
 `Done` MFT-092 as a green light to start touching `core/` or `connectivity/`
 directly.

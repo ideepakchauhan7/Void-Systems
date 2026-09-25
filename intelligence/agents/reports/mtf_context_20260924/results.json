@@ -1,0 +1,422 @@
+{
+  "activation_allowed": false,
+  "cells": [
+    {
+      "arm": "baseline",
+      "delay": 0,
+      "gross_bps": -0.24348903758579774,
+      "n": 1673,
+      "net_bps": {
+        "abdi_ranaldo": -1.8541653740693138,
+        "corwin_schultz": -3.473365374069314,
+        "tick_floor": -1.1917653740693142
+      },
+      "split": "early",
+      "symbol": "NSE_FUT_Nifty_50"
+    },
+    {
+      "arm": "mtf30",
+      "delay": 0,
+      "gross_bps": -0.07051644886320241,
+      "n": 923,
+      "net_bps": {
+        "abdi_ranaldo": -1.6811927853467186,
+        "corwin_schultz": -3.3003927853467188,
+        "tick_floor": -1.018792785346719
+      },
+      "split": "early",
+      "symbol": "NSE_FUT_Nifty_50"
+    },
+    {
+      "arm": "baseline",
+      "delay": 0,
+      "gross_bps": -0.2540436269402874,
+      "n": 1802,
+      "net_bps": {
+        "abdi_ranaldo": -1.8647199634238036,
+        "corwin_schultz": -3.4839199634238036,
+        "tick_floor": -1.202319963423804
+      },
+      "split": "early",
+      "symbol": "NSE_FUT_Nifty_Bank"
+    },
+    {
+      "arm": "mtf30",
+      "delay": 0,
+      "gross_bps": -0.4149174151297699,
+      "n": 1003,
+      "net_bps": {
+        "abdi_ranaldo": -2.025593751613286,
+        "corwin_schultz": -3.6447937516132862,
+        "tick_floor": -1.3631937516132864
+      },
+      "split": "early",
+      "symbol": "NSE_FUT_Nifty_Bank"
+    },
+    {
+      "arm": "baseline",
+      "delay": 1,
+      "gross_bps": -0.03013797364690061,
+      "n": 1580,
+      "net_bps": {
+        "abdi_ranaldo": -1.6408143101304167,
+        "corwin_schultz": -3.260014310130417,
+        "tick_floor": -0.9784143101304171
+      },
+      "split": "early",
+      "symbol": "NSE_FUT_Nifty_50"
+    },
+    {
+      "arm": "mtf30",
+      "delay": 1,
+      "gross_bps": 0.03235313625639542,
+      "n": 892,
+      "net_bps": {
+        "abdi_ranaldo": -1.5783232002271208,
+        "corwin_schultz": -3.1975232002271206,
+        "tick_floor": -0.915923200227121
+      },
+      "split": "early",
+      "symbol": "NSE_FUT_Nifty_50"
+    },
+    {
+      "arm": "baseline",
+      "delay": 1,
+      "gross_bps": -0.3984785954221565,
+      "n": 1717,
+      "net_bps": {
+        "abdi_ranaldo": -2.0091549319056727,
+        "corwin_schultz": -3.6283549319056725,
+        "tick_floor": -1.346754931905673
+      },
+      "split": "early",
+      "symbol": "NSE_FUT_Nifty_Bank"
+    },
+    {
+      "arm": "mtf30",
+      "delay": 1,
+      "gross_bps": -0.6513863305816107,
+      "n": 966,
+      "net_bps": {
+        "abdi_ranaldo": -2.262062667065127,
+        "corwin_schultz": -3.8812626670651267,
+        "tick_floor": -1.599662667065127
+      },
+      "split": "early",
+      "symbol": "NSE_FUT_Nifty_Bank"
+    },
+    {
+      "arm": "baseline",
+      "delay": 0,
+      "gross_bps": -0.3774619646578747,
+      "n": 1666,
+      "net_bps": {
+        "abdi_ranaldo": -1.988138301141391,
+        "corwin_schultz": -3.607338301141391,
+        "tick_floor": -1.3257383011413912
+      },
+      "split": "evaluation",
+      "symbol": "NSE_FUT_Nifty_50"
+    },
+    {
+      "arm": "mtf30",
+      "delay": 0,
+      "gross_bps": -0.2946858537924565,
+      "n": 882,
+      "net_bps": {
+        "abdi_ranaldo": -1.9053621902759725,
+        "corwin_schultz": -3.5245621902759727,
+        "tick_floor": -1.242962190275973
+      },
+      "split": "evaluation",
+      "symbol": "NSE_FUT_Nifty_50"
+    },
+    {
+      "arm": "baseline",
+      "delay": 0,
+      "gross_bps": -0.3104366112834962,
+      "n": 1753,
+      "net_bps": {
+        "abdi_ranaldo": -1.9211129477670124,
+        "corwin_schultz": -3.5403129477670126,
+        "tick_floor": -1.2587129477670127
+      },
+      "split": "evaluation",
+      "symbol": "NSE_FUT_Nifty_Bank"
+    },
+    {
+      "arm": "mtf30",
+      "delay": 0,
+      "gross_bps": -0.37769849849267545,
+      "n": 944,
+      "net_bps": {
+        "abdi_ranaldo": -1.9883748349761916,
+        "corwin_schultz": -3.607574834976192,
+        "tick_floor": -1.325974834976192
+      },
+      "split": "evaluation",
+      "symbol": "NSE_FUT_Nifty_Bank"
+    },
+    {
+      "arm": "baseline",
+      "delay": 1,
+      "gross_bps": -0.49724355136177717,
+      "n": 1591,
+      "net_bps": {
+        "abdi_ranaldo": -2.107919887845293,
+        "corwin_schultz": -3.7271198878452934,
+        "tick_floor": -1.4455198878452937
+      },
+      "split": "evaluation",
+      "symbol": "NSE_FUT_Nifty_50"
+    },
+    {
+      "arm": "mtf30",
+      "delay": 1,
+      "gross_bps": -0.5957806088757305,
+      "n": 859,
+      "net_bps": {
+        "abdi_ranaldo": -2.2064569453592466,
+        "corwin_schultz": -3.8256569453592464,
+        "tick_floor": -1.544056945359247
+      },
+      "split": "evaluation",
+      "symbol": "NSE_FUT_Nifty_50"
+    },
+    {
+      "arm": "baseline",
+      "delay": 1,
+      "gross_bps": -0.3152232601941075,
+      "n": 1683,
+      "net_bps": {
+        "abdi_ranaldo": -1.9258995966776236,
+        "corwin_schultz": -3.5450995966776238,
+        "tick_floor": -1.2634995966776241
+      },
+      "split": "evaluation",
+      "symbol": "NSE_FUT_Nifty_Bank"
+    },
+    {
+      "arm": "mtf30",
+      "delay": 1,
+      "gross_bps": -0.5184596997375626,
+      "n": 921,
+      "net_bps": {
+        "abdi_ranaldo": -2.1291360362210785,
+        "corwin_schultz": -3.7483360362210787,
+        "tick_floor": -1.466736036221079
+      },
+      "split": "evaluation",
+      "symbol": "NSE_FUT_Nifty_Bank"
+    }
+  ],
+  "completed_at_utc": "2026-09-24T13:05:25.067294+00:00",
+  "costs_underlying_bps": {
+    "abdi_ranaldo": 1.6106763364835162,
+    "corwin_schultz": 3.229876336483516,
+    "tick_floor": 0.9482763364835165
+  },
+  "data_audit": {
+    "NSE_FUT_Nifty_50": {
+      "excluded_short_sessions": 2,
+      "first": "2024-09-11 09:15:00",
+      "intraday_gaps": 0,
+      "last": "2026-08-20 15:39:00",
+      "quality_status": "DIAGNOSTIC_ONLY_NOT_CERTIFIED_RESEARCH_CLEAN",
+      "raw_bars": 176135,
+      "retained_bars": 176015,
+      "sessions": 469
+    },
+    "NSE_FUT_Nifty_Bank": {
+      "excluded_short_sessions": 2,
+      "first": "2024-10-08 09:15:00",
+      "intraday_gaps": 0,
+      "last": "2026-08-20 15:39:00",
+      "quality_status": "DIAGNOSTIC_ONLY_NOT_CERTIFIED_RESEARCH_CLEAN",
+      "raw_bars": 171260,
+      "retained_bars": 171140,
+      "sessions": 456
+    }
+  },
+  "paired_daily": [
+    {
+      "baseline_daily_bps": -9.370279380422652,
+      "cost": "tick_floor",
+      "delay": 0,
+      "lift_95pct_block_ci": [
+        3.1874284891112086,
+        5.132615882056843
+      ],
+      "lift_daily_bps": 4.172916601721869,
+      "mtf30_daily_bps": -5.197362778700784,
+      "sessions": 222,
+      "split": "early"
+    },
+    {
+      "baseline_daily_bps": -14.554603704746976,
+      "cost": "abdi_ranaldo",
+      "delay": 0,
+      "lift_95pct_block_ci": [
+        5.46498871889485,
+        7.472458738038241
+      ],
+      "lift_daily_bps": 6.4838571422624085,
+      "mtf30_daily_bps": -8.070746562484567,
+      "sessions": 222,
+      "split": "early"
+    },
+    {
+      "baseline_daily_bps": -27.227396497539758,
+      "cost": "corwin_schultz",
+      "delay": 0,
+      "lift_95pct_block_ci": [
+        11.028022068402354,
+        13.291343762988058
+      ],
+      "lift_daily_bps": 12.13282290802817,
+      "mtf30_daily_bps": -15.094573589511592,
+      "sessions": 222,
+      "split": "early"
+    },
+    {
+      "baseline_daily_bps": -8.689803666865089,
+      "cost": "tick_floor",
+      "delay": 1,
+      "lift_95pct_block_ci": [
+        2.3123507532237317,
+        4.526746937682231
+      ],
+      "lift_daily_bps": 3.369358552028366,
+      "mtf30_daily_bps": -5.3204451148367236,
+      "sessions": 222,
+      "split": "early"
+    },
+    {
+      "baseline_daily_bps": -13.608571234432654,
+      "cost": "abdi_ranaldo",
+      "delay": 1,
+      "lift_95pct_block_ci": [
+        4.416729963085374,
+        6.701633292653187
+      ],
+      "lift_daily_bps": 5.516190984460798,
+      "mtf30_daily_bps": -8.092380249971857,
+      "sessions": 222,
+      "split": "early"
+    },
+    {
+      "baseline_daily_bps": -25.63222528848671,
+      "cost": "corwin_schultz",
+      "delay": 1,
+      "lift_95pct_block_ci": [
+        9.550948473400519,
+        12.060265330998279
+      ],
+      "lift_daily_bps": 10.764003597073412,
+      "mtf30_daily_bps": -14.868221691413297,
+      "sessions": 222,
+      "split": "early"
+    },
+    {
+      "baseline_daily_bps": -9.944152718777321,
+      "cost": "tick_floor",
+      "delay": 0,
+      "lift_95pct_block_ci": [
+        3.672438055757087,
+        5.638210114816871
+      ],
+      "lift_daily_bps": 4.655835385351797,
+      "mtf30_daily_bps": -5.2883173334255265,
+      "sessions": 222,
+      "split": "evaluation"
+    },
+    {
+      "baseline_daily_bps": -15.0449310971557,
+      "cost": "abdi_ranaldo",
+      "delay": 0,
+      "lift_95pct_block_ci": [
+        6.00229121932748,
+        8.102307513704122
+      ],
+      "lift_daily_bps": 7.03241916913558,
+      "mtf30_daily_bps": -8.01251192802012,
+      "sessions": 222,
+      "split": "evaluation"
+    },
+    {
+      "baseline_daily_bps": -27.513500466525066,
+      "cost": "corwin_schultz",
+      "delay": 0,
+      "lift_95pct_block_ci": [
+        11.640406915198257,
+        14.092051581338776
+      ],
+      "lift_daily_bps": 12.841846196162605,
+      "mtf30_daily_bps": -14.671654270362458,
+      "sessions": 222,
+      "split": "evaluation"
+    },
+    {
+      "baseline_daily_bps": -9.969126042275457,
+      "cost": "tick_floor",
+      "delay": 1,
+      "lift_95pct_block_ci": [
+        2.8478087347442673,
+        4.912361264626801
+      ],
+      "lift_daily_bps": 3.9393764805114784,
+      "mtf30_daily_bps": -6.029749561763979,
+      "sessions": 222,
+      "split": "evaluation"
+    },
+    {
+      "baseline_daily_bps": -14.85358009632951,
+      "cost": "abdi_ranaldo",
+      "delay": 1,
+      "lift_95pct_block_ci": [
+        5.048693455041121,
+        7.20408670673783
+      ],
+      "lift_daily_bps": 6.168262966997965,
+      "mtf30_daily_bps": -8.685317129331548,
+      "sessions": 222,
+      "split": "evaluation"
+    },
+    {
+      "baseline_daily_bps": -26.793356672906082,
+      "cost": "corwin_schultz",
+      "delay": 1,
+      "lift_95pct_block_ci": [
+        10.388369095515374,
+        12.789940328205883
+      ],
+      "lift_daily_bps": 11.61665215618715,
+      "mtf30_daily_bps": -15.176704516718932,
+      "sessions": 222,
+      "split": "evaluation"
+    }
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "0c519566dd0c175447b9278a4af07be99ed1f92e6d2c601187eb5384cf0be913",
+  "split": {
+    "early": [
+      "2024-10-08",
+      "2025-09-23"
+    ],
+    "embargo": "2025-09-24",
+    "evaluation": [
+      "2025-09-25",
+      "2026-08-20"
+    ]
+  },
+  "trial_ledger": {
+    "cost_scenarios_per_cell": 3,
+    "instrument_replay_cells": 8,
+    "new_signal_constructions": 2,
+    "note": "One unfiltered fixed-exit construction and one filtered construction. Both counted; delays/costs are declared sensitivities. Retain every output. No new global ranker family or alpha candidate emitted; retain this search history for any future formal family.",
+    "prior_proxy_rules_examined": 5,
+    "replay_configurations": 4,
+    "total_costed_cells_per_split": 24
+  },
+  "verdict": "STOP_NO_ROBUST_NET_EDGE"
+}

@@ -1,5 +1,18 @@
 # Research programme status
 
+> **Partly stale; current status moved on 2026-09-25.** Current per-family status is the
+> "Research programme" table in `CLAUDE.md`, and every study's detail is in the research log
+> (`docs/research_log.md`, mirrored in Notion). What is out of date below:
+> - **A2 momentum is no longer `REJECT`.** After gate defect #14 (2026-09-17) the long-only
+>   12-1 quintile cells read `PAPER_TRADE`; nothing is registered (MFT-022).
+> - **IDs collide again.** The research log's A14 is betting-against-beta and A15 is
+>   insider-disclosure drift, both run on 2026-09-16. This file's A14 (expiry-cycle effects)
+>   and A15 (NSE/BSE dislocation) are different, never-run ideas.
+> - The gate set has 11 gates and 16 families, not the 9 gates and 14 families described here.
+>
+> Still useful: the catalogue of untested ideas (A5, A6, A7, A9, A10, Tiers B–D), the data
+> sources and prices in §5, and the standing rules in §7.
+
 As of 2026-09-07. **Fourteen studies (hypothesis families), ~123 pre-declared
 cells, 107 surviving candidate documents in the corpus, zero promotable.**
 A8 (post-earnings drift) is the one surviving result: it reaches 8/9, and for

@@ -1,0 +1,9 @@
+{
+  "change": "Apply the already-declared short-session exclusion before checking regular session timestamps.",
+  "evidence": "Each symbol has 60 evening bars on 2024-11-01; all belong to sessions already excluded by the declared <300-bar rule.",
+  "hypothesis_parameters_or_outcomes_changed": false,
+  "initial_run": "Stopped at session timestamp validation before any signal replay or result generation.",
+  "previous_protocol_sha256": "51e553509fc8b11f862485072a743fc885977d92bd8cda56e0db8da2473f46b2",
+  "recorded_at_utc": "2026-09-24T13:04:24.224138+00:00",
+  "validation": "Five checks pass, including exclusion of short evening sessions."
+}

@@ -1,8 +1,8 @@
 # VOID SYSTEMS — MFT Readiness Master Plan
 
-**Status:** canonical roadmap. This file and `BACKLOG.csv` are the **source of truth**.
+**Status:** canonical roadmap. As of **2026-09-25** the **source of truth for backlog items is Linear** — project [MFT Readiness](https://linear.app/coderedcorp/project/mft-readiness-0f25b612d139), team `CodeRed Corp` (key `COD`). This file holds the standing rules, phases and milestones. `BACKLOG.csv`, `PROGRESS.md` and `SESSION_PROMPT.md` were **deleted** after the migration; recover any of them from git history (`git log -- docs/mft_readiness/<file>`).
 **Created:** 2026-09-07 · **Source audit:** repository state at commit `d439d4f`
-**Working status file:** `PROGRESS.md` · **Session entry point:** `SESSION_PROMPT.md`
+**Working status:** Linear (see above) · **How sessions work the backlog:** the "MFT readiness backlog" section of the repo-root `CLAUDE.md`
 
 ---
 
@@ -194,7 +194,7 @@ Note the wording. The milestone is a decision package, not activation.
 
 | # | Acceptance criterion | Evidence required |
 |---|---|---|
-| 1 | Every Critical and High item Done, or deferred with a named approver and rationale | `BACKLOG.csv` + approval records (MFT-099) |
+| 1 | Every Critical and High item Done, or deferred with a named approver and rationale | Linear project status + approval records (MFT-099) |
 | 2 | Idempotency, state journal, startup reconciliation complete and drilled | MFT-024, 025, 063, 064, 065 evidence |
 | 3 | Wall-clock audit trail persisted, retention confirmed by compliance | MFT-049, 050, 055, 095 |
 | 4 | Independent daily P&L reconciling within tolerance for 20 consecutive sessions | MFT-054 output series |
@@ -209,7 +209,7 @@ Note the wording. The milestone is a decision package, not activation.
 
 ## 6. Complete Backlog
 
-118 items (103 at creation, plus MFT-104/105/106, discovery items found while completing MFT-005 and MFT-088, plus MFT-107/108/109, discovery items found while working MFT-079, plus MFT-110/111, discovery items found while working MFT-014, plus MFT-112, a discovery item found while working MFT-013 and MFT-014, plus MFT-113, a discovery item found while working MFT-018, plus MFT-114, a discovery item found while working MFT-090, plus MFT-115, a discovery item found while working MFT-107, plus MFT-116, a discovery item found while working MFT-112, plus MFT-117, a discovery item found while working MFT-105, plus MFT-118, a discovery item found while writing MFT-085's tests). Full `definition_of_done`, `evidence_paths` and `notes` for every item are in **`BACKLOG.csv`**, which is authoritative. This table is the readable index.
+118 items (103 at creation, plus MFT-104/105/106, discovery items found while completing MFT-005 and MFT-088, plus MFT-107/108/109, discovery items found while working MFT-079, plus MFT-110/111, discovery items found while working MFT-014, plus MFT-112, a discovery item found while working MFT-013 and MFT-014, plus MFT-113, a discovery item found while working MFT-018, plus MFT-114, a discovery item found while working MFT-090, plus MFT-115, a discovery item found while working MFT-107, plus MFT-116, a discovery item found while working MFT-112, plus MFT-117, a discovery item found while working MFT-105, plus MFT-118, a discovery item found while writing MFT-085's tests). Full `definition_of_done`, `evidence_paths` and `notes` for every item were in `BACKLOG.csv` and are now in **Linear**, which is authoritative (each issue title starts with its MFT ID). This table is a readable index frozen at the migration and is **not** updated; its rows stop at MFT-118, and MFT-121–126 exist only in Linear and the frozen CSV. Statuses in this table are not tracked; read them from Linear.
 
 **Class key:** `P` paper readiness · `L!` hard live gate · `L` live gate item / prerequisite · `GOV` governance
 **`*`** = touches `core/` or `connectivity/`, requires MFT-092 authorization.
@@ -393,7 +393,7 @@ Note the wording. The milestone is a decision package, not activation.
 
 ## 7. Backlog Composition
 
-**This table is a snapshot, not the source of truth — `BACKLOG.csv` always wins if the two disagree.** Last recomputed 2026-09-09, after MFT-118 (discovery item found while writing MFT-085's tests) was appended.
+**This table is a snapshot, not the source of truth — Linear always wins if the two disagree.** At migration (2026-09-25) Linear held 124 items: 93 Done, 3 In Progress, 25 Todo, 3 Blocked. Last recomputed 2026-09-09, after MFT-118 (discovery item found while writing MFT-085's tests) was appended.
 
 | Priority | Count | | Type | Count | | Size | Count |
 |---|---|---|---|---|---|---|---|
@@ -404,7 +404,7 @@ Note the wording. The milestone is a decision package, not activation.
 | **Total** | **117** | | Research | 6 | | | |
 | | | | Vendor | 3 | | | |
 
-**Status:** 8 `Done` (MFT-001, 002, 004, 005, 037, 048, 088, 103), 95 `Not started`, 3 `Blocked` (MFT-017, MFT-035, MFT-100). See `PROGRESS.md` for the live working log with evidence citations — this file is not updated per-task.
+**Status:** 8 `Done` (MFT-001, 002, 004, 005, 037, 048, 088, 103), 95 `Not started`, 3 `Blocked` (MFT-017, MFT-035, MFT-100). Live status is in Linear; the pre-migration log `PROGRESS.md` is in git history — this file is not updated per-task.
 **Hard live gates:** 38 items (plus MFT-100, the gate itself, and MFT-101 as a universal prerequisite).
 **`[CORE-AUTH]` items:** 29, every one gated on MFT-092 directly or transitively (verified — no ungated path exists).
 **Original creation snapshot (2026-09-07), for reference only:** 103 items, 100 `Not started`, 3 `Blocked`, 0 `Done`.
@@ -413,9 +413,11 @@ Note the wording. The milestone is a decision package, not activation.
 
 ## 8. Maintenance Rules
 
-- `BACKLOG.csv` is authoritative for status, dependencies, and definition of done. This file is the readable index and must be kept consistent with it.
-- Update `PROGRESS.md` at the end of every session — current phase, current task, next eligible, evidence for anything completed.
-- A task moves to `Done` **only** with cited evidence (test output, command, commit SHA, or artifact path) recorded in `PROGRESS.md`.
-- Never renumber. If an item is superseded, set `status` to a note in `notes` and keep the row.
+- **Linear is authoritative** for status, dependencies, definition of done and notes. Mapping from the CSV: Not started → `Todo`, In progress → `In Progress`, Done → `Done`, Blocked → `Todo` + `Blocked` label (Linear has no Blocked state). Dependencies are Linear "blocked by" links. Items touching `core/`/`connectivity/` carry the `CORE-AUTH` label; the workstream is a label in the `Workstream` group.
+- **`BACKLOG.csv`, `PROGRESS.md` and `SESSION_PROMPT.md` were deleted on 2026-09-25.** Done items' full completion notes live in `evidence/` and in those files' git history. Do not recreate them. Session operating rules moved into the repo-root `CLAUDE.md`.
+- A task moves to `Done` **only** with cited evidence (test output, command, commit SHA, or artifact path), posted as a comment on the Linear issue and, for anything substantive, filed under `docs/mft_readiness/evidence/`.
+- Never renumber. The MFT ID stays at the front of every Linear issue title; never edit it out. If an item is superseded, move it to `Canceled` with a comment explaining why — never delete it.
+- New items: create a Linear issue in the MFT Readiness project titled `MFT-<next unused number> <title>`, with priority, workstream label, "blocked by" links and a description matching the existing issues' layout. **The next unused ID is MFT-130** (MFT-119/120 were used in another worktree and never reached the CSV; do not reuse them. MFT-127/128/129 were used by sessions on 2026-09-24 without a backlog row and were added to Linear at migration). Before assigning an ID, check **both** Linear and `git grep -oh "MFT-[0-9]*"` for the highest number in use: a session that skips the backlog leaves its ID only in git.
+- Linear's own `COD-` numbers are not the plan's IDs. Always refer to items by MFT number.
 - New items append from the next unused ID onward (MFT-104/105/106 were used 2026-09-08; MFT-107/108/109 were also used 2026-09-08; MFT-110/111 were also used 2026-09-08; MFT-112 was also used 2026-09-08; MFT-113 was also used 2026-09-08; MFT-114 was also used 2026-09-08; MFT-115 was used 2026-09-09; MFT-116 was also used 2026-09-09; MFT-117 was also used 2026-09-09; MFT-118 was also used 2026-09-09; MFT-119/120 were used 2026-09-15 in a different, concurrent worktree (OrderManager promotion-state gate + failover fencing, commit `2fb7056`) -- this worktree's own uncommitted use of the same two IDs for the VOID SYSTEMS rebrand (phases M2/M3) was renumbered to MFT-121/122 before commit to avoid the collision, per the "never renumber a committed ID" rule below; MFT-123 was used 2026-09-15 for the VOID SYSTEMS rebrand phase B2 (C++ namespace/CMake identity/metric-name rename); the next is **MFT-124**).
 - **MFT-100 must remain `Blocked`** until every hard-gate item is `Done` with evidence *and* a promotable candidate exists *and* MFT-096 is signed.

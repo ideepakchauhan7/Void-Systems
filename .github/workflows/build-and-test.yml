@@ -168,7 +168,8 @@ jobs:
       - run: ./gitleaks git . --redact -v
 
   # One stable check name for branch protection (it was `build-and-test` before
-  # the split, see docs/mft_readiness/PROGRESS.md), green only if all are green.
+  # the split, recorded in the since-deleted docs/mft_readiness/PROGRESS.md; see
+  # its git history), green only if all are green.
   build-and-test:
     needs: [config, build-cpp, cpp-test, python-test, python-research, deps-audit, secret-scan]
     if: always()

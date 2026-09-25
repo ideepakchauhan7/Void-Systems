@@ -1030,7 +1030,8 @@ def load_deduped_evidence_corpus(directory: str = "research/data/analytics") -> 
     return evidence_list, superseded
 
 
-def rank_candidates() -> list[dict]:
+def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/ranked_candidates.json",
+                    emit_log: bool = True) -> list[dict]:
     data_quality = current_data_quality()
     evidence_list, superseded = load_deduped_evidence_corpus()
     globally_allowed = alpha_promotion_allowed(data_quality)
@@ -1077,8 +1078,9 @@ def rank_candidates() -> list[dict]:
                 "Require alpha_allowed=true from the applicable data-quality gate.",
             ],
         }
-        write_report("intelligence/agents/proposals/ranked_candidates.json", payload)
-        log_agent(AGENT, "WARN", "alpha_candidates_blocked_data_quality", data_quality=payload["data_quality"])
+        write_report(report_path, payload)
+        if emit_log:
+            log_agent(AGENT, "WARN", "alpha_candidates_blocked_data_quality", data_quality=payload["data_quality"])
         return []
 
     # Every candidate read is a trial, including ones that will fail other gates.
@@ -1232,11 +1234,12 @@ def rank_candidates() -> list[dict]:
     for index, row in enumerate(ranked, 1):
         row["rank"] = index
 
-    write_report("intelligence/agents/proposals/ranked_candidates.json", ranked)
+    write_report(report_path, ranked)
     promotable = sum(1 for row in ranked if row["recommendation"] == "PAPER_TRADE")
-    log_agent(AGENT, "INFO", "alpha_candidates_ranked", count=len(ranked), promotable=promotable,
-              trials=len(evidence_list), families=n_families,
-              required_probability=round(required_probability, 6))
+    if emit_log:
+        log_agent(AGENT, "INFO", "alpha_candidates_ranked", count=len(ranked), promotable=promotable,
+                  trials=len(evidence_list), families=n_families,
+                  required_probability=round(required_probability, 6))
     return ranked
 
 

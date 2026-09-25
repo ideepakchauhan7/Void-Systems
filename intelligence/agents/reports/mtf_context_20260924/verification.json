@@ -1,0 +1,20 @@
+{
+  "all_evaluation_cells_lose_at_lowest_cost": true,
+  "all_retained_trades_checked_for_delay_session_nonoverlap_and_filter": true,
+  "paired_daily_comparisons": 12,
+  "prior_input_validation_failures": [
+    "pre_result_validation_fix.json",
+    "pre_result_session_fix.json"
+  ],
+  "production_activation_allowed": false,
+  "result_protocol_hash_matches": true,
+  "retained_trade_records": 21736,
+  "run_elapsed_seconds": 17.87,
+  "run_peak_rss_kib": 630348,
+  "run_virtual_memory_limit_kib": 2097152,
+  "source_and_input_hashes_match": true,
+  "summary_cells": 16,
+  "synthetic_check_command": ".venv/bin/python tests/unit/test_mtf_context_study.py",
+  "synthetic_checks_passed": 5,
+  "verified_at_utc": "2026-09-24T13:06:46.220769+00:00"
+}

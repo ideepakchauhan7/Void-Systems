@@ -1,0 +1,9 @@
+{
+  "change": "OHLC bound comparison allows relative tolerance 1e-12; meaningful inconsistencies still fail.",
+  "evidence": "842 NIFTY rows differed by at most 1.4210854715202004e-14 price units; BANKNIFTY had zero violations.",
+  "hypothesis_parameters_or_outcomes_changed": false,
+  "initial_protocol_sha256": "a47c29e1f207f03c67c33bc5c83929734f88211ea2a7134db5e38f137f3642cd",
+  "initial_run": "Stopped at input OHLC validation before any signal replay or result generation.",
+  "recorded_at_utc": "2026-09-24T13:01:15.146523+00:00",
+  "validation": "Five checks pass, including roundoff acceptance and meaningful OHLC corruption rejection."
+}

@@ -16,7 +16,7 @@ Delete this comment block in the copy; keep the section headers below.
 ## Evidence reviewed
 
 For each backlog item MASTER_PLAN.md lists under this phase: its
-`BACKLOG.csv` status, and a link to its own evidence record.
+Linear status, and a link to its own evidence record.
 
 | Item | Status | Evidence |
 |---|---|---|

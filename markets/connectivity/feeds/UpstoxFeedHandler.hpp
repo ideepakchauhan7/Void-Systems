@@ -11,7 +11,6 @@
 
 #include <array>
 #include <cstddef>
-#include <functional>
 #include <string>
 #include <vector>
 
@@ -56,10 +55,6 @@ struct UpstoxFeedOptions {
     bool tcp_quick_ack = true;
     // Skips the authorize call and connects here instead. Test-only.
     std::string feed_url_override;
-    // Consulted before every connection attempt (MFT-128): a non-empty token that
-    // differs from access_token replaces it, so a token refreshed mid-session is
-    // used on the next reconnect. Empty = keep the start-up token forever.
-    std::function<std::string()> token_source;
 };
 
 class UpstoxFeedHandler {
@@ -75,17 +70,12 @@ public:
 
     static bool tick_to_l2_snapshot(const Tick& tick, uint64_t seq, NormalizedMessage& out);
 
-    const std::string& access_token() const { return options_.access_token; }
-    size_t token_refreshes() const { return token_refreshes_; }
-
 private:
-    void refresh_access_token();
     std::string authorize_redirect_url() const;
     bool enqueue_tick(const Tick& tick);
 
     UpstoxFeedOptions options_;
     AsyncJsonLogger* logger_ = nullptr;
-    size_t token_refreshes_ = 0;
     SpscQueue<Tick, kQueueCapacity> tick_queue_;
 };
 
