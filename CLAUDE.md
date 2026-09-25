@@ -164,7 +164,15 @@ Agents never write C++ logs and never place alpha orders. Port standard (2026-09
 
 ## C++ Invariants
 
-- **The engine is intraday-only today, and every strategy that survives costs holds overnight** (found 2026-09-26). `auto_eod_flatten` (15:20), `max_position_holding_time_sec` 7200 (reduce-only after 2 h), `allow_live_start_with_open_positions=false`, the 0.30% `daily_loss_limit` (kill switch + `flatten_all`) and the engine-global `upstox_product: "I"` (broker squares off MIS) together make a multi-day book impossible. All are correct for intraday strategies. The proposed fix is a per-strategy portfolio profile, not loosening them: `docs/adr/0002-portfolio-mode-for-held-books.md` (MFT-152, CORE-AUTH).
+- **The engine is intraday-only today, and every strategy that survives costs holds overnight** (found 2026-09-26). `auto_eod_flatten` (15:20), `max_position_holding_time_sec` 7200 (reduce-only after 2 h), `allow_live_start_with_open_positions=false`, the 0.30% `daily_loss_limit` (kill switch + `flatten_all`) and the engine-global `upstox_product: "I"` (broker squares off MIS) together make a multi-day book impossible. All are correct for intraday strategies. The fix is a per-strategy portfolio profile, not loosening them: `docs/adr/0002-portfolio-mode-for-held-books.md` (MFT-152, CORE-AUTH).
+
+  **Steps 1–2 landed 2026-09-26 (`163efc88`):**
+  - `Product` rides intent → OMS → fill → position;
+  - `config.execution_profiles` (strategy → `intraday`|`portfolio`, restart-only) makes the engine stamp `Delivery`;
+  - EOD flatten, square-off, the overnight guard and the holding cap ignore delivery positions;
+  - `RejectReason::ProductMismatch` refuses mixing products in one name.
+
+  **Still missing:** start reconciliation (step 3), portfolio risk limits (step 4; the ₹15,000 daily loss limit still liquidates a delivery book), kill-switch semantics and paced rebalance (step 5). **No portfolio strategy can run yet.**
 - **Risk cannot be bypassed.** Every order goes `strategy → OrderIntent → IExecutionGateway → RiskGate → OMS`. `IExecutionGateway` owns the `RiskGate` call. Strategy code must never touch `OrderManager` directly.
 - **The strategy library is empty, and the factory is fail-safe.** `void-systems/markets/strategies/base/strategy_factory.h::make_strategy()` returns `ObserveOnlyStrategy` for *every* name, including stale HFT names left in old configs. `is_supported_strategy()` reports which names are genuinely runnable (only the non-trading ones today) so a stale config can be flagged rather than silently running observe-only forever. `trading_system.h` re-invokes the factory on hot reload. The registration point is the factory — README's "register in `void-systems/apps/trading-core/engine/trading_system.h`" is stale.
 - **Adding a mid-frequency strategy** means: implement `IStrategy::on_book` under `void-systems/markets/strategies/<family>/`, add an explicit branch in `strategy_factory.h`, add its name to `is_supported_strategy()`, register it in `config.yaml: strategy_registry`, and restore order-path coverage in `prod_core_tests.cpp`. Registration is blocked by MFT-022; see Working Rules.

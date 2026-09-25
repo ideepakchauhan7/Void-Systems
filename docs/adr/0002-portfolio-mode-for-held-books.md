@@ -1,6 +1,6 @@
 # ADR 0002: Portfolio mode — letting the engine hold a book across days
 
-**Status:** PROPOSED — 2026-09-26. Not approved; no code changed. Implementation is `[CORE-AUTH]` (MFT-152) and needs its own authorization record before any edit.
+**Status:** ACCEPTED for steps 1–2, IMPLEMENTED 2026-09-26 (`163efc88`, authorization `docs/mft_readiness/core_edit_authorizations/mft-152.md`). Steps 3–5 are still PROPOSED and each needs its own approval.
 **Deciders:** Deepak Chauhan (Head of Trading / Founder)
 
 ## Context
