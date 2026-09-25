@@ -89,6 +89,9 @@ New entries go to Notion; add them here too only if you want the repo copy to st
 79. 2026-09-26 — False-discovery-rate cross-family correction proposed (MFT-150) (Proposal; changes nothing today)
 80. 2026-09-26 — Portfolio-of-candidates gate proposed (MFT-151) (Proposal)
 81. 2026-09-26 — Gate defect #15 applied: deflated Sharpe per observation (MFT-148) (a2mom demoted to MORE_RESEARCH 9/10; 0 promotable)
+82. 2026-09-26 — The engine cannot hold a book overnight; portfolio mode proposed (ADR 0002, MFT-152) (Finding + proposal)
+83. 2026-09-26 — Pilot tier proposed (MFT-153) (Proposal; would admit a2mom only)
+84. 2026-09-26 — a2mom forward holdout automated (MFT-154) (Scheduled; no orders)
 
 ---
 
@@ -2442,3 +2445,48 @@ The benchmark itself is right: it is the expected best of 16 momentum trials. Th
 - The a2mom promotion pack now carries a notice that Section 1 no longer holds.
 - MFT-102's replay sessions (MFT-134) and MFT-141–143 were scoped around a PAPER_TRADE candidate. Whether to keep the replay as infrastructure evidence is the Head of Trading's call.
 - MFT-150 (FDR) and MFT-151 (portfolio gate) are now unblocked. Neither changes today's verdicts: under the corrected rule the best rescorable family leader is turn-of-month at p = 0.0206; A2b's estimated corrected p is 0.0076, while the ranker still scores it on the legacy basis until it is re-run.
+
+## 82 · The engine cannot hold a book overnight; portfolio mode proposed (ADR 0002, MFT-152)
+
+*2026-09-26 · Decision · Engine · status: Current*
+
+**2026-09-26 — Found while choosing the desk's next step. The research programme's firmest conclusion is that only days-to-months holds survive costs, and the engine is intraday-only.** Four controls, each correct for intraday trading, make any held book impossible:
+- `auto_eod_flatten` at 15:20;
+- `max_position_holding_time_sec` 7200, which makes a position reduce-only after 2 hours;
+- `allow_live_start_with_open_positions=false`;
+- `daily_loss_limit` of INR 15,000 (0.30%), which triggers the kill switch and `flatten_all`. An equal-weight 100-name book would trip it about 4 sessions in 10.
+
+On top of that, the product is the engine-global `"I"` (MIS), which the broker itself squares off.
+
+The a2mom pack's "no holding-time cap, no overnight guard" predates MFT-039/040. Had a2mom been registered, it would have been flattened on day one.
+
+**Proposed (not approved, no code changed):** a per-strategy portfolio profile. It brings delivery product, profile-scoped flatten and holding caps, journal-backed start-up reconciliation, and portfolio drawdown limits in place of the intraday P&L stop. The kill switch blocks orders without auto-liquidating a delivery book. **The intraday profile is unchanged.** Every step is CORE-AUTH. Full design: `docs/adr/0002-portfolio-mode-for-held-books.md`.
+
+## 83 · Pilot tier proposed (MFT-153)
+
+*2026-09-26 · Gate change · Gates · status: Current*
+
+**PROPOSED, not approved. Direction: looser for deployment, not for belief.** A candidate that passes every gate except `deflated_sharpe`, with P ≥ 0.90, a bounded failure mode (long-only), a running frozen forward holdout and a working held-book execution path, may run at its **tested** size under stops. It scales only as the combined record raises P.
+
+**Size is not the lever.** Delivery brokerage is a flat INR 20 per order, so a2mom's cost drag is ~1.6%/yr at INR 50L, 2.0% at 25L and 3.5% at 10L. A shrunk pilot is a different strategy.
+
+**Stops.**
+- **Relative:** trailing-12-month excess below −10%. The backtest's excess tracking error is ~7.3%/yr, so this fires ~0.6%/yr if the edge is real and ~8.5%/yr if it is zero.
+- **Absolute drawdown:** left for the Head of Trading to set.
+- **Malfunction circuit:** 4σ day.
+
+**It admits `a2mom_12m1_quintile_longonly` only.** Write-up: `docs/gate_proposal.md` § pilot tier.
+
+## 84 · a2mom forward holdout automated (MFT-154)
+
+*2026-09-26 · Data & infrastructure · A2 momentum · status: Current*
+
+**2026-09-26 — `infrastructure/ops/scripts/momentum_forward_refresh.sh` runs the chain the frozen a2mom holdout (`momentum_forward_holdout.py`, cutoff 2026-09-17) depends on:**
+1. bhavcopy (last 10 days);
+2. corporate actions (last 60 days);
+3. `pit_panel` rebuild;
+4. observer.
+
+It fails fast, so the observer never reads a half-built panel. It runs at 20:45 IST on weekdays from cron; the log is `runtime/momentum_forward_refresh.log`. It was verified in a bare environment: exit 0, 6 post-cutoff sessions, source hashes verified, status `ACCUMULATING_FIRST_COMPLETE_MONTH`. The first complete monthly decision follows the September month-end.
+
+No orders are placed. **Side effect:** each run rebuilds the PIT panel that every study reads. The MFT-132 note on unpinned panel hashes applies: studies should record the panel hash they ran on.

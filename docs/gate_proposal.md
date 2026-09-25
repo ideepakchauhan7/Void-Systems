@@ -339,3 +339,56 @@ It is scored in two tiers:
 **The unavoidable problem with today's candidates.** Any combination of existing documents is chosen after their results are known (A2f's ensemble failed for this reason). So history can only REJECT a declared portfolio. A pass must come from data the choice never saw, meaning forward data such as the shadow ledgers (MFT-149). For that reason no combined series was computed for this proposal, not even as a sensitivity.
 
 **Direction: LOOSER** for components that fail statistical gates alone. Needs named approval. The first use should be declared in the research log before any combined return exists.
+
+---
+
+## Pilot tier: a way for a well-evidenced candidate to earn its first rupee (PROPOSED 2026-09-26, MFT-153; not approved, not implemented)
+
+**Why.** After gate defect #15, a strategy that survives costs here (days-to-months holds, so ~12–50 observations a year) needs deflated P ≥ 0.997 at 18 families. a2mom's evidence is real by any conventional standard:
+- +8–10%/yr over its own universe, point-in-time;
+- 3 universes and a disjoint confirmation;
+- survives 20 bps of slippage;
+- capacity 89× the book.
+
+It reads P = 0.941, and would need ~222 months to reach 0.997. Under the current rule no slow strategy can ever be deployed, which is not a policy anyone chose on purpose: the 0.997 bar was set while the gate was inflated √(obs/yr)-fold.
+
+**Direction: LOOSER** for deployment, **not** for belief. Nothing is marked `PAPER_TRADE` by this tier, and the research gates are unchanged.
+
+### Eligibility (all required, measured by the ranker as it stands)
+1. Passes **every** gate except `deflated_sharpe`, including `point_in_time`, `universe_benchmark`, `era_stability` and `confirmation`.
+2. `deflated_sharpe` P ≥ **0.90** on the per-observation basis.
+3. **Long-only, or otherwise with a bounded failure mode.** If the edge is zero, the book must still hold something close to its benchmark rather than bleed costs. a2mom qualifies: zero edge still means holding ~100 liquid names, and the loss relative to the universe is ~1.6%/yr of costs plus tracking error. A dollar-neutral book does not qualify through this tier.
+4. A **frozen forward holdout** is running (for a2mom, `momentum_forward_holdout.py`, scheduled since MFT-154).
+5. The execution path can hold the book (ADR 0002, portfolio mode), and MFT-102's held-basket paper sessions have passed.
+
+**What it admits today:** `a2mom_12m1_quintile_longonly` only. Turn-of-month (P 0.979) fails era_stability, half-life and granularity. The A8 cells fail other gates.
+
+### Size: the tested configuration, not a shrunk one
+Delivery brokerage is a flat INR 20 per order, so a smaller book is a different strategy. At the declared 106 legs and 4.8× annual turnover:
+
+| book | per leg | delivery round trip | cost drag |
+|---|---|---|---|
+| INR 10L | 9,434 | 72.3 bps | ~3.5%/yr |
+| INR 25L | 23,585 | 42.2 bps | ~2.0%/yr |
+| **INR 50L (tested)** | 47,170 | 32.2 bps | **~1.6%/yr** |
+
+At INR 10L the costs eat nearly half the ~8.5%/yr edge. **The pilot runs the tested cell at the tested INR 5M.** The protection is the stop rules, not the size. Scaling *above* INR 5M is what the stages gate.
+
+### Stops (checked at every rebalance and daily)
+- **Relative stop (edge gone).** Trailing-12-month excess over the equal-weighted universe below **−10%** → move to cash and demote. The backtested excess tracking error is ~7.3%/yr (8.5%/yr at t = 2.76 over 5.63 years). If the edge is what the backtest says, this fires with ~0.6% probability a year; if the edge is zero, ~8.5% a year.
+- **Absolute stop (risk appetite).** Book drawdown from peak beyond **X%** → move to cash. The backtested maximum drawdown is 31.8%, most of it market, so X is a risk-appetite number only the Head of Trading can set. **The proposal leaves X blank on purpose.**
+- **Malfunction circuit.** A single-day loss beyond 4σ of the book's daily volatility (≈ 5%) → kill switch, no auto-liquidation (ADR 0002 §6).
+
+### Stages
+Deflated P is recomputed on the backtest plus forward record (the forward months enter as a `confirms` document of the parent, pooled with it):
+
+| stage | condition | book |
+|---|---|---|
+| Pilot | eligibility above | INR 5M (tested size) |
+| 2 | P ≥ 0.98 **and** ≥ 24 forward months **and** forward excess > 0 | up to 2× |
+| Full | P ≥ 0.997 (the standing research bar) | per capacity |
+
+A forward record that contradicts the backtest demotes the candidate out of the tier (the relative stop, or forward excess t ≤ −1.5 after 12 months).
+
+### What approval would change
+A new document class, `PILOT_ELIGIBLE`, computed by the ranker beside the recommendation, never replacing it. MFT-022 would accept an evidence pack against `PILOT_ELIGIBLE`, with the pilot's stops written into the pack. The Head of Trading still approves the pack by name. Registration still needs five clean sessions, and those must now hold the basket across days.

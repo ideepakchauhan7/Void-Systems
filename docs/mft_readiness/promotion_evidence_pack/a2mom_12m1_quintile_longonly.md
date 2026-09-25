@@ -14,6 +14,13 @@
 > "Ten-of-ten" table below records the rule it was assembled under and is kept as
 > history, not as a current claim. This pack cannot be approved on the present
 > evidence. Research log 77; `docs/gate_proposal.md` § gate defect #15.
+>
+> **Also 2026-09-26: the engine cannot hold this book.** §6's "no holding-time cap, no
+> overnight guard" is stale. MFT-039/040 added both, and together with
+> `auto_eod_flatten` (15:20), the 0.30% `daily_loss_limit` (kill switch + flatten) and
+> the global intraday product `"I"`, a registered a2mom would be flattened on day one.
+> Fix proposed in `docs/adr/0002-portfolio-mode-for-held-books.md` (MFT-152). A
+> pilot-deployment route is proposed in `docs/gate_proposal.md` § pilot tier (MFT-153).
 
 > **STATUS: NOT READY FOR APPROVAL — DRAFT.** Sections 1–6 are complete and pass.
 > **Section 7 does not.** Of the five original blockers, **B1, B2, B3 and B4 are
