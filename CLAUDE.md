@@ -172,7 +172,17 @@ Agents never write C++ logs and never place alpha orders. Port standard (2026-09
   - EOD flatten, square-off, the overnight guard and the holding cap ignore delivery positions;
   - `RejectReason::ProductMismatch` refuses mixing products in one name.
 
-  **Still missing:** start reconciliation (step 3), portfolio risk limits (step 4; the ₹15,000 daily loss limit still liquidates a delivery book), kill-switch semantics and paced rebalance (step 5). **No portfolio strategy can run yet.**
+  **Step 3a landed 2026-09-26 (`3ad0467e`):**
+  - journal replay keeps each open position's product and average cost;
+  - restore uses them. This fixed the MFT-063 zero-cost restore that showed a restored position's whole value as profit;
+  - live start admits open broker positions only if every open journal position is delivery (and MFT-064 matches exactly).
+
+  **Still missing:**
+  - broker holdings reconciliation (MFT-155). Past settlement a delivery book leaves Upstox short-term positions, so live start fails closed;
+  - portfolio risk limits (step 4; the ₹15,000 daily loss limit still liquidates a delivery book);
+  - kill-switch semantics and paced rebalance (step 5).
+
+  **No portfolio strategy can run yet.**
 - **Risk cannot be bypassed.** Every order goes `strategy → OrderIntent → IExecutionGateway → RiskGate → OMS`. `IExecutionGateway` owns the `RiskGate` call. Strategy code must never touch `OrderManager` directly.
 - **The strategy library is empty, and the factory is fail-safe.** `void-systems/markets/strategies/base/strategy_factory.h::make_strategy()` returns `ObserveOnlyStrategy` for *every* name, including stale HFT names left in old configs. `is_supported_strategy()` reports which names are genuinely runnable (only the non-trading ones today) so a stale config can be flagged rather than silently running observe-only forever. `trading_system.h` re-invokes the factory on hot reload. The registration point is the factory — README's "register in `void-systems/apps/trading-core/engine/trading_system.h`" is stale.
 - **Adding a mid-frequency strategy** means: implement `IStrategy::on_book` under `void-systems/markets/strategies/<family>/`, add an explicit branch in `strategy_factory.h`, add its name to `is_supported_strategy()`, register it in `config.yaml: strategy_registry`, and restore order-path coverage in `prod_core_tests.cpp`. Registration is blocked by MFT-022; see Working Rules.
@@ -275,7 +285,7 @@ This section applies when the user asks for backlog work ("next MFT task", "work
 
 **IDs**
 - The MFT number always leads the issue title. Refer to items by MFT number, never by Linear's `COD-` number, and never renumber.
-- New items take the next unused number: **MFT-155** as of 2026-09-26 (MFT-141–144 filed by MFT-131, MFT-145 by MFT-066, MFT-146/147 families #17/#18, MFT-148 gate defect #15, MFT-149 A17 shadow ledger, MFT-150/151 FDR and portfolio-gate proposals, MFT-152 portfolio mode (ADR 0002), MFT-153 pilot tier, MFT-154 a2mom forward-holdout automation) (MFT-119/120 are reserved). Check both Linear and `git grep -oh "MFT-[0-9]*" | sort -uV | tail` before assigning one. MFT-127–129 were once used without a Linear issue and had to be recovered from git, so **any work that takes an MFT number gets its Linear issue in the same session.**
+- New items take the next unused number: **MFT-156** as of 2026-09-26 (MFT-141–144 filed by MFT-131, MFT-145 by MFT-066, MFT-146/147 families #17/#18, MFT-148 gate defect #15, MFT-149 A17 shadow ledger, MFT-150/151 FDR and portfolio-gate proposals, MFT-152 portfolio mode (ADR 0002), MFT-153 pilot tier, MFT-154 a2mom forward-holdout automation, MFT-155 holdings reconciliation) (MFT-119/120 are reserved). Check both Linear and `git grep -oh "MFT-[0-9]*" | sort -uV | tail` before assigning one. MFT-127–129 were once used without a Linear issue and had to be recovered from git, so **any work that takes an MFT number gets its Linear issue in the same session.**
 
 **While working**
 - Read the issue's **Evidence paths** first; line references may have drifted. If reality contradicts the issue, comment on the issue and report it rather than working around it.
