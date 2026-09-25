@@ -137,6 +137,7 @@ Named approvals that code depends on. Full text in the research log.
 - 2026-09-17 — gate defect #14, two-sample `era_stability`. Head of Trading (Deepak Chauhan).
 - 2026-09-19 — candidate-scoped PIT data-quality gate. Founder (Deepak Chauhan).
 - 2026-09-24 — historical gate session window per exchange and date. Head of Trading (Deepak Chauhan).
+- 2026-09-25 — MFT-140: MFT-102 paper validation gates on the sandbox broker ack, not in-process signal-to-order time (option C); `paper_validation_broker_ack_us` still to be set. Head of Trading (Deepak Chauhan). Record: `docs/mft_readiness/evidence/mft-140-2026-09-25.md`.
 
 ## Two-Plane Architecture
 

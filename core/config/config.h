@@ -153,6 +153,7 @@ struct ProdConfig {
     uint64_t paper_validation_min_session_seconds = 22500;
     uint64_t paper_validation_feed_to_signal_us = 500;
     uint64_t paper_validation_signal_to_order_us = 1000;
+    uint64_t paper_validation_broker_ack_us = 0;  // 0 = not set: MFT-102 validation fails (MFT-140)
     uint64_t paper_validation_kill_switch_us = 100000;
     uint64_t max_orders_per_second = 15;
     uint64_t burst_orders = 10;
@@ -356,6 +357,7 @@ inline ProdConfig load_config(const std::filesystem::path& path) {
     cfg.paper_validation_min_session_seconds = j.value("paper_validation_min_session_seconds", cfg.paper_validation_min_session_seconds);
     cfg.paper_validation_feed_to_signal_us = j.value("paper_validation_feed_to_signal_us", cfg.paper_validation_feed_to_signal_us);
     cfg.paper_validation_signal_to_order_us = j.value("paper_validation_signal_to_order_us", cfg.paper_validation_signal_to_order_us);
+    cfg.paper_validation_broker_ack_us = j.value("paper_validation_broker_ack_us", cfg.paper_validation_broker_ack_us);
     cfg.paper_validation_kill_switch_us = j.value("paper_validation_kill_switch_us", cfg.paper_validation_kill_switch_us);
     cfg.max_orders_per_second = j.value("max_orders_per_second", cfg.max_orders_per_second);
     cfg.burst_orders = j.value("burst_orders", cfg.burst_orders);

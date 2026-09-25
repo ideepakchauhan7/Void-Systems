@@ -23,7 +23,10 @@ struct UpstoxPaperValidationConfig {
     size_t required_sessions = 5;
     uint64_t min_session_seconds = 22'500;
     uint64_t max_feed_to_signal_us = 500;
+    // In-process time is reported, not gated (MFT-140): the broker round trip is.
     uint64_t max_signal_to_order_us = 1000;
+    // Slowest sandbox broker ack allowed per session. 0 = not set yet: fails.
+    uint64_t max_broker_ack_us = 0;
     uint64_t max_kill_switch_us = 100'000;
     bool require_zero_crashes = true;
     bool require_reconnect_test = true;
@@ -44,12 +47,15 @@ struct UpstoxPaperSessionResult {
     // Gateway calls (submits, amends, cancels) that oms_us sums over. 0 = a record
     // from before this field, averaged over orders as it always was.
     uint64_t gateway_ops = 0;
+    uint64_t broker_ack_samples = 0;
+    uint64_t broker_ack_max_us = 0;
     Metrics metrics;
 };
 
 struct UpstoxPaperValidationReport {
     bool passed = false;
     std::vector<std::string> failures;
+    std::vector<std::string> warnings;
 
     void fail(std::string reason) {
         passed = false;
@@ -68,6 +74,9 @@ inline UpstoxPaperValidationReport validate_upstox_paper_sessions(
     report.passed = true;
     if (sessions.size() < cfg.required_sessions) {
         report.fail("fewer than required Upstox paper sessions");
+    }
+    if (cfg.max_broker_ack_us == 0) {
+        report.fail("broker ack limit not set (paper_validation_broker_ack_us)");
     }
     for (const auto& session : sessions) {
         if (session.duration_seconds < cfg.min_session_seconds) {
@@ -98,7 +107,14 @@ inline UpstoxPaperValidationReport validate_upstox_paper_sessions(
         const uint64_t order_calls = session.gateway_ops > 0 ? session.gateway_ops : session.metrics.orders;
         if (avg_latency(session.metrics.oms_us, std::max<uint64_t>(1, order_calls)) >
             cfg.max_signal_to_order_us) {
-            report.fail("signal-to-order latency threshold breached: " + session.session_id);
+            report.warnings.push_back("in-process signal-to-order above " +
+                                      std::to_string(cfg.max_signal_to_order_us) + " us: " + session.session_id);
+        }
+        if (session.broker_ack_samples == 0) {
+            report.fail("no sandbox broker ack recorded: " + session.session_id);
+        } else if (cfg.max_broker_ack_us > 0 && session.broker_ack_max_us > cfg.max_broker_ack_us) {
+            report.fail("broker ack over limit (" + std::to_string(session.broker_ack_max_us) + " us): " +
+                        session.session_id);
         }
     }
     report.passed = report.failures.empty();
@@ -126,7 +142,9 @@ inline bool append_upstox_paper_session_manifest(
         {"fills", session.metrics.fills},
         {"feed_to_signal_us", session.metrics.feed_to_signal_us},
         {"signal_to_order_us", session.metrics.oms_us},
-        {"gateway_ops", session.gateway_ops}
+        {"gateway_ops", session.gateway_ops},
+        {"broker_ack_samples", session.broker_ack_samples},
+        {"broker_ack_max_us", session.broker_ack_max_us}
     };
     out << j.dump() << "\n";
     return true;
@@ -157,6 +175,8 @@ inline std::vector<UpstoxPaperSessionResult> load_upstox_paper_session_manifest(
         session.metrics.feed_to_signal_us = j.value("feed_to_signal_us", 0ULL);
         session.metrics.oms_us = j.value("signal_to_order_us", 0ULL);
         session.gateway_ops = j.value("gateway_ops", 0ULL);
+        session.broker_ack_samples = j.value("broker_ack_samples", 0ULL);
+        session.broker_ack_max_us = j.value("broker_ack_max_us", 0ULL);
         sessions.push_back(session);
     }
     return sessions;

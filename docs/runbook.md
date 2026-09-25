@@ -116,9 +116,10 @@ Validation acceptance checks:
 - the reconnect simulation gate passed
 - token-refresh evidence is marked passed
 - risk tests passed through `prod_core_tests`
-- kill-switch latency is below `paper_validation_kill_switch_us` — measured by `prod_core_tests` through `POST /internal/killswitch` (`runtime/kill_switch_report.json`, max of 10 runs); `UPSTOX_KILL_SWITCH_US` is ignored and a missing report fails the gate. The engine acts on a kill when the next market-data message arrives, so the manifest also records the session's `avg_inter_tick_gap_us` — a live kill waits for up to one such gap on top of `kill_switch_us`
+- kill-switch latency is below `paper_validation_kill_switch_us` — measured by `prod_core_tests` through `POST /internal/killswitch` (`runtime/kill_switch_report.json`, max of 10 runs); `UPSTOX_KILL_SWITCH_US` is ignored and a missing report fails the gate. Since MFT-135 the live feed wakes the engine after 25 ms without a message, so a live kill waits at most ~25 ms on top of `kill_switch_us`; the manifest records `idle_polls` (> 0 shows that path ran) beside `avg_inter_tick_gap_us`
 - PnL reconciliation evidence is marked passed
-- feed-to-signal and signal-to-order latency are within configured thresholds
+- feed-to-signal latency is within `paper_validation_feed_to_signal_us`
+- each session recorded at least one Upstox sandbox broker ack and its slowest (`broker_ack_max_us`) is within `paper_validation_broker_ack_us`; that key defaults to 0, which fails validation until the Head of Trading sets it (MFT-140). In-process signal-to-order time, averaged over every gateway call (`gateway_ops`, MFT-136), is printed as a warning above `paper_validation_signal_to_order_us`, not a failure
 
 For a dry operational rehearsal, lower `UPSTOX_PAPER_SESSIONS` and `UPSTOX_PAPER_SESSION_SECONDS` and set `UPSTOX_WAIT_FOR_MARKET=false`, but do not use that shortened manifest for live readiness.
 

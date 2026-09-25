@@ -5603,6 +5603,7 @@ static void test_upstox_paper_validation_report() {
     UpstoxPaperValidationConfig cfg;
     cfg.required_sessions = 2;
     cfg.min_session_seconds = 10;
+    cfg.max_broker_ack_us = 100'000;
     std::vector<UpstoxPaperSessionResult> sessions(2);
     for (size_t i = 0; i < sessions.size(); ++i) {
         sessions[i].session_id = "session_" + std::to_string(i);
@@ -5616,9 +5617,12 @@ static void test_upstox_paper_validation_report() {
         sessions[i].metrics.orders = 10;
         sessions[i].metrics.feed_to_signal_us = 1000;
         sessions[i].metrics.oms_us = 1000;
+        sessions[i].broker_ack_samples = 1;
+        sessions[i].broker_ack_max_us = 50'000;
     }
     auto report = validate_upstox_paper_sessions(sessions, cfg);
     assert(report.passed);
+    assert(report.warnings.empty());
     sessions[1].kill_switch_us = 200000;
     report = validate_upstox_paper_sessions(sessions, cfg);
     assert(!report.passed);
@@ -5631,15 +5635,26 @@ static void test_upstox_paper_validation_report() {
 
     // MFT-136: oms_us sums every gateway call. 1 submit + 1 amend at 900 us each is
     // 1,800 us over 2 calls, within a 1,000 us limit; averaged over orders it breached.
+    // MFT-140: in-process time is a warning, not a failure.
     sessions[0].risk_tests_passed = true;
     sessions[0].metrics.orders = 1;
     sessions[0].metrics.oms_us = 1800;
     report = validate_upstox_paper_sessions(sessions, cfg);
-    assert(!report.passed);  // no gateway_ops: an older record keeps the old average
+    assert(report.passed && report.warnings.size() == 1);  // no gateway_ops: old average
     sessions[0].gateway_ops = 2;
     report = validate_upstox_paper_sessions(sessions, cfg);
-    assert(report.passed);
-    sessions[0].gateway_ops = 1;  // a genuinely slow single call still fails
+    assert(report.passed && report.warnings.empty());
+
+    // MFT-140: the broker ack is the gate. No ack, a slow ack, or no limit set all fail.
+    sessions[0].broker_ack_max_us = 150'000;
+    report = validate_upstox_paper_sessions(sessions, cfg);
+    assert(!report.passed);
+    sessions[0].broker_ack_max_us = 50'000;
+    sessions[0].broker_ack_samples = 0;
+    report = validate_upstox_paper_sessions(sessions, cfg);
+    assert(!report.passed);
+    sessions[0].broker_ack_samples = 1;
+    cfg.max_broker_ack_us = 0;
     report = validate_upstox_paper_sessions(sessions, cfg);
     assert(!report.passed);
 }

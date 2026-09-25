@@ -126,8 +126,10 @@ int main(int argc, char** argv) {
             validation_cfg.max_feed_to_signal_us = cfg.paper_validation_feed_to_signal_us;
             validation_cfg.max_signal_to_order_us = cfg.paper_validation_signal_to_order_us;
             validation_cfg.max_kill_switch_us = cfg.paper_validation_kill_switch_us;
+            validation_cfg.max_broker_ack_us = cfg.paper_validation_broker_ack_us;
             const auto sessions = hft::prod::load_upstox_paper_session_manifest(opts.upstox_validation_manifest);
             const auto report = hft::prod::validate_upstox_paper_sessions(sessions, validation_cfg);
+            for (const auto& warning : report.warnings) std::cerr << "warning: " << warning << "\n";
             if (!report.passed) {
                 std::cerr << "Upstox paper validation failed\n";
                 for (const auto& failure : report.failures) std::cerr << "- " << failure << "\n";
