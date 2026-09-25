@@ -263,7 +263,7 @@ This section applies when the user asks for backlog work ("next MFT task", "work
 
 **IDs**
 - The MFT number always leads the issue title. Refer to items by MFT number, never by Linear's `COD-` number, and never renumber.
-- New items take the next unused number: **MFT-146** as of 2026-09-25 (MFT-141–144 filed by MFT-131, MFT-145 by MFT-066) (MFT-119/120 are reserved). Check both Linear and `git grep -oh "MFT-[0-9]*" | sort -uV | tail` before assigning one. MFT-127–129 were once used without a Linear issue and had to be recovered from git, so **any work that takes an MFT number gets its Linear issue in the same session.**
+- New items take the next unused number: **MFT-147** as of 2026-09-26 (MFT-141–144 filed by MFT-131, MFT-145 by MFT-066, MFT-146 family #17) (MFT-119/120 are reserved). Check both Linear and `git grep -oh "MFT-[0-9]*" | sort -uV | tail` before assigning one. MFT-127–129 were once used without a Linear issue and had to be recovered from git, so **any work that takes an MFT number gets its Linear issue in the same session.**
 
 **While working**
 - Read the issue's **Evidence paths** first; line references may have drifted. If reality contradicts the issue, comment on the issue and report it rather than working around it.
