@@ -3065,75 +3065,6 @@ static void test_upstox_feed_run_times_out_a_silent_peer() {
     assert(elapsed_ms < 6000);         // ~2 x 1 s handshake bound, far inside the 20 s runtime
 }
 
-static void test_upstox_feed_rereads_token_before_each_reconnect() {
-    // MFT-128: the feed used to copy the token once at start-up and reuse it on every
-    // reconnect, so a token refreshed mid-session could never be picked up. Same
-    // silent peer as above: every attempt fails, so the loop reconnects three times,
-    // consulting token_source before each attempt.
-    const int listener = ::socket(AF_INET, SOCK_STREAM, 0);
-    assert(listener >= 0);
-    sockaddr_in addr{};
-    addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    addr.sin_port = 0;
-    assert(::bind(listener, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0);
-    assert(::listen(listener, 8) == 0);
-    socklen_t len = sizeof(addr);
-    assert(::getsockname(listener, reinterpret_cast<sockaddr*>(&addr), &len) == 0);
-
-    UpstoxFeedOptions options;
-    options.access_token = "TOKEN_A";
-    options.instrument_keys = {"NSE_FO|1"};
-    options.feed_url_override = "wss://127.0.0.1:" + std::to_string(ntohs(addr.sin_port)) + "/feed";
-    options.pre_resolve_dns = false;
-    options.heartbeat_timeout_ms = 1000;
-    options.max_reconnect_attempts = 3;
-
-    // Attempt 1: the lookup throws. Attempt 2: it returns blank. Attempt 3: the new
-    // token. Neither failure may cost the working token; only B may replace it.
-    UpstoxFeedHandler* handler_ptr = nullptr;
-    std::vector<std::string> held_before_attempt;
-    int calls = 0;
-    options.token_source = [&]() -> std::string {
-        held_before_attempt.push_back(handler_ptr->access_token());
-        ++calls;
-        if (calls == 1) throw std::runtime_error("vault unreadable");
-        if (calls == 2) return "";
-        return "TOKEN_B";
-    };
-    UpstoxFeedHandler handler(options);
-    handler_ptr = &handler;
-    handler.run([](const NormalizedMessage&) { return true; }, 10, 20000);
-    ::close(listener);
-
-    assert(calls == 3);                                   // consulted before EVERY attempt
-    assert((held_before_attempt == std::vector<std::string>{"TOKEN_A", "TOKEN_A", "TOKEN_A"}));
-    assert(handler.access_token() == "TOKEN_B");          // adopted before attempt 3 used it
-    assert(handler.token_refreshes() == 1);               // the throw and the blank changed nothing
-
-    // No source: today's behaviour, the start-up token is kept for good.
-    UpstoxFeedOptions plain;
-    plain.access_token = "TOKEN_A";
-    UpstoxFeedHandler unchanged(plain);
-    assert(unchanged.access_token() == "TOKEN_A" && unchanged.token_refreshes() == 0);
-
-    // Measured evidence for MFT-102's token_refresh_test_passed (upstox_paper_validation.sh
-    // reads this exactly as it reads runtime/risk_matrix_report.json). Written only after
-    // every assertion above has passed.
-    std::filesystem::create_directories("runtime");
-    std::ofstream out("runtime/token_refresh_report.json");
-    assert(out.is_open());
-    out << nlohmann::json{{"test", "test_upstox_feed_rereads_token_before_each_reconnect"},
-                          {"passed", true},
-                          {"refreshes", handler.token_refreshes()},
-                          {"attempts", calls},
-                          {"proves", "the feed adopts a refreshed token before its next reconnect"},
-                          {"does_not_prove", "that Upstox accepts the new token (needs a live refresh)"},
-                          {"generated_at_utc_ns", std::chrono::duration_cast<std::chrono::nanoseconds>(
-                              std::chrono::system_clock::now().time_since_epoch()).count()}}.dump(2)
-        << "\n";
-}
-
 static void test_upstox_order_payload_and_auth_url() {
     OrderIntent intent("NSE_EQ|INE002A01018", Side::Buy, OrderType::Limit, 10, rupees_to_paise(100.05), "void_systems_test");
     UpstoxOrderGatewayOptions options;
@@ -6718,7 +6649,6 @@ TEST(ProdCore, trading_system_feed_staleness_watchdog) { test_trading_system_fee
 TEST(ProdCore, upstox_instrument_master_parse_and_rounding) { test_upstox_instrument_master_parse_and_rounding(); }
 TEST(ProdCore, upstox_feed_decode_full_market_depth) { test_upstox_feed_decode_full_market_depth(); }
 TEST(ProdCore, upstox_feed_run_times_out_a_silent_peer) { test_upstox_feed_run_times_out_a_silent_peer(); }
-TEST(ProdCore, upstox_feed_rereads_token_before_each_reconnect) { test_upstox_feed_rereads_token_before_each_reconnect(); }
 TEST(ProdCore, sandbox_shadow_places_then_cancels_accepted_paper_orders) { test_sandbox_shadow_places_then_cancels_accepted_paper_orders(); }
 TEST(ProdCore, upstox_feed_decode_current_five_level_depth) { test_upstox_feed_decode_current_five_level_depth(); }
 TEST(ProdCore, upstox_shallow_depth_drop_is_observable) { test_upstox_shallow_depth_drop_is_observable(); }

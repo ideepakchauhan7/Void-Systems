@@ -63,9 +63,6 @@ size_t run_upstox_feed(
 
     UpstoxFeedOptions options;
     options.access_token = std::move(access_token);
-    // MFT-128: re-resolve before every reconnect, through the same env / .env / vault
-    // lookup used above, so a token refreshed mid-session does not need a restart.
-    options.token_source = [config_path = cfg.config_path] { return resolve_upstox_access_token(config_path); };
     options.instrument_keys = cfg.instrument_keys;
     options.mode = cfg.upstox_market_data_mode;
     options.heartbeat_timeout_ms = cfg.heartbeat_timeout_ms;

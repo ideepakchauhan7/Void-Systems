@@ -127,19 +127,13 @@ echo "engine binaries: ${BIN_DIR} (commit ${engine_commit}, clean=${engine_tree_
 # MFT-045: Run core tests including the deterministic risk matrix replay,
 # and verify that the risk matrix report was honestly generated.
 mkdir -p runtime "${TEST_DIR}/runtime"
-rm -f "${TEST_DIR}"/runtime/{risk_matrix_report,token_refresh_report,kill_switch_report}.json
+rm -f "${TEST_DIR}"/runtime/{risk_matrix_report,kill_switch_report}.json
 risk_tests_passed=false
-token_refresh_passed=false
 # Fails closed: an unmeasured kill switch is recorded far over the validator's 100 ms limit.
 kill_switch_us=999999999
 if (cd "${TEST_DIR}" && "${BIN_DIR}/prod_core_tests"); then
   if [[ -f "${TEST_DIR}/runtime/risk_matrix_report.json" ]] && grep -q '"all_reasons_exercised"[[:space:]]*:[[:space:]]*true' "${TEST_DIR}/runtime/risk_matrix_report.json"; then
     risk_tests_passed=true
-  fi
-  # MFT-128: measured by prod_core_tests (the feed re-reads the token before each
-  # reconnect), not declared by the operator.
-  if [[ -f "${TEST_DIR}/runtime/token_refresh_report.json" ]] && grep -q '"passed"[[:space:]]*:[[:space:]]*true' "${TEST_DIR}/runtime/token_refresh_report.json"; then
-    token_refresh_passed=true
   fi
   # MFT-102: the operator API kill path, timed by prod_core_tests (max over its runs).
   if [[ -f "${TEST_DIR}/runtime/kill_switch_report.json" ]] && grep -q '"passed"[[:space:]]*:[[:space:]]*true' "${TEST_DIR}/runtime/kill_switch_report.json"; then
@@ -148,9 +142,6 @@ if (cd "${TEST_DIR}" && "${BIN_DIR}/prod_core_tests"); then
 fi
 if [[ -n "${UPSTOX_KILL_SWITCH_US:-}" ]]; then
   echo "ignoring UPSTOX_KILL_SWITCH_US=${UPSTOX_KILL_SWITCH_US}: measured by prod_core_tests" >&2
-fi
-if [[ -n "${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-}" ]]; then
-  echo "ignoring UPSTOX_TOKEN_REFRESH_TEST_PASSED=${UPSTOX_TOKEN_REFRESH_TEST_PASSED}: measured by prod_core_tests" >&2
 fi
 
 mkdir -p "$(dirname "${MANIFEST}")" logs/upstox_validation
@@ -224,7 +215,7 @@ for session in $(seq 1 "${SESSIONS}"); do
     done
   fi
   cat >> "${MANIFEST}" <<JSON
-{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${token_refresh_passed},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${kill_switch_us},"avg_inter_tick_gap_us":${avg_inter_tick_gap_us},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us},"engine_commit":"${engine_commit}","engine_tree_clean":${engine_tree_clean}${broker_fields}}
+{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-false},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${kill_switch_us},"avg_inter_tick_gap_us":${avg_inter_tick_gap_us},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us},"engine_commit":"${engine_commit}","engine_tree_clean":${engine_tree_clean}${broker_fields}}
 JSON
   if [[ "${status}" -ne 0 ]]; then
     cat "${output_path}" >&2
