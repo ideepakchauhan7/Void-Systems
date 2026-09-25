@@ -204,13 +204,26 @@ for session in $(seq 1 "${SESSIONS}"); do
   if .venv/bin/python infrastructure/ops/scripts/paper_pnl_reconcile.py --config "${CONFIG_PATH}" >> "${output_path}" 2>&1; then
     pnl_reconciled=true
   fi
-  # MFT-144: measured, fail closed. Only a reconnect the engine counted this session
-  # (a real drop or the MFT-066 drill) with no malformed messages sets it true.
+  # MFT-144/MFT-066: measured, fail closed. True only when a passing reconnect_drill.py
+  # report was severed inside this session's window AND the session's own metrics show
+  # a reconnect with no malformed messages.
   if [[ -n "${UPSTOX_RECONNECT_TEST_PASSED:-}" ]]; then
-    echo "ignoring UPSTOX_RECONNECT_TEST_PASSED=${UPSTOX_RECONNECT_TEST_PASSED}: reconnect_test_passed is measured from metrics reconnects" >&2
+    echo "ignoring UPSTOX_RECONNECT_TEST_PASSED=${UPSTOX_RECONNECT_TEST_PASSED}: reconnect_test_passed is measured by reconnect_drill.py and metrics" >&2
   fi
   reconnect_test=false
-  if [[ "${reconnects}" -gt 0 && "${malformed}" -eq 0 ]]; then
+  drill_passed="$(.venv/bin/python - "${started}" "${ended}" <<'PY' 2>/dev/null || echo false
+import json, sys
+from datetime import datetime
+from pathlib import Path
+lo, hi = int(sys.argv[1]), int(sys.argv[2])
+ok = any(
+    r.get("passed") is True and lo <= datetime.fromisoformat(r["severed_at"]).timestamp() <= hi
+    for r in (json.loads(p.read_text()) for p in Path("intelligence/agents/reports/reconnect_drill").glob("*.json"))
+)
+print("true" if ok else "false")
+PY
+)"
+  if [[ "${drill_passed}" == "true" && "${reconnects}" -gt 0 && "${malformed}" -eq 0 ]]; then
     reconnect_test=true
   fi
   # MFT-129: what the Upstox sandbox did with the shadowed orders, only when shadowing

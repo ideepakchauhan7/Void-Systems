@@ -1,7 +1,8 @@
-"""MFT-144: upstox_paper_validation.sh must measure reconnect_test_passed, never default it.
+"""MFT-144/MFT-066: reconnect_test_passed is measured, never defaulted.
 
-Runs the real script with stub binaries: a fake trading_firm writes the metrics
-snapshot a session would, so only the manifest logic is under test.
+Runs the real upstox_paper_validation.sh with stub binaries: a fake trading_firm
+writes the metrics snapshot a session would (and, optionally, the report
+reconnect_drill.py would write mid-session), so only the manifest logic is under test.
 """
 
 from __future__ import annotations
@@ -11,18 +12,33 @@ import os
 import subprocess
 from pathlib import Path
 
+import sys
+
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[2] / "infrastructure/ops/scripts/upstox_paper_validation.sh"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "infrastructure/ops/scripts"))
+import reconnect_drill  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "infrastructure/ops/scripts/upstox_paper_validation.sh"
 
 
-def _session(tmp_path: Path, reconnects: int, malformed: int, env_override: str | None = None) -> tuple[dict, str]:
+def _session(
+    tmp_path: Path, reconnects: int, malformed: int, env_override: str | None = None, drill: bool | None = None
+) -> tuple[dict, str]:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     (bin_dir / "trading_firm").write_text(
         "#!/usr/bin/env bash\n"
         f'printf "messages,10\\norders,1\\nfills,1\\nreconnects,{reconnects}\\nmalformed_messages,{malformed}\\n"'
         ' > "${VOID_SYSTEMS_METRICS_PATH}"\n'
+        + (
+            ""
+            if drill is None
+            else "mkdir -p intelligence/agents/reports/reconnect_drill\n"
+            f'echo "{{\\"passed\\": {str(drill).lower()}, \\"severed_at\\": \\"$(date -u -Iseconds)\\"}}"'
+            " > intelligence/agents/reports/reconnect_drill/stub.json\n"
+        )
     )
     (bin_dir / "prod_core_tests").write_text("#!/usr/bin/env bash\nexit 0\n")
     for stub in bin_dir.iterdir():
@@ -48,6 +64,8 @@ def _session(tmp_path: Path, reconnects: int, malformed: int, env_override: str 
         env["UPSTOX_RECONNECT_TEST_PASSED"] = env_override
     work = tmp_path / "work"
     work.mkdir()
+    (work / ".venv/bin").mkdir(parents=True)
+    (work / ".venv/bin/python").symlink_to(sys.executable)  # the script calls .venv/bin/python
     run = subprocess.run(["bash", str(SCRIPT)], cwd=work, env=env, capture_output=True, text=True)
     assert run.returncode == 0, run.stderr
     manifest = work / "runtime/upstox_paper_validation_sessions.jsonl"
@@ -60,9 +78,37 @@ def test_no_reconnect_records_false_even_when_the_operator_exports_true(tmp_path
     assert "ignoring UPSTOX_RECONNECT_TEST_PASSED" in stderr
 
 
-@pytest.mark.parametrize(("malformed", "expected"), [(0, True), (1, False)])
-def test_an_observed_reconnect_passes_only_without_malformed_messages(
-    tmp_path: Path, malformed: int, expected: bool
+@pytest.mark.parametrize(
+    ("drill", "malformed", "expected"),
+    [(True, 0, True), (None, 0, False), (False, 0, False), (True, 1, False)],
+)
+def test_a_reconnect_passes_only_with_a_passing_drill_and_no_malformed_messages(
+    tmp_path: Path, drill: bool | None, malformed: int, expected: bool
 ) -> None:
-    record, _ = _session(tmp_path, reconnects=2, malformed=malformed)
+    record, _ = _session(tmp_path, reconnects=2, malformed=malformed, drill=drill)
     assert record["reconnect_test_passed"] is expected
+
+
+SS = """State Recv-Q Send-Q Local Address:Port Peer Address:Port Process
+ESTAB 0 0 10.0.0.2:50001 1.2.3.4:443 users:(("trading_firm",pid=77,fd=9))
+\t cubic bytes_sent:10 bytes_received:500
+ESTAB 0 0 10.0.0.2:50002 5.6.7.8:443 users:(("trading_firm",pid=77,fd=10))
+\t cubic bytes_sent:10 bytes_received:90000
+ESTAB 0 0 10.0.0.2:50003 5.6.7.8:443 users:(("other",pid=78,fd=3))
+\t cubic bytes_received:999999
+"""
+
+
+def test_the_drill_picks_the_engines_busiest_443_socket() -> None:
+    assert reconnect_drill.feed_socket(SS, 77) == ("10.0.0.2:50002", "5.6.7.8:443")
+    assert reconnect_drill.feed_socket(SS, 99) is None
+
+
+def test_the_drill_verdict_needs_reconnect_resume_and_no_malformed() -> None:
+    before = {"messages": 100, "reconnects": 0, "malformed_messages": 0}
+    at = {"messages": 105, "reconnects": 1, "malformed_messages": 0}
+    ok = {"messages": 300, "reconnects": 1, "malformed_messages": 0}
+    assert reconnect_drill.verdict(before, at, ok, 100)["passed"] is True
+    assert reconnect_drill.verdict(before, None, ok, 100)["checks"]["reconnect_observed"] is False
+    assert reconnect_drill.verdict(before, at, {**ok, "messages": 150}, 100)["checks"]["feed_resumed"] is False
+    assert reconnect_drill.verdict(before, at, {**ok, "malformed_messages": 1}, 100)["passed"] is False

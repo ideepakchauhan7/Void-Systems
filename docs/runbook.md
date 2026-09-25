@@ -95,7 +95,25 @@ infrastructure/ops/scripts/start_paper_validation_session.sh   # before 09:15 IS
 
 It builds `trading_firm` and `prod_core_tests` from a clean git worktree of the committed `HEAD` (`~/.cache/void-systems/validation-src`, reused so rebuilds are incremental), refuses to launch while `infrastructure/ops/scripts/` or `intelligence/agents/shared/` Python has uncommitted changes, and records `engine_commit` in each manifest record — an evidence session never runs uncommitted code. `--dry-run` does all of that and launches nothing; run it the evening before. It runs `upstox_paper_validation.sh` as its own systemd user unit (`void-paper-session`), so the session survives the terminal, the app that started it, or a desktop restart (2026-09-22 and 2026-09-24 sessions died with the process group that launched them).
 
-`pnl_reconciled` is measured after each session by `infrastructure/ops/scripts/paper_pnl_reconcile.py` (journal fills vs `trades.log`, and the engine's realized P&L vs an independent recomputation); `UPSTOX_PNL_RECONCILED` is ignored. `reconnect_test_passed` is measured too (MFT-144): it is `true` only when the session's metrics show `reconnects > 0` and `malformed_messages == 0`, so a session with no reconnect records `false` and fails the validator until a real drop or the MFT-066 drill happens during it; `UPSTOX_RECONNECT_TEST_PASSED` is ignored. `UPSTOX_TOKEN_REFRESH_TEST_PASSED` is still an operator declaration with no measurement behind it, and the validator fails the session without it -- an open gap, not a step to satisfy by exporting `true`.
+`pnl_reconciled` is measured after each session by `infrastructure/ops/scripts/paper_pnl_reconcile.py` (journal fills vs `trades.log`, and the engine's realized P&L vs an independent recomputation); `UPSTOX_PNL_RECONCILED` is ignored. `reconnect_test_passed` is measured too (MFT-144, MFT-066): it is `true` only when a passing reconnect-drill report (below) was severed inside the session's window **and** the session's metrics show `reconnects > 0` and `malformed_messages == 0`. A session without a drill records `false` and fails the validator; `UPSTOX_RECONNECT_TEST_PASSED` is ignored. `UPSTOX_TOKEN_REFRESH_TEST_PASSED` is still an operator declaration with no measurement behind it, and the validator fails the session without it -- an open gap, not a step to satisfy by exporting `true`.
+
+### Reconnect drill (MFT-066), once per validation session
+
+While the session runs, and before 15:15 IST, from the repo root:
+
+```bash
+.venv/bin/python infrastructure/ops/scripts/reconnect_drill.py --dry-run
+```
+
+This prints the socket it would cut: `trading_firm`'s busiest established `:443` socket, which is the market-data websocket. Then run it for real:
+
+```bash
+.venv/bin/python infrastructure/ops/scripts/reconnect_drill.py
+```
+
+It captures `/metrics`, `/internal/{health,positions,orders}`, and runs `sudo ss -K` on that one socket (you type the sudo password). It then polls until the engine counts a reconnect and 100 more messages arrive (timeout 180 s), captures the same state again, and writes `intelligence/agents/reports/reconnect_drill/<UTC ts>.json`. It passes when a reconnect is observed, the feed resumes, and no malformed messages appear in the window. Exit 0 means passed and 1 means failed. The engine's `Disconnect` path and the handler's reconnect backoff are what get exercised, and nothing in the engine is drill-aware.
+
+Until MFT-145 lands, Upstox `market_info` frames at 15:15–15:30 count as malformed, so a full session's `malformed_messages` is never 0 and `reconnect_test_passed` stays `false` even after a passing drill.
 
 Preview the planned session windows without building or connecting:
 
