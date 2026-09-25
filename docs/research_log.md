@@ -82,6 +82,9 @@ New entries go to Notion; add them here too only if you want the repo copy to st
 72. 2026-09-25 — Slippage sweep on a2mom_12m1_quintile_longonly (MFT-132) (Survives 20 bps; t = 2 at ~40 bps)
 73. 2026-09-26 — Family #17 approved (A16 delayed FII positioning, MFT-146) (Approval)
 74. 2026-09-26 — A16: delayed FII index-futures positioning (REJECT 2/10; forecast absent, closed)
+75. 2026-09-26 — Family #18 approved (A17 NIFTY turn-of-month, MFT-147) (Approval)
+76. 2026-09-26 — A17: NIFTY turn-of-month (REJECT 7/10; test-era effect t = 2.01, eras unstable)
+77. 2026-09-26 — Gate defect #15 proposed: deflated Sharpe mixes units (Proposal; would demote a2mom)
 
 ---
 
@@ -2322,3 +2325,53 @@ The out-of-sample R² of the full model over the controls is +0.0105. That clear
 **Not a candidate, and not to be followed up:** the 42-session-lag IC reads t = 1.67. It is a post-hoc slice of a closed specification. Under the proposal's stop rule there is no sign flip, no new threshold, no other participant category and no shorter lag. Reopening positioning research would need a new family.
 
 **Corpus: 131 documents in `data/analytics/` (116 trials after 15 superseded), 17 families, 1 promotable: a2mom, still 10/10 at the new threshold.**
+
+## 75 · Family #18 approved (A17 NIFTY turn-of-month, MFT-147)
+
+*2026-09-26 · Governance · A17 turn-of-month · status: Current*
+
+**2026-09-26 — MFT-147: hypothesis family #18 approved by Deepak Chauhan, Head of Trading, who added the approval line to CLAUDE.md himself.** The study `research/data/research/turn_of_month_study.py` was committed with its prediction before the run (`f13de141`). It has one declared cell and no grid.
+
+Before approval, the session checked the effect on the incumbent: the required probability moves to 0.997222, and a2mom read 0.9995 under the current rule. It also declared one ceiling in advance: `position_granularity` fails at INR 5M, because one NIFTY lot is ~INR 17 lakh. `FROZEN_HYPOTHESIS_FAMILY_COUNT` moves 17 → 18.
+
+## 76 · A17: NIFTY turn-of-month
+
+*2026-09-26 · Study · A17 turn-of-month · status: Current*
+
+**2026-09-26 — `tom_m1p3_long_niftyfut`, long NIFTY from the close of day −2 to the close of day +3 around each month end, charged at futures costs. REJECT 7/10. The effect is real in 2021–2026 (matched-control excess t = +2.01) and absent in 2015–2020 (t = −0.08). The prediction was wrong on two of its claims.** Evidence: `docs/mft_readiness/evidence/mft-147-2026-09-26.md`.
+
+The sample is 130 windows: 62 development (2015-11 → 2020), 67 test (2021 → 2026-08) and 1 straddling the boundary. Muhurat and the 2024 DR-drill sessions are excluded from the calendar.
+
+| | gross window, bps | matched control, bps | excess t |
+|---|---|---|---|
+| development | 14.9 | 17.8 | −0.08 |
+| test | **59.1** | 6.8 | **+2.01** |
+
+| gate | result |
+|---|---|
+| net_edge_bps | +49.40 vs >10.32 ✓ |
+| deflated_sharpe | P = 1.0000 under the current rule ✓ (0.9794 under defect #15, entry 77) |
+| purged_walk_forward | train Sharpe +0.08, test +0.89 ✓ |
+| sample_size | 67 windows over 5.5 years ✓ |
+| signal_half_life | the unshifted excess over all 130 windows has t = 1.17, so there is no half-life ✗ |
+| capacity | ✓ |
+| position_granularity | 2.9 lots vs 10 ✗ (declared before the run) |
+| point_in_time | index returns on a fixed calendar ✓ |
+| universe_benchmark | +640 bps/yr over the matched control, t = +2.01 ✓ |
+| era_stability | early t = +0.68, late +1.76, pooled +1.62 < 2.0 ✗ |
+
+**The index proxy flatters the future by ~10 bps a window.** Over the 83 windows the futures panel covers (2019–2025), the index averages 62.5 bps and the front future 52.7 bps (r = 0.994). The net edge on real futures would be ~39 bps. That still clears the hurdle, but it is not the headline figure.
+
+**The prediction, checked.** Right: the window grosses more than the drift, the net edge clears its hurdle, and granularity fails. Wrong: the test-era excess reaches t = 2.01, and `universe_benchmark` and `deflated_sharpe` pass. Right in substance, though the gate that caught it differs: the effect is era-confined, and `era_stability` fails on the pooled t, not on a Welch difference (|t| = 0.5).
+
+**What it would take, recorded rather than pursued.** The only untouched data is forward, from 2026-09 onward, at 12 windows a year. SIP-flow growth after 2020 is a plausible reason for the late-era effect, but it is a story told after seeing the result, not a finding. The window, the control and the instrument must not be tuned. The cell cannot reach PAPER_TRADE at a INR 5M book: 10 lots needs ~INR 17M.
+
+## 77 · Gate defect #15 proposed: deflated Sharpe mixes units (MFT-148)
+
+*2026-09-26 · Gate change · Gates · status: Current*
+
+**2026-09-26 — PROPOSED, not approved, not implemented.** `deflated_sharpe_ratio` receives annualised Sharpes and multiplies by √(n−1), where n counts observations (months, windows or event dates). The Mertens/Lo statistic needs both on the same basis, so the z-score is inflated by √(observations per year).
+
+Measured on the corpus (sensitivity only, no rescoring): **none of the 10 documents that pass today would pass after the fix.** `a2mom_12m1_quintile_longonly` goes from 0.9995 to 0.9410, against 0.99722. Its confirmation goes to 0.9631, and the new turn-of-month cell to 0.9794. The fix makes the gate stricter.
+
+The session that found this did not apply it, because it would decide the programme's one live candidate. Write-up: `docs/gate_proposal.md` § gate defect #15. Output: `docs/mft_readiness/evidence/mft-148-dsr-units-sensitivity-2026-09-26.txt`. Needs the Head of Trading's decision.

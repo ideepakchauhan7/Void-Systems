@@ -275,3 +275,19 @@ has to be re-run to be re-scored, and then the change is visible and dated.
 
 The bhavcopy archive was built; see the section above for what it did and did not
 show.
+
+---
+
+## Gate defect #15 (PROPOSED 2026-09-26, MFT-148; not approved, not implemented)
+
+**`deflated_sharpe` mixes units, and the error flatters every candidate.** `alpha_statistics.deflated_sharpe_ratio` is the Mertens/Lo statistic `(SR − SR*)·√(n−1) / √(1 − γ₃·SR + (γ₄−1)/4·SR²)`. The statistic is only valid when SR is measured per observation and n counts those same observations. The ranker passes an **annualised** SR with n = decision dates (months for momentum, windows for event books). That inflates the z-score by √(observations per year): √12 ≈ 3.5 for a monthly book, √130–190 for A8's daily event books. It is also why the gate "saturates at P = 1 above n ≈ 700".
+
+**The fix.** Pass SR/k and SR*/k, where k = √(n / test_span_years), so that both are per observation. The same k scales the benchmark, so the pooling logic is unchanged.
+
+**Direction: STRICTER.** This does not loosen anything.
+
+**Impact, measured.** This is a sensitivity run, not a rescoring; the full output is in `docs/mft_readiness/evidence/mft-148-dsr-units-sensitivity-2026-09-26.txt`. Of the 10 documents that pass `deflated_sharpe` today, **none passes after the fix**. `a2mom_12m1_quintile_longonly` moves from P = 0.9995 to **0.9410** against a required 0.99722. Its confirmation moves to 0.9631. The best document, `tom_m1p3_long_niftyfut`, moves to 0.9794. The only `PAPER_TRADE` recommendation in the programme would be demoted.
+
+**Why this session did not apply it.** It changes a measurement rule that decides the one live candidate, which the standing rules forbid for the session that found it. It needs the Head of Trading's decision. It also needs no new measurement, so if approved it can be applied retroactively (like defects #3, #11 and #14).
+
+**Open question for the approver.** Whether k should come from `test_span_years`, which is what was measured here, or from each study's declared observation frequency. For every document above the two agree within rounding.

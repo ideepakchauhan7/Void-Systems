@@ -1,0 +1,146 @@
+{
+  "alpha_name": "tom_m1p3_long_niftyfut",
+  "capacity_execution_days": 1,
+  "capacity_inr": 1408447030.0,
+  "capacity_legs_measured": 1,
+  "engine": "data.research.turn_of_month_study",
+  "era_stability": {
+    "applicable": true,
+    "early": {
+      "first": "2015-11-04",
+      "last": "2021-03-03",
+      "mean_bps": 19.221,
+      "n_periods": 65,
+      "t_stat": 0.677
+    },
+    "late": {
+      "first": "2021-04-06",
+      "last": "2026-08-05",
+      "mean_bps": 38.883,
+      "n_periods": 65,
+      "t_stat": 1.757
+    },
+    "statistic": "net window return, chronological halves of every dev+test window"
+  },
+  "gross_notional": 5000000.0,
+  "holding_period_minutes": 1500.0,
+  "independent_observations": 67,
+  "instruments_held": 1,
+  "max_drawdown": 443394.53423843824,
+  "min_position_basis": "one NIFTY futures lot (65) at the last panel close",
+  "min_position_inr": 1709259.5,
+  "n_observations": 67,
+  "net_edge_bps": 49.400955013095526,
+  "observation_basis": "rebalances",
+  "point_in_time_data": true,
+  "profit_factor": 1.9237486194879643,
+  "rebalances": 67,
+  "return_kurtosis": 4.099591590490445,
+  "return_skewness": 0.09933548922772477,
+  "round_trips": 67,
+  "sharpe_ratio": 0.886162629189073,
+  "study": {
+    "control_mean_bps": {
+      "dev": 17.82,
+      "test": 6.82
+    },
+    "first_entry": "2015-10-29",
+    "futures_replay": {
+      "correlation": 0.9942,
+      "mean_future_bps": 52.65,
+      "mean_index_bps": 62.48,
+      "windows": 83
+    },
+    "grid_cells_declared": 1,
+    "gross_mean_bps": {
+      "dev": 14.9,
+      "test": 59.13
+    },
+    "half_life_basis": "decay of the matched window excess as the window is shifted later",
+    "half_life_is_lower_bound": false,
+    "half_life_sessions": null,
+    "hypothesis_family": "A17 NIFTY turn-of-month",
+    "input_sha256": {
+      "NSE_INDEX_Nifty_50 lake files": "cb2af6e10777467c44585a2afa08427d4763d80d00164eabea3ae3dd32b70a83",
+      "research/data/analytics/fo_index_futures_contract_panel.csv": "84a05c1d9d0eb7e1f4d50c9b8aaafe0459181eee7d44e9290e87ce617f2eb364"
+    },
+    "instrument_class": "equity_futures",
+    "last_exit": "2026-08-05",
+    "matched_excess_t": {
+      "dev": -0.08,
+      "test": 2.013
+    },
+    "mft": "MFT-147",
+    "point_in_time_basis": "index returns on a calendar fixed in advance",
+    "price_source": "NSE_INDEX|Nifty 50 daily lake, as a proxy for the front future",
+    "round_trip_cost_bps": 9.726,
+    "short_sessions_excluded": [
+      "2015-11-11",
+      "2016-10-30",
+      "2017-10-19",
+      "2018-11-07",
+      "2019-10-27",
+      "2020-11-14",
+      "2021-11-04",
+      "2022-10-24",
+      "2023-11-12",
+      "2024-11-01",
+      "2025-10-21",
+      "2024-03-02",
+      "2024-05-18"
+    ],
+    "slippage_bps": 2.0,
+    "study": "A17 NIFTY turn-of-month",
+    "window": "close of day -2 to close of day +3",
+    "window_shift_excess": {
+      "0": {
+        "mean_bps": 25.69,
+        "n": 130,
+        "t_stat": 1.172
+      },
+      "12": {
+        "mean_bps": -33.17,
+        "n": 130,
+        "t_stat": -1.852
+      },
+      "2": {
+        "mean_bps": 12.52,
+        "n": 130,
+        "t_stat": 0.546
+      },
+      "4": {
+        "mean_bps": -6.65,
+        "n": 130,
+        "t_stat": -0.379
+      },
+      "8": {
+        "mean_bps": -5.14,
+        "n": 130,
+        "t_stat": -0.285
+      }
+    },
+    "windows_dev": 62,
+    "windows_test": 67,
+    "windows_total": 130
+  },
+  "test_span_years": 5.52,
+  "total_pnl": 1654931.9929387001,
+  "universe_benchmark": {
+    "applicable": true,
+    "basis": "gross, test windows only, against each window's matched same-month control (index from the previous window's exit to this entry, compounded to 4 sessions)",
+    "benchmark_annual_pct": 0.79,
+    "book_annual_pct": 7.19,
+    "excess_annual_bps": 639.7,
+    "n_periods": 67,
+    "reason": null,
+    "t_stat": 2.013
+  },
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 1,
+    "overfit": false,
+    "purged": true,
+    "test_sharpe": 0.886162629189073,
+    "train_sharpe": 0.08279704118173498
+  }
+}

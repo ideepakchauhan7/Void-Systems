@@ -1,0 +1,12 @@
+families 18, trials 117, required 0.997222
+documents passing deflated_sharpe now: 10; after the unit fix: 0
+tom_m1p3_long_niftyfut                           n=67    span=5.52  obs/yr=12.1    P now=1.0000  P fixed=0.9794
+a8b_era_late_h5_graded_neutral                   n=312   span=2.44  obs/yr=127.9   P now=1.0000  P fixed=0.9675
+a2conf_a2mom_12m1_quintile_longonly              n=71    span=5.63  obs/yr=12.6    P now=0.9997  P fixed=0.9631
+a2rav_12m1_quintile_longonly                     n=71    span=5.63  obs/yr=12.6    P now=0.9994  P fixed=0.9516
+a8pead_h60_signed_longonly                       n=685   span=4.86  obs/yr=140.9   P now=1.0000  P fixed=0.9432
+a2mom_12m1_quintile_longonly                     n=71    span=5.63  obs/yr=12.6    P now=0.9995  P fixed=0.9410
+a8b_era_early_h5_graded_neutral                  n=464   span=2.46  obs/yr=188.6   P now=1.0000  P fixed=0.9249
+a8pead_h21_graded_longonly                       n=880   span=4.86  obs/yr=181.1   P now=1.0000  P fixed=0.8610
+a8pead_h21_signed_longonly                       n=880   span=4.86  obs/yr=181.1   P now=1.0000  P fixed=0.7894
+a8pead_h21_graded_neutral                        n=951   span=4.86  obs/yr=195.7   P now=1.0000  P fixed=0.7759

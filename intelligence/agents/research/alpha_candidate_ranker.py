@@ -264,7 +264,12 @@ MIN_ERA_T = 2.0
 # research/data/research/fii_positioning_study.py. Required probability moves
 # 0.99688 -> 0.99706; a2mom_12m1_quintile_longonly (P = 0.9995) was checked
 # against it before approval and still passes.
-FROZEN_HYPOTHESIS_FAMILY_COUNT = 17
+#
+# Raised 17 -> 18 on 2026-09-26 (MFT-147, Head of Trading: Deepak Chauhan) to
+# admit family A17, NIFTY turn-of-month -- one declared cell,
+# research/data/research/turn_of_month_study.py. Required probability moves
+# 0.99706 -> 0.99722; a2mom (P = 0.9995) was checked against it before approval.
+FROZEN_HYPOTHESIS_FAMILY_COUNT = 18
 
 
 @dataclass
