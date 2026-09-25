@@ -103,12 +103,12 @@
       "family": "A2 cross-sectional momentum, monthly rebalance",
       "kurtosis": 7.9826,
       "n_documents_superseded": 15,
-      "n_families_screened": 16,
+      "n_families_screened": 17,
       "n_observations": 71,
-      "n_trials_all_families": 115,
+      "n_trials_all_families": 116,
       "n_trials_screened": 16,
       "observed_sharpe": 1.2901,
-      "required_probability": 0.996875,
+      "required_probability": 0.997059,
       "skewness": 1.6614
     },
     "failed_gates": [],
@@ -119,7 +119,7 @@
         "passed": true
       },
       {
-        "detail": "P(true Sharpe > selection-bias benchmark 0.765) = 0.9995, required >=0.99687 (0.95 corrected for 16 hypothesis families), across 16 trials in family 'A2 cross-sectional momentum, monthly rebalance'",
+        "detail": "P(true Sharpe > selection-bias benchmark 0.765) = 0.9995, required >=0.99706 (0.95 corrected for 17 hypothesis families), across 16 trials in family 'A2 cross-sectional momentum, monthly rebalance'",
         "gate": "deflated_sharpe",
         "passed": true
       },

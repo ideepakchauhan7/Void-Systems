@@ -258,7 +258,13 @@ MIN_ERA_T = 2.0
 # CLAUDE.md's 2026-09-16 MFT-101 entry for the approval, the endpoint scoping
 # that preceded it, and the two declared cells. Required probability moves
 # 0.99667 -> 0.99688 for every one of the other 15 families.
-FROZEN_HYPOTHESIS_FAMILY_COUNT = 16
+#
+# Raised 16 -> 17 on 2026-09-26 (MFT-146, Head of Trading: Deepak Chauhan) to
+# admit family A16, delayed FII index-futures positioning -- one declared cell,
+# research/data/research/fii_positioning_study.py. Required probability moves
+# 0.99688 -> 0.99706; a2mom_12m1_quintile_longonly (P = 0.9995) was checked
+# against it before approval and still passes.
+FROZEN_HYPOTHESIS_FAMILY_COUNT = 17
 
 
 @dataclass

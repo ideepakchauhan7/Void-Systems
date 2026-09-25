@@ -80,6 +80,8 @@ New entries go to Notion; add them here too only if you want the repo copy to st
 70. 2026-09-24 — Historical gate session window per exchange and date (Calibration)
 71. 2026-09-25 — Paper validation replays an a2mom rebalance basket (MFT-134) (Governance)
 72. 2026-09-25 — Slippage sweep on a2mom_12m1_quintile_longonly (MFT-132) (Survives 20 bps; t = 2 at ~40 bps)
+73. 2026-09-26 — Family #17 approved (A16 delayed FII positioning, MFT-146) (Approval)
+74. 2026-09-26 — A16: delayed FII index-futures positioning (REJECT 2/10; forecast absent, closed)
 
 ---
 
@@ -2272,3 +2274,51 @@ Break-even slippage per side (linear fit; beyond 20 bps it is extrapolated): net
 **The prediction was wrong on its middle claims.** Written in the module before the run: net excess above +8%/yr and t above 2.5 at 20 bps. Measured: +7.37%/yr at t = 2.40. Turnover is 4.8× a year, not the 3–4× assumed, and costs at the parent's own 2 bps take 127 bps/yr and 0.47 of t off the gross figure (~116 bps/yr of it statutory). The break-even (>100 bps) and hurdle claims were right.
 
 **Reproduction.** Fingerprint `03fd1c3ebf16` matches, and at 2 bps `net_edge_bps` (825.11) and test Sharpe (1.290) match the parent exactly. **The gross excess does not quite match: +1004.2 bps/yr, t = 3.229, against the parent's +1006.2, t = 3.243.** Only the early-era book moved (76.7 against 77.0 bps/mo, early t 2.102 against 2.117). The benchmark, the late era, 2,783 sessions and 1,291 members are identical. Cause: `research/data/lake/reference/pit_panel/` was rebuilt 2026-09-19 12:49 through 2026-09-18, and the sweep cuts it back to the parent's last session (2026-09-04). No record or hash pins the panel the parent ran on, and the candidate-scoped PIT gate binds the evidence document's sha256 but not the panel's. The sensitivity is a difference between slippage levels on one panel, so it is unaffected; the 0.2% drift in the gross reading is recorded rather than explained.
+
+## 73 · Family #17 approved (A16 delayed FII positioning, MFT-146)
+
+*2026-09-26 · Governance · A16 FII positioning · status: Current*
+
+**2026-09-26 — MFT-146: hypothesis family #17 approved by Deepak Chauhan, Head of Trading, who wrote the approval line into CLAUDE.md himself before any document was emitted. Family: A16, delayed FII index-futures positioning.** The session drafted the specification and did not record the approval; the permission check refused that, which is the MFT-016 rule working as intended.
+
+The scope is the one signal in the reviewed proposal (`intelligence/agents/reports/participant_oi_feasibility_20260925/HYPOTHESIS_PROPOSAL.md`), made concrete in `research/data/research/fii_positioning_study.py` and committed with its prediction before the run (`00f1a896`). There is one declared cell and no grid.
+
+**The cost to the incumbent was computed before approval (A2g rule).** The required deflated-Sharpe probability moves from 0.996875 to 0.997059 for every family. `a2mom_12m1_quintile_longonly` reads P = 0.9995, so it keeps passing, and would until F ≈ 100. `FROZEN_HYPOTHESIS_FAMILY_COUNT` moves 16 → 17 in the same change as the document.
+
+**Two ceilings were declared in the module before the run.** `point_in_time_data` is false, because the reports have no publication timestamp and their vintages are unverified. `position_granularity` cannot pass at INR 5M, because one NIFTY lot is ~INR 17 lakh.
+
+## 74 · A16: delayed FII index-futures positioning
+
+*2026-09-26 · Study · A16 FII positioning · status: Current*
+
+**2026-09-26 — A16 run: `fii_positioning_study.py`, one declared cell `fiipos_x5_sign_niftyfut`. THE EFFECT IS ABSENT. The stop rule closes the specification. The prediction written into the module before the run held on every claim.** Evidence: `docs/mft_readiness/evidence/mft-146-2026-09-26.md`.
+
+The signal is x_t = q_t − q_(t−5), where q is FII net-long share of aggregate NSE index-futures OI, from 1,727 audited participant reports for 2019–2025. The target is NIFTY open(t+2) → open(t+7) less risk-free accrual. There are 342 non-overlapping slots: 195 development (2019–2022), 146 test (2023–2025) and 1 purged. Index opens cover every session, the futures return tracks the index target at r = 0.993, and x is positive on 50.3% of slots, so the null is not a data artefact.
+
+**Primary forecast test** (controls: lagged 5-session NIFTY return and an expiry-in-window flag; fitted on development only):
+
+| | slope on x | t |
+|---|---|---|
+| development | −0.0109 | **−0.93** |
+| test, refitted with controls | +0.0005 | **+0.06** |
+
+The out-of-sample R² of the full model over the controls is +0.0105. That clears one of the two declared conditions, but the test slope is nowhere near t = 2.0, so the effect is ABSENT. The zero-lag rank IC is +0.012 (t = 0.22). No half-life exists to report.
+
+**The tradable cell REJECTs at 2/10.** It trades sign(x) in front NIFTY futures, one contract per trade, at a 9.73 bps round trip.
+
+| gate | result |
+|---|---|
+| net_edge_bps | −23.32 vs >12.90 ✗ |
+| deflated_sharpe | P = 0.0000 ✗ |
+| purged_walk_forward | train Sharpe −0.30 ✗ (test −1.00) |
+| sample_size | 146 decision dates over 3.0 years ✓ |
+| signal_half_life | no significant IC ✗ |
+| capacity | INR 1,327M per leg ✓ |
+| position_granularity | 2.9 lots per leg vs 10 ✗ |
+| point_in_time | not attested (publication vintages) ✗ |
+| universe_benchmark | −1,179 bps/yr vs long hold, t = −1.26 ✗ |
+| era_stability | early t = −0.43, late t = −1.84 ✗ |
+
+**Not a candidate, and not to be followed up:** the 42-session-lag IC reads t = 1.67. It is a post-hoc slice of a closed specification. Under the proposal's stop rule there is no sign flip, no new threshold, no other participant category and no shorter lag. Reopening positioning research would need a new family.
+
+**Corpus: 131 documents in `data/analytics/` (116 trials after 15 superseded), 17 families, 1 promotable: a2mom, still 10/10 at the new threshold.**

@@ -1,0 +1,124 @@
+{
+  "alpha_name": "fiipos_x5_sign_niftyfut",
+  "capacity_execution_days": 1,
+  "capacity_inr": 1327417960.0,
+  "capacity_legs_measured": 1,
+  "engine": "data.research.fii_positioning_study",
+  "era_stability": {
+    "applicable": true,
+    "early": {
+      "first": "2019-01-17",
+      "last": "2022-06-28",
+      "mean_bps": -10.313,
+      "n_periods": 170,
+      "t_stat": -0.432
+    },
+    "late": {
+      "first": "2022-07-05",
+      "last": "2025-12-30",
+      "mean_bps": -23.995,
+      "n_periods": 171,
+      "t_stat": -1.841
+    },
+    "statistic": "net book return per slot, chronological halves of every dev+test slot"
+  },
+  "gross_notional": 5000000.0,
+  "holding_period_minutes": 1875.0,
+  "independent_observations": 146,
+  "instruments_held": 1,
+  "max_drawdown": 1704432.2904275632,
+  "min_position_basis": "one NIFTY futures lot (65) at the last panel close",
+  "min_position_inr": 1709259.5,
+  "n_observations": 146,
+  "net_edge_bps": -23.323985541943127,
+  "observation_basis": "rebalances",
+  "point_in_time_data": false,
+  "profit_factor": 0.6977160559114632,
+  "rebalances": 146,
+  "return_kurtosis": 3.086024917473917,
+  "return_skewness": -0.26472799821770804,
+  "round_trips": 146,
+  "sharpe_ratio": -1.0006814652538814,
+  "study": {
+    "first_report": "2019-01-08",
+    "forecast_test": {
+      "dev_slope_x": -0.010926,
+      "dev_t_x": -0.926,
+      "effect_present": false,
+      "n_dev": 195,
+      "n_test": 146,
+      "oos_r2_full_over_controls": 0.0105,
+      "rule": "PRESENT iff oos_r2 > 0 AND test slope on x > 0 at t >= 2.0",
+      "test_slope_x": 0.000498,
+      "test_t_x": 0.059
+    },
+    "grid_cells_declared": 1,
+    "half_life_is_lower_bound": false,
+    "half_life_sessions": null,
+    "hypothesis_family": "A16 delayed FII index-futures positioning",
+    "information_coefficients": {
+      "0": {
+        "ic": 0.01184,
+        "n_dates": 341,
+        "t_stat": 0.21796
+      },
+      "10": {
+        "ic": 0.02504,
+        "n_dates": 339,
+        "t_stat": 0.45988
+      },
+      "21": {
+        "ic": 0.00047,
+        "n_dates": 337,
+        "t_stat": 0.00864
+      },
+      "42": {
+        "ic": 0.0913,
+        "n_dates": 332,
+        "t_stat": 1.66555
+      },
+      "5": {
+        "ic": -0.01012,
+        "n_dates": 340,
+        "t_stat": -0.18614
+      }
+    },
+    "input_sha256": {
+      "intelligence/agents/reports/participant_oi_feasibility_20260925/continuous_2019_2025/index_futures_counts.csv": "4197e57f7cbd2c0a66a977ebe842d1c9f94268bad49e63284649401b690cdf98",
+      "research/data/analytics/fo_index_futures_contract_panel.csv": "84a05c1d9d0eb7e1f4d50c9b8aaafe0459181eee7d44e9290e87ce617f2eb364"
+    },
+    "instrument_class": "equity_futures",
+    "last_exit": "2025-12-30",
+    "mft": "MFT-146",
+    "point_in_time_reason": "participant-OI reports carry no publication timestamp; historical vintages unverified (audit TIMING.md). The two-session lag is an assumption.",
+    "prior_trials_this_programme": 131,
+    "proposal": "intelligence/agents/reports/participant_oi_feasibility_20260925/HYPOTHESIS_PROPOSAL.md",
+    "round_trip_cost_bps": 9.726,
+    "slippage_bps": 2.0,
+    "slots_dev": 195,
+    "slots_purged": 1,
+    "slots_test": 146,
+    "slots_total": 342,
+    "study": "A16 delayed FII index-futures positioning"
+  },
+  "test_span_years": 2.99,
+  "total_pnl": -1702650.9445618486,
+  "universe_benchmark": {
+    "applicable": true,
+    "basis": "gross, test slots only, against a long hold of the same contract on the same slots",
+    "benchmark_annual_pct": 4.73,
+    "book_annual_pct": -7.06,
+    "excess_annual_bps": -1179.2,
+    "n_periods": 146,
+    "reason": null,
+    "t_stat": -1.256
+  },
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 1,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": -1.0006814652538814,
+    "train_sharpe": -0.29874517574176085
+  }
+}

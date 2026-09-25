@@ -49,9 +49,9 @@ The repo has HFT ancestry — SPSC rings, `rdtsc`, cache-line alignment, `mlocka
 
 Where effort pays here: research validity, cost modelling, execution scheduling, portfolio construction. Not the hot path.
 
-## Research programme: where it stands (2026-09-25)
+## Research programme: where it stands (2026-09-26)
 
-16 hypothesis families, 115 candidate documents in `void-systems/research/data/analytics/`. Detail and numbers for every row are in the research log.
+17 hypothesis families, 116 candidate documents in `void-systems/research/data/analytics/`. Detail and numbers for every row are in the research log.
 
 | Family | Best result | Status |
 |---|---|---|
@@ -60,6 +60,7 @@ Where effort pays here: research validity, cost modelling, execution scheduling,
 | A15 insider disclosures | Matched-control spread +110 to +350 bps per 60 sessions at 500 names | REJECT as declared; the real effect cannot be shorted in names 200–500. Feed stopped 2026-04-30 |
 | A4 pairs (NIFTY 50, same sector) | +55 bps own universe | Inverted on confirmation (−57.6 bps). REJECT |
 | A1 overnight, A3 gap fade, A3b, A12 intraday straddle, A13 intraday reversal, order-flow scalps | Gross edge ≤ ~1 bps per session, or all of it in the opening print | Closed by measurement |
+| A16 delayed FII index-futures positioning (MFT-146) | Test-period slope on x t = +0.06; book −23.3 bps per round trip | REJECT 2/10; the preregistered forecast is absent, so the stop rule closes it. Not point-in-time (report vintages unverified) |
 | A11/A11b straddles, Move 1 MCX/currency, A14 betting-against-beta, bank pairs | Premium real but hedge costs more; one year of MCX data; BAB IC t = 0.26 | Closed |
 
 **The recurring wall:** four families (A2c, A8b, A15b, A8d/e) found real cross-sectional alpha that lives in names ranked ~200–500 by liquidity. India has 46 SLB-eligible stocks and 210 single-stock futures, and the cheapest SSF lot is ₹303k against ~₹37k per leg at this desk's ₹5M book. **Before approving any new cross-sectional equity family, check the effect inside the 210 SSF names (`fno_eligibility.ssf_member_mask`) and at the number of legs the book can hold.** Long-only cash equity escapes this, which is why momentum is the survivor.
@@ -69,7 +70,7 @@ Where effort pays here: research validity, cost modelling, execution scheduling,
 Eleven independently mandatory gates, no weighted score; a missing field fails its gate. `PAPER_TRADE` needs all of them; survivors rank by deflated-Sharpe probability, never raw Sharpe. Thresholds live at the top of the module and **changing one is a change to the firm's risk posture**, needing named approval recorded in the research log first.
 
 1. `net_edge_bps` — hurdle `max(10 bps, 6.5%/yr × holding period)`: 10 bps at one session, 54 at 21, 155 at 60.
-2. `deflated_sharpe` — trials pooled by `study.study` family; required probability `1 − 0.05/F` with F = number of families (0.99687 at F = 16). A document with `confirms: <parent>` is pooled with its parent (a one-trial family has benchmark 0). Newest document per `alpha_name` supersedes. `independent_observations` defaults to decision dates, not pooled trips. Saturates at P = 1 above n ≈ 700.
+2. `deflated_sharpe` — trials pooled by `study.study` family; required probability `1 − 0.05/F` with F = number of families (0.99706 at F = 17). A document with `confirms: <parent>` is pooled with its parent (a one-trial family has benchmark 0). Newest document per `alpha_name` supersedes. `independent_observations` defaults to decision dates, not pooled trips. Saturates at P = 1 above n ≈ 700.
 3. `purged_walk_forward` — test Sharpe retains ≥ 70% of train; embargo ≥ 1 bar; a non-positive train Sharpe fails.
 4. `sample_size` — ≥ 30 observations over ≥ 3.0 test years, or ≥ 1.0 year with ≥ 120 distinct decision dates.
 5. `signal_half_life` — IC decay (not signal autocorrelation) with IC t ≥ 2.0, matched to the hold.
@@ -82,7 +83,7 @@ Eleven independently mandatory gates, no weighted score; a missing field fails i
 
 **Documents keep the rule they were judged under**; a study must be re-run to be re-scored, except where the change needs nothing new measured (defects #3, #11, #14).
 
-**Hypothesis families are frozen at 16** (MFT-016). A new `study.study` label needs a named, dated Head of Trading approval added to "Approvals" below *before* any document is emitted; `test_hypothesis_family_count_is_frozen` enforces the count. Confirmations, era splits and more cells inside an approved family are fine. Every new family raises the bar for every existing candidate.
+**Hypothesis families are frozen at 17** (MFT-016; 16 → 17 by MFT-146). A new `study.study` label needs a named, dated Head of Trading approval added to "Approvals" below *before* any document is emitted; `test_hypothesis_family_count_is_frozen` enforces the count. Confirmations, era splits and more cells inside an approved family are fine. Every new family raises the bar for every existing candidate.
 
 ## Research rules that were each learned the hard way
 
@@ -242,7 +243,7 @@ Stat-arb has its own gate: keep `stat_arb.activation_allowed=false` until unit t
 - Agent LLM calls go through `void-systems/intelligence/agents/shared/models/model_router.py` → local Ollama (`http://localhost:11434`), routed per-agent by `model_config.py`. No external LLM API in the agent path.
 - Reuse `void-systems/intelligence/agents/shared/` helpers (`utils.py`, `config_manager.py`, `internal_api_client.py`, `agent_base.py`, `telegram_bot.py`, `memory/`) before adding utilities. Do not add third-party dependencies without explicit approval.
 - **Single-interpreter policy (2026-09-08, MFT-073).** Run all research, all `pytest` invocations, and all `AGENT_TEST_MODE=true` agent commands under `.venv/bin/python`, never bare `python3`. This repo has hit the same root cause three times with two interpreters silently disagreeing on package versions — the pandas-padding bug that corrupted A8's returns, disagreement over which interpreter the documented test command meant, and pandas/pyarrow disagreeing about which format the candle lake was written in (see the 2026-09-07 pyarrow entry in the research log). `void-systems/intelligence/agents/requirements.txt` now pins every dependency to an exact version rather than a lower bound, matching what `.venv/bin/python` actually has installed — a `>=` constraint does not prevent this drift, since it is satisfied by both the old and new version that disagreed. `python3` (system) stays reserved for the C++ build's own tooling and for CI, where `actions/setup-python` provisions one fresh interpreter and the two-interpreter split does not arise.
-- **New hypothesis families are frozen at 16 (MFT-016).** See "Research gates" above; never raise `FROZEN_HYPOTHESIS_FAMILY_COUNT` without a recorded approval.
+- **New hypothesis families are frozen at 17 (MFT-016).** See "Research gates" above; never raise `FROZEN_HYPOTHESIS_FAMILY_COUNT` without a recorded approval.
 - Hermes (`void-systems/intelligence/agents/shared/hermes/`) and OpenClaw (`void-systems/intelligence/openclaw/reviews/`) produce **review-only** artifacts. Never import, execute, or auto-enable a generated skill.
 - Keep generated output in its established folder: `void-systems/intelligence/agents/{signals,reports,proposals}/`, `void-systems/research/data/analytics/`, `void-systems/research/data/universe/`, `runtime/`.
 - A `WARN` in `void-systems/infrastructure/ops/monitoring/live_dashboard.py` reflects `void-systems/intelligence/agents/logs/*.jsonl` freshness, not trading-core health. Confirm against the PID, the C++ log, and `/internal/health` before concluding anything is broken.
