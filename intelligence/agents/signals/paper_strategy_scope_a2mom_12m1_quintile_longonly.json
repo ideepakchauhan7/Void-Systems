@@ -1,0 +1,3430 @@
+{
+  "as_of": "2026-09-04",
+  "by_segment": {
+    "NSE_EQ": 564
+  },
+  "candidate": "a2mom_12m1_quintile_longonly",
+  "candidate_universe_fingerprint": "03fd1c3ebf16",
+  "date": "2026-09-25",
+  "evidence_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260916.json",
+  "fingerprint_matches_candidate": true,
+  "generated_at": "2026-09-25T17:30:05.696860+05:30",
+  "instrument_count": 564,
+  "instrument_keys": [
+    "NSE_EQ|INE002A01018",
+    "NSE_EQ|INE002L01015",
+    "NSE_EQ|INE002S01010",
+    "NSE_EQ|INE003A01024",
+    "NSE_EQ|INE005B01027",
+    "NSE_EQ|INE006I01046",
+    "NSE_EQ|INE007A01025",
+    "NSE_EQ|INE008A01015",
+    "NSE_EQ|INE009A01021",
+    "NSE_EQ|INE00FF01025",
+    "NSE_EQ|INE00H001014",
+    "NSE_EQ|INE00LO01017",
+    "NSE_EQ|INE00M201021",
+    "NSE_EQ|INE00R701025",
+    "NSE_EQ|INE00WC01027",
+    "NSE_EQ|INE00XB01019",
+    "NSE_EQ|INE010B01027",
+    "NSE_EQ|INE010J01012",
+    "NSE_EQ|INE010V01017",
+    "NSE_EQ|INE011E01029",
+    "NSE_EQ|INE012A01025",
+    "NSE_EQ|INE013P01021",
+    "NSE_EQ|INE016A01026",
+    "NSE_EQ|INE017A01032",
+    "NSE_EQ|INE018A01030",
+    "NSE_EQ|INE018E01016",
+    "NSE_EQ|INE019A01038",
+    "NSE_EQ|INE019C01026",
+    "NSE_EQ|INE01EA01019",
+    "NSE_EQ|INE01IU01018",
+    "NSE_EQ|INE020B01018",
+    "NSE_EQ|INE021A01026",
+    "NSE_EQ|INE022Q01020",
+    "NSE_EQ|INE024001021",
+    "NSE_EQ|INE024L01027",
+    "NSE_EQ|INE025B01025",
+    "NSE_EQ|INE027H01010",
+    "NSE_EQ|INE028A01039",
+    "NSE_EQ|INE029A01011",
+    "NSE_EQ|INE02IJ01035",
+    "NSE_EQ|INE02RE01045",
+    "NSE_EQ|INE030A01027",
+    "NSE_EQ|INE031A01017",
+    "NSE_EQ|INE031B01049",
+    "NSE_EQ|INE034A01011",
+    "NSE_EQ|INE036D01028",
+    "NSE_EQ|INE038A01020",
+    "NSE_EQ|INE039A01010",
+    "NSE_EQ|INE039C01032",
+    "NSE_EQ|INE03QK01018",
+    "NSE_EQ|INE040A01034",
+    "NSE_EQ|INE040H01021",
+    "NSE_EQ|INE042A01014",
+    "NSE_EQ|INE044A01036",
+    "NSE_EQ|INE045601023",
+    "NSE_EQ|INE045J01034",
+    "NSE_EQ|INE047A01021",
+    "NSE_EQ|INE048G01026",
+    "NSE_EQ|INE049B01025",
+    "NSE_EQ|INE04AK01028",
+    "NSE_EQ|INE04I401011",
+    "NSE_EQ|INE050E01027",
+    "NSE_EQ|INE053A01029",
+    "NSE_EQ|INE053F01010",
+    "NSE_EQ|INE055A01016",
+    "NSE_EQ|INE059A01026",
+    "NSE_EQ|INE05HV01027",
+    "NSE_EQ|INE05XR01022",
+    "NSE_EQ|INE061F01013",
+    "NSE_EQ|INE062A01020",
+    "NSE_EQ|INE063E01061",
+    "NSE_EQ|INE063P01018",
+    "NSE_EQ|INE066A01021",
+    "NSE_EQ|INE066F01020",
+    "NSE_EQ|INE066P01011",
+    "NSE_EQ|INE067A01029",
+    "NSE_EQ|INE068V01023",
+    "NSE_EQ|INE070A01015",
+    "NSE_EQ|INE073K01018",
+    "NSE_EQ|INE074A01025",
+    "NSE_EQ|INE075A01022",
+    "NSE_EQ|INE078V01014",
+    "NSE_EQ|INE079A01024",
+    "NSE_EQ|INE07K301024",
+    "NSE_EQ|INE07Y701011",
+    "NSE_EQ|INE081A01020",
+    "NSE_EQ|INE083A01026",
+    "NSE_EQ|INE084A01016",
+    "NSE_EQ|INE085A01013",
+    "NSE_EQ|INE085J01014",
+    "NSE_EQ|INE088F01024",
+    "NSE_EQ|INE089A01031",
+    "NSE_EQ|INE090A01021",
+    "NSE_EQ|INE092A01019",
+    "NSE_EQ|INE092T01019",
+    "NSE_EQ|INE093A01041",
+    "NSE_EQ|INE093I01010",
+    "NSE_EQ|INE093R01011",
+    "NSE_EQ|INE094A01015",
+    "NSE_EQ|INE095A01012",
+    "NSE_EQ|INE095N01031",
+    "NSE_EQ|INE099Z01011",
+    "NSE_EQ|INE09N301011",
+    "NSE_EQ|INE0BS701011",
+    "NSE_EQ|INE0BWX01014",
+    "NSE_EQ|INE0BYP01024",
+    "NSE_EQ|INE0CAZ01013",
+    "NSE_EQ|INE0CLI01024",
+    "NSE_EQ|INE0CZ201020",
+    "NSE_EQ|INE0DD101019",
+    "NSE_EQ|INE0DK501011",
+    "NSE_EQ|INE0DYJ01015",
+    "NSE_EQ|INE0FS801015",
+    "NSE_EQ|INE0HOQ01053",
+    "NSE_EQ|INE0HV901016",
+    "NSE_EQ|INE0IX101010",
+    "NSE_EQ|INE0J1Y01017",
+    "NSE_EQ|INE0J5401028",
+    "NSE_EQ|INE0J5801029",
+    "NSE_EQ|INE0JO301016",
+    "NSE_EQ|INE0KBH01020",
+    "NSE_EQ|INE0LCL01028",
+    "NSE_EQ|INE0LEZ01016",
+    "NSE_EQ|INE0LP301011",
+    "NSE_EQ|INE0LXG01040",
+    "NSE_EQ|INE0NT901020",
+    "NSE_EQ|INE0ONG01011",
+    "NSE_EQ|INE0RB801010",
+    "NSE_EQ|INE0RYC01010",
+    "NSE_EQ|INE0UH301010",
+    "NSE_EQ|INE0UIZ01018",
+    "NSE_EQ|INE0V6F01027",
+    "NSE_EQ|INE0VDM01015",
+    "NSE_EQ|INE0W2G01015",
+    "NSE_EQ|INE0YD401026",
+    "NSE_EQ|INE101A01026",
+    "NSE_EQ|INE101D01020",
+    "NSE_EQ|INE102B01014",
+    "NSE_EQ|INE102D01028",
+    "NSE_EQ|INE103A01014",
+    "NSE_EQ|INE109A01011",
+    "NSE_EQ|INE111A01025",
+    "NSE_EQ|INE114A01011",
+    "NSE_EQ|INE115A01026",
+    "NSE_EQ|INE115Q01022",
+    "NSE_EQ|INE117A01022",
+    "NSE_EQ|INE118A01012",
+    "NSE_EQ|INE118H01025",
+    "NSE_EQ|INE119A01028",
+    "NSE_EQ|INE121A01024",
+    "NSE_EQ|INE121E01018",
+    "NSE_EQ|INE121J01017",
+    "NSE_EQ|INE123W01016",
+    "NSE_EQ|INE126A01031",
+    "NSE_EQ|INE127D01025",
+    "NSE_EQ|INE128S01021",
+    "NSE_EQ|INE129A01019",
+    "NSE_EQ|INE12UN01015",
+    "NSE_EQ|INE131A01031",
+    "NSE_EQ|INE133E01013",
+    "NSE_EQ|INE134E01011",
+    "NSE_EQ|INE136B01020",
+    "NSE_EQ|INE138Y01010",
+    "NSE_EQ|INE139A01034",
+    "NSE_EQ|INE142M01025",
+    "NSE_EQ|INE146L01010",
+    "NSE_EQ|INE148I01020",
+    "NSE_EQ|INE148O01028",
+    "NSE_EQ|INE149A01033",
+    "NSE_EQ|INE149K01016",
+    "NSE_EQ|INE151A01013",
+    "NSE_EQ|INE151G01028",
+    "NSE_EQ|INE152A01029",
+    "NSE_EQ|INE152M01016",
+    "NSE_EQ|INE153T01027",
+    "NSE_EQ|INE154A01025",
+    "NSE_EQ|INE155A01022",
+    "NSE_EQ|INE158A01026",
+    "NSE_EQ|INE15B701018",
+    "NSE_EQ|INE160A01022",
+    "NSE_EQ|INE168A01041",
+    "NSE_EQ|INE168P01015",
+    "NSE_EQ|INE169A01031",
+    "NSE_EQ|INE171A01029",
+    "NSE_EQ|INE171Z01026",
+    "NSE_EQ|INE172A01027",
+    "NSE_EQ|INE176B01034",
+    "NSE_EQ|INE177H01039",
+    "NSE_EQ|INE178A01016",
+    "NSE_EQ|INE180A01020",
+    "NSE_EQ|INE180C01042",
+    "NSE_EQ|INE191B01025",
+    "NSE_EQ|INE191H01014",
+    "NSE_EQ|INE192A01025",
+    "NSE_EQ|INE192B01031",
+    "NSE_EQ|INE192H01020",
+    "NSE_EQ|INE192R01011",
+    "NSE_EQ|INE195A01028",
+    "NSE_EQ|INE196A01026",
+    "NSE_EQ|INE19RI01016",
+    "NSE_EQ|INE1B6101010",
+    "NSE_EQ|INE1C6T01020",
+    "NSE_EQ|INE1NPP01017",
+    "NSE_EQ|INE1TAE01010",
+    "NSE_EQ|INE200A01026",
+    "NSE_EQ|INE200M01039",
+    "NSE_EQ|INE202B01038",
+    "NSE_EQ|INE202E01016",
+    "NSE_EQ|INE202H01019",
+    "NSE_EQ|INE203G01027",
+    "NSE_EQ|INE205A01025",
+    "NSE_EQ|INE205B01031",
+    "NSE_EQ|INE205C01021",
+    "NSE_EQ|INE208A01029",
+    "NSE_EQ|INE208C01025",
+    "NSE_EQ|INE209B01025",
+    "NSE_EQ|INE209L01016",
+    "NSE_EQ|INE211B01039",
+    "NSE_EQ|INE212H01026",
+    "NSE_EQ|INE212S01015",
+    "NSE_EQ|INE213A01029",
+    "NSE_EQ|INE214T01019",
+    "NSE_EQ|INE216A01030",
+    "NSE_EQ|INE217B01036",
+    "NSE_EQ|INE220G01021",
+    "NSE_EQ|INE221B01012",
+    "NSE_EQ|INE221J01015",
+    "NSE_EQ|INE226A01021",
+    "NSE_EQ|INE228A01035",
+    "NSE_EQ|INE232I01014",
+    "NSE_EQ|INE235A01022",
+    "NSE_EQ|INE237A01036",
+    "NSE_EQ|INE238A01034",
+    "NSE_EQ|INE239A01024",
+    "NSE_EQ|INE242A01010",
+    "NSE_EQ|INE242C01024",
+    "NSE_EQ|INE245A01021",
+    "NSE_EQ|INE249Z01020",
+    "NSE_EQ|INE251B01027",
+    "NSE_EQ|INE256A01028",
+    "NSE_EQ|INE257A01026",
+    "NSE_EQ|INE258A01024",
+    "NSE_EQ|INE259A01022",
+    "NSE_EQ|INE260B01028",
+    "NSE_EQ|INE260D01016",
+    "NSE_EQ|INE262H01021",
+    "NSE_EQ|INE263A01024",
+    "NSE_EQ|INE267A01025",
+    "NSE_EQ|INE269A01021",
+    "NSE_EQ|INE271C01023",
+    "NSE_EQ|INE274J01014",
+    "NSE_EQ|INE280A01028",
+    "NSE_EQ|INE281B01032",
+    "NSE_EQ|INE285K01026",
+    "NSE_EQ|INE288B01029",
+    "NSE_EQ|INE290S01011",
+    "NSE_EQ|INE291A01017",
+    "NSE_EQ|INE292B01021",
+    "NSE_EQ|INE294B01019",
+    "NSE_EQ|INE296A01032",
+    "NSE_EQ|INE298A01020",
+    "NSE_EQ|INE298J01013",
+    "NSE_EQ|INE299N01021",
+    "NSE_EQ|INE299U01018",
+    "NSE_EQ|INE2KCE01013",
+    "NSE_EQ|INE301A01014",
+    "NSE_EQ|INE302A01020",
+    "NSE_EQ|INE303R01014",
+    "NSE_EQ|INE305A01023",
+    "NSE_EQ|INE306R01017",
+    "NSE_EQ|INE318A01026",
+    "NSE_EQ|INE323A01026",
+    "NSE_EQ|INE324A01032",
+    "NSE_EQ|INE324D01010",
+    "NSE_EQ|INE326A01037",
+    "NSE_EQ|INE335Y01020",
+    "NSE_EQ|INE338I01027",
+    "NSE_EQ|INE343G01021",
+    "NSE_EQ|INE343H01029",
+    "NSE_EQ|INE346A01027",
+    "NSE_EQ|INE347G01014",
+    "NSE_EQ|INE348A01023",
+    "NSE_EQ|INE351F01018",
+    "NSE_EQ|INE356A01018",
+    "NSE_EQ|INE358A01014",
+    "NSE_EQ|INE361B01024",
+    "NSE_EQ|INE364U01010",
+    "NSE_EQ|INE371A01025",
+    "NSE_EQ|INE371P01015",
+    "NSE_EQ|INE372A01015",
+    "NSE_EQ|INE372C01037",
+    "NSE_EQ|INE376G01013",
+    "NSE_EQ|INE377N01017",
+    "NSE_EQ|INE377Y01014",
+    "NSE_EQ|INE379A01028",
+    "NSE_EQ|INE382Z01011",
+    "NSE_EQ|INE385C01021",
+    "NSE_EQ|INE386C01029",
+    "NSE_EQ|INE388Y01029",
+    "NSE_EQ|INE389H01022",
+    "NSE_EQ|INE397D01024",
+    "NSE_EQ|INE398R01022",
+    "NSE_EQ|INE399G01023",
+    "NSE_EQ|INE399L01023",
+    "NSE_EQ|INE404A01024",
+    "NSE_EQ|INE405E01023",
+    "NSE_EQ|INE406A01037",
+    "NSE_EQ|INE410P01011",
+    "NSE_EQ|INE414G01012",
+    "NSE_EQ|INE415G01027",
+    "NSE_EQ|INE417T01026",
+    "NSE_EQ|INE418L01047",
+    "NSE_EQ|INE419M01035",
+    "NSE_EQ|INE419U01012",
+    "NSE_EQ|INE420C01059",
+    "NSE_EQ|INE421D01022",
+    "NSE_EQ|INE423A01024",
+    "NSE_EQ|INE437A01024",
+    "NSE_EQ|INE438A01022",
+    "NSE_EQ|INE439E01022",
+    "NSE_EQ|INE451A01017",
+    "NSE_EQ|INE454P01035",
+    "NSE_EQ|INE455K01017",
+    "NSE_EQ|INE457A01014",
+    "NSE_EQ|INE457L01029",
+    "NSE_EQ|INE463V01026",
+    "NSE_EQ|INE465A01025",
+    "NSE_EQ|INE466L01038",
+    "NSE_EQ|INE467B01029",
+    "NSE_EQ|INE472A01039",
+    "NSE_EQ|INE473A01011",
+    "NSE_EQ|INE476A01022",
+    "NSE_EQ|INE481G01011",
+    "NSE_EQ|INE481N01025",
+    "NSE_EQ|INE482A01020",
+    "NSE_EQ|INE483A01010",
+    "NSE_EQ|INE483C01032",
+    "NSE_EQ|INE484J01027",
+    "NSE_EQ|INE485C01029",
+    "NSE_EQ|INE486A01021",
+    "NSE_EQ|INE491A01021",
+    "NSE_EQ|INE494B01023",
+    "NSE_EQ|INE498L01015",
+    "NSE_EQ|INE498Q01014",
+    "NSE_EQ|INE501A01019",
+    "NSE_EQ|INE503A01015",
+    "NSE_EQ|INE506V01022",
+    "NSE_EQ|INE508G01029",
+    "NSE_EQ|INE509F01029",
+    "NSE_EQ|INE510A01028",
+    "NSE_EQ|INE510W01014",
+    "NSE_EQ|INE511C01022",
+    "NSE_EQ|INE513A01022",
+    "NSE_EQ|INE520A01027",
+    "NSE_EQ|INE522D01027",
+    "NSE_EQ|INE522F01014",
+    "NSE_EQ|INE524A01029",
+    "NSE_EQ|INE528G01035",
+    "NSE_EQ|INE530B01024",
+    "NSE_EQ|INE531E01026",
+    "NSE_EQ|INE531F01023",
+    "NSE_EQ|INE532F01054",
+    "NSE_EQ|INE540H01012",
+    "NSE_EQ|INE540L01014",
+    "NSE_EQ|INE542W01025",
+    "NSE_EQ|INE545A01024",
+    "NSE_EQ|INE545U01014",
+    "NSE_EQ|INE548A01028",
+    "NSE_EQ|INE548C01032",
+    "NSE_EQ|INE549A01026",
+    "NSE_EQ|INE551W01018",
+    "NSE_EQ|INE555B01013",
+    "NSE_EQ|INE562A01011",
+    "NSE_EQ|INE570L01029",
+    "NSE_EQ|INE571A01038",
+    "NSE_EQ|INE572E01012",
+    "NSE_EQ|INE573A01042",
+    "NSE_EQ|INE575P01011",
+    "NSE_EQ|INE584A01023",
+    "NSE_EQ|INE585B01010",
+    "NSE_EQ|INE589A01014",
+    "NSE_EQ|INE591G01025",
+    "NSE_EQ|INE596F01018",
+    "NSE_EQ|INE596I01020",
+    "NSE_EQ|INE600L01024",
+    "NSE_EQ|INE602A01031",
+    "NSE_EQ|INE602W01027",
+    "NSE_EQ|INE603J01030",
+    "NSE_EQ|INE614B01018",
+    "NSE_EQ|INE614G01033",
+    "NSE_EQ|INE615H01020",
+    "NSE_EQ|INE616N01034",
+    "NSE_EQ|INE619A01035",
+    "NSE_EQ|INE619B01017",
+    "NSE_EQ|INE621H01010",
+    "NSE_EQ|INE622W01025",
+    "NSE_EQ|INE628A01036",
+    "NSE_EQ|INE634S01028",
+    "NSE_EQ|INE646L01027",
+    "NSE_EQ|INE647A01010",
+    "NSE_EQ|INE647O01011",
+    "NSE_EQ|INE647U01026",
+    "NSE_EQ|INE660A01013",
+    "NSE_EQ|INE663F01032",
+    "NSE_EQ|INE665A01038",
+    "NSE_EQ|INE666D01022",
+    "NSE_EQ|INE669C01036",
+    "NSE_EQ|INE669E01016",
+    "NSE_EQ|INE670A01012",
+    "NSE_EQ|INE670K01029",
+    "NSE_EQ|INE672A01026",
+    "NSE_EQ|INE674K01013",
+    "NSE_EQ|INE676A01027",
+    "NSE_EQ|INE683A01023",
+    "NSE_EQ|INE684F01012",
+    "NSE_EQ|INE685A01028",
+    "NSE_EQ|INE686A01026",
+    "NSE_EQ|INE692A01016",
+    "NSE_EQ|INE699H01024",
+    "NSE_EQ|INE702C01027",
+    "NSE_EQ|INE704P01025",
+    "NSE_EQ|INE711A01022",
+    "NSE_EQ|INE713T01028",
+    "NSE_EQ|INE716A01013",
+    "NSE_EQ|INE718I01012",
+    "NSE_EQ|INE721A01047",
+    "NSE_EQ|INE725A01030",
+    "NSE_EQ|INE726G01019",
+    "NSE_EQ|INE726V01018",
+    "NSE_EQ|INE731H01025",
+    "NSE_EQ|INE732I01021",
+    "NSE_EQ|INE733E01010",
+    "NSE_EQ|INE736A01011",
+    "NSE_EQ|INE738I01010",
+    "NSE_EQ|INE741K01010",
+    "NSE_EQ|INE742F01042",
+    "NSE_EQ|INE745G01043",
+    "NSE_EQ|INE749A01030",
+    "NSE_EQ|INE750C01026",
+    "NSE_EQ|INE752E01010",
+    "NSE_EQ|INE756I01012",
+    "NSE_EQ|INE758E01017",
+    "NSE_EQ|INE758T01015",
+    "NSE_EQ|INE761H01022",
+    "NSE_EQ|INE763I01026",
+    "NSE_EQ|INE765G01017",
+    "NSE_EQ|INE769A01020",
+    "NSE_EQ|INE774D01024",
+    "NSE_EQ|INE775A01035",
+    "NSE_EQ|INE776C01039",
+    "NSE_EQ|INE777K01022",
+    "NSE_EQ|INE780C01023",
+    "NSE_EQ|INE785M01021",
+    "NSE_EQ|INE787D01026",
+    "NSE_EQ|INE790G01031",
+    "NSE_EQ|INE791I01019",
+    "NSE_EQ|INE794A01010",
+    "NSE_EQ|INE795G01014",
+    "NSE_EQ|INE797F01020",
+    "NSE_EQ|INE807F01027",
+    "NSE_EQ|INE810G01011",
+    "NSE_EQ|INE811K01011",
+    "NSE_EQ|INE813H01021",
+    "NSE_EQ|INE814H01029",
+    "NSE_EQ|INE818H01020",
+    "NSE_EQ|INE819V01029",
+    "NSE_EQ|INE821I01022",
+    "NSE_EQ|INE823G01014",
+    "NSE_EQ|INE836A01035",
+    "NSE_EQ|INE844O01030",
+    "NSE_EQ|INE848E01016",
+    "NSE_EQ|INE849A01020",
+    "NSE_EQ|INE852O01025",
+    "NSE_EQ|INE854B01010",
+    "NSE_EQ|INE854D01024",
+    "NSE_EQ|INE855B01025",
+    "NSE_EQ|INE855C01023",
+    "NSE_EQ|INE860A01027",
+    "NSE_EQ|INE868B01028",
+    "NSE_EQ|INE871C01038",
+    "NSE_EQ|INE872H01027",
+    "NSE_EQ|INE872J01023",
+    "NSE_EQ|INE877F01012",
+    "NSE_EQ|INE878B01027",
+    "NSE_EQ|INE880J01026",
+    "NSE_EQ|INE881D01027",
+    "NSE_EQ|INE883A01011",
+    "NSE_EQ|INE885A01032",
+    "NSE_EQ|INE887G01027",
+    "NSE_EQ|INE891D01026",
+    "NSE_EQ|INE894V01022",
+    "NSE_EQ|INE903U01023",
+    "NSE_EQ|INE908D01010",
+    "NSE_EQ|INE913H01037",
+    "NSE_EQ|INE914M01019",
+    "NSE_EQ|INE917I01010",
+    "NSE_EQ|INE918I01026",
+    "NSE_EQ|INE918Z01012",
+    "NSE_EQ|INE927D01051",
+    "NSE_EQ|INE930H01031",
+    "NSE_EQ|INE930P01018",
+    "NSE_EQ|INE931S01010",
+    "NSE_EQ|INE933K01021",
+    "NSE_EQ|INE933S01016",
+    "NSE_EQ|INE935A01035",
+    "NSE_EQ|INE935B01025",
+    "NSE_EQ|INE935N01020",
+    "NSE_EQ|INE939A01011",
+    "NSE_EQ|INE944F01028",
+    "NSE_EQ|INE945H01021",
+    "NSE_EQ|INE947N01017",
+    "NSE_EQ|INE947Q01028",
+    "NSE_EQ|INE949L01017",
+    "NSE_EQ|INE953L01027",
+    "NSE_EQ|INE953O01021",
+    "NSE_EQ|INE955D01029",
+    "NSE_EQ|INE956G01038",
+    "NSE_EQ|INE956O01016",
+    "NSE_EQ|INE959A01019",
+    "NSE_EQ|INE962Y01021",
+    "NSE_EQ|INE967H01025",
+    "NSE_EQ|INE970X01018",
+    "NSE_EQ|INE974X01010",
+    "NSE_EQ|INE976G01028",
+    "NSE_EQ|INE976I01016",
+    "NSE_EQ|INE976R01033",
+    "NSE_EQ|INE980O01024",
+    "NSE_EQ|INE982J01020",
+    "NSE_EQ|INE987B01026",
+    "NSE_EQ|INE989C01038",
+    "NSE_EQ|INE993A01026",
+    "NSE_EQ|INF0QA701854",
+    "NSE_EQ|INF0R8F01034",
+    "NSE_EQ|INF0R8F01042",
+    "NSE_EQ|INF0R8F01091",
+    "NSE_EQ|INF109K012R6",
+    "NSE_EQ|INF109K1A021",
+    "NSE_EQ|INF109KC1KT9",
+    "NSE_EQ|INF109KC1NT3",
+    "NSE_EQ|INF109KC1Y56",
+    "NSE_EQ|INF174KA1HJ8",
+    "NSE_EQ|INF174KA1LV5",
+    "NSE_EQ|INF179KC1981",
+    "NSE_EQ|INF179KC1DI2",
+    "NSE_EQ|INF179KC1FB2",
+    "NSE_EQ|INF200KA16D8",
+    "NSE_EQ|INF200KA1FS1",
+    "NSE_EQ|INF200KB1217",
+    "NSE_EQ|INF204KB14I2",
+    "NSE_EQ|INF204KB15I9",
+    "NSE_EQ|INF204KB15V2",
+    "NSE_EQ|INF204KB16I7",
+    "NSE_EQ|INF204KB17I5",
+    "NSE_EQ|INF204KC1402",
+    "NSE_EQ|INF209KB19F6",
+    "NSE_EQ|INF247L01DJ0",
+    "NSE_EQ|INF277KA1976",
+    "NSE_EQ|INF277KA1984",
+    "NSE_EQ|INF732E01037",
+    "NSE_EQ|INF732E01045",
+    "NSE_EQ|INF740KA1UM0",
+    "NSE_EQ|INF769K01JP9",
+    "NSE_EQ|INF769K01MY5",
+    "NSE_EQ|INF846K01W80"
+  ],
+  "instrument_master": {
+    "as_of": "2026-09-08",
+    "path": "research/data/reference_data/instruments.json"
+  },
+  "member_count": 564,
+  "members": [
+    {
+      "instrument_key": "NSE_EQ|INE002A01018",
+      "pit_column": "NSE_EQ_INE002A01018",
+      "symbol": "RELIANCE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE002L01015",
+      "pit_column": "NSE_EQ_INE002L01015",
+      "symbol": "SJVN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE002S01010",
+      "pit_column": "NSE_EQ_INE002S01010",
+      "symbol": "MGL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE003A01024",
+      "pit_column": "NSE_EQ_INE003A01024",
+      "symbol": "SIEMENS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE005B01027",
+      "pit_column": "NSE_EQ_INE005B01027",
+      "symbol": "AVANTEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE006I01046",
+      "pit_column": "NSE_EQ_INE006I01046",
+      "symbol": "ASTRAL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE007A01025",
+      "pit_column": "NSE_EQ_INE007A01025",
+      "symbol": "CRISIL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE008A01015",
+      "pit_column": "NSE_EQ_INE008A01015",
+      "symbol": "IDBI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE009A01021",
+      "pit_column": "NSE_EQ_INE009A01021",
+      "symbol": "INFY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE00FF01025",
+      "pit_column": "NSE_EQ_INE00FF01025",
+      "symbol": "ACUTAAS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE00H001014",
+      "pit_column": "NSE_EQ_INE00H001014",
+      "symbol": "SWIGGY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE00LO01017",
+      "pit_column": "NSE_EQ_INE00LO01017",
+      "symbol": "CRAFTSMAN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE00M201021",
+      "pit_column": "NSE_EQ_INE00M201021",
+      "symbol": "SWSOLAR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE00R701025",
+      "pit_column": "NSE_EQ_INE00R701025",
+      "symbol": "DALBHARAT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE00WC01027",
+      "pit_column": "NSE_EQ_INE00WC01019",
+      "symbol": "AFFLE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE00XB01019",
+      "pit_column": "NSE_EQ_INE00XB01019",
+      "symbol": "SEDEMAC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE010B01027",
+      "pit_column": "NSE_EQ_INE010B01027",
+      "symbol": "ZYDUSLIFE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE010J01012",
+      "pit_column": "NSE_EQ_INE010J01012",
+      "symbol": "TEJASNET"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE010V01017",
+      "pit_column": "NSE_EQ_INE010V01017",
+      "symbol": "LTTS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE011E01029",
+      "pit_column": "NSE_EQ_INE011E01029",
+      "symbol": "BALUFORGE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE012A01025",
+      "pit_column": "NSE_EQ_INE012A01025",
+      "symbol": "ACC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE013P01021",
+      "pit_column": "NSE_EQ_INE013P01021",
+      "symbol": "ONESOURCE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE016A01026",
+      "pit_column": "NSE_EQ_INE016A01026",
+      "symbol": "DABUR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE017A01032",
+      "pit_column": "NSE_EQ_INE017A01032",
+      "symbol": "GESHIP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE018A01030",
+      "pit_column": "NSE_EQ_INE018A01030",
+      "symbol": "LT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE018E01016",
+      "pit_column": "NSE_EQ_INE018E01016",
+      "symbol": "SBICARD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE019A01038",
+      "pit_column": "NSE_EQ_INE019A01020",
+      "symbol": "JSWSTEEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE019C01026",
+      "pit_column": "NSE_EQ_INE019C01026",
+      "symbol": "HSCL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE01EA01019",
+      "pit_column": "NSE_EQ_INE01EA01019",
+      "symbol": "VMM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE01IU01018",
+      "pit_column": "NSE_EQ_INE01IU01018",
+      "symbol": "SKYGOLD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE020B01018",
+      "pit_column": "NSE_EQ_INE020B01018",
+      "symbol": "RECLTD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE021A01026",
+      "pit_column": "NSE_EQ_INE021A01026",
+      "symbol": "ASIANPAINT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE022Q01020",
+      "pit_column": "NSE_EQ_INE022Q01012",
+      "symbol": "IEX"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE024001021",
+      "pit_column": "NSE_EQ_INE024001021",
+      "symbol": "AEROFLEX"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE024L01027",
+      "pit_column": "NSE_EQ_INE024L01027",
+      "symbol": "GRAVITA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE025B01025",
+      "pit_column": "NSE_EQ_INE025B01017",
+      "symbol": "GOLDIAM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE027H01010",
+      "pit_column": "NSE_EQ_INE027H01010",
+      "symbol": "MAXHEALTH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE028A01039",
+      "pit_column": "NSE_EQ_INE028A01039",
+      "symbol": "BANKBARODA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE029A01011",
+      "pit_column": "NSE_EQ_INE029A01011",
+      "symbol": "BPCL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE02IJ01035",
+      "pit_column": "NSE_EQ_INE02IJ01035",
+      "symbol": "AZAD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE02RE01045",
+      "pit_column": "NSE_EQ_INE02RE01045",
+      "symbol": "FIRSTCRY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE030A01027",
+      "pit_column": "NSE_EQ_INE030A01027",
+      "symbol": "HINDUNILVR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE031A01017",
+      "pit_column": "NSE_EQ_INE031A01017",
+      "symbol": "HUDCO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE031B01049",
+      "pit_column": "NSE_EQ_INE031B01049",
+      "symbol": "AJANTPHARM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE034A01011",
+      "pit_column": "NSE_EQ_INE034A01011",
+      "symbol": "ARVIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE036D01028",
+      "pit_column": "NSE_EQ_INE036D01010",
+      "symbol": "KARURVYSYA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE038A01020",
+      "pit_column": "NSE_EQ_INE038A01020",
+      "symbol": "HINDALCO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE039A01010",
+      "pit_column": "NSE_EQ_INE039A01010",
+      "symbol": "IFCI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE039C01032",
+      "pit_column": "NSE_EQ_INE039C01016",
+      "symbol": "JAMNAAUTO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE03QK01018",
+      "pit_column": "NSE_EQ_INE03QK01018",
+      "symbol": "COHANCE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE040A01034",
+      "pit_column": "NSE_EQ_INE040A01026",
+      "symbol": "HDFCBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE040H01021",
+      "pit_column": "NSE_EQ_INE040H01021",
+      "symbol": "SUZLON"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE042A01014",
+      "pit_column": "NSE_EQ_INE042A01014",
+      "symbol": "ESCORTS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE044A01036",
+      "pit_column": "NSE_EQ_INE044A01036",
+      "symbol": "SUNPHARMA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE045601023",
+      "pit_column": "NSE_EQ_INE045601015",
+      "symbol": "PARAS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE045J01034",
+      "pit_column": "NSE_EQ_INE045J01018",
+      "symbol": "FCL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE047A01021",
+      "pit_column": "NSE_EQ_INE047A01013",
+      "symbol": "GRASIM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE048G01026",
+      "pit_column": "NSE_EQ_INE048G01018",
+      "symbol": "NAVINFLUOR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE049B01025",
+      "pit_column": "NSE_EQ_INE049B01025",
+      "symbol": "WOCKPHARMA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE04AK01028",
+      "pit_column": "NSE_EQ_INE04AK01028",
+      "symbol": "SBC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE04I401011",
+      "pit_column": "NSE_EQ_INE04I401011",
+      "symbol": "KPITTECH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE050E01027",
+      "pit_column": "NSE_EQ_INE050E01027",
+      "symbol": "BALAMINES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE053A01029",
+      "pit_column": "NSE_EQ_INE053A01029",
+      "symbol": "INDHOTEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE053F01010",
+      "pit_column": "NSE_EQ_INE053F01010",
+      "symbol": "IRFC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE055A01016",
+      "pit_column": "NSE_EQ_INE055A01016",
+      "symbol": "ABREL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE059A01026",
+      "pit_column": "NSE_EQ_INE059A01026",
+      "symbol": "CIPLA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE05HV01027",
+      "pit_column": "NSE_EQ_INE05HV01027",
+      "symbol": "CMPDI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE05XR01022",
+      "pit_column": "NSE_EQ_INE05XR01022",
+      "symbol": "BHARATCOAL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE061F01013",
+      "pit_column": "NSE_EQ_INE061F01013",
+      "symbol": "FORTIS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE062A01020",
+      "pit_column": "NSE_EQ_INE062A01020",
+      "symbol": "SBIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE063E01061",
+      "pit_column": "NSE_EQ_INE063E01046",
+      "symbol": "POCL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE063P01018",
+      "pit_column": "NSE_EQ_INE063P01018",
+      "symbol": "EQUITASBNK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE066A01021",
+      "pit_column": "NSE_EQ_INE066A01013",
+      "symbol": "EICHERMOT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE066F01020",
+      "pit_column": "NSE_EQ_INE066F01012",
+      "symbol": "HAL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE066P01011",
+      "pit_column": "NSE_EQ_INE066P01011",
+      "symbol": "INOXWIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE067A01029",
+      "pit_column": "NSE_EQ_INE067A01029",
+      "symbol": "CGPOWER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE068V01023",
+      "pit_column": "NSE_EQ_INE068V01023",
+      "symbol": "GLAND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE070A01015",
+      "pit_column": "NSE_EQ_INE070A01015",
+      "symbol": "SHREECEM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE073K01018",
+      "pit_column": "NSE_EQ_INE073K01018",
+      "symbol": "SONACOMS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE074A01025",
+      "pit_column": "NSE_EQ_INE074A01025",
+      "symbol": "PRAJIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE075A01022",
+      "pit_column": "NSE_EQ_INE075A01022",
+      "symbol": "WIPRO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE078V01014",
+      "pit_column": "NSE_EQ_INE078V01014",
+      "symbol": "VIKRAMSOLR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE079A01024",
+      "pit_column": "NSE_EQ_INE079A01024",
+      "symbol": "AMBUJACEM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE07K301024",
+      "pit_column": "NSE_EQ_INE07K301024",
+      "symbol": "ZAGGLE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE07Y701011",
+      "pit_column": "NSE_EQ_INE07Y701011",
+      "symbol": "POWERINDIA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE081A01020",
+      "pit_column": "NSE_EQ_INE081A01012",
+      "symbol": "TATASTEEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE083A01026",
+      "pit_column": "NSE_EQ_INE083A01026",
+      "symbol": "MOREPENLAB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE084A01016",
+      "pit_column": "NSE_EQ_INE084A01016",
+      "symbol": "BANKINDIA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE085A01013",
+      "pit_column": "NSE_EQ_INE085A01013",
+      "symbol": "CHAMBLFERT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE085J01014",
+      "pit_column": "NSE_EQ_INE085J01014",
+      "symbol": "THANGAMAYL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE088F01024",
+      "pit_column": "NSE_EQ_INE088F01024",
+      "symbol": "PARADEEP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE089A01031",
+      "pit_column": "NSE_EQ_INE089A01023",
+      "symbol": "DRREDDY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE090A01021",
+      "pit_column": "NSE_EQ_INE090A01021",
+      "symbol": "ICICIBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE092A01019",
+      "pit_column": "NSE_EQ_INE092A01019",
+      "symbol": "TATACHEM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE092T01019",
+      "pit_column": "NSE_EQ_INE092T01019",
+      "symbol": "IDFCFIRSTB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE093A01041",
+      "pit_column": "NSE_EQ_INE093A01041",
+      "symbol": "HEXT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE093I01010",
+      "pit_column": "NSE_EQ_INE093I01010",
+      "symbol": "OBEROIRLTY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE093R01011",
+      "pit_column": "NSE_EQ_INE093R01011",
+      "symbol": "LLOYDSENGG"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE094A01015",
+      "pit_column": "NSE_EQ_INE094A01015",
+      "symbol": "HINDPETRO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE095A01012",
+      "pit_column": "NSE_EQ_INE095A01012",
+      "symbol": "INDUSINDBK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE095N01031",
+      "pit_column": "NSE_EQ_INE095N01015",
+      "symbol": "NBCC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE099Z01011",
+      "pit_column": "NSE_EQ_INE099Z01011",
+      "symbol": "MIDHANI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE09N301011",
+      "pit_column": "NSE_EQ_INE09N301011",
+      "symbol": "FLUOROCHEM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0BS701011",
+      "pit_column": "NSE_EQ_INE0BS701011",
+      "symbol": "PREMIERENE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0BWX01014",
+      "pit_column": "NSE_EQ_INE0BWX01014",
+      "symbol": "AETHER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0BYP01024",
+      "pit_column": "NSE_EQ_INE0BYP01024",
+      "symbol": "OSWALPUMPS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0CAZ01013",
+      "pit_column": "NSE_EQ_INE0CAZ01013",
+      "symbol": "URBANCO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0CLI01024",
+      "pit_column": "NSE_EQ_INE0CLI01024",
+      "symbol": "RATEGAIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0CZ201020",
+      "pit_column": "NSE_EQ_INE0CZ201020",
+      "symbol": "ANTHEM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0DD101019",
+      "pit_column": "NSE_EQ_INE0DD101019",
+      "symbol": "RAILTEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0DK501011",
+      "pit_column": "NSE_EQ_INE0DK501011",
+      "symbol": "PPLPHARMA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0DYJ01015",
+      "pit_column": "NSE_EQ_INE0DYJ01015",
+      "symbol": "SYRMA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0FS801015",
+      "pit_column": "NSE_EQ_INE0FS801015",
+      "symbol": "MSUMI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0HOQ01053",
+      "pit_column": "NSE_EQ_INE0HOQ01053",
+      "symbol": "GROWW"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0HV901016",
+      "pit_column": "NSE_EQ_INE0HV901016",
+      "symbol": "IXIGO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0IX101010",
+      "pit_column": "NSE_EQ_INE0IX101010",
+      "symbol": "DATAPATTNS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0J1Y01017",
+      "pit_column": "NSE_EQ_INE0J1Y01017",
+      "symbol": "LICI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0J5401028",
+      "pit_column": "NSE_EQ_INE0J5401028",
+      "symbol": "HONASA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0J5801029",
+      "pit_column": "NSE_EQ_INE0J5801029",
+      "symbol": "JSLL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0JO301016",
+      "pit_column": "NSE_EQ_INE0JO301016",
+      "symbol": "YATHARTH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0KBH01020",
+      "pit_column": "NSE_EQ_INE0KBH01020",
+      "symbol": "BLUEJET"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0LCL01028",
+      "pit_column": "NSE_EQ_INE0LCL01028",
+      "symbol": "AVALON"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0LEZ01016",
+      "pit_column": "NSE_EQ_INE0LEZ01016",
+      "symbol": "ATHERENERG"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0LP301011",
+      "pit_column": "NSE_EQ_INE0LP301011",
+      "symbol": "PWL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0LXG01040",
+      "pit_column": "NSE_EQ_INE0LXG01040",
+      "symbol": "OLAELEC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0NT901020",
+      "pit_column": "NSE_EQ_INE0NT901020",
+      "symbol": "NETWEB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0ONG01011",
+      "pit_column": "NSE_EQ_INE0ONG01011",
+      "symbol": "NTPCGREEN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0RB801010",
+      "pit_column": "NSE_EQ_INE0RB801010",
+      "symbol": "SENORES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0RYC01010",
+      "pit_column": "NSE_EQ_INE0RYC01010",
+      "symbol": "STALLION"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0UH301010",
+      "pit_column": "NSE_EQ_INE0UH301010",
+      "symbol": "OMNI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0UIZ01018",
+      "pit_column": "NSE_EQ_INE0UIZ01018",
+      "symbol": "BLACKBUCK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0V6F01027",
+      "pit_column": "NSE_EQ_INE0V6F01027",
+      "symbol": "HYUNDAI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0VDM01015",
+      "pit_column": "NSE_EQ_INE0VDM01015",
+      "symbol": "MEESHO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0W2G01015",
+      "pit_column": "NSE_EQ_INE0W2G01015",
+      "symbol": "SAGILITY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE0YD401026",
+      "pit_column": "NSE_EQ_INE0YD401026",
+      "symbol": "JAINREC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE101A01026",
+      "pit_column": "NSE_EQ_INE101A01026",
+      "symbol": "M&M"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE101D01020",
+      "pit_column": "NSE_EQ_INE101D01020",
+      "symbol": "GRANULES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE102B01014",
+      "pit_column": "NSE_EQ_INE102B01014",
+      "symbol": "CHOICEIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE102D01028",
+      "pit_column": "NSE_EQ_INE102D01028",
+      "symbol": "GODREJCP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE103A01014",
+      "pit_column": "NSE_EQ_INE103A01014",
+      "symbol": "MRPL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE109A01011",
+      "pit_column": "NSE_EQ_INE109A01011",
+      "symbol": "SCI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE111A01025",
+      "pit_column": "NSE_EQ_INE111A01017",
+      "symbol": "CONCOR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE114A01011",
+      "pit_column": "NSE_EQ_INE114A01011",
+      "symbol": "SAIL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE115A01026",
+      "pit_column": "NSE_EQ_INE115A01026",
+      "symbol": "LICHSGFIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE115Q01022",
+      "pit_column": "NSE_EQ_INE115Q01022",
+      "symbol": "IKS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE117A01022",
+      "pit_column": "NSE_EQ_INE117A01022",
+      "symbol": "ABB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE118A01012",
+      "pit_column": "NSE_EQ_INE118A01012",
+      "symbol": "BAJAJHLDNG"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE118H01025",
+      "pit_column": "NSE_EQ_INE118H01025",
+      "symbol": "BSE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE119A01028",
+      "pit_column": "NSE_EQ_INE119A01028",
+      "symbol": "BALRAMCHIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE121A01024",
+      "pit_column": "NSE_EQ_INE121A01016",
+      "symbol": "CHOLAFIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE121E01018",
+      "pit_column": "NSE_EQ_INE121E01018",
+      "symbol": "JSWENERGY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE121J01017",
+      "pit_column": "NSE_EQ_INE121J01017",
+      "symbol": "INDUSTOWER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE123W01016",
+      "pit_column": "NSE_EQ_INE123W01016",
+      "symbol": "SBILIFE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE126A01031",
+      "pit_column": "NSE_EQ_INE126A01031",
+      "symbol": "EIDPARRY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE127D01025",
+      "pit_column": "NSE_EQ_INE127D01025",
+      "symbol": "HDFCAMC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE128S01021",
+      "pit_column": "NSE_EQ_INE128S01021",
+      "symbol": "FIVESTAR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE129A01019",
+      "pit_column": "NSE_EQ_INE129A01019",
+      "symbol": "GAIL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE12UN01015",
+      "pit_column": "NSE_EQ_INE12UN01015",
+      "symbol": "SHADOWFAX"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE131A01031",
+      "pit_column": "NSE_EQ_INE131A01031",
+      "symbol": "GMDCLTD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE133E01013",
+      "pit_column": "NSE_EQ_INE133E01013",
+      "symbol": "TI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE134E01011",
+      "pit_column": "NSE_EQ_INE134E01011",
+      "symbol": "PFC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE136B01020",
+      "pit_column": "NSE_EQ_INE136B01020",
+      "symbol": "CYIENT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE138Y01010",
+      "pit_column": "NSE_EQ_INE138Y01010",
+      "symbol": "KFINTECH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE139A01034",
+      "pit_column": "NSE_EQ_INE139A01034",
+      "symbol": "NATIONALUM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE142M01025",
+      "pit_column": "NSE_EQ_INE142M01025",
+      "symbol": "TATATECH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE146L01010",
+      "pit_column": "NSE_EQ_INE146L01010",
+      "symbol": "KIRLOSENG"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE148I01020",
+      "pit_column": "NSE_EQ_INE148I01020",
+      "symbol": "SAMMAANCAP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE148O01028",
+      "pit_column": "NSE_EQ_INE148O01028",
+      "symbol": "DELHIVERY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE149A01033",
+      "pit_column": "NSE_EQ_INE149A01033",
+      "symbol": "CHOLAHLDNG"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE149K01016",
+      "pit_column": "NSE_EQ_INE149K01016",
+      "symbol": "SANDUMA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE151A01013",
+      "pit_column": "NSE_EQ_INE151A01013",
+      "symbol": "TATACOMM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE151G01028",
+      "pit_column": "NSE_EQ_INE151G01010",
+      "symbol": "SHAILY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE152A01029",
+      "pit_column": "NSE_EQ_INE152A01029",
+      "symbol": "THERMAX"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE152M01016",
+      "pit_column": "NSE_EQ_INE152M01016",
+      "symbol": "TRITURBINE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE153T01027",
+      "pit_column": "NSE_EQ_INE153T01019",
+      "symbol": "BLS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE154A01025",
+      "pit_column": "NSE_EQ_INE154A01025",
+      "symbol": "ITC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE155A01022",
+      "pit_column": "NSE_EQ_INE155A01022",
+      "symbol": "TMPV"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE158A01026",
+      "pit_column": "NSE_EQ_INE158A01026",
+      "symbol": "HEROMOTOCO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE15B701018",
+      "pit_column": "NSE_EQ_INE15B701018",
+      "symbol": "PINELABS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE160A01022",
+      "pit_column": "NSE_EQ_INE160A01022",
+      "symbol": "PNB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE168A01041",
+      "pit_column": "NSE_EQ_INE168A01041",
+      "symbol": "J&KBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE168P01015",
+      "pit_column": "NSE_EQ_INE168P01015",
+      "symbol": "EMCURE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE169A01031",
+      "pit_column": "NSE_EQ_INE169A01031",
+      "symbol": "COROMANDEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE171A01029",
+      "pit_column": "NSE_EQ_INE171A01029",
+      "symbol": "FEDERALBNK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE171Z01026",
+      "pit_column": "NSE_EQ_INE171Z01018",
+      "symbol": "BDL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE172A01027",
+      "pit_column": "NSE_EQ_INE172A01027",
+      "symbol": "CASTROLIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE176B01034",
+      "pit_column": "NSE_EQ_INE176B01034",
+      "symbol": "HAVELLS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE177H01039",
+      "pit_column": "NSE_EQ_INE177H01013",
+      "symbol": "GPIL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE178A01016",
+      "pit_column": "NSE_EQ_INE178A01016",
+      "symbol": "CHENNPETRO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE180A01020",
+      "pit_column": "NSE_EQ_INE180A01020",
+      "symbol": "MFSL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE180C01042",
+      "pit_column": "NSE_EQ_INE180C01018",
+      "symbol": "CGCL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE191B01025",
+      "pit_column": "NSE_EQ_INE191B01025",
+      "symbol": "WELCORP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE191H01014",
+      "pit_column": "NSE_EQ_INE191H01014",
+      "symbol": "PVRINOX"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE192A01025",
+      "pit_column": "NSE_EQ_INE192A01025",
+      "symbol": "TATACONSUM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE192B01031",
+      "pit_column": "NSE_EQ_INE192B01031",
+      "symbol": "WELSPUNLIV"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE192H01020",
+      "pit_column": "NSE_EQ_INE192H01020",
+      "symbol": "GRMOVER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE192R01011",
+      "pit_column": "NSE_EQ_INE192R01011",
+      "symbol": "DMART"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE195A01028",
+      "pit_column": "NSE_EQ_INE195A01028",
+      "symbol": "SUPREMEIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE196A01026",
+      "pit_column": "NSE_EQ_INE196A01026",
+      "symbol": "MARICO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE19RI01016",
+      "pit_column": "NSE_EQ_INE19RI01016",
+      "symbol": "TENNIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE1B6101010",
+      "pit_column": "NSE_EQ_INE1B6101010",
+      "symbol": "SHREEJISPG"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE1C6T01020",
+      "pit_column": "NSE_EQ_INE1C6T01020",
+      "symbol": "EMMVEE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE1NPP01017",
+      "pit_column": "NSE_EQ_INE1NPP01017",
+      "symbol": "ENRIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE1TAE01010",
+      "pit_column": "NSE_EQ_INE1TAE01010",
+      "symbol": "TMCV"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE200A01026",
+      "pit_column": "NSE_EQ_INE200A01026",
+      "symbol": "GET&D"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE200M01039",
+      "pit_column": "NSE_EQ_INE200M01013",
+      "symbol": "VBL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE202B01038",
+      "pit_column": "NSE_EQ_INE202B01038",
+      "symbol": "PIRAMALFIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE202E01016",
+      "pit_column": "NSE_EQ_INE202E01016",
+      "symbol": "IREDA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE202H01019",
+      "pit_column": "NSE_EQ_INE202H01019",
+      "symbol": "KERNEX"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE203G01027",
+      "pit_column": "NSE_EQ_INE203G01019",
+      "symbol": "IGL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE205A01025",
+      "pit_column": "NSE_EQ_INE205A01025",
+      "symbol": "VEDL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE205B01031",
+      "pit_column": "NSE_EQ_INE205B01023",
+      "symbol": "ELECON"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE205C01021",
+      "pit_column": "NSE_EQ_INE205C01021",
+      "symbol": "POLYMED"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE208A01029",
+      "pit_column": "NSE_EQ_INE208A01029",
+      "symbol": "ASHOKLEY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE208C01025",
+      "pit_column": "NSE_EQ_INE208C01025",
+      "symbol": "AEGISLOG"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE209B01025",
+      "pit_column": "NSE_EQ_INE209B01025",
+      "symbol": "RICOAUTO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE209L01016",
+      "pit_column": "NSE_EQ_INE209L01016",
+      "symbol": "JWL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE211B01039",
+      "pit_column": "NSE_EQ_INE211B01039",
+      "symbol": "PHOENIXLTD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE212H01026",
+      "pit_column": "NSE_EQ_INE212H01026",
+      "symbol": "AIAENG"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE212S01015",
+      "pit_column": "NSE_EQ_INE212S01015",
+      "symbol": "FRACTAL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE213A01029",
+      "pit_column": "NSE_EQ_INE213A01029",
+      "symbol": "ONGC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE214T01019",
+      "pit_column": "NSE_EQ_INE214T01019",
+      "symbol": "LTM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE216A01030",
+      "pit_column": "NSE_EQ_INE216A01022",
+      "symbol": "BRITANNIA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE217B01036",
+      "pit_column": "NSE_EQ_INE217B01028",
+      "symbol": "KAJARIACER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE220G01021",
+      "pit_column": "NSE_EQ_INE220G01021",
+      "symbol": "JSL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE221B01012",
+      "pit_column": "NSE_EQ_INE221B01012",
+      "symbol": "DYNAMATECH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE221J01015",
+      "pit_column": "NSE_EQ_INE221J01015",
+      "symbol": "SHARDACROP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE226A01021",
+      "pit_column": "NSE_EQ_INE226A01021",
+      "symbol": "VOLTAS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE228A01035",
+      "pit_column": "NSE_EQ_INE228A01035",
+      "symbol": "USHAMART"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE232I01014",
+      "pit_column": "NSE_EQ_INE232I01014",
+      "symbol": "SPARC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE235A01022",
+      "pit_column": "NSE_EQ_INE235A01022",
+      "symbol": "FINCABLES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE237A01036",
+      "pit_column": "NSE_EQ_INE237A01028",
+      "symbol": "KOTAKBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE238A01034",
+      "pit_column": "NSE_EQ_INE238A01034",
+      "symbol": "AXISBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE239A01024",
+      "pit_column": "NSE_EQ_INE239A01016",
+      "symbol": "NESTLEIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE242A01010",
+      "pit_column": "NSE_EQ_INE242A01010",
+      "symbol": "IOC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE242C01024",
+      "pit_column": "NSE_EQ_INE242C01024",
+      "symbol": "ANANTRAJ"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE245A01021",
+      "pit_column": "NSE_EQ_INE245A01021",
+      "symbol": "TATAPOWER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE249Z01020",
+      "pit_column": "NSE_EQ_INE249Z01012",
+      "symbol": "MAZDOCK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE251B01027",
+      "pit_column": "NSE_EQ_INE251B01027",
+      "symbol": "ZENTEC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE256A01028",
+      "pit_column": "NSE_EQ_INE256A01028",
+      "symbol": "ZEEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE257A01026",
+      "pit_column": "NSE_EQ_INE257A01026",
+      "symbol": "BHEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE258A01024",
+      "pit_column": "NSE_EQ_INE258A01016",
+      "symbol": "BEML"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE259A01022",
+      "pit_column": "NSE_EQ_INE259A01022",
+      "symbol": "COLPAL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE260B01028",
+      "pit_column": "NSE_EQ_INE260B01028",
+      "symbol": "GODFRYPHLP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE260D01016",
+      "pit_column": "NSE_EQ_INE260D01016",
+      "symbol": "OLECTRA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE262H01021",
+      "pit_column": "NSE_EQ_INE262H01013",
+      "symbol": "PERSISTENT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE263A01024",
+      "pit_column": "NSE_EQ_INE263A01016",
+      "symbol": "BEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE267A01025",
+      "pit_column": "NSE_EQ_INE267A01025",
+      "symbol": "HINDZINC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE269A01021",
+      "pit_column": "NSE_EQ_INE269A01021",
+      "symbol": "SONATSOFTW"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE271C01023",
+      "pit_column": "NSE_EQ_INE271C01023",
+      "symbol": "DLF"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE274J01014",
+      "pit_column": "NSE_EQ_INE274J01014",
+      "symbol": "OIL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE280A01028",
+      "pit_column": "NSE_EQ_INE280A01028",
+      "symbol": "TITAN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE281B01032",
+      "pit_column": "NSE_EQ_INE281B01032",
+      "symbol": "LLOYDSME"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE285K01026",
+      "pit_column": "NSE_EQ_INE285K01026",
+      "symbol": "TECHNOE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE288B01029",
+      "pit_column": "NSE_EQ_INE288B01029",
+      "symbol": "DEEPAKNTR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE290S01011",
+      "pit_column": "NSE_EQ_INE290S01011",
+      "symbol": "CARTRADE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE291A01017",
+      "pit_column": "NSE_EQ_INE291A01017",
+      "symbol": "GRWRHITECH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE292B01021",
+      "pit_column": "NSE_EQ_INE292B01021",
+      "symbol": "HBLENGINE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE294B01019",
+      "pit_column": "NSE_EQ_INE294B01019",
+      "symbol": "SMLMAH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE296A01032",
+      "pit_column": "NSE_EQ_INE296A01016",
+      "symbol": "BAJFINANCE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE298A01020",
+      "pit_column": "NSE_EQ_INE298A01020",
+      "symbol": "CUMMINSIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE298J01013",
+      "pit_column": "NSE_EQ_INE298J01013",
+      "symbol": "NAM-INDIA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE299N01021",
+      "pit_column": "NSE_EQ_INE299N01021",
+      "symbol": "WAAREERTL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE299U01018",
+      "pit_column": "NSE_EQ_INE299U01018",
+      "symbol": "CROMPTON"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE2KCE01013",
+      "pit_column": "NSE_EQ_INE2KCE01013",
+      "symbol": "KWIL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE301A01014",
+      "pit_column": "NSE_EQ_INE301A01014",
+      "symbol": "RAYMOND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE302A01020",
+      "pit_column": "NSE_EQ_INE302A01020",
+      "symbol": "EXIDEIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE303R01014",
+      "pit_column": "NSE_EQ_INE303R01014",
+      "symbol": "KALYANKJIL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE305A01023",
+      "pit_column": "NSE_EQ_INE305A01015",
+      "symbol": "TFCILTD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE306R01017",
+      "pit_column": "NSE_EQ_INE306R01017",
+      "symbol": "INTELLECT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE318A01026",
+      "pit_column": "NSE_EQ_INE318A01026",
+      "symbol": "PIDILITIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE323A01026",
+      "pit_column": "NSE_EQ_INE323A01026",
+      "symbol": "BOSCHLTD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE324A01032",
+      "pit_column": "NSE_EQ_INE324A01024",
+      "symbol": "JINDALSAW"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE324D01010",
+      "pit_column": "NSE_EQ_INE324D01010",
+      "symbol": "LGEINDIA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE326A01037",
+      "pit_column": "NSE_EQ_INE326A01037",
+      "symbol": "LUPIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE335Y01020",
+      "pit_column": "NSE_EQ_INE335Y01012",
+      "symbol": "IRCTC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE338I01027",
+      "pit_column": "NSE_EQ_INE338I01027",
+      "symbol": "MOTILALOFS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE343G01021",
+      "pit_column": "NSE_EQ_INE343G01021",
+      "symbol": "BHARTIHEXA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE343H01029",
+      "pit_column": "NSE_EQ_INE343H01011",
+      "symbol": "SOLARINDS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE346A01027",
+      "pit_column": "NSE_EQ_INE346A01027",
+      "symbol": "ICICIAMC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE347G01014",
+      "pit_column": "NSE_EQ_INE347G01014",
+      "symbol": "PETRONET"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE348A01023",
+      "pit_column": "NSE_EQ_INE348A01023",
+      "symbol": "ASHAPURMIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE351F01018",
+      "pit_column": "NSE_EQ_INE351F01018",
+      "symbol": "JPPOWER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE356A01018",
+      "pit_column": "NSE_EQ_INE356A01018",
+      "symbol": "MPHASIS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE358A01014",
+      "pit_column": "NSE_EQ_INE358A01014",
+      "symbol": "ABBOTINDIA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE361B01024",
+      "pit_column": "NSE_EQ_INE361B01024",
+      "symbol": "DIVISLAB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE364U01010",
+      "pit_column": "NSE_EQ_INE364U01010",
+      "symbol": "ADANIGREEN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE371A01025",
+      "pit_column": "NSE_EQ_INE371A01025",
+      "symbol": "GRAPHITE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE371P01015",
+      "pit_column": "NSE_EQ_INE371P01015",
+      "symbol": "AMBER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE372A01015",
+      "pit_column": "NSE_EQ_INE372A01015",
+      "symbol": "APARINDS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE372C01037",
+      "pit_column": "NSE_EQ_INE372C01011",
+      "symbol": "PRECWIRE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE376G01013",
+      "pit_column": "NSE_EQ_INE376G01013",
+      "symbol": "BIOCON"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE377N01017",
+      "pit_column": "NSE_EQ_INE377N01017",
+      "symbol": "WAAREEENER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE377Y01014",
+      "pit_column": "NSE_EQ_INE377Y01014",
+      "symbol": "BAJAJHFL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE379A01028",
+      "pit_column": "NSE_EQ_INE379A01028",
+      "symbol": "ITCHOTELS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE382Z01011",
+      "pit_column": "NSE_EQ_INE382Z01011",
+      "symbol": "GRSE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE385C01021",
+      "pit_column": "NSE_EQ_INE385C01013",
+      "symbol": "SARDAEN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE386C01029",
+      "pit_column": "NSE_EQ_INE386C01029",
+      "symbol": "ASTRAMICRO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE388Y01029",
+      "pit_column": "NSE_EQ_INE388Y01029",
+      "symbol": "NYKAA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE389H01022",
+      "pit_column": "NSE_EQ_INE389H01022",
+      "symbol": "KEC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE397D01024",
+      "pit_column": "NSE_EQ_INE397D01024",
+      "symbol": "BHARTIARTL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE398R01022",
+      "pit_column": "NSE_EQ_INE398R01022",
+      "symbol": "SYNGENE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE399G01023",
+      "pit_column": "NSE_EQ_INE399G01015",
+      "symbol": "RKFORGE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE399L01023",
+      "pit_column": "NSE_EQ_INE399L01023",
+      "symbol": "ATGL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE404A01024",
+      "pit_column": "NSE_EQ_INE404A01024",
+      "symbol": "ABSLAMC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE405E01023",
+      "pit_column": "NSE_EQ_INE405E01023",
+      "symbol": "UNOMINDA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE406A01037",
+      "pit_column": "NSE_EQ_INE406A01037",
+      "symbol": "AUROPHARMA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE410P01011",
+      "pit_column": "NSE_EQ_INE410P01011",
+      "symbol": "NH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE414G01012",
+      "pit_column": "NSE_EQ_INE414G01012",
+      "symbol": "MUTHOOTFIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE415G01027",
+      "pit_column": "NSE_EQ_INE415G01027",
+      "symbol": "RVNL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE417T01026",
+      "pit_column": "NSE_EQ_INE417T01026",
+      "symbol": "POLICYBZR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE418L01047",
+      "pit_column": "NSE_EQ_INE418L01021",
+      "symbol": "NAZARA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE419M01035",
+      "pit_column": "NSE_EQ_INE419M01019",
+      "symbol": "TDPOWERSYS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE419U01012",
+      "pit_column": "NSE_EQ_INE419U01012",
+      "symbol": "HAPPSTMNDS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE420C01059",
+      "pit_column": "NSE_EQ_INE420C01042",
+      "symbol": "PAISALO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE421D01022",
+      "pit_column": "NSE_EQ_INE421D01022",
+      "symbol": "CCL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE423A01024",
+      "pit_column": "NSE_EQ_INE423A01024",
+      "symbol": "ADANIENT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE437A01024",
+      "pit_column": "NSE_EQ_INE437A01024",
+      "symbol": "APOLLOHOSP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE438A01022",
+      "pit_column": "NSE_EQ_INE438A01022",
+      "symbol": "APOLLOTYRE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE439E01022",
+      "pit_column": "NSE_EQ_INE439E01022",
+      "symbol": "SKIPPER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE451A01017",
+      "pit_column": "NSE_EQ_INE451A01017",
+      "symbol": "FORCEMOT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE454P01035",
+      "pit_column": "NSE_EQ_INE454P01035",
+      "symbol": "TRANSRAILL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE455K01017",
+      "pit_column": "NSE_EQ_INE455K01017",
+      "symbol": "POLYCAB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE457A01014",
+      "pit_column": "NSE_EQ_INE457A01014",
+      "symbol": "MAHABANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE457L01029",
+      "pit_column": "NSE_EQ_INE457L01011",
+      "symbol": "PGEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE463V01026",
+      "pit_column": "NSE_EQ_INE463V01026",
+      "symbol": "ANANDRATHI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE465A01025",
+      "pit_column": "NSE_EQ_INE465A01025",
+      "symbol": "BHARATFORG"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE466L01038",
+      "pit_column": "NSE_EQ_INE466L01020",
+      "symbol": "360ONE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE467B01029",
+      "pit_column": "NSE_EQ_INE467B01029",
+      "symbol": "TCS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE472A01039",
+      "pit_column": "NSE_EQ_INE472A01039",
+      "symbol": "BLUESTARCO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE473A01011",
+      "pit_column": "NSE_EQ_INE473A01011",
+      "symbol": "LINDEINDIA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE476A01022",
+      "pit_column": "NSE_EQ_INE476A01014",
+      "symbol": "CANBK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE481G01011",
+      "pit_column": "NSE_EQ_INE481G01011",
+      "symbol": "ULTRACEMCO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE481N01025",
+      "pit_column": "NSE_EQ_INE481N01025",
+      "symbol": "HOMEFIRST"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE482A01020",
+      "pit_column": "NSE_EQ_INE482A01020",
+      "symbol": "CEATLTD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE483A01010",
+      "pit_column": "NSE_EQ_INE483A01010",
+      "symbol": "CENTRALBK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE483C01032",
+      "pit_column": "NSE_EQ_INE483C01032",
+      "symbol": "TANLA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE484J01027",
+      "pit_column": "NSE_EQ_INE484J01027",
+      "symbol": "GODREJPROP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE485C01029",
+      "pit_column": "NSE_EQ_INE485C01011",
+      "symbol": "IOLCP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE486A01021",
+      "pit_column": "NSE_EQ_INE486A01013",
+      "symbol": "CESC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE491A01021",
+      "pit_column": "NSE_EQ_INE491A01021",
+      "symbol": "CUB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE494B01023",
+      "pit_column": "NSE_EQ_INE494B01023",
+      "symbol": "TVSMOTOR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE498L01015",
+      "pit_column": "NSE_EQ_INE498L01015",
+      "symbol": "LTF"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE498Q01014",
+      "pit_column": "NSE_EQ_INE498Q01014",
+      "symbol": "VINCOFE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE501A01019",
+      "pit_column": "NSE_EQ_INE501A01019",
+      "symbol": "DEEPAKFERT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE503A01015",
+      "pit_column": "NSE_EQ_INE503A01015",
+      "symbol": "DCBBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE506V01022",
+      "pit_column": "NSE_EQ_INE506V01022",
+      "symbol": "RUBICON"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE508G01029",
+      "pit_column": "NSE_EQ_INE508G01029",
+      "symbol": "TIMETECHNO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE509F01029",
+      "pit_column": "NSE_EQ_INE509F01029",
+      "symbol": "CUPID"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE510A01028",
+      "pit_column": "NSE_EQ_INE510A01028",
+      "symbol": "ENGINERSIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE510W01014",
+      "pit_column": "NSE_EQ_INE510W01014",
+      "symbol": "INOXGREEN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE511C01022",
+      "pit_column": "NSE_EQ_INE511C01022",
+      "symbol": "POONAWALLA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE513A01022",
+      "pit_column": "NSE_EQ_INE513A01014",
+      "symbol": "SCHAEFFLER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE520A01027",
+      "pit_column": "NSE_EQ_INE520A01019",
+      "symbol": "ZENSARTECH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE522D01027",
+      "pit_column": "NSE_EQ_INE522D01027",
+      "symbol": "MANAPPURAM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE522F01014",
+      "pit_column": "NSE_EQ_INE522F01014",
+      "symbol": "COALINDIA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE524A01029",
+      "pit_column": "NSE_EQ_INE524A01029",
+      "symbol": "GABRIEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE528G01035",
+      "pit_column": "NSE_EQ_INE528G01019",
+      "symbol": "YESBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE530B01024",
+      "pit_column": "NSE_EQ_INE530B01024",
+      "symbol": "IIFL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE531E01026",
+      "pit_column": "NSE_EQ_INE531E01026",
+      "symbol": "HINDCOPPER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE531F01023",
+      "pit_column": "NSE_EQ_INE531F01015",
+      "symbol": "NUVAMA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE532F01054",
+      "pit_column": "NSE_EQ_INE532F01054",
+      "symbol": "EDELWEISS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE540H01012",
+      "pit_column": "NSE_EQ_INE540H01012",
+      "symbol": "VOLTAMP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE540L01014",
+      "pit_column": "NSE_EQ_INE540L01014",
+      "symbol": "ALKEM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE542W01025",
+      "pit_column": "NSE_EQ_INE542W01017",
+      "symbol": "KPIGREEN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE545A01024",
+      "pit_column": "NSE_EQ_INE545A01016",
+      "symbol": "HEG"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE545U01014",
+      "pit_column": "NSE_EQ_INE545U01014",
+      "symbol": "BANDHANBNK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE548A01028",
+      "pit_column": "NSE_EQ_INE548A01028",
+      "symbol": "HFCL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE548C01032",
+      "pit_column": "NSE_EQ_INE548C01032",
+      "symbol": "EMAMILTD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE549A01026",
+      "pit_column": "NSE_EQ_INE549A01026",
+      "symbol": "HCC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE551W01018",
+      "pit_column": "NSE_EQ_INE551W01018",
+      "symbol": "UJJIVANSFB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE555B01013",
+      "pit_column": "NSE_EQ_INE555B01013",
+      "symbol": "AXISCADES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE562A01011",
+      "pit_column": "NSE_EQ_INE562A01011",
+      "symbol": "INDIANB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE570L01029",
+      "pit_column": "NSE_EQ_INE570L01029",
+      "symbol": "SAILIFE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE571A01038",
+      "pit_column": "NSE_EQ_INE571A01020",
+      "symbol": "IPCALAB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE572E01012",
+      "pit_column": "NSE_EQ_INE572E01012",
+      "symbol": "PNBHOUSING"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE573A01042",
+      "pit_column": "NSE_EQ_INE573A01042",
+      "symbol": "JKTYRE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE575P01011",
+      "pit_column": "NSE_EQ_INE575P01011",
+      "symbol": "STARHEALTH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE584A01023",
+      "pit_column": "NSE_EQ_INE584A01023",
+      "symbol": "NMDC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE585B01010",
+      "pit_column": "NSE_EQ_INE585B01010",
+      "symbol": "MARUTI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE589A01014",
+      "pit_column": "NSE_EQ_INE589A01014",
+      "symbol": "NLCINDIA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE591G01025",
+      "pit_column": "NSE_EQ_INE591G01017",
+      "symbol": "COFORGE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE596F01018",
+      "pit_column": "NSE_EQ_INE596F01018",
+      "symbol": "PTCIL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE596I01020",
+      "pit_column": "NSE_EQ_INE596I01012",
+      "symbol": "CAMS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE600L01024",
+      "pit_column": "NSE_EQ_INE600L01024",
+      "symbol": "LALPATHLAB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE602A01031",
+      "pit_column": "NSE_EQ_INE602A01023",
+      "symbol": "PCBL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE602W01027",
+      "pit_column": "NSE_EQ_INE602W01019",
+      "symbol": "SENCO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE603J01030",
+      "pit_column": "NSE_EQ_INE603J01030",
+      "symbol": "PIIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE614B01018",
+      "pit_column": "NSE_EQ_INE614B01018",
+      "symbol": "KTKBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE614G01033",
+      "pit_column": "NSE_EQ_INE614G01033",
+      "symbol": "RPOWER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE615H01020",
+      "pit_column": "NSE_EQ_INE615H01020",
+      "symbol": "TITAGARH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE616N01034",
+      "pit_column": "NSE_EQ_INE616N01034",
+      "symbol": "INOXINDIA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE619A01035",
+      "pit_column": "NSE_EQ_INE619A01035",
+      "symbol": "PATANJALI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE619B01017",
+      "pit_column": "NSE_EQ_INE619B01017",
+      "symbol": "NEWGEN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE621H01010",
+      "pit_column": "NSE_EQ_INE621H01010",
+      "symbol": "RELIGARE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE622W01025",
+      "pit_column": "NSE_EQ_INE622W01025",
+      "symbol": "ACMESOLAR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE628A01036",
+      "pit_column": "NSE_EQ_INE628A01036",
+      "symbol": "UPL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE634S01028",
+      "pit_column": "NSE_EQ_INE634S01028",
+      "symbol": "MANKIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE646L01027",
+      "pit_column": "NSE_EQ_INE646L01027",
+      "symbol": "INDIGO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE647A01010",
+      "pit_column": "NSE_EQ_INE647A01010",
+      "symbol": "SRF"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE647O01011",
+      "pit_column": "NSE_EQ_INE647O01011",
+      "symbol": "ABFRL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE647U01026",
+      "pit_column": "NSE_EQ_INE647U01026",
+      "symbol": "CLEANMAX"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE660A01013",
+      "pit_column": "NSE_EQ_INE660A01013",
+      "symbol": "SUNDARMFIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE663F01032",
+      "pit_column": "NSE_EQ_INE663F01024",
+      "symbol": "NAUKRI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE665A01038",
+      "pit_column": "NSE_EQ_INE665A01038",
+      "symbol": "SWANCORP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE666D01022",
+      "pit_column": "NSE_EQ_INE666D01022",
+      "symbol": "BORORENEW"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE669C01036",
+      "pit_column": "NSE_EQ_INE669C01036",
+      "symbol": "TECHM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE669E01016",
+      "pit_column": "NSE_EQ_INE669E01016",
+      "symbol": "IDEA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE670A01012",
+      "pit_column": "NSE_EQ_INE670A01012",
+      "symbol": "TATAELXSI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE670K01029",
+      "pit_column": "NSE_EQ_INE670K01029",
+      "symbol": "LODHA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE672A01026",
+      "pit_column": "NSE_EQ_INE672A01018",
+      "symbol": "TATAINVEST"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE674K01013",
+      "pit_column": "NSE_EQ_INE674K01013",
+      "symbol": "ABCAPITAL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE676A01027",
+      "pit_column": "NSE_EQ_INE676A01019",
+      "symbol": "BBOX"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE683A01023",
+      "pit_column": "NSE_EQ_INE683A01023",
+      "symbol": "SOUTHBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE684F01012",
+      "pit_column": "NSE_EQ_INE684F01012",
+      "symbol": "FSL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE685A01028",
+      "pit_column": "NSE_EQ_INE685A01028",
+      "symbol": "TORNTPHARM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE686A01026",
+      "pit_column": "NSE_EQ_INE686A01026",
+      "symbol": "CEMPRO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE692A01016",
+      "pit_column": "NSE_EQ_INE692A01016",
+      "symbol": "UNIONBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE699H01024",
+      "pit_column": "NSE_EQ_INE699H01024",
+      "symbol": "AWL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE702C01027",
+      "pit_column": "NSE_EQ_INE702C01019",
+      "symbol": "APLAPOLLO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE704P01025",
+      "pit_column": "NSE_EQ_INE704P01017",
+      "symbol": "COCHINSHIP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE711A01022",
+      "pit_column": "NSE_EQ_INE711A01022",
+      "symbol": "WALCHANNAG"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE713T01028",
+      "pit_column": "NSE_EQ_INE713T01010",
+      "symbol": "APOLLO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE716A01013",
+      "pit_column": "NSE_EQ_INE716A01013",
+      "symbol": "WHIRLPOOL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE718I01012",
+      "pit_column": "NSE_EQ_INE718I01012",
+      "symbol": "JSWCEMENT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE721A01047",
+      "pit_column": "NSE_EQ_INE721A01013",
+      "symbol": "SHRIRAMFIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE725A01030",
+      "pit_column": "NSE_EQ_INE725A01022",
+      "symbol": "NAVA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE726G01019",
+      "pit_column": "NSE_EQ_INE726G01019",
+      "symbol": "ICICIPRULI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE726V01018",
+      "pit_column": "NSE_EQ_INE726V01018",
+      "symbol": "PRICOLLTD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE731H01025",
+      "pit_column": "NSE_EQ_INE731H01025",
+      "symbol": "ACE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE732I01021",
+      "pit_column": "NSE_EQ_INE732I01013",
+      "symbol": "ANGELONE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE733E01010",
+      "pit_column": "NSE_EQ_INE733E01010",
+      "symbol": "NTPC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE736A01011",
+      "pit_column": "NSE_EQ_INE736A01011",
+      "symbol": "CDSL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE738I01010",
+      "pit_column": "NSE_EQ_INE738I01010",
+      "symbol": "ECLERX"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE741K01010",
+      "pit_column": "NSE_EQ_INE741K01010",
+      "symbol": "CREDITACC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE742F01042",
+      "pit_column": "NSE_EQ_INE742F01042",
+      "symbol": "ADANIPORTS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE745G01043",
+      "pit_column": "NSE_EQ_INE745G01035",
+      "symbol": "MCX"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE749A01030",
+      "pit_column": "NSE_EQ_INE749A01030",
+      "symbol": "JINDALSTEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE750C01026",
+      "pit_column": "NSE_EQ_INE750C01026",
+      "symbol": "MARKSANS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE752E01010",
+      "pit_column": "NSE_EQ_INE752E01010",
+      "symbol": "POWERGRID"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE756I01012",
+      "pit_column": "NSE_EQ_INE756I01012",
+      "symbol": "HDBFS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE758E01017",
+      "pit_column": "NSE_EQ_INE758E01017",
+      "symbol": "JIOFIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE758T01015",
+      "pit_column": "NSE_EQ_INE758T01015",
+      "symbol": "ETERNAL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE761H01022",
+      "pit_column": "NSE_EQ_INE761H01022",
+      "symbol": "PAGEIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE763I01026",
+      "pit_column": "NSE_EQ_INE763I01026",
+      "symbol": "TARIL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE765G01017",
+      "pit_column": "NSE_EQ_INE765G01017",
+      "symbol": "ICICIGI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE769A01020",
+      "pit_column": "NSE_EQ_INE769A01020",
+      "symbol": "AARTIIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE774D01024",
+      "pit_column": "NSE_EQ_INE774D01024",
+      "symbol": "M&MFIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE775A01035",
+      "pit_column": "NSE_EQ_INE775A01035",
+      "symbol": "MOTHERSON"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE776C01039",
+      "pit_column": "NSE_EQ_INE776C01039",
+      "symbol": "GMRAIRPORT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE777K01022",
+      "pit_column": "NSE_EQ_INE777K01022",
+      "symbol": "RRKABEL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE780C01023",
+      "pit_column": "NSE_EQ_INE780C01023",
+      "symbol": "JMFINANCIL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE785M01021",
+      "pit_column": "NSE_EQ_INE785M01021",
+      "symbol": "PCJEWELLER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE787D01026",
+      "pit_column": "NSE_EQ_INE787D01026",
+      "symbol": "BALKRISIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE790G01031",
+      "pit_column": "NSE_EQ_INE790G01023",
+      "symbol": "SHILPAMED"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE791I01019",
+      "pit_column": "NSE_EQ_INE791I01019",
+      "symbol": "BRIGADE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE794A01010",
+      "pit_column": "NSE_EQ_INE794A01010",
+      "symbol": "NEULANDLAB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE795G01014",
+      "pit_column": "NSE_EQ_INE795G01014",
+      "symbol": "HDFCLIFE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE797F01020",
+      "pit_column": "NSE_EQ_INE797F01012",
+      "symbol": "JUBLFOOD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE807F01027",
+      "pit_column": "NSE_EQ_INE807F01027",
+      "symbol": "VIYASH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE810G01011",
+      "pit_column": "NSE_EQ_INE810G01011",
+      "symbol": "SHYAMMETL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE811K01011",
+      "pit_column": "NSE_EQ_INE811K01011",
+      "symbol": "PRESTIGE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE813H01021",
+      "pit_column": "NSE_EQ_INE813H01021",
+      "symbol": "TORNTPOWER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE814H01029",
+      "pit_column": "NSE_EQ_INE814H01011",
+      "symbol": "ADANIPOWER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE818H01020",
+      "pit_column": "NSE_EQ_INE818H01020",
+      "symbol": "LTFOODS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE819V01029",
+      "pit_column": "NSE_EQ_INE819V01029",
+      "symbol": "CPPLUS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE821I01022",
+      "pit_column": "NSE_EQ_INE821I01014",
+      "symbol": "IRB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE823G01014",
+      "pit_column": "NSE_EQ_INE823G01014",
+      "symbol": "JKCEMENT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE836A01035",
+      "pit_column": "NSE_EQ_INE836A01035",
+      "symbol": "BSOFT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE844O01030",
+      "pit_column": "NSE_EQ_INE844O01030",
+      "symbol": "GUJENERGY"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE848E01016",
+      "pit_column": "NSE_EQ_INE848E01016",
+      "symbol": "NHPC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE849A01020",
+      "pit_column": "NSE_EQ_INE849A01012",
+      "symbol": "TRENT"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE852O01025",
+      "pit_column": "NSE_EQ_INE852O01025",
+      "symbol": "APTUS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE854B01010",
+      "pit_column": "NSE_EQ_INE854B01010",
+      "symbol": "JAYNECOIND"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE854D01024",
+      "pit_column": "NSE_EQ_INE854D01024",
+      "symbol": "UNITDSPR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE855B01025",
+      "pit_column": "NSE_EQ_INE855B01025",
+      "symbol": "RAIN"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE855C01023",
+      "pit_column": "NSE_EQ_INE855C01015",
+      "symbol": "WEBELSOLAR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE860A01027",
+      "pit_column": "NSE_EQ_INE860A01027",
+      "symbol": "HCLTECH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE868B01028",
+      "pit_column": "NSE_EQ_INE868B01028",
+      "symbol": "NCC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE871C01038",
+      "pit_column": "NSE_EQ_INE871C01012",
+      "symbol": "AVANTIFEED"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE872H01027",
+      "pit_column": "NSE_EQ_INE872H01019",
+      "symbol": "LUMAXTECH"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE872J01023",
+      "pit_column": "NSE_EQ_INE872J01023",
+      "symbol": "DEVYANI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE877F01012",
+      "pit_column": "NSE_EQ_INE877F01012",
+      "symbol": "PTC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE878B01027",
+      "pit_column": "NSE_EQ_INE878B01027",
+      "symbol": "KEI"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE880J01026",
+      "pit_column": "NSE_EQ_INE880J01026",
+      "symbol": "JSWINFRA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE881D01027",
+      "pit_column": "NSE_EQ_INE881D01027",
+      "symbol": "OFSS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE883A01011",
+      "pit_column": "NSE_EQ_INE883A01011",
+      "symbol": "MRF"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE885A01032",
+      "pit_column": "NSE_EQ_INE885A01032",
+      "symbol": "ARE&M"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE887G01027",
+      "pit_column": "NSE_EQ_INE887G01027",
+      "symbol": "GOKEX"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE891D01026",
+      "pit_column": "NSE_EQ_INE891D01026",
+      "symbol": "REDINGTON"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE894V01022",
+      "pit_column": "NSE_EQ_INE894V01022",
+      "symbol": "BELRISE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE903U01023",
+      "pit_column": "NSE_EQ_INE903U01023",
+      "symbol": "SIGNATURE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE908D01010",
+      "pit_column": "NSE_EQ_INE908D01010",
+      "symbol": "SHAKTIPUMP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE913H01037",
+      "pit_column": "NSE_EQ_INE913H01037",
+      "symbol": "ENDURANCE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE914M01019",
+      "pit_column": "NSE_EQ_INE914M01019",
+      "symbol": "ASTERDM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE917I01010",
+      "pit_column": "NSE_EQ_INE917I01010",
+      "symbol": "BAJAJ-AUTO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE918I01026",
+      "pit_column": "NSE_EQ_INE918I01018",
+      "symbol": "BAJAJFINSV"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE918Z01012",
+      "pit_column": "NSE_EQ_INE918Z01012",
+      "symbol": "KAYNES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE927D01051",
+      "pit_column": "NSE_EQ_INE927D01028",
+      "symbol": "JBMA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE930H01031",
+      "pit_column": "NSE_EQ_INE930H01015",
+      "symbol": "KPRMILL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE930P01018",
+      "pit_column": "NSE_EQ_INE930P01018",
+      "symbol": "ANURAS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE931S01010",
+      "pit_column": "NSE_EQ_INE931S01010",
+      "symbol": "ADANIENSOL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE933K01021",
+      "pit_column": "NSE_EQ_INE933K01021",
+      "symbol": "BAJAJCON"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE933S01016",
+      "pit_column": "NSE_EQ_INE933S01016",
+      "symbol": "INDIAMART"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE935A01035",
+      "pit_column": "NSE_EQ_INE935A01035",
+      "symbol": "GLENMARK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE935B01025",
+      "pit_column": "NSE_EQ_INE935B01025",
+      "symbol": "MOSCHIP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE935N01020",
+      "pit_column": "NSE_EQ_INE935N01012",
+      "symbol": "DIXON"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE939A01011",
+      "pit_column": "NSE_EQ_INE939A01011",
+      "symbol": "STAR"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE944F01028",
+      "pit_column": "NSE_EQ_INE944F01028",
+      "symbol": "RADICO"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE945H01021",
+      "pit_column": "NSE_EQ_INE945H01013",
+      "symbol": "V2RETAIL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE947N01017",
+      "pit_column": "NSE_EQ_INE947N01017",
+      "symbol": "AEQUS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE947Q01028",
+      "pit_column": "NSE_EQ_INE947Q01010",
+      "symbol": "LAURUSLABS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE949L01017",
+      "pit_column": "NSE_EQ_INE949L01017",
+      "symbol": "AUBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE953L01027",
+      "pit_column": "NSE_EQ_INE953L01027",
+      "symbol": "JSFB"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE953O01021",
+      "pit_column": "NSE_EQ_INE953O01021",
+      "symbol": "SANSERA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE955D01029",
+      "pit_column": "NSE_EQ_INE955D01029",
+      "symbol": "GENUSPOWER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE956G01038",
+      "pit_column": "NSE_EQ_INE956G01038",
+      "symbol": "WABAG"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE956O01016",
+      "pit_column": "NSE_EQ_INE956O01016",
+      "symbol": "LENSKART"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE959A01019",
+      "pit_column": "NSE_EQ_INE959A01019",
+      "symbol": "PRIVISCL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE962Y01021",
+      "pit_column": "NSE_EQ_INE962Y01013",
+      "symbol": "IRCON"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE967H01025",
+      "pit_column": "NSE_EQ_INE967H01017",
+      "symbol": "KIMS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE970X01018",
+      "pit_column": "NSE_EQ_INE970X01018",
+      "symbol": "LEMONTREE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE974X01010",
+      "pit_column": "NSE_EQ_INE974X01010",
+      "symbol": "TIINDIA"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE976G01028",
+      "pit_column": "NSE_EQ_INE976G01028",
+      "symbol": "RBLBANK"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE976I01016",
+      "pit_column": "NSE_EQ_INE976I01016",
+      "symbol": "TATACAP"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE976R01033",
+      "pit_column": "NSE_EQ_INE976R01017",
+      "symbol": "AGIIL"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE980O01024",
+      "pit_column": "NSE_EQ_INE980O01024",
+      "symbol": "JYOTICNC"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE982J01020",
+      "pit_column": "NSE_EQ_INE982J01020",
+      "symbol": "PAYTM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE987B01026",
+      "pit_column": "NSE_EQ_INE987B01018",
+      "symbol": "NATCOPHARM"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE989C01038",
+      "pit_column": "NSE_EQ_INE989C01038",
+      "symbol": "DIACABS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INE993A01026",
+      "pit_column": "NSE_EQ_INE993A01026",
+      "symbol": "MANINDS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF0QA701854",
+      "pit_column": "NSE_EQ_INF0QA701854",
+      "symbol": "LIQUIDBETF"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF0R8F01034",
+      "pit_column": "NSE_EQ_INF0R8F01034",
+      "symbol": "LIQUIDCASE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF0R8F01042",
+      "pit_column": "NSE_EQ_INF0R8F01042",
+      "symbol": "GOLDCASE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF0R8F01091",
+      "pit_column": "NSE_EQ_INF0R8F01091",
+      "symbol": "SILVERCASE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF109K012R6",
+      "pit_column": "NSE_EQ_INF109K012R6",
+      "symbol": "NIFTYIETF"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF109K1A021",
+      "pit_column": "NSE_EQ_INF109K1A021",
+      "symbol": "CASHIETF"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF109KC1KT9",
+      "pit_column": "NSE_EQ_INF109KC1KT9",
+      "symbol": "LIQUIDIETF"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF109KC1NT3",
+      "pit_column": "NSE_EQ_INF109KC1NT3",
+      "symbol": "GOLDIETF"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF109KC1Y56",
+      "pit_column": "NSE_EQ_INF109KC1Y56",
+      "symbol": "SILVERIETF"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF174KA1HJ8",
+      "pit_column": "NSE_EQ_INF174KA1HJ8",
+      "symbol": "GOLD1"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF174KA1LV5",
+      "pit_column": "NSE_EQ_INF174KA1LV5",
+      "symbol": "LIQUID1"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF179KC1981",
+      "pit_column": "NSE_EQ_INF179KC1981",
+      "symbol": "HDFCGOLD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF179KC1DI2",
+      "pit_column": "NSE_EQ_INF179KC1DI2",
+      "symbol": "HDFCSILVER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF179KC1FB2",
+      "pit_column": "NSE_EQ_INF179KC1FB2",
+      "symbol": "HDFCSML250"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF200KA16D8",
+      "pit_column": "NSE_EQ_INF200K01099",
+      "symbol": "SETFGOLD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF200KA1FS1",
+      "pit_column": "NSE_EQ_INF200KA1FS1",
+      "symbol": "SETFNIF50"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF200KB1217",
+      "pit_column": "NSE_EQ_INF200KB1217",
+      "symbol": "SBISILVER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF204KB15V2",
+      "pit_column": "NSE_EQ_INF204KB15V2",
+      "symbol": "ITBEES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF204KC1402",
+      "pit_column": "NSE_EQ_INF204KC1402",
+      "symbol": "SILVERBEES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF209KB19F6",
+      "pit_column": "NSE_EQ_INF209KB19F6",
+      "symbol": "SILVER"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF247L01DJ0",
+      "pit_column": "NSE_EQ_INF247L01DJ0",
+      "symbol": "MODEFENCE"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF277KA1976",
+      "pit_column": "NSE_EQ_INF277KA1976",
+      "symbol": "TATAGOLD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF277KA1984",
+      "pit_column": "NSE_EQ_INF277KA1984",
+      "symbol": "TATSILV"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF204KB14I2",
+      "pit_column": "NSE_EQ_INF732E01011",
+      "symbol": "NIFTYBEES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF732E01037",
+      "pit_column": "NSE_EQ_INF732E01037",
+      "symbol": "LIQUIDBEES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF732E01045",
+      "pit_column": "NSE_EQ_INF732E01045",
+      "symbol": "JUNIORBEES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF204KB15I9",
+      "pit_column": "NSE_EQ_INF732E01078",
+      "symbol": "BANKBEES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF204KB17I5",
+      "pit_column": "NSE_EQ_INF732E01102",
+      "symbol": "GOLDBEES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF204KB16I7",
+      "pit_column": "NSE_EQ_INF732E01110",
+      "symbol": "PSUBNKBEES"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF740KA1UM0",
+      "pit_column": "NSE_EQ_INF740KA1UM0",
+      "symbol": "LIQUIDADD"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF769K01JP9",
+      "pit_column": "NSE_EQ_INF769K01JP9",
+      "symbol": "GOLDETF"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF769K01MY5",
+      "pit_column": "NSE_EQ_INF769K01MY5",
+      "symbol": "LIQUIDPLUS"
+    },
+    {
+      "instrument_key": "NSE_EQ|INF846K01W80",
+      "pit_column": "NSE_EQ_INF846K01W80",
+      "symbol": "GOLDAXIS"
+    }
+  ],
+  "membership_date": "2026-08-31",
+  "policy": {
+    "data_quality_activation_allowed": true,
+    "data_quality_classification": "RESEARCH_CLEAN",
+    "data_quality_date": "2026-09-19",
+    "data_quality_source": "intelligence/agents/signals/research_candidate_pit_quality.json",
+    "diagnostic_scope_untouched": "intelligence/agents/signals/paper_strategy_scope.json",
+    "global_platform_quality": "PARTIAL",
+    "global_platform_quality_remains_binding": true,
+    "mode": "paper_only",
+    "no_live_execution_change": true
+  },
+  "requires_review": true,
+  "source": "pit_panel -> liquid_universe.select_universe (point-in-time)",
+  "universe_fingerprint": "03fd1c3ebf16",
+  "universe_params": {
+    "buffer_fraction": 0.2,
+    "lookback_sessions": 126,
+    "min_median_notional": 0.0,
+    "min_traded_fraction": 0.8,
+    "target_size": 500
+  },
+  "unresolved": [],
+  "unresolved_count": 0
+}
