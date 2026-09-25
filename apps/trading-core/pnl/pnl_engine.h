@@ -44,7 +44,8 @@ public:
                 "\",\"qty\":" + std::to_string(fill.qty) +
                 ",\"price\":" + std::to_string(fill.price) +
                 ",\"fill_ts_ns\":" + std::to_string(fill.ts_ns) +
-                ",\"leaves_qty\":" + std::to_string(fill.leaves_qty) + "}";
+                ",\"leaves_qty\":" + std::to_string(fill.leaves_qty) +
+                ",\"product\":\"" + to_string(fill.product) + "\"}";
             if (!journal_->append(record)) return false;
         }
         auto& pos = positions_[fill.symbol];
@@ -53,8 +54,11 @@ public:
             pos.realized_pnl -= brokerage_per_executed_order_paise_;
         }
         const Quantity signed_qty = fill.side == Side::Buy ? fill.qty : -fill.qty;
+        const bool was_flat = pos.net_qty == 0;
         apply_fifo_locked(pos, signed_qty, fill.price, fill.ts_ns);
         pos.net_qty += signed_qty;
+        if (pos.net_qty == 0) pos.product = Product::Unset;
+        else if (was_flat) pos.product = fill.product;
         pos.last_price = fill.price;
         recompute_rollups_locked();
         update_drawdown_locked(current_total_pnl_locked());
@@ -75,6 +79,24 @@ public:
         positions_[symbol].last_price = mid;
         recompute_rollups_locked();
         update_drawdown_locked(current_total_pnl_locked());
+    }
+
+    // MFT-152: the product of the open position, Unset when flat or unknown.
+    Product position_product(const std::string& symbol) const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        auto it = positions_.find(symbol);
+        return it == positions_.end() || it->second.net_qty == 0 ? Product::Unset : it->second.product;
+    }
+
+    // MFT-152: what the session controls (EOD flatten, square-off, overnight
+    // guard) act on. A delivery position is meant to survive the close.
+    std::vector<std::pair<std::string, Quantity>> open_intraday_positions() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        std::vector<std::pair<std::string, Quantity>> out;
+        for (const auto& [symbol, pos] : positions_) {
+            if (pos.net_qty != 0 && !is_delivery(pos.product)) out.emplace_back(symbol, pos.net_qty);
+        }
+        return out;
     }
 
     Quantity net_qty(const std::string& symbol) const {
@@ -250,6 +272,10 @@ private:
         PriceTicks last_price = 0;
         int64_t realized_pnl = 0;
         std::deque<Lot> lots;
+        // MFT-152: set when the position opens from flat, cleared when it is
+        // flat again. RiskGate refuses a fill of the other kind while it is
+        // open (ProductMismatch), so it cannot change underneath a position.
+        Product product = Product::Unset;
     };
 
     int64_t unrealized_pnl_locked() const {

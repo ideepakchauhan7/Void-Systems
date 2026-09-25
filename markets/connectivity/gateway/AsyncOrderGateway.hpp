@@ -162,6 +162,10 @@ public:
     void flatten_all(const FixedL2BookStore& books) override {
         inner_->flatten_all(books);
     }
+    // MFT-152: same synchronous forwarding as flatten_all().
+    void flatten_intraday(const FixedL2BookStore& books) override {
+        inner_->flatten_intraday(books);
+    }
 
     // reevaluate_open_orders() — paper-only path, no-op for live gateway.
     void reevaluate_open_orders(const L2OrderBook& book) override {

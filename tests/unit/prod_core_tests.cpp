@@ -6680,6 +6680,177 @@ static void test_sandbox_shadow_places_then_cancels_accepted_paper_orders() {
 // One GoogleTest case per test function, in the order main() used to call them
 // (GoogleTest runs a file's tests in registration order). Run one with
 // ./build/prod_core_tests --gtest_filter=ProdCore.<name>, or via ctest -R.
+// ---------------------------------------------------------------------------
+// MFT-152 (ADR 0002), portfolio mode steps 1-2. Authorization:
+// docs/mft_readiness/core_edit_authorizations/mft-152.md.
+// ---------------------------------------------------------------------------
+
+static ProdConfig mft152_paper_cfg() {
+    ProdConfig cfg;
+    cfg.max_single_order_qty = 1000;
+    cfg.max_position_qty = 1000;
+    cfg.max_open_orders = 10;
+    cfg.max_order_value_paise = rupees_to_paise(100000.0);
+    cfg.max_gross_exposure_paise = rupees_to_paise(1000000.0);
+    cfg.max_symbol_notional_paise = rupees_to_paise(1000000.0);
+    return cfg;
+}
+
+static Fill mft152_fill(OrderId id, const std::string& symbol, Side side, Quantity qty,
+                        double price, int64_t ts, Product product) {
+    Fill fill(id, symbol, side, qty, rupees_to_paise(price), ts);
+    fill.product = product;
+    return fill;
+}
+
+// Step 1: the product rides intent -> OMS record -> fill -> position, and a
+// position's product is set when it opens and cleared when it is flat.
+static void test_mft152_product_flows_from_intent_to_position() {
+    OrderManager oms;
+    PositionPnL pnl;
+    OrderIntent intent("SYM_D", Side::Buy, OrderType::Limit, 10, rupees_to_paise(100.0), "portfolio_buy");
+    intent.product = Product::Delivery;
+    const OrderId id = oms.submit(intent);
+    assert(id != 0);
+    assert(oms.get(id)->product == Product::Delivery);
+    assert(oms.acknowledge(id, "EX-D"));
+    const auto fill = oms.on_fill(id, 10, rupees_to_paise(100.0));
+    assert(fill.has_value());
+    assert(fill->product == Product::Delivery);
+    assert(pnl.apply_fill(*fill));
+    assert(pnl.position_product("SYM_D") == Product::Delivery);
+
+    // An ordinary fill leaves product Unset, and only it counts as intraday.
+    assert(pnl.apply_fill(Fill(2, "SYM_I", Side::Buy, 5, rupees_to_paise(50.0), now_ns())));
+    assert(pnl.position_product("SYM_I") == Product::Unset);
+    assert(pnl.open_positions().size() == 2);
+    const auto intraday = pnl.open_intraday_positions();
+    assert(intraday.size() == 1 && intraday[0].first == "SYM_I");
+
+    assert(pnl.apply_fill(mft152_fill(3, "SYM_D", Side::Sell, 10, 101.0, now_ns(), Product::Delivery)));
+    assert(pnl.net_qty("SYM_D") == 0);
+    assert(pnl.position_product("SYM_D") == Product::Unset);
+}
+
+// Step 1: Upstox gets the intent's product when set, the configured default
+// otherwise -- and the sandbox shadow keeps sending "I" regardless.
+static void test_mft152_upstox_payload_uses_the_intent_product() {
+    OrderIntent intent("NSE_EQ|INE002A01018", Side::Buy, OrderType::Limit, 10, rupees_to_paise(100.05), "t152");
+    UpstoxOrderGatewayOptions options;
+    options.product = "I";
+    auto product_of = [&](const OrderIntent& i) {
+        const auto a = UpstoxOrderGateway::build_place_order_payload(i, options, i.price)["product"].get<std::string>();
+        const auto b = nlohmann::json::parse(UpstoxOrderGateway::build_place_order_payload_string(
+            i, options, i.price, "t152_1"))["product"].get<std::string>();
+        assert(a == b);
+        return a;
+    };
+    assert(product_of(intent) == "I");  // Unset: exactly what was sent before MFT-152
+    intent.product = Product::Delivery;
+    assert(product_of(intent) == "D");
+    intent.product = Product::Intraday;
+    assert(product_of(intent) == "I");
+
+    ProdConfig cfg = mft152_paper_cfg();
+    OrderManager oms;
+    PositionPnL pnl;
+    RiskGate risk(cfg);
+    SandboxShadowGateway shadow(std::make_unique<PaperExecutionGateway>(oms, pnl, risk, nullptr, 1.0), {}, 1);
+    intent.product = Product::Delivery;
+    assert(nlohmann::json::parse(shadow.payload_for(intent, 1))["product"].get<std::string>() == "I");
+}
+
+// Step 2: the holding cap binds intraday positions only, and an intent whose
+// product disagrees with the open position's is refused -- reducing or not.
+static void test_mft152_risk_gate_product_rules() {
+    ProdConfig cfg = mft152_paper_cfg();
+    cfg.max_position_holding_time_sec = 1;
+    RiskGate risk(cfg);
+    OrderManager oms;
+    PositionPnL pnl;
+    L2OrderBook delivery_book("SYM_DEL");
+    L2OrderBook intraday_book("SYM_MIS");
+    assert(delivery_book.apply_snapshot(1, bids(), asks(), 0));
+    assert(intraday_book.apply_snapshot(1, bids(), asks(), 0));
+    const int64_t five_s_ago = now_ns() - 5LL * 1'000'000'000LL;
+    assert(pnl.apply_fill(mft152_fill(1, "SYM_DEL", Side::Buy, 10, 100.0, five_s_ago, Product::Delivery)));
+    assert(pnl.apply_fill(Fill(2, "SYM_MIS", Side::Buy, 10, rupees_to_paise(100.0), five_s_ago)));
+
+    OrderIntent add_delivery("SYM_DEL", Side::Buy, OrderType::Limit, 5, delivery_book.best_bid().price, "add");
+    add_delivery.product = Product::Delivery;
+    const auto held = risk.check(add_delivery, delivery_book, oms, pnl);
+    assert(held.allowed());
+    assert(!held.holding_time_breached);
+    assert(!risk.is_holding_time_breached("SYM_DEL", pnl));
+
+    OrderIntent add_intraday("SYM_MIS", Side::Buy, OrderType::Limit, 5, intraday_book.best_bid().price, "add");
+    const auto capped = risk.check(add_intraday, intraday_book, oms, pnl);
+    assert(capped.reason == RejectReason::PositionLimit);
+    assert(capped.holding_time_breached);
+    assert(risk.is_holding_time_breached("SYM_MIS", pnl));
+
+    OrderIntent sell_as_intraday("SYM_DEL", Side::Sell, OrderType::Market, 10, delivery_book.best_bid().price, "wrong");
+    assert(risk.check(sell_as_intraday, delivery_book, oms, pnl, true).reason == RejectReason::ProductMismatch);
+    OrderIntent buy_as_delivery("SYM_MIS", Side::Buy, OrderType::Limit, 1, intraday_book.best_bid().price, "wrong");
+    buy_as_delivery.product = Product::Delivery;
+    assert(risk.check(buy_as_delivery, intraday_book, oms, pnl).reason == RejectReason::ProductMismatch);
+
+    OrderIntent sell_as_delivery = sell_as_intraday;
+    sell_as_delivery.product = Product::Delivery;
+    assert(risk.check(sell_as_delivery, delivery_book, oms, pnl, true).allowed());
+    assert(std::string(to_string(RejectReason::ProductMismatch)) == "PRODUCT_MISMATCH");
+}
+
+// Step 2: the session flatten (EOD, square-off, overnight guard) closes
+// intraday positions and leaves delivery ones; flatten_all (kill paths) still
+// closes both, in each position's own product. A flatten in the wrong product
+// would be refused as ProductMismatch, so reaching zero proves it matched.
+static void test_mft152_session_flatten_leaves_delivery_positions() {
+    ProdConfig cfg = mft152_paper_cfg();
+    OrderManager oms;
+    PositionPnL pnl;
+    RiskGate risk(cfg);
+    PaperExecutionGateway gateway(oms, pnl, risk, nullptr, 1.0);
+    FixedL2BookStore books_store;
+    assert(books_store.apply(snapshot_msg("SIM_DEL", 1)));
+    assert(books_store.apply(snapshot_msg("SIM_MIS", 1)));
+    assert(pnl.apply_fill(mft152_fill(1, "SIM_DEL", Side::Buy, 10, 100.0, now_ns(), Product::Delivery)));
+    assert(pnl.apply_fill(Fill(2, "SIM_MIS", Side::Buy, 10, rupees_to_paise(100.0), now_ns())));
+
+    gateway.flatten_intraday(books_store);
+    assert(pnl.net_qty("SIM_MIS") == 0);
+    assert(pnl.net_qty("SIM_DEL") == 10);
+    assert(pnl.open_intraday_positions().empty());
+
+    gateway.flatten_all(books_store);
+    assert(gateway.last_reject() != RejectReason::ProductMismatch);
+    assert(pnl.net_qty("SIM_DEL") == 0);
+}
+
+// Step 1: execution_profiles parses strictly, defaults to intraday, and is not
+// hot-reloadable.
+static void test_mft152_execution_profiles_config() {
+    const std::filesystem::path dir = "logs/test_config";
+    std::filesystem::create_directories(dir);
+    const std::filesystem::path config_path = dir / "mft152_profiles.json";
+    {
+        std::ofstream out(config_path);
+        out << R"({"active_strategy":"observe_only","execution_profiles":)"
+               R"({"a2mom_12m1_quintile_longonly":"portfolio","paper_smoke":"intraday",)"
+               R"("shouting":"PORTFOLIO","numeric":3}})";
+    }
+    const ProdConfig cfg = load_config(config_path);
+    assert(is_portfolio_profile(cfg, "a2mom_12m1_quintile_longonly"));
+    assert(!is_portfolio_profile(cfg, "paper_smoke"));
+    assert(!is_portfolio_profile(cfg, "shouting"));   // invalid value -> intraday
+    assert(!is_portfolio_profile(cfg, "numeric"));
+    assert(!is_portfolio_profile(cfg, "observe_only"));  // absent -> intraday
+    assert(!is_portfolio_profile(ProdConfig{}, "a2mom_12m1_quintile_longonly"));
+
+    const ProdConfig reloaded = apply_hot_reload_safe_fields(ProdConfig{}, cfg);
+    assert(reloaded.execution_profiles.empty());  // a restart, never a hot reload
+}
+
 TEST(ProdCore, order_book) { test_order_book(); }
 TEST(ProdCore, multi_symbol_book_isolation) { test_multi_symbol_book_isolation(); }
 TEST(ProdCore, queue_overflow_detection) { test_queue_overflow_detection(); }
@@ -6789,3 +6960,8 @@ TEST(ProdCore, mft126_health_and_pnl_publish_engine_state) { test_mft126_health_
 TEST(ProdCore, mft126_hot_reload_republishes_strategy_state) { test_mft126_hot_reload_republishes_strategy_state(); }
 TEST(ProdCore, backtester_analytics_and_optimizer) { test_backtester_analytics_and_optimizer(); }
 TEST(ProdCore, scheduler_timing_helpers) { test_scheduler_timing_helpers(); }
+TEST(ProdCore, mft152_product_flows_from_intent_to_position) { test_mft152_product_flows_from_intent_to_position(); }
+TEST(ProdCore, mft152_upstox_payload_uses_the_intent_product) { test_mft152_upstox_payload_uses_the_intent_product(); }
+TEST(ProdCore, mft152_risk_gate_product_rules) { test_mft152_risk_gate_product_rules(); }
+TEST(ProdCore, mft152_session_flatten_leaves_delivery_positions) { test_mft152_session_flatten_leaves_delivery_positions(); }
+TEST(ProdCore, mft152_execution_profiles_config) { test_mft152_execution_profiles_config(); }

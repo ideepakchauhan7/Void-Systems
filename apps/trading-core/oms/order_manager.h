@@ -44,6 +44,9 @@ struct OrderIntent {
     std::string tag;
     OrderId client_order_id = 0;
     FixedSymbol fixed_symbol;
+    // MFT-152: stamped by the engine from the active strategy's execution
+    // profile just before submission; strategy code does not choose it.
+    Product product = Product::Unset;
 
     OrderIntent() = default;
 
@@ -86,6 +89,7 @@ struct OrderRecord {
     int64_t last_update_ns = 0;
     RejectReason reject_reason = RejectReason::None;
     FixedSymbol fixed_symbol;
+    Product product = Product::Unset;  // MFT-152, copied from the intent
 
     // MFT-024: independent of client_order_id -- see OrderManager::
     // enable_persisted_order_sequence() for why this is a second,
@@ -108,6 +112,7 @@ struct Fill {
     int64_t ts_wall_ns = 0;  // system_clock — Unix epoch, for reconciliation (MFT-049)
     Quantity leaves_qty = 0;
     FixedSymbol fixed_symbol;
+    Product product = Product::Unset;  // MFT-152, from the order record
 
     Fill() = default;
 
@@ -506,6 +511,7 @@ public:
         order.trigger_price = intent.trigger_price;
         order.parent_order_id = intent.parent_order_id;
         order.tag = intent.tag;
+        order.product = intent.product;
         order.status = OrderStatus::PendingAck;
         order.create_time_ns = now_ns();
         order.last_update_ns = order.create_time_ns;
@@ -638,6 +644,7 @@ public:
         fill.ts_ns = order->last_update_ns;
         fill.leaves_qty = order->leaves_qty();
         fill.fixed_symbol.assign(order->symbol);
+        fill.product = order->product;
         return fill;
     }
 
@@ -854,7 +861,8 @@ private:
             ",\"avg_fill_price\":" + std::to_string(order.avg_fill_price) +
             ",\"exchange_order_id\":\"" + journal_json_escape(order.exchange_order_id) +
             "\",\"tag\":\"" + journal_json_escape(order.tag) +
-            "\",\"reject_reason\":\"" + to_string(order.reject_reason) + "\"";
+            "\",\"reject_reason\":\"" + to_string(order.reject_reason) +
+            "\",\"product\":\"" + to_string(order.product) + "\"";
         if (!extra.empty()) line += "," + std::string(extra);
         line += "}";
         if (journal_->append(line)) return true;

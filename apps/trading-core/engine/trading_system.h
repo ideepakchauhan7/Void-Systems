@@ -384,6 +384,14 @@ public:
         metrics.feed_to_signal_us += feed_to_signal_us;
         metrics.feed_to_signal_hist.record(feed_to_signal_us);
 
+        // MFT-152 (ADR 0002): the product comes from the active strategy's
+        // execution profile, never from strategy code -- whatever a strategy
+        // put there is overwritten. Intraday leaves it Unset, so the gateway
+        // sends the configured `upstox_product` exactly as before.
+        const Product profile_product =
+            is_portfolio_profile(cfg_, cfg_.active_strategy) ? Product::Delivery : Product::Unset;
+        for (auto& intent : intents_buffer_) intent.product = profile_product;
+
         for (const auto& intent : intents_buffer_) {
             if (reconcile_existing_intent(intent, metrics)) {
                 drain_reports(metrics);
@@ -1660,10 +1668,12 @@ private:
     bool handle_session_actions(Metrics& metrics) {
         const SessionStatus status = session_manager_.status();
         bool acted = false;
+        // MFT-152: EOD flatten and square-off are intraday controls and act on
+        // intraday positions only; a delivery position is held by design.
         if (cfg_.auto_eod_flatten && status.eod_flatten_due && !eod_flatten_triggered_) {
             eod_flatten_triggered_ = true;
             gateway_->cancel_all();
-            gateway_->flatten_all(books_);
+            gateway_->flatten_intraday(books_);
             logger_.log_fast("risk", "WARN", "eod_flatten_triggered",
                              std::string("\"ist_seconds\":") + std::to_string(status.ist_seconds_since_midnight));
             acted = true;
@@ -1671,7 +1681,7 @@ private:
         if (cfg_.auto_intraday_squareoff && status.square_off_due && !squareoff_triggered_) {
             squareoff_triggered_ = true;
             gateway_->cancel_all();
-            gateway_->flatten_all(books_);
+            gateway_->flatten_intraday(books_);
             metrics.kill_switches++;
             logger_.log_fast("risk", "ERROR", "intraday_squareoff_triggered",
                              std::string("\"ist_seconds\":") + std::to_string(status.ist_seconds_since_midnight));
@@ -1681,7 +1691,9 @@ private:
     }
 
     void maybe_check_overnight_position_guard(Metrics&) {
-        const auto positions = pnl_.open_positions();
+        // MFT-152: "survived square-off" is only a fault for an intraday
+        // position; a delivery position outside hours is the point of it.
+        const auto positions = pnl_.open_intraday_positions();
         if (positions.empty()) {
             if (!risk_.overnight_position_guard_locked()) overnight_guard_latched_ = false;
             return;
@@ -1694,7 +1706,7 @@ private:
         overnight_guard_latched_ = true;
         risk_.trigger_overnight_position_guard("position survived square-off");
         gateway_->cancel_all();
-        gateway_->flatten_all(books_);
+        gateway_->flatten_intraday(books_);
         logger_.log_fast(
             "risk", "CRITICAL", "overnight_position_guard_triggered",
             std::string("\"phase\":\"") + to_string(status.phase) +

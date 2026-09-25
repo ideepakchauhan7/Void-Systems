@@ -110,11 +110,24 @@ std::string paise_json_number(PriceTicks value) {
     return out.str();
 }
 
+// MFT-152: the product sent to Upstox. The intent's when the engine set one
+// (a "portfolio" execution profile stamps Delivery), otherwise the configured
+// default -- so every intent that leaves product Unset, which is every intent
+// today, is sent exactly as before.
+std::string resolved_product(const OrderIntent& intent, const UpstoxOrderGatewayOptions& options) {
+    switch (intent.product) {
+        case Product::Intraday: return "I";
+        case Product::Delivery: return "D";
+        case Product::Unset: break;
+    }
+    return options.product;
+}
+
 UpstoxOrderPayloadTemplate make_place_template(const OrderIntent& intent,
                                                const UpstoxOrderGatewayOptions& options) {
     return UpstoxOrderPayloadTemplate(
         "{\"quantity\":",
-        ",\"product\":\"" + json_escape(options.product) +
+        ",\"product\":\"" + json_escape(resolved_product(intent, options)) +
             "\",\"validity\":\"" + validity(intent.time_in_force) +
             "\",\"price\":",
         ",\"tag\":\"",
@@ -129,7 +142,7 @@ UpstoxOrderPayloadTemplate make_place_template(const OrderIntent& intent,
 
 std::string template_key(const OrderIntent& intent, const UpstoxOrderGatewayOptions& options) {
     return intent.symbol + "|" + to_string(intent.side) + "|" + to_string(intent.type) + "|" +
-           validity(intent.time_in_force) + "|" + options.product + "|" +
+           validity(intent.time_in_force) + "|" + resolved_product(intent, options) + "|" +
            (options.is_amo ? "1" : "0") + "|" + (options.slice ? "1" : "0") + "|" +
            std::to_string(options.market_protection);
 }
@@ -374,7 +387,16 @@ void UpstoxOrderGateway::cancel_all() {
 }
 
 void UpstoxOrderGateway::flatten_all(const FixedL2BookStore& books) {
-    for (const auto& [symbol, qty] : pnl_.open_positions()) {
+    flatten_positions(pnl_.open_positions(), books);
+}
+
+void UpstoxOrderGateway::flatten_intraday(const FixedL2BookStore& books) {
+    flatten_positions(pnl_.open_intraday_positions(), books);
+}
+
+void UpstoxOrderGateway::flatten_positions(const std::vector<std::pair<std::string, Quantity>>& positions,
+                                           const FixedL2BookStore& books) {
+    for (const auto& [symbol, qty] : positions) {
         if (qty == 0) continue;
         const L2OrderBook* book = books.find(symbol);
         if (!book) continue;
@@ -385,6 +407,9 @@ void UpstoxOrderGateway::flatten_all(const FixedL2BookStore& books) {
         flatten.qty = std::llabs(qty);
         flatten.price = book->mid();
         flatten.tag = "emergency_flatten";
+        // MFT-152: a delivery holding is sold as "D"; sending it as the
+        // configured "I" would open an intraday short beside it.
+        flatten.product = pnl_.position_product(symbol);
         (void)submit_impl(flatten, *book, true);
     }
 }
@@ -475,7 +500,7 @@ nlohmann::json UpstoxOrderGateway::build_place_order_payload(const OrderIntent& 
         : 0;
     return {
         {"quantity", intent.qty},
-        {"product", options.product},
+        {"product", resolved_product(intent, options)},
         {"validity", validity(intent.time_in_force)},
         {"price", is_market_type(intent.type) ? 0.0 : paise_to_rupees(rounded_price)},
         {"tag", sanitize_tag(intent.tag)},

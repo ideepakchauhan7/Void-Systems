@@ -72,6 +72,15 @@ public:
             !(allow_reduce_only && reducing)) {
             return {RejectReason::OvernightPositionGuard};
         }
+        // MFT-152: one product per open position. A sell of a delivery holding
+        // sent as intraday would open an MIS short beside the CNC long, and the
+        // reverse strands a delivery position the session controls ignore.
+        // Checked for reducing orders too: a flatten must carry the position's
+        // own product, which every flatten path now does.
+        const Product held_product = pnl.position_product(intent.symbol);
+        if (pnl.net_qty(intent.symbol) != 0 && is_delivery(held_product) != is_delivery(intent.product)) {
+            return {RejectReason::ProductMismatch};
+        }
         // MFT-030: reject with OrderSlotsExhausted when OMS capacity is exhausted
         if (oms.is_exhausted() && !reducing) return {RejectReason::OrderSlotsExhausted};
         if (oms.open_order_count() >= cfg.max_open_orders && !reducing) return {RejectReason::MaxOpenOrders};
@@ -85,7 +94,10 @@ public:
             return {RejectReason::PositionLimit};
         }
         bool holding_time_breached = false;
-        if (cfg.max_position_holding_time_sec > 0) {
+        // MFT-152: the holding cap is an intraday control; a delivery position
+        // is held by design (ADR 0002). Positions are never Delivery unless the
+        // active strategy's execution profile is "portfolio".
+        if (cfg.max_position_holding_time_sec > 0 && !is_delivery(held_product)) {
             const int64_t age_sec = pnl.position_age_sec(intent.symbol, now_ns());
             if (age_sec >= static_cast<int64_t>(cfg.max_position_holding_time_sec)) {
                 holding_time_breached = true;
@@ -223,6 +235,7 @@ public:
     bool is_holding_time_breached(const std::string& symbol, const PositionPnL& pnl, int64_t now_ts = 0) const {
         const ProdConfig cfg = config_snapshot();
         if (cfg.max_position_holding_time_sec == 0) return false;
+        if (is_delivery(pnl.position_product(symbol))) return false;  // MFT-152
         return pnl.has_holding_time_breach(symbol, cfg.max_position_holding_time_sec, now_ts);
     }
 

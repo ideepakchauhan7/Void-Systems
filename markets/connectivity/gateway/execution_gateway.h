@@ -44,6 +44,10 @@ public:
     virtual void update_config(const ProdConfig&) {}
     virtual void cancel_all() {}
     virtual void flatten_all(const FixedL2BookStore&) {}
+    // MFT-152: the session controls (EOD flatten, square-off, overnight guard)
+    // flatten intraday positions only; a delivery position is held by design.
+    // Kill-switch paths keep calling flatten_all(). ADR 0002.
+    virtual void flatten_intraday(const FixedL2BookStore&) {}
     // MFT-027: re-evaluate every open order for this book's symbol
     // against the book that just arrived. No-op by default -- a real
     // broker (UpstoxOrderGateway) manages its own resting-order matching;
@@ -201,6 +205,7 @@ public:
             flatten.qty = std::llabs(qty);
             flatten.price = active_book.mid();
             flatten.tag = "emergency_flatten";
+            flatten.product = pnl_.position_product(symbol);  // MFT-152
             submit_impl(flatten, active_book, true, true);
         }
     }
@@ -233,12 +238,25 @@ public:
             synthetic.stop_loss_price = rec.stop_loss_price;
             synthetic.trigger_price = rec.trigger_price;
             synthetic.parent_order_id = rec.parent_order_id;
+            synthetic.product = rec.product;
             maybe_fill(rec.client_order_id, synthetic, book, false);
         }
     }
 
-    void flatten_all(const FixedL2BookStore& books) override {
-        for (const auto& [symbol, qty] : pnl_.open_positions()) {
+    void flatten_all(const FixedL2BookStore& books) override { flatten_positions(pnl_.open_positions(), books); }
+    void flatten_intraday(const FixedL2BookStore& books) override {
+        flatten_positions(pnl_.open_intraday_positions(), books);
+    }
+
+    RejectReason last_reject() const override { return last_reject_.load(std::memory_order_relaxed); }
+    bool last_soft_warning() const override { return last_soft_warning_.load(std::memory_order_relaxed); }
+    RejectReason last_soft_reason() const override { return last_soft_reason_.load(std::memory_order_relaxed); }
+    uint64_t last_risk_us() const override { return last_risk_us_.load(std::memory_order_relaxed); }
+
+private:
+    void flatten_positions(const std::vector<std::pair<std::string, Quantity>>& positions,
+                           const FixedL2BookStore& books) {
+        for (const auto& [symbol, qty] : positions) {
             if (qty == 0) continue;
             const L2OrderBook* book = books.find(symbol);
             if (!book) continue;
@@ -249,16 +267,11 @@ public:
             flatten.qty = std::llabs(qty);
             flatten.price = book->mid();
             flatten.tag = "emergency_flatten";
+            flatten.product = pnl_.position_product(symbol);  // MFT-152: close in the position's own product
             submit_impl(flatten, *book, true, true);
         }
     }
 
-    RejectReason last_reject() const override { return last_reject_.load(std::memory_order_relaxed); }
-    bool last_soft_warning() const override { return last_soft_warning_.load(std::memory_order_relaxed); }
-    RejectReason last_soft_reason() const override { return last_soft_reason_.load(std::memory_order_relaxed); }
-    uint64_t last_risk_us() const override { return last_risk_us_.load(std::memory_order_relaxed); }
-
-private:
     OrderId submit_impl(const OrderIntent& intent, const L2OrderBook& book,
                         bool allow_reduce_only, bool force_full_fill) {
         last_reject_.store(RejectReason::None, std::memory_order_relaxed);
@@ -416,6 +429,7 @@ private:
             child.time_in_force = TimeInForce::DAY;
             child.order_class = OrderClass::Single;
             child.parent_order_id = parent_id;
+            child.product = parent.product;  // MFT-152
             if (!risk_.check(child, book, oms_, pnl_, true).allowed()) return;
             const OrderId child_id = oms_.submit(child);
             if (child_id == 0) return;

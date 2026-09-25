@@ -99,6 +99,29 @@ enum class OrderStatus : uint8_t {
     Cancelled,
     Rejected
 };
+// MFT-152 (ADR 0002): the broker product an order and the position it builds
+// belong to. Unset means "the configured default" (`upstox_product`, "I"
+// today), which keeps every existing path's behaviour exactly; only a strategy
+// whose execution profile is "portfolio" gets Delivery, and it gets it from the
+// engine, never from strategy code. Intraday and Unset are treated alike by the
+// session controls; Delivery positions survive the close.
+enum class Product : uint8_t {
+    Unset,
+    Intraday,
+    Delivery
+};
+
+inline const char* to_string(Product product) {
+    switch (product) {
+        case Product::Unset: return "UNSET";
+        case Product::Intraday: return "INTRADAY";
+        case Product::Delivery: return "DELIVERY";
+    }
+    return "UNKNOWN";
+}
+
+inline bool is_delivery(Product product) { return product == Product::Delivery; }
+
 enum class PromotionState : uint8_t {
     STARTUP,
     RECONCILING,
@@ -146,7 +169,11 @@ enum class RejectReason : uint8_t {
     BrokerRejection,    // the broker was reached but rejected the order, or its response gave no usable order id
     // MFT-030: kMaxOrders slot capacity exhausted in OrderManager.
     OrderSlotsExhausted,
-    NotPromoted           // MFT-071: system is in STARTUP, RECONCILING, or STANDBY state
+    NotPromoted,          // MFT-071: system is in STARTUP, RECONCILING, or STANDBY state
+    // MFT-152: the intent's product (delivery or not) disagrees with the open
+    // position's. At the broker it would open a second, differently margined
+    // position in the same name. Appended last so counter indices do not move.
+    ProductMismatch
 };
 
 inline const char* to_string(Side side) {
@@ -214,6 +241,7 @@ inline const char* to_string(RejectReason reason) {
         case RejectReason::BrokerRejection: return "BROKER_REJECTION";
         case RejectReason::OrderSlotsExhausted: return "ORDER_SLOTS_EXHAUSTED";
         case RejectReason::NotPromoted: return "NOT_PROMOTED";
+        case RejectReason::ProductMismatch: return "PRODUCT_MISMATCH";
     }
     return "UNKNOWN";
 }

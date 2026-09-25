@@ -16,6 +16,7 @@
 #include <stdexcept>
 #include <string>
 #include <system_error>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -50,6 +51,11 @@ struct ProdConfig {
     int quote_spread_ticks = 2;
     int inventory_skew_ticks = 1;
     std::string active_strategy = "obi_momentum";
+    // MFT-152 (ADR 0002): strategy name -> "intraday" | "portfolio". Absent or
+    // any other value means intraday, the restrictive default. Deliberately
+    // NOT in apply_hot_reload_safe_fields: switching a strategy's profile while
+    // it holds positions would strand them, so it takes a restart.
+    std::unordered_map<std::string, std::string> execution_profiles;
     bool observe_only = false;
     uint64_t quote_cooldown_ms = 0;
     uint64_t max_fills_per_minute = 0;
@@ -253,6 +259,13 @@ inline ProdConfig load_config(const std::filesystem::path& path) {
     cfg.quote_spread_ticks = j.value("quote_spread_ticks", cfg.quote_spread_ticks);
     cfg.inventory_skew_ticks = j.value("inventory_skew_ticks", cfg.inventory_skew_ticks);
     cfg.active_strategy = j.value("active_strategy", cfg.active_strategy);
+    if (const auto it = j.find("execution_profiles"); it != j.end() && it->is_object()) {
+        for (const auto& [name, value] : it->items()) {
+            if (value.is_string() && (value == "intraday" || value == "portfolio")) {
+                cfg.execution_profiles[name] = value.get<std::string>();
+            }
+        }
+    }
     cfg.observe_only = j.value("observe_only", cfg.observe_only);
     cfg.quote_cooldown_ms = j.value("quote_cooldown_ms", cfg.quote_cooldown_ms);
     cfg.max_fills_per_minute = j.value("max_fills_per_minute", cfg.max_fills_per_minute);
@@ -498,6 +511,12 @@ inline void apply_environment_overrides(ProdConfig& cfg) {
     if (const char* amo = std::getenv("UPSTOX_IS_AMO"); amo != nullptr && std::string_view(amo).size() > 0) {
         cfg.upstox_is_amo = parse_bool_text(amo, cfg.upstox_is_amo);
     }
+}
+
+// MFT-152: does this strategy hold a delivery book (ADR 0002)?
+inline bool is_portfolio_profile(const ProdConfig& cfg, const std::string& strategy) {
+    const auto it = cfg.execution_profiles.find(strategy);
+    return it != cfg.execution_profiles.end() && it->second == "portfolio";
 }
 
 inline ProdConfig apply_hot_reload_safe_fields(ProdConfig current, const ProdConfig& candidate) {

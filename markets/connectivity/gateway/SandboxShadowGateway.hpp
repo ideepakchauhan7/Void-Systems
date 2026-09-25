@@ -99,6 +99,7 @@ public:
     void update_config(const ProdConfig& cfg) override { inner_->update_config(cfg); }
     void cancel_all() override { inner_->cancel_all(); }
     void flatten_all(const FixedL2BookStore& books) override { inner_->flatten_all(books); }
+    void flatten_intraday(const FixedL2BookStore& books) override { inner_->flatten_intraday(books); }
     void reevaluate_open_orders(const L2OrderBook& book) override { inner_->reevaluate_open_orders(book); }
     RejectReason last_reject() const override { return inner_->last_reject(); }
     bool last_soft_warning() const override { return inner_->last_soft_warning(); }
@@ -138,7 +139,12 @@ public:
 
     // Exposed for tests: the payload the sandbox receives for an intent.
     std::string payload_for(const OrderIntent& intent, OrderId id) const {
-        return UpstoxOrderGateway::build_place_order_payload_string(intent, options_, intent.price,
+        // MFT-152: the shadow measures sandbox ack latency and always sends
+        // "I" (options_.product). A per-intent product would override that,
+        // so the mirrored copy drops it and the shadow stays byte-identical.
+        OrderIntent mirrored = intent;
+        mirrored.product = Product::Unset;
+        return UpstoxOrderGateway::build_place_order_payload_string(mirrored, options_, mirrored.price,
                                                                    "void_shadow_" + std::to_string(id));
     }
 
