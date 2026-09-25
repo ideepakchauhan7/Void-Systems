@@ -94,8 +94,10 @@ def deflated_sharpe_ratio(
     """Probability that the candidate's TRUE Sharpe exceeds `benchmark_sharpe`,
     adjusting for sample length and non-normal returns.
 
-    All Sharpes must be on the same time basis (this codebase annualizes, so pass
-    annualized values throughout). `kurtosis` is raw, not excess: 3.0 is normal.
+    All Sharpes must be PER OBSERVATION, on the basis `n_observations` counts.
+    Passing annualised Sharpes with n in months or event dates inflates z by
+    sqrt(observations per year) (gate defect #15); the ranker converts with
+    `per_observation_scale`. `kurtosis` is raw, not excess: 3.0 is normal.
 
     Negative skew and fat tails both inflate a naive Sharpe, so both widen the
     denominator and lower the resulting probability.

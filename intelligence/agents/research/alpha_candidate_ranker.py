@@ -517,6 +517,28 @@ def deflation_observations(evidence: CandidateEvidence) -> int:
     return int(evidence.n_observations or 0)
 
 
+def per_observation_scale(evidence: CandidateEvidence) -> float | None:
+    """sqrt(observations per year): what an annualised Sharpe is divided by to
+    put it on the same basis as `deflation_observations`.
+
+    Gate defect #15 (MFT-148, approved by Head of Trading 2026-09-26). The
+    Mertens/Lo statistic is (SR - SR*) * sqrt(n - 1) with SR measured PER
+    OBSERVATION. Documents report an annualised SR while n counts months, windows
+    or event dates, so every z was inflated by sqrt(observations per year): x3.5
+    for a monthly book, up to x14 for A8's daily event books. That is what made
+    the gate "saturate at P = 1 above n ~ 700", and it passed
+    a2mom_12m1_quintile_longonly at 0.9995 where the consistent reading is 0.941.
+
+    None when the document does not report `test_span_years`: the basis cannot
+    be recovered without a re-run, so the document keeps the rule it was judged
+    under (the repo's standing rule), and the gate detail says so.
+    """
+    n = deflation_observations(evidence)
+    if evidence.test_span_years and evidence.test_span_years > 0.0 and n > 1:
+        return math.sqrt(n / evidence.test_span_years)
+    return None
+
+
 def required_net_edge_bps(holding_period_minutes: float | None) -> tuple[float, str]:
     """The net-edge hurdle for a given holding period, and how it was arrived at.
 
@@ -634,7 +656,8 @@ def evaluate_gates(evidence: CandidateEvidence, deflated: dict) -> list[Gate]:
             f"required >={required:.5f} ({MIN_DEFLATED_PROBABILITY} corrected for "
             f"{deflated.get('n_families_screened', 1)} hypothesis families), across "
             f"{deflated.get('n_trials_screened', 0)} trials in family "
-            f"{deflated.get('family', 'unknown')!r}{lineage}",
+            f"{deflated.get('family', 'unknown')!r}{lineage}"
+            + (f"; Sharpe basis: {deflated['sharpe_basis']}" if deflated.get("sharpe_basis") else ""),
         ))
 
     # 3. Purged walk-forward CV with an embargo.
@@ -1166,9 +1189,14 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
         family_sharpes = pool.family_sharpes
         lineage_error = pool.lineage_error
         pooled_with_parent = pool.pooled_with_parent
+        # Gate defect #15: candidate and trial pool on the per-observation basis
+        # n is counted in. The pool is scaled by the CANDIDATE's k, which scales
+        # the selection benchmark linearly, exactly as the Sharpe it is compared to.
+        scale = per_observation_scale(evidence)
+        k = scale or 1.0
         deflated = evaluate_deflated_sharpe(
-            observed_sharpe=evidence.sharpe,
-            all_trial_sharpes=family_sharpes,
+            observed_sharpe=evidence.sharpe / k,
+            all_trial_sharpes=[sharpe / k for sharpe in family_sharpes],
             # Independent PERIODS where the study reports them, not pooled trips.
             # A8 handed this 6,975 per-name round trips clustered into a few dozen
             # reporting seasons and got P = 1.0000; the confidence was the count,
@@ -1184,6 +1212,10 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
             "n_documents_superseded": superseded,
             "base_probability": MIN_DEFLATED_PROBABILITY,
             "required_probability": round(required_probability, 6),
+            "annualised_sharpe": evidence.sharpe,
+            "sharpe_basis": (f"per observation (annualised / {k:.3f}, gate defect #15)" if scale
+                             else "annualised: test_span_years not reported, so this document "
+                                  "keeps the pre-#15 rule until it is re-run"),
         })
         if pooled_with_parent:
             deflated["pooled_with_parent"] = pooled_with_parent

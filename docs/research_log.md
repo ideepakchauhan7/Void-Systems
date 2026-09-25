@@ -88,6 +88,7 @@ New entries go to Notion; add them here too only if you want the repo copy to st
 78. 2026-09-26 — Turn-of-month shadow ledger started (MFT-149) (Forward evidence; no orders)
 79. 2026-09-26 — False-discovery-rate cross-family correction proposed (MFT-150) (Proposal; changes nothing today)
 80. 2026-09-26 — Portfolio-of-candidates gate proposed (MFT-151) (Proposal)
+81. 2026-09-26 — Gate defect #15 applied: deflated Sharpe per observation (MFT-148) (a2mom demoted to MORE_RESEARCH 9/10; 0 promotable)
 
 ---
 
@@ -2371,7 +2372,7 @@ The sample is 130 windows: 62 development (2015-11 → 2020), 67 test (2021 → 
 
 ## 77 · Gate defect #15 proposed: deflated Sharpe mixes units (MFT-148)
 
-*2026-09-26 · Gate change · Gates · status: Current*
+*2026-09-26 · Gate change · Gates · status: Superseded (approved and applied the same day, entry 81)*
 
 **2026-09-26 — PROPOSED, not approved, not implemented.** `deflated_sharpe_ratio` receives annualised Sharpes and multiplies by √(n−1), where n counts observations (months, windows or event dates). The Mertens/Lo statistic needs both on the same basis, so the z-score is inflated by √(observations per year).
 
@@ -2416,3 +2417,28 @@ It matters only once several families hold moderate evidence. Write-up: `docs/ga
 A declared `study.portfolio_of` document would be scored in two tiers. Each component must pass the honesty gates alone: point-in-time, net edge, capacity, sample size and both era halves positive. The combined series must pass the statistical gates. The trial pool is the union of the components' pools, so a portfolio is never a zero-trial family.
 
 **No combined series was computed**, not even as a sensitivity. Any combination of existing candidates is chosen after their results are known, so history can only reject a portfolio; a pass has to come from forward data. Write-up: `docs/gate_proposal.md`.
+
+## 81 · Gate defect #15 applied: deflated Sharpe per observation (MFT-148)
+
+*2026-09-26 · Gate change · Gates · status: Current*
+
+**2026-09-26 — Gate defect #15 was approved by Deepak Chauhan (Head of Trading), who added the approval line to CLAUDE.md himself, and is now implemented. `a2mom_12m1_quintile_longonly` falls from PAPER_TRADE 10/10 to MORE_RESEARCH 9/10. It fails `deflated_sharpe` alone, at P = 0.941 against 0.997222. Nothing in the programme is promotable.** Evidence: `docs/mft_readiness/evidence/mft-148-2026-09-26.md`.
+
+**Why it demotes.** The Mertens/Lo statistic is z = (SR − SR*)·√(n−1) / √(1 − γ₃·SR + (γ₄−1)/4·SR²), with SR measured per observation. a2mom's n is 71 monthly rebalances, but the ranker gave it the annualised Sharpe of 1.290. That multiplied the signal term by √12.6 = 3.55 and also distorted the higher-moment term. On a consistent basis:
+- the monthly Sharpe is 0.363 against a selection benchmark of 0.215;
+- z = 1.56, so P = 0.941.
+
+The benchmark itself is right: it is the expected best of 16 momentum trials. The error was in how much confidence 71 months could buy.
+
+**What passing would take.** At the same observed Sharpe, 222 monthly observations (18.5 years; 71 exist). Or an annualised Sharpe of ~1.69 on the current 71 months (observed 1.29). Neither is reachable by re-analysis.
+
+**Implementation.**
+- `alpha_candidate_ranker.per_observation_scale` returns k = √(n / test_span_years). The candidate's Sharpe and its family pool are divided by k before `evaluate_deflated_sharpe`.
+- The `deflated_sharpe` block records `annualised_sharpe` and `sharpe_basis`, and the gate detail names the basis.
+- Documents without `test_span_years` (the six A2b cells and the two A8b h21 era cells, among older ones) keep the old basis until re-run, per the standing rule. None is a candidate.
+- Two new unit tests pin the basis. The full suite passes, 983 tests.
+
+**Downstream, not decided here.**
+- The a2mom promotion pack now carries a notice that Section 1 no longer holds.
+- MFT-102's replay sessions (MFT-134) and MFT-141–143 were scoped around a PAPER_TRADE candidate. Whether to keep the replay as infrastructure evidence is the Head of Trading's call.
+- MFT-150 (FDR) and MFT-151 (portfolio gate) are now unblocked. Neither changes today's verdicts: under the corrected rule the best rescorable family leader is turn-of-month at p = 0.0206; A2b's estimated corrected p is 0.0076, while the ranker still scores it on the legacy basis until it is re-run.

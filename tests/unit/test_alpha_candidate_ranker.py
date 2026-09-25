@@ -1071,3 +1071,27 @@ def test_an_eligible_contradiction_is_not_labelled_data_quality_blocked() -> Non
         {"child": _gates(era_stability=False)}, {"parent": ["child"]},
         ineligible=set())
     assert gate is not None and "data-quality blocked" not in gate.detail
+
+
+def test_deflated_sharpe_is_scored_per_observation_gate_defect_15() -> None:
+    """Gate defect #15 (MFT-148): an annualised Sharpe with n counted in months
+    inflated z by sqrt(12). a2mom's own numbers read 0.9995 under the old basis
+    and 0.941 under the consistent one, against 0.99722 required."""
+    import math
+
+    from agents.research.alpha_candidate_ranker import per_observation_scale
+    from agents.research.alpha_statistics import deflated_sharpe_ratio
+
+    monthly = _ev(sharpe=1.2901, n_observations=71, independent_observations=71, test_span_years=5.63)
+    k = per_observation_scale(monthly)
+    assert abs(k - math.sqrt(71 / 5.63)) < 1e-12
+    old = deflated_sharpe_ratio(1.2901, 0.7649, 71, 1.6614, 7.9826)
+    new = deflated_sharpe_ratio(1.2901 / k, 0.7649 / k, 71, 1.6614, 7.9826)
+    assert old > 0.999 and 0.93 < new < 0.95
+
+
+def test_a_document_without_test_span_keeps_its_rule_until_rerun() -> None:
+    """The basis cannot be recovered without a re-run, so nothing is invented."""
+    from agents.research.alpha_candidate_ranker import per_observation_scale
+
+    assert per_observation_scale(_ev(n_observations=68)) is None

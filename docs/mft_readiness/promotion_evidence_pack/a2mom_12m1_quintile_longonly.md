@@ -7,6 +7,14 @@
 **Date assembled:** 2026-09-21
 **Proposed factory name:** `a2mom_12m1_quintile_longonly`
 
+> **2026-09-26: THE CANDIDATE NO LONGER PASSES SECTION 1.** Gate defect #15 (MFT-148),
+> approved by Head of Trading, scores `deflated_sharpe` per observation. The ranker
+> now reads this document **MORE_RESEARCH 9/10**: P = **0.941** against 0.99722
+> required at 18 families, and every other gate still passes. Section 1's
+> "Ten-of-ten" table below records the rule it was assembled under and is kept as
+> history, not as a current claim. This pack cannot be approved on the present
+> evidence. Research log 77; `docs/gate_proposal.md` § gate defect #15.
+
 > **STATUS: NOT READY FOR APPROVAL — DRAFT.** Sections 1–6 are complete and pass.
 > **Section 7 does not.** Of the five original blockers, **B1, B2, B3 and B4 are
 > closed (2026-09-21)**; **B5 alone remains open**, and it is the one that needs

@@ -1,7 +1,9 @@
 [
   {
     "alpha_name": "a2mom_12m1_quintile_longonly",
-    "concerns": [],
+    "concerns": [
+      "P(true Sharpe > selection-bias benchmark 0.215) = 0.9410, required >=0.99722 (0.95 corrected for 18 hypothesis families), across 16 trials in family 'A2 cross-sectional momentum, monthly rebalance'; Sharpe basis: per observation (annualised / 3.551, gate defect #15)"
+    ],
     "data_quality": {
       "candidate_scope": {
         "alpha_allowed": true,
@@ -97,9 +99,10 @@
       }
     },
     "deflated_sharpe": {
+      "annualised_sharpe": 1.290112747752299,
       "base_probability": 0.95,
-      "benchmark_sharpe_from_selection_bias": 0.7649,
-      "deflated_probability": 0.9995,
+      "benchmark_sharpe_from_selection_bias": 0.2154,
+      "deflated_probability": 0.941,
       "family": "A2 cross-sectional momentum, monthly rebalance",
       "kurtosis": 7.9826,
       "n_documents_superseded": 15,
@@ -107,11 +110,14 @@
       "n_observations": 71,
       "n_trials_all_families": 117,
       "n_trials_screened": 16,
-      "observed_sharpe": 1.2901,
+      "observed_sharpe": 0.3633,
       "required_probability": 0.997222,
+      "sharpe_basis": "per observation (annualised / 3.551, gate defect #15)",
       "skewness": 1.6614
     },
-    "failed_gates": [],
+    "failed_gates": [
+      "deflated_sharpe"
+    ],
     "gates": [
       {
         "detail": "825.11 bps vs required >178.48 (69.2-session hold at 6.5%/yr risk-free = 178.48 bps, which binds above the 10 bps design rule)",
@@ -119,9 +125,9 @@
         "passed": true
       },
       {
-        "detail": "P(true Sharpe > selection-bias benchmark 0.765) = 0.9995, required >=0.99722 (0.95 corrected for 18 hypothesis families), across 16 trials in family 'A2 cross-sectional momentum, monthly rebalance'",
+        "detail": "P(true Sharpe > selection-bias benchmark 0.215) = 0.9410, required >=0.99722 (0.95 corrected for 18 hypothesis families), across 16 trials in family 'A2 cross-sectional momentum, monthly rebalance'; Sharpe basis: per observation (annualised / 3.551, gate defect #15)",
         "gate": "deflated_sharpe",
-        "passed": true
+        "passed": false
       },
       {
         "detail": "test/train Sharpe = 1.459, required >=0.70",
@@ -164,7 +170,7 @@
         "passed": true
       }
     ],
-    "gates_passed": 10,
+    "gates_passed": 9,
     "gates_total": 10,
     "key_metrics": {
       "deflation_observations": 71,
@@ -176,7 +182,7 @@
       "sharpe_ratio": 1.290112747752299
     },
     "rank": 1,
-    "recommendation": "PAPER_TRADE",
+    "recommendation": "MORE_RESEARCH",
     "requires_your_approval": true,
     "source": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260916.json"
   }

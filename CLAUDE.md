@@ -55,7 +55,7 @@ Where effort pays here: research validity, cost modelling, execution scheduling,
 
 | Family | Best result | Status |
 |---|---|---|
-| **A2 momentum (long-only, 12-1 quintile, raw and risk-adjusted)** | Selection excess +7.5 to +10.1%/yr over an equal-weighted hold of its own universe, on 5 readings and 3 universes; point-in-time; capacity 89× at ₹5M | **`PAPER_TRADE`** under the current deflated-Sharpe rule; proposed gate defect #15 would demote it (P 0.9995 → 0.941, log 77). 4 documents passed after gate defect #14 (2026-09-17); the candidate-scoped PIT gate leaves 1 promotable, `a2mom_12m1_quintile_longonly` (log, 2026-09-21). Nothing registered: MFT-022 needs a Head-of-Trading-approved evidence pack, then 5 clean paper sessions |
+| **A2 momentum (long-only, 12-1 quintile, raw and risk-adjusted)** | Selection excess +7.5 to +10.1%/yr over an equal-weighted hold of its own universe, on 5 readings and 3 universes; point-in-time; capacity 89× at ₹5M | **`MORE_RESEARCH` 9/10 since gate defect #15 (2026-09-26, log 81)**: fails only `deflated_sharpe`, P = 0.941 vs 0.99722. At its observed Sharpe it needs ~222 monthly observations (has 71), or an annualised Sharpe of ~1.69 (has 1.29). **Nothing is `PAPER_TRADE` now.** Before #15: 4 documents passed after gate defect #14 (2026-09-17); the candidate-scoped PIT gate leaves 1 promotable, `a2mom_12m1_quintile_longonly` (log, 2026-09-21). Nothing registered: MFT-022 needs a Head-of-Trading-approved evidence pack, then 5 clean paper sessions |
 | A8 PEAD (h5, graded, neutral) | +35.5 bps pit, survives a matched control almost untouched | 8/9, fails deflated Sharpe; no confirmation data exists (NSE results feed stopped 2025). Not shortable where it works. Shelved |
 | A15 insider disclosures | Matched-control spread +110 to +350 bps per 60 sessions at 500 names | REJECT as declared; the real effect cannot be shorted in names 200–500. Feed stopped 2026-04-30 |
 | A4 pairs (NIFTY 50, same sector) | +55 bps own universe | Inverted on confirmation (−57.6 bps). REJECT |
@@ -71,7 +71,7 @@ Where effort pays here: research validity, cost modelling, execution scheduling,
 Eleven independently mandatory gates, no weighted score; a missing field fails its gate. `PAPER_TRADE` needs all of them; survivors rank by deflated-Sharpe probability, never raw Sharpe. Thresholds live at the top of the module and **changing one is a change to the firm's risk posture**, needing named approval recorded in the research log first.
 
 1. `net_edge_bps` — hurdle `max(10 bps, 6.5%/yr × holding period)`: 10 bps at one session, 54 at 21, 155 at 60.
-2. `deflated_sharpe` — trials pooled by `study.study` family; required probability `1 − 0.05/F` with F = number of families (0.99722 at F = 18; **gate defect #15, proposed 2026-09-26, says this gate mixes annualised Sharpe with per-observation n — see research log 77**). A document with `confirms: <parent>` is pooled with its parent (a one-trial family has benchmark 0). Newest document per `alpha_name` supersedes. `independent_observations` defaults to decision dates, not pooled trips. Saturates at P = 1 above n ≈ 700.
+2. `deflated_sharpe` — trials pooled by `study.study` family; required probability `1 − 0.05/F` with F = number of families (0.99722 at F = 18). **Scored per observation since gate defect #15 (2026-09-26)**: the annualised Sharpe and its trial pool are divided by √(observations per year) (`per_observation_scale`) before the Mertens/Lo statistic, which counts n in observations. Documents without `test_span_years` keep the old basis until re-run, and the gate detail says which basis applied. A document with `confirms: <parent>` is pooled with its parent (a one-trial family has benchmark 0). Newest document per `alpha_name` supersedes. `independent_observations` defaults to decision dates, not pooled trips.
 3. `purged_walk_forward` — test Sharpe retains ≥ 70% of train; embargo ≥ 1 bar; a non-positive train Sharpe fails.
 4. `sample_size` — ≥ 30 observations over ≥ 3.0 test years, or ≥ 1.0 year with ≥ 120 distinct decision dates.
 5. `signal_half_life` — IC decay (not signal autocorrelation) with IC t ≥ 2.0, matched to the hold.
@@ -143,6 +143,7 @@ Named approvals that code depends on. Full text in the research log.
 - 2026-09-25 — MFT-134: the five MFT-102 paper sessions each replay an a2mom rebalance basket through RiskGate → OMS; only replay sessions count. Registration still needs the MFT-022 pack. Head of Trading (Deepak Chauhan). Record: `docs/mft_readiness/evidence/mft-134-2026-09-25.md`.
 - 2026-09-26 — MFT-146: family #17, A16 delayed FII index-futures positioning. Head of Trading (Deepak Chauhan).
 - 2026-09-26 — MFT-147: family #18, A17 NIFTY turn-of-month. Head of Trading (Deepak Chauhan).
+- 2026-09-26 — MFT-148: gate defect #15, deflated_sharpe on a per-observation basis. Head of Trading (Deepak Chauhan). Record: `docs/mft_readiness/evidence/mft-148-2026-09-26.md`.
 
 ## Two-Plane Architecture
 
