@@ -2962,6 +2962,38 @@ static void test_upstox_feed_decode_current_five_level_depth() {
     assert(!l2[0].source_ts_from_currentts);
 }
 
+// MFT-145: a valid market_info frame (segment status change, no feeds) must
+// be distinguishable from a garbage frame so run() never counts it as
+// Malformed.
+static void test_upstox_feed_decode_market_info_frame_is_not_malformed() {
+    up::FeedResponse response;
+    response.set_type(up::Type::market_info);
+    response.set_currentts(1000);
+    (*response.mutable_marketinfo()->mutable_segmentstatus())["NSE_FO"] = up::MarketStatus::CLOSING_START;
+    std::string frame;
+    assert(response.SerializeToString(&frame));
+
+    UpstoxFeedOptions options;
+    options.access_token = "token";
+    options.instrument_keys = {"NSE_FO|68407"};
+    UpstoxFeedHandler handler(options);
+    std::vector<Tick> ticks;
+    std::vector<NormalizedMessage> l2;
+    bool is_market_info = false;
+    // No feeds in a market_info frame, so the tick-extraction return stays
+    // false -- but the out-param must say this was a real, parsed frame.
+    assert(!handler.decode_frame(frame.data(), frame.size(), ticks, &l2, &is_market_info));
+    assert(ticks.empty());
+    assert(is_market_info);
+
+    // A frame that fails to parse at all is still reported as not market_info,
+    // so a garbage frame keeps producing Malformed in run().
+    is_market_info = true;
+    const std::string garbage = "\xff\xfe\x00not-a-protobuf-frame";
+    assert(!handler.decode_frame(garbage.data(), garbage.size(), ticks, &l2, &is_market_info));
+    assert(!is_market_info);
+}
+
 // MFT-008: a feed that decodes but supplies fewer than the required five
 // levels must become an explicit control event rather than disappearing.
 static void test_upstox_shallow_depth_drop_is_observable() {
@@ -6713,6 +6745,7 @@ TEST(ProdCore, upstox_feed_decode_full_market_depth) { test_upstox_feed_decode_f
 TEST(ProdCore, upstox_feed_run_times_out_a_silent_peer) { test_upstox_feed_run_times_out_a_silent_peer(); }
 TEST(ProdCore, sandbox_shadow_places_then_cancels_accepted_paper_orders) { test_sandbox_shadow_places_then_cancels_accepted_paper_orders(); }
 TEST(ProdCore, upstox_feed_decode_current_five_level_depth) { test_upstox_feed_decode_current_five_level_depth(); }
+TEST(ProdCore, upstox_feed_decode_market_info_frame_is_not_malformed) { test_upstox_feed_decode_market_info_frame_is_not_malformed(); }
 TEST(ProdCore, upstox_shallow_depth_drop_is_observable) { test_upstox_shallow_depth_drop_is_observable(); }
 TEST(ProdCore, upstox_currentts_timestamp_marker) { test_upstox_currentts_timestamp_marker(); }
 TEST(ProdCore, upstox_order_payload_and_auth_url) { test_upstox_order_payload_and_auth_url(); }

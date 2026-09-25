@@ -223,12 +223,15 @@ UpstoxFeedHandler::UpstoxFeedHandler(UpstoxFeedOptions options, AsyncJsonLogger*
 bool UpstoxFeedHandler::decode_frame(const void* data,
                                      size_t size,
                                      std::vector<Tick>& out_ticks,
-                                     std::vector<NormalizedMessage>* out_l2) {
+                                     std::vector<NormalizedMessage>* out_l2,
+                                     bool* out_is_market_info) {
+    if (out_is_market_info) *out_is_market_info = false;
     if (data == nullptr || size == 0) return false;
     out_ticks.clear();
     if (out_l2) out_l2->clear();
     up::FeedResponse response;
     if (!response.ParseFromArray(data, static_cast<int>(size))) return false;
+    if (out_is_market_info) *out_is_market_info = (response.type() == up::Type::market_info);
     const bool fallback_from_currentts = response.currentts() > 0;
     const uint64_t fallback_ts_ns = millis_to_ns(response.currentts());
     // This frame-local sequence only gives the temporary normalized messages
@@ -452,10 +455,17 @@ size_t UpstoxFeedHandler::run(const MarketDataSink& sink, size_t max_messages, u
                     continue;
                 }
 
-                if (!decode_frame(buffer.data().data(), buffer.size(), ticks, &l2_messages)) {
+                bool is_market_info = false;
+                if (!decode_frame(buffer.data().data(), buffer.size(), ticks, &l2_messages, &is_market_info)) {
                     buffer.consume(buffer.size());
                     if (!subscription_control_seen && delivered == 0) {
                         subscription_control_seen = true;
+                        if (!emit_control_event(sink, NormalizedMessage::Type::Heartbeat, control_symbol)) return delivered;
+                        continue;
+                    }
+                    // Upstox v3 sends valid market_info frames (segment status
+                    // changes) that carry no feeds; that is not corruption (MFT-145).
+                    if (is_market_info) {
                         if (!emit_control_event(sink, NormalizedMessage::Type::Heartbeat, control_symbol)) return delivered;
                         continue;
                     }

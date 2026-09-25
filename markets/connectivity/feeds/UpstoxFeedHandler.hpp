@@ -64,10 +64,15 @@ class UpstoxFeedHandler {
 public:
     explicit UpstoxFeedHandler(UpstoxFeedOptions options, AsyncJsonLogger* logger = nullptr);
 
+    // out_is_market_info, when given, is set to true iff the frame parsed
+    // successfully and carries Upstox's market_info type (segment status
+    // change, no feeds) rather than a parse failure or an empty live frame.
+    // The return value's meaning is unchanged: true iff ticks were extracted.
     bool decode_frame(const void* data,
                       size_t size,
                       std::vector<Tick>& out_ticks,
-                      std::vector<NormalizedMessage>* out_l2 = nullptr);
+                      std::vector<NormalizedMessage>* out_l2 = nullptr,
+                      bool* out_is_market_info = nullptr);
     bool poll_tick(Tick& out);
     size_t run(const MarketDataSink& sink, size_t max_messages, uint64_t max_runtime_ms = 0);
 
