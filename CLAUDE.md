@@ -60,7 +60,7 @@ Where effort pays here: research validity, cost modelling, execution scheduling,
 | A15 insider disclosures | Matched-control spread +110 to +350 bps per 60 sessions at 500 names | REJECT as declared; the real effect cannot be shorted in names 200–500. Feed stopped 2026-04-30 |
 | A4 pairs (NIFTY 50, same sector) | +55 bps own universe | Inverted on confirmation (−57.6 bps). REJECT |
 | A1 overnight, A3 gap fade, A3b, A12 intraday straddle, A13 intraday reversal, order-flow scalps | Gross edge ≤ ~1 bps per session, or all of it in the opening print | Closed by measurement |
-| A17 NIFTY turn-of-month (MFT-147) | +59 bps gross a window in 2021–26, matched-control excess t = 2.01; nothing in 2015–20 | REJECT 7/10: era_stability, signal_half_life, position_granularity (fails at any ₹5M NIFTY book). Forward data only |
+| A17 NIFTY turn-of-month (MFT-147) | +59 bps gross a window in 2021–26, matched-control excess t = 2.01; nothing in 2015–20 | REJECT 7/10: era_stability, signal_half_life, position_granularity (fails at any ₹5M NIFTY book). Forward data only: shadow ledger `tom_shadow_ledger.py` (weekday cron, no orders) from 2026-09-26 |
 | A16 delayed FII index-futures positioning (MFT-146) | Test-period slope on x t = +0.06; book −23.3 bps per round trip | REJECT 2/10; the preregistered forecast is absent, so the stop rule closes it. Not point-in-time (report vintages unverified) |
 | A11/A11b straddles, Move 1 MCX/currency, A14 betting-against-beta, bank pairs | Premium real but hedge costs more; one year of MCX data; BAB IC t = 0.26 | Closed |
 
@@ -265,7 +265,7 @@ This section applies when the user asks for backlog work ("next MFT task", "work
 
 **IDs**
 - The MFT number always leads the issue title. Refer to items by MFT number, never by Linear's `COD-` number, and never renumber.
-- New items take the next unused number: **MFT-149** as of 2026-09-26 (MFT-141–144 filed by MFT-131, MFT-145 by MFT-066, MFT-146/147 families #17/#18, MFT-148 gate defect #15) (MFT-119/120 are reserved). Check both Linear and `git grep -oh "MFT-[0-9]*" | sort -uV | tail` before assigning one. MFT-127–129 were once used without a Linear issue and had to be recovered from git, so **any work that takes an MFT number gets its Linear issue in the same session.**
+- New items take the next unused number: **MFT-152** as of 2026-09-26 (MFT-141–144 filed by MFT-131, MFT-145 by MFT-066, MFT-146/147 families #17/#18, MFT-148 gate defect #15, MFT-149 A17 shadow ledger, MFT-150/151 FDR and portfolio-gate proposals) (MFT-119/120 are reserved). Check both Linear and `git grep -oh "MFT-[0-9]*" | sort -uV | tail` before assigning one. MFT-127–129 were once used without a Linear issue and had to be recovered from git, so **any work that takes an MFT number gets its Linear issue in the same session.**
 
 **While working**
 - Read the issue's **Evidence paths** first; line references may have drifted. If reality contradicts the issue, comment on the issue and report it rather than working around it.

@@ -291,3 +291,51 @@ show.
 **Why this session did not apply it.** It changes a measurement rule that decides the one live candidate, which the standing rules forbid for the session that found it. It needs the Head of Trading's decision. It also needs no new measurement, so if approved it can be applied retroactively (like defects #3, #11 and #14).
 
 **Open question for the approver.** Whether k should come from `test_span_years`, which is what was measured here, or from each study's declared observation frequency. For every document above the two agree within rounding.
+
+**Correction, same day.** The measurement above covered only documents that report `test_span_years`. Eight more pass `deflated_sharpe` today without it:
+- **Six A2b beta-hedged momentum cells.** These rebalance monthly, so the per-observation basis is known by construction and was estimated at 12 per year (`mft-148-a2b-estimates-2026-09-26.txt`). All six fail after the fix; the best is `a2bhedge_12m1_quintile_unit` at 0.9924.
+- **Two A8b h21 era cells.** These cannot be rescored without a re-run.
+
+So "none passes after the fix" holds for every document that can be rescored. It is unproven for those two A8b cells. Neither is a `PAPER_TRADE` candidate. If approved, the fix is retroactive only where the basis is known, and the other documents keep their rule until re-run.
+
+---
+
+## Gate change: false-discovery rate instead of family-wise error (PROPOSED 2026-09-26, MFT-150; not approved, not implemented)
+
+**Today.** Each family must reach `1 − 0.05/F` (Bonferroni). That bounds the chance of even ONE false promotion across the whole programme at 5%. It is the right bound for a desk that will ever run exactly one strategy. It is conservative for a desk that means to run several, where the relevant risk is the *share* of promoted strategies that are false.
+
+**Proposal.** Benjamini–Hochberg at q across families. Take each family's best document with p = 1 − P_deflated, sort them, and admit the k smallest where p₍ₖ₎ ≤ k/F · q. Within a family nothing changes: the deflated Sharpe's selection benchmark still charges for every trial.
+
+**Direction: LOOSER.** BH admits everything Bonferroni admits and possibly more. Under the standing rule it needs named approval, and the session that proposes it may not apply it.
+
+**Measured impact today: none** (`docs/mft_readiness/evidence/mft-150-fdr-sensitivity-2026-09-26.txt`).
+- Under the current deflated-Sharpe rule, the six family leaders that pass Bonferroni all have p ≈ 0, and BH at q = 0.05 or 0.10 admits exactly the same six.
+- Under gate defect #15, the best family leader has p = 0.0076 (A2b, estimated), then turn-of-month at 0.0206. Nothing passes either correction, even at q = 0.10.
+
+The switch only matters once several families have moderate evidence. That is the situation a multi-strategy desk is aiming for, so this is a decision about the future rather than about any current candidate.
+
+**Recommendation.** Decide #15 first. If approved, adopt BH at q = 0.05 as the cross-family rule, recorded before any candidate sits in the band it would change.
+
+---
+
+## New gate: a declared portfolio of candidates (PROPOSED 2026-09-26, MFT-151; not approved, not implemented)
+
+**The gap.** Every gate judges one document. Two strategies that are each too weak alone can make a significant book if they are uncorrelated: Sharpe grows roughly with √N. And some failures are properties of a single-strategy INR 5M book, not of the signal. Turn-of-month's 2.9 NIFTY lots per leg is one of these. The gate set has no way to ask either question.
+
+**Proposal: a portfolio document**, `study.portfolio_of: [<alpha_name>, ...]`, emitted by a study that declares all of the following before computing any combined return:
+- the components;
+- the capital split and sizing rule;
+- the rebalance calendar;
+- the combined book size.
+
+It is scored in two tiers:
+- **Every component must pass, on its own document:** `point_in_time`, `net_edge_bps`, `capacity`, `sample_size`, and both era halves positive. These are honesty gates, and combining cannot repair a biased or unprofitable piece.
+- **The combined return series must pass:** `deflated_sharpe`, `purged_walk_forward`, `universe_benchmark` (each component against its own benchmark, weighted), `era_stability` and `signal_half_life` (per component, at the declared hold). `position_granularity` is judged at each component's allocated capital within the combined book.
+
+**The trial pool** for the portfolio's deflated Sharpe is the union of its components' family pools. Combining must not launder the selection each component already paid for. A portfolio is never a new family of zero trials: that is the gate defect #11 bypass again.
+
+**Correlation is reported, never assumed.** It is the pairwise correlation of component returns over the overlapping sample.
+
+**The unavoidable problem with today's candidates.** Any combination of existing documents is chosen after their results are known (A2f's ensemble failed for this reason). So history can only REJECT a declared portfolio. A pass must come from data the choice never saw, meaning forward data such as the shadow ledgers (MFT-149). For that reason no combined series was computed for this proposal, not even as a sensitivity.
+
+**Direction: LOOSER** for components that fail statistical gates alone. Needs named approval. The first use should be declared in the research log before any combined return exists.

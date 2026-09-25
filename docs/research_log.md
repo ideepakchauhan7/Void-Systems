@@ -85,6 +85,9 @@ New entries go to Notion; add them here too only if you want the repo copy to st
 75. 2026-09-26 — Family #18 approved (A17 NIFTY turn-of-month, MFT-147) (Approval)
 76. 2026-09-26 — A17: NIFTY turn-of-month (REJECT 7/10; test-era effect t = 2.01, eras unstable)
 77. 2026-09-26 — Gate defect #15 proposed: deflated Sharpe mixes units (Proposal; would demote a2mom)
+78. 2026-09-26 — Turn-of-month shadow ledger started (MFT-149) (Forward evidence; no orders)
+79. 2026-09-26 — False-discovery-rate cross-family correction proposed (MFT-150) (Proposal; changes nothing today)
+80. 2026-09-26 — Portfolio-of-candidates gate proposed (MFT-151) (Proposal)
 
 ---
 
@@ -2375,3 +2378,41 @@ The sample is 130 windows: 62 development (2015-11 → 2020), 67 test (2021 → 
 Measured on the corpus (sensitivity only, no rescoring): **none of the 10 documents that pass today would pass after the fix.** `a2mom_12m1_quintile_longonly` goes from 0.9995 to 0.9410, against 0.99722. Its confirmation goes to 0.9631, and the new turn-of-month cell to 0.9794. The fix makes the gate stricter.
 
 The session that found this did not apply it, because it would decide the programme's one live candidate. Write-up: `docs/gate_proposal.md` § gate defect #15. Output: `docs/mft_readiness/evidence/mft-148-dsr-units-sensitivity-2026-09-26.txt`. Needs the Head of Trading's decision.
+
+**Correction, same day.** The measurement covered only the 10 passing documents that report `test_span_years`. Eight more pass today without it. Six A2b monthly cells, estimated at 12 observations a year, all fail after the fix; the best is 0.9924 (`mft-148-a2b-estimates-2026-09-26.txt`). Two A8b h21 era cells need a re-run to be rescored. "None passes" therefore holds for every document that can be rescored.
+
+## 78 · Turn-of-month shadow ledger started (MFT-149)
+
+*2026-09-26 · Data & infrastructure · A17 turn-of-month · status: Current*
+
+**2026-09-26 — `research/data/research/tom_shadow_ledger.py` records each turn-of-month window as it completes, using the study's own window, control and cost code unchanged.** It is forward evidence for A17, whose only untouched data is the future. It places no orders, registers nothing (MFT-022 untouched) and emits no candidate document.
+
+Only windows entered on or after 2026-09-26 count. The first enters at the close on 2026-09-28 and completes on 2026-10-05. The ledger is append-only (`intelligence/agents/reports/shadow_ledger/tom_m1p3_long_niftyfut.jsonl`); each window is written once, with the time it was recorded.
+
+A weekday 16:30 cron job refreshes the NIFTY daily index (one request) and then runs the ledger. The log is `runtime/tom_shadow_ledger.log`, and the cron command was tested in a bare shell.
+
+A confirmation needs its own declared study once enough windows exist. At 12 a year, that is years, not months.
+
+**A8 cannot be shadowed.** NSE's results record held 4 events in Jul–Sep 2026 (entry 67), so there is nothing forward to record.
+
+## 79 · False-discovery-rate cross-family correction proposed (MFT-150)
+
+*2026-09-26 · Gate change · Gates · status: Current*
+
+**PROPOSED, not approved, not implemented. Direction: looser.** This replaces Bonferroni (`1 − 0.05/F`) with Benjamini–Hochberg across families' best documents; within-family deflation is unchanged.
+
+**Measured, it changes nothing today** (`mft-150-fdr-sensitivity-2026-09-26.txt`):
+- Under the current deflated-Sharpe rule, the same six family leaders pass either way (all p ≈ 0).
+- Under gate defect #15, nothing passes either way, even at q = 0.10; the best is p = 0.0076.
+
+It matters only once several families hold moderate evidence. Write-up: `docs/gate_proposal.md`.
+
+## 80 · Portfolio-of-candidates gate proposed (MFT-151)
+
+*2026-09-26 · Gate change · Gates · status: Current*
+
+**PROPOSED, not approved, not implemented. Direction: looser** for components that fail alone.
+
+A declared `study.portfolio_of` document would be scored in two tiers. Each component must pass the honesty gates alone: point-in-time, net edge, capacity, sample size and both era halves positive. The combined series must pass the statistical gates. The trial pool is the union of the components' pools, so a portfolio is never a zero-trial family.
+
+**No combined series was computed**, not even as a sensitivity. Any combination of existing candidates is chosen after their results are known, so history can only reject a portfolio; a pass has to come from forward data. Write-up: `docs/gate_proposal.md`.
