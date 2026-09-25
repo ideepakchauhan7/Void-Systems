@@ -1,0 +1,270 @@
+[
+  {
+    "date": "2011-01-03",
+    "reason": "early_boundary_probe_calendar_unverified"
+  },
+  {
+    "date": "2012-01-02",
+    "reason": "early_boundary_probe_calendar_unverified"
+  },
+  {
+    "date": "2013-01-02",
+    "reason": "early_boundary_probe_calendar_unverified"
+  },
+  {
+    "date": "2014-01-02",
+    "reason": "early_boundary_probe_calendar_unverified"
+  },
+  {
+    "date": "2015-06-01",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2015-06-02",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2015-06-03",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2016-01-01",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2016-01-04",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2016-01-05",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2017-01-02",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2017-01-03",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2017-01-04",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2018-01-01",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2018-01-02",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2018-01-03",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2019-01-01",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2019-01-02",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2019-01-03",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2020-01-01",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2020-01-02",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2020-01-03",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2020-03-16",
+    "reason": "covid_block_local_CM_calendar"
+  },
+  {
+    "date": "2020-03-17",
+    "reason": "covid_block_local_CM_calendar"
+  },
+  {
+    "date": "2020-03-18",
+    "reason": "covid_block_local_CM_calendar"
+  },
+  {
+    "date": "2020-03-19",
+    "reason": "covid_block_local_CM_calendar"
+  },
+  {
+    "date": "2020-03-20",
+    "reason": "covid_block_local_CM_calendar"
+  },
+  {
+    "date": "2020-03-23",
+    "reason": "covid_block_local_CM_calendar"
+  },
+  {
+    "date": "2020-03-24",
+    "reason": "covid_block_local_CM_calendar"
+  },
+  {
+    "date": "2020-03-25",
+    "reason": "covid_block_local_CM_calendar"
+  },
+  {
+    "date": "2020-03-26",
+    "reason": "covid_block_local_CM_calendar"
+  },
+  {
+    "date": "2020-03-27",
+    "reason": "covid_block_local_CM_calendar"
+  },
+  {
+    "date": "2021-01-01",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2021-01-04",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2021-01-05",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2022-01-03",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2022-01-04",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2022-01-05",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2023-01-02",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2023-01-03",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2023-01-04",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2024-01-01",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2024-01-02",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2024-01-03",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2024-07-01",
+    "reason": "bhavcopy_schema_transition_local_CM_calendar"
+  },
+  {
+    "date": "2024-07-02",
+    "reason": "bhavcopy_schema_transition_local_CM_calendar"
+  },
+  {
+    "date": "2024-07-03",
+    "reason": "bhavcopy_schema_transition_local_CM_calendar"
+  },
+  {
+    "date": "2024-07-04",
+    "reason": "bhavcopy_schema_transition_local_CM_calendar"
+  },
+  {
+    "date": "2024-07-05",
+    "reason": "bhavcopy_schema_transition_local_CM_calendar"
+  },
+  {
+    "date": "2024-07-08",
+    "reason": "bhavcopy_schema_transition_local_CM_calendar"
+  },
+  {
+    "date": "2024-07-09",
+    "reason": "bhavcopy_schema_transition_local_CM_calendar"
+  },
+  {
+    "date": "2024-07-10",
+    "reason": "bhavcopy_schema_transition_local_CM_calendar"
+  },
+  {
+    "date": "2024-07-11",
+    "reason": "bhavcopy_schema_transition_local_CM_calendar"
+  },
+  {
+    "date": "2024-07-12",
+    "reason": "bhavcopy_schema_transition_local_CM_calendar"
+  },
+  {
+    "date": "2025-01-01",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2025-01-02",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2025-01-03",
+    "reason": "first_three_local_CM_sessions_of_year"
+  },
+  {
+    "date": "2025-03-24",
+    "reason": "expiry_week_local_CM_calendar"
+  },
+  {
+    "date": "2025-03-25",
+    "reason": "expiry_week_local_CM_calendar"
+  },
+  {
+    "date": "2025-03-26",
+    "reason": "expiry_week_local_CM_calendar"
+  },
+  {
+    "date": "2025-03-27",
+    "reason": "expiry_week_local_CM_calendar"
+  },
+  {
+    "date": "2025-03-28",
+    "reason": "expiry_week_local_CM_calendar"
+  },
+  {
+    "date": "2026-09-15",
+    "reason": "recent_local_CM_calendar"
+  },
+  {
+    "date": "2026-09-16",
+    "reason": "recent_local_CM_calendar"
+  },
+  {
+    "date": "2026-09-17",
+    "reason": "recent_local_CM_calendar"
+  },
+  {
+    "date": "2026-09-18",
+    "reason": "recent_local_CM_calendar"
+  },
+  {
+    "date": "2026-09-24",
+    "reason": "recent_probe_calendar_unverified"
+  }
+]

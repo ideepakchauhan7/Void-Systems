@@ -1,0 +1,27 @@
+{
+  "activation_allowed": false,
+  "audit_sha256": "95191008b5f3ea10db373d96140d223e6b37e91e41ae01367ac389a9d52af15c",
+  "candidate_documents_created": 0,
+  "continuous_coverage_verified": false,
+  "decision": "CONDITIONAL_GO_FOR_DATA_COMPLETION; NO_GO_FOR_PIT_CERTIFIED_BACKTEST",
+  "downloaded_and_date_validated": 66,
+  "earliest_sample": "2012-01-02",
+  "full_table_status_counts": {
+    "FAIL_INTEGRITY": 29,
+    "PASS": 37,
+    "UNRESOLVED_HTTP_404": 1
+  },
+  "index_futures_status_counts": {
+    "PASS": 66
+  },
+  "largest_absolute_integrity_discrepancy_contracts": 1,
+  "latest_sample": "2026-09-24",
+  "offline_reproduction_passed": true,
+  "promotion_allowed": false,
+  "publication_timestamps_verified": false,
+  "raw_header_variants": 4,
+  "requested_dates": 67,
+  "sample_plan_sha256": "1ea4c9132b9ad1db8410c760b7f9210414ac2d88560628651d9ea736b7e6d75f",
+  "scope": "bounded_source_feasibility_only",
+  "source_script_sha256": "806106c31fb8ed84207ba5377f08c9160575c1c44aa8a9e789f175e3cbf434a2"
+}

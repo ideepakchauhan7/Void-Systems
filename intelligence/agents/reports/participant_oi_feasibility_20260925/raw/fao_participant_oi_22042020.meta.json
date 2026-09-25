@@ -1,0 +1,11 @@
+{
+  "headers": {
+    "Content-Type": "text/csv",
+    "Date": "Fri, 25 Sep 2026 15:21:51 GMT",
+    "ETag": "W/\"906-1587561011000\"",
+    "Last-Modified": "Wed, 22 Apr 2020 13:10:11 GMT"
+  },
+  "retrieved_at_utc": "2026-09-25T15:21:51.267688+00:00",
+  "sha256": "c4b2fcb8dcd7ddb2d00f8b87d1a052a4d384a5f254a65be37f99e763aea77e89",
+  "url": "https://nsearchives.nseindia.com/content/nsccl/fao_participant_oi_22042020.csv"
+}

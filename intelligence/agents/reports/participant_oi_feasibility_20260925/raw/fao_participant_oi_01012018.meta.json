@@ -1,0 +1,11 @@
+{
+  "headers": {
+    "Content-Type": "text/csv",
+    "Date": "Fri, 25 Sep 2026 14:48:07 GMT",
+    "ETag": "W/\"896-1547729049000\"",
+    "Last-Modified": "Thu, 17 Jan 2019 12:44:09 GMT"
+  },
+  "retrieved_at_utc": "2026-09-25T14:48:07.589162+00:00",
+  "sha256": "6fcc1a5078c5831c530ea3ee0ff310821ae016e57479c5081c673f942b929741",
+  "url": "https://nsearchives.nseindia.com/content/nsccl/fao_participant_oi_01012018.csv"
+}

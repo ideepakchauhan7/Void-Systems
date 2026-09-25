@@ -1,0 +1,7 @@
+"Participant wise Open Interest (no. of contracts) in Equity Derivatives as on Jan 04, 2017",,,,,,,,,,,,,,
+Client Type,Future Index Long,Future Index Short,Future Stock Long,Future Stock Short,Option Index Call Long,Option Index Put Long,Option Index Call Short,Option Index Put Short,Option Stock Call Long,Option Stock Put Long,Option Stock Call Short,Option Stock Put Short,Total Long Contracts,Total Short Contracts
+Client,146131,180254,675350,198202,500593,509334,584328,714277,108284,62442,89382,58191,2002134,1824634
+DII,21620,36870,8965,413082,145470,3329,0,0,72,0,0,0,179456,449952
+FII,112627,53995,370166,482333,215079,360075,200434,85796,13367,9168,11420,8482,1080482,842460
+Pro,33593,42852,92719,53583,178809,170654,255189,243318,22587,20385,43508,25322,518747,663772
+TOTAL,313971,313971,1147200,1147200,1039951,1043392,1039951,1043391,144310,91995,144310,91995,3780819,3780818

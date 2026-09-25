@@ -1,0 +1,61 @@
+{
+  "expected_sessions": 1729,
+  "full_table_failures": 934,
+  "futures_pass_by_year": {
+    "2019": 244,
+    "2020": 250,
+    "2021": 247,
+    "2022": 248,
+    "2023": 245,
+    "2024": 245,
+    "2025": 248
+  },
+  "historical_publication_verified": false,
+  "http_last_modified_relation_in_IST": {
+    "later_date": 173,
+    "same_date": 1556
+  },
+  "largest_absolute_discrepancy_contracts": 2,
+  "largest_last_modified_lags": [
+    {
+      "calendar_day_difference": 366,
+      "date": "2024-01-15",
+      "modified_ist": "2025-01-15T19:00:04+05:30"
+    },
+    {
+      "calendar_day_difference": 56,
+      "date": "2019-06-19",
+      "modified_ist": "2019-08-14T18:41:55+05:30"
+    },
+    {
+      "calendar_day_difference": 55,
+      "date": "2019-06-20",
+      "modified_ist": "2019-08-14T18:41:55+05:30"
+    },
+    {
+      "calendar_day_difference": 54,
+      "date": "2019-06-21",
+      "modified_ist": "2019-08-14T18:41:55+05:30"
+    },
+    {
+      "calendar_day_difference": 51,
+      "date": "2019-06-24",
+      "modified_ist": "2019-08-14T18:41:55+05:30"
+    }
+  ],
+  "normalized_panel_sha256": "4197e57f7cbd2c0a66a977ebe842d1c9f94268bad49e63284649401b690cdf98",
+  "offline_reproduction_passed": true,
+  "promotion_allowed": false,
+  "retried_404_recovered_and_matched_on_both_official_hosts": [
+    "2025-09-19"
+  ],
+  "sessions_by_year": {
+    "2019": 244,
+    "2020": 250,
+    "2021": 248,
+    "2022": 248,
+    "2023": 245,
+    "2024": 246,
+    "2025": 248
+  }
+}

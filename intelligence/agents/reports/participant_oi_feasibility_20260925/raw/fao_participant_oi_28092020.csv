@@ -1,0 +1,7 @@
+""Participant wise Open Interest (no. of contracts) in Equity Derivatives as on Sep 28,2020"",,,,,,,,,,,,,,
+Client Type,Future Index Long,Future Index Short,Future Stock Long,Future Stock Short	,Option Index Call Long,Option Index Put Long,Option Index Call Short,Option Index Put Short,Option Stock Call Long,Option Stock Put Long,Option Stock Call Short,Option Stock Put Short,Total Long Contracts	,Total Short Contracts
+Client,101391,95331,581898,124939,669973,835878,678824,931541,240374,87391,154982,134508,2516905,2120125
+DII,1853,26898,30410,749621,267,29682,0,0,0,0,0,0,62212,776519
+FII,56644,40573,645598,459738,210048,289047,115505,157659,8198,14851,13324,13326,1224386,800125
+Pro,26992,24078,131434,55042,203202,200274,289161,265681,49645,90647,129911,45055,702194,808928
+TOTAL,186880,186880,1389340,1389340,1083490,1354881,1083490,1354881,298217,192889,298217,192889,4505697,4505697

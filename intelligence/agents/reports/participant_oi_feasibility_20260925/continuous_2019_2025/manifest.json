@@ -1,0 +1,35 @@
+{
+  "activation_allowed": false,
+  "audit_sha256": "5953369e7ad5c120e3f8412856d0a9f5e5b42d40c7e5266420e8cb8d1e27db68",
+  "collector_sha256": "dc457b4c35decae290f9de38323854a2adcf755b1f060a332c121ded60f24150",
+  "downloaded_sessions": 1729,
+  "expected_sessions": 1729,
+  "full_table_arithmetic_clean": false,
+  "index_futures_arithmetic_complete": false,
+  "index_futures_failed_or_missing_dates": [
+    "2021-06-08",
+    "2024-02-22"
+  ],
+  "index_futures_pass_sessions": 1727,
+  "missing_download_dates": [],
+  "panel_rows": 6908,
+  "panel_sha256": "4197e57f7cbd2c0a66a977ebe842d1c9f94268bad49e63284649401b690cdf98",
+  "parsed_sessions": 1727,
+  "parser_sha256": "806106c31fb8ed84207ba5377f08c9160575c1c44aa8a9e789f175e3cbf434a2",
+  "point_in_time_verified": false,
+  "processed_sessions": 1729,
+  "promotion_allowed": false,
+  "returns_examined": false,
+  "session_plan_sha256": "51cfa6f0631f24b60f6ee1d542e277c13dd92b59574c6fdad73ba7397e734c46",
+  "source_date_and_schema_complete": false,
+  "source_download_complete": true,
+  "status_counts": {
+    "FAIL_INTEGRITY": 934,
+    "PASS": 793,
+    "UNRESOLVED_SOURCE": 2
+  },
+  "unparsed_dates": [
+    "2021-06-08",
+    "2024-02-22"
+  ]
+}
