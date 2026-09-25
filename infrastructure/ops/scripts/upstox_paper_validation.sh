@@ -204,7 +204,12 @@ for session in $(seq 1 "${SESSIONS}"); do
   if .venv/bin/python infrastructure/ops/scripts/paper_pnl_reconcile.py --config "${CONFIG_PATH}" >> "${output_path}" 2>&1; then
     pnl_reconciled=true
   fi
-  reconnect_test="${UPSTOX_RECONNECT_TEST_PASSED:-true}"
+  # MFT-144: measured, fail closed. Only a reconnect the engine counted this session
+  # (a real drop or the MFT-066 drill) with no malformed messages sets it true.
+  if [[ -n "${UPSTOX_RECONNECT_TEST_PASSED:-}" ]]; then
+    echo "ignoring UPSTOX_RECONNECT_TEST_PASSED=${UPSTOX_RECONNECT_TEST_PASSED}: reconnect_test_passed is measured from metrics reconnects" >&2
+  fi
+  reconnect_test=false
   if [[ "${reconnects}" -gt 0 && "${malformed}" -eq 0 ]]; then
     reconnect_test=true
   fi

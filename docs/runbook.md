@@ -95,7 +95,7 @@ infrastructure/ops/scripts/start_paper_validation_session.sh   # before 09:15 IS
 
 It builds `trading_firm` and `prod_core_tests` from a clean git worktree of the committed `HEAD` (`~/.cache/void-systems/validation-src`, reused so rebuilds are incremental), refuses to launch while `infrastructure/ops/scripts/` or `intelligence/agents/shared/` Python has uncommitted changes, and records `engine_commit` in each manifest record — an evidence session never runs uncommitted code. `--dry-run` does all of that and launches nothing; run it the evening before. It runs `upstox_paper_validation.sh` as its own systemd user unit (`void-paper-session`), so the session survives the terminal, the app that started it, or a desktop restart (2026-09-22 and 2026-09-24 sessions died with the process group that launched them).
 
-`pnl_reconciled` is measured after each session by `infrastructure/ops/scripts/paper_pnl_reconcile.py` (journal fills vs `trades.log`, and the engine's realized P&L vs an independent recomputation); `UPSTOX_PNL_RECONCILED` is ignored. `UPSTOX_TOKEN_REFRESH_TEST_PASSED` is still an operator declaration with no measurement behind it, and the validator fails the session without it -- an open gap, not a step to satisfy by exporting `true`.
+`pnl_reconciled` is measured after each session by `infrastructure/ops/scripts/paper_pnl_reconcile.py` (journal fills vs `trades.log`, and the engine's realized P&L vs an independent recomputation); `UPSTOX_PNL_RECONCILED` is ignored. `reconnect_test_passed` is measured too (MFT-144): it is `true` only when the session's metrics show `reconnects > 0` and `malformed_messages == 0`, so a session with no reconnect records `false` and fails the validator until a real drop or the MFT-066 drill happens during it; `UPSTOX_RECONNECT_TEST_PASSED` is ignored. `UPSTOX_TOKEN_REFRESH_TEST_PASSED` is still an operator declaration with no measurement behind it, and the validator fails the session without it -- an open gap, not a step to satisfy by exporting `true`.
 
 Preview the planned session windows without building or connecting:
 
@@ -113,7 +113,7 @@ Validation acceptance checks:
 
 - every session ran for at least `paper_validation_min_session_seconds`
 - no session crashed
-- the reconnect simulation gate passed
+- the session observed at least one feed reconnect with no malformed messages (`reconnect_test_passed`, from metrics; never declared)
 - token-refresh evidence is marked passed
 - risk tests passed through `prod_core_tests`
 - kill-switch latency is below `paper_validation_kill_switch_us` — measured by `prod_core_tests` through `POST /internal/killswitch` (`runtime/kill_switch_report.json`, max of 10 runs); `UPSTOX_KILL_SWITCH_US` is ignored and a missing report fails the gate. Since MFT-135 the live feed wakes the engine after 25 ms without a message, so a live kill waits at most ~25 ms on top of `kill_switch_us`; the manifest records `idle_polls` (> 0 shows that path ran) beside `avg_inter_tick_gap_us`
