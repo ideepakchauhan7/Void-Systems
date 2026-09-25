@@ -23,6 +23,7 @@ Read the relevant entries before starting research on any family, and before cha
 | CI | GitHub Actions: `.github/workflows/build-and-test.yml` (diagram `docs/ci_pipeline.md`), `core-edit-authorization.yml` (PRs only) |
 | Research pipeline (Jenkins) | `Jenkinsfile.research`, `infrastructure/ops/scripts/jenkins_research.py`, `docs/jenkins_research.md`. Review-only: reruns the frozen corpus and A2 diagnostic, never creates families, promotes or trades |
 | Operations | `docs/runbook.md`, `AGENTS.md`; SEBI registration `docs/sebi_algo_registration.md` |
+| Browsing the lake (SQL, charts) | DuckDB warehouse built by `research/data/research/lake_warehouse.py` into `research/data/lake/warehouse/lake.duckdb`; Metabase on `127.0.0.1:3000` reads it, started with `runtime/metabase/start.sh`. Both are for humans only, and neither is in git (`runtime/` and `lake/` are ignored) |
 | Code navigation | graphify (see the last section) |
 
 ## This is a mid-frequency desk, not an HFT desk
@@ -118,6 +119,7 @@ Names in brackets are research-log entries; search `docs/research_log.md` or the
 - Backfill: `data/research/intraday_backfill.py` (1-minute, one month per request) and `backfill.py` (daily). `--segment` alone does **not** widen the universe; pass `--instrument-keys`. Public candles need no token; the shared quota is 2,000 requests / 30 min (1.11 rps), so two backfills cannot run together.
 - Survivorship-free prices and universe: `pit_panel.py` (from the NSE bhavcopy archive, `bhavcopy_backfill.py`); studies use `--price-source pit`.
 - Loading wide intraday panels: `bar_backtester.load_resampled_panels`, not `load_bars` (memory).
+- **The DuckDB warehouse is a disposable, read-only copy for browsing. Studies never read it**; they read the lake through `load_bars`. Rebuild it with `.venv/bin/python -m data.research.lake_warehouse` (`--force` rebuilds everything, `--demo` runs a self-check). It keeps IST wall-clock timestamps and resolves duplicates the way `load_bars` does, and it is capped at 4 threads and 3 GB so it can run beside a paper session. Rolled futures and MCX/NCD levels in it are synthetic (base 100); only their returns are real.
 - Historical DQ gate artifacts are per unit. **`--promote-signal` overwrites the one signal the ranker reads for the whole repo**: only the research-pipeline owner, only after `--no-write` confirms a complete backfill. `PARTIAL` sets `alpha_allowed=false` for every candidate.
 
 ## Research log
