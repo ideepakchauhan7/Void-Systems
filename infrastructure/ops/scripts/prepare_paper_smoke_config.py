@@ -68,6 +68,26 @@ def resolve_diagnostic_instrument_key(scope_path: Path, master_path: Path, today
     raise SystemExit(f"no live instrument key found among {scope_path}'s {len(keys)} entries")
 
 
+def resolve_equity_instrument_key(master_path: Path, symbol: str) -> str:
+    """NSE cash-equity key for `symbol`, looked up by name so a split's new
+    ISIN is picked up from the master rather than going stale here. Cash
+    equity has a lot of 1, which the sandbox shadow needs: paper_smoke sends
+    qty=1, and Upstox rejects that on any F&O contract (UDAPI1104, 2026-09-25).
+    """
+    master_doc = read_json(master_path, {})
+    rows = master_doc.get("instruments") if isinstance(master_doc, dict) else None
+    for row in rows or []:
+        if (
+            isinstance(row, dict)
+            and row.get("segment") == "NSE_EQ"
+            and row.get("type") == "EQ"
+            and row.get("symbol") == symbol
+            and row.get("instrument_key")
+        ):
+            return row["instrument_key"]
+    raise SystemExit(f"{symbol} is not an NSE_EQ equity in {master_path}")
+
+
 def build_diagnostic_config(
     base_cfg: dict[str, Any],
     instrument_key: str,
@@ -150,6 +170,12 @@ def main() -> int:
     parser.add_argument("--base-config", type=Path, default=Path("config.yaml"))
     parser.add_argument("--scope", type=Path, default=Path("intelligence/agents/signals/paper_strategy_scope.json"))
     parser.add_argument("--master", type=Path, default=Path("research/data/reference_data/instruments.json"))
+    parser.add_argument(
+        "--equity-symbol",
+        default="RELIANCE",
+        help="NSE cash equity to trade (lot size 1, so the sandbox shadow accepts qty=1). "
+        "Pass '' to use the first live key from --scope instead.",
+    )
     parser.add_argument("--run-dir", type=Path)
     parser.add_argument("--duration-sec", type=int, default=1800)
     parser.add_argument("--health-port", type=int, default=18140)
@@ -163,7 +189,10 @@ def main() -> int:
         raise SystemExit(f"failed to read {args.base_config} as a JSON object")
 
     today = dt.datetime.now(IST).date()
-    instrument_key = resolve_diagnostic_instrument_key(args.scope, args.master, today)
+    if args.equity_symbol:
+        instrument_key = resolve_equity_instrument_key(args.master, args.equity_symbol)
+    else:
+        instrument_key = resolve_diagnostic_instrument_key(args.scope, args.master, today)
     cfg = build_diagnostic_config(
         base_cfg, instrument_key, run_dir, duration_sec=args.duration_sec, health_port=args.health_port
     )

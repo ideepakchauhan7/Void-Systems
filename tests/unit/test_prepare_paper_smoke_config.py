@@ -4,10 +4,13 @@ import datetime as dt
 import json
 from pathlib import Path
 
+import pytest
+
 from agents.shared.utils import read_json
 from ops.scripts.prepare_paper_smoke_config import (
     build_diagnostic_config,
     resolve_diagnostic_instrument_key,
+    resolve_equity_instrument_key,
 )
 
 
@@ -194,3 +197,20 @@ def test_resolve_diagnostic_instrument_key_raises_when_nothing_is_live(tmp_path:
         assert False, "expected SystemExit"
     except SystemExit:
         pass
+
+
+def test_resolve_equity_instrument_key_picks_the_nse_cash_row(tmp_path: Path) -> None:
+    master_path = tmp_path / "instruments.json"
+    master_path.write_text(json.dumps({"instruments": [
+        {"instrument_key": "BSE_EQ|INE002A01018", "segment": "BSE_EQ", "type": "EQ", "symbol": "RELIANCE"},
+        {"instrument_key": "NSE_FO|1", "segment": "NSE_FO", "type": "FUT", "symbol": "RELIANCE"},
+        {"instrument_key": "NSE_EQ|INE002A01018", "segment": "NSE_EQ", "type": "EQ", "symbol": "RELIANCE"},
+    ]}))
+    assert resolve_equity_instrument_key(master_path, "RELIANCE") == "NSE_EQ|INE002A01018"
+    with pytest.raises(SystemExit):
+        resolve_equity_instrument_key(master_path, "NOSUCHNAME")
+
+
+def test_resolve_equity_instrument_key_resolves_reliance_in_the_tracked_master() -> None:
+    key = resolve_equity_instrument_key(Path("research/data/reference_data/instruments.json"), "RELIANCE")
+    assert key.startswith("NSE_EQ|")
