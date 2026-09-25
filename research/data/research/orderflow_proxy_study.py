@@ -160,6 +160,19 @@ def flow_ratio(signed: np.ndarray, volume: np.ndarray, i: int, window: int) -> f
     return float(signed[lo:i + 1].sum() / v) if v > 0 else 0.0
 
 
+def s1_direction(a: dict[str, np.ndarray], i: int) -> int:
+    """S1 entry on bar i: +1 / -1, or 0. Shared with mtf_context_study so both test one predicate."""
+    w = S1["window"]
+    r0 = flow_ratio(a["signed"], a["volume"], i, w)
+    r1 = flow_ratio(a["signed"], a["volume"], i - 1, w)
+    r2 = flow_ratio(a["signed"], a["volume"], i - 2, w)
+    for d in (+1, -1):
+        prior = a["high"][i - 3:i].max() if d > 0 else a["low"][i - 3:i].min()
+        if d * r0 > S1["entry"] and d * r0 > d * r1 > d * r2 and d * (a["close"][i] - prior) > 0:
+            return d
+    return 0
+
+
 def near(price: float, levels: list[float], bps: float) -> bool:
     return any(np.isfinite(lv) and abs(price / lv - 1.0) * 1e4 <= bps for lv in levels)
 
@@ -250,17 +263,10 @@ def signals(f: pd.DataFrame, name: str) -> list[Trade]:
 
         # S1
         if busy["S1"] < i:
-            w = S1["window"]
-            r0 = flow_ratio(a["signed"], a["volume"], i, w)
-            r1 = flow_ratio(a["signed"], a["volume"], i - 1, w)
-            r2 = flow_ratio(a["signed"], a["volume"], i - 2, w)
-            for d in (+1, -1):
-                prior = a["high"][i - 3:i].max() if d > 0 else a["low"][i - 3:i].min()
-                if (d * r0 > S1["entry"] and d * r0 > d * r1 > d * r2
-                        and d * (close - prior) > 0):
-                    take("S1", i, d, S1["target"], S1["stop"], S1["bars"],
-                         flow_exit=S1["exit"], flow_window=w)
-                    break
+            d = s1_direction(a, i)
+            if d:
+                take("S1", i, d, S1["target"], S1["stop"], S1["bars"],
+                     flow_exit=S1["exit"], flow_window=S1["window"])
 
         # S2: absorption over bars i-3..i-1, trigger on bar i
         if busy["S2"] < i:
