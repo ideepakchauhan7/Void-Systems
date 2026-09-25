@@ -1,0 +1,71 @@
+// Validation only: build test targets in a separate Jenkins workspace.
+pipeline {
+    agent { label 'void-research' }
+    options { disableConcurrentBuilds(); timeout(time: 2, unit: 'HOURS'); timestamps() }
+    environment {
+        BUILD_DIR = 'build-jenkins'
+        UPSTOX_ACCESS_TOKEN = ''
+        UPSTOX_SANDBOX_ACCESS_TOKEN = ''
+        AGENT_TEST_MODE = 'true'
+        VOID_SYSTEMS_MODE = 'paper'
+    }
+    stages {
+        stage('01 Source snapshot') {
+            steps {
+                sh '''
+                    set -eu
+                    test -f SNAPSHOT.json || cp -R /tmp/void-validation-source-20260925/. .
+                    install -D /tmp/void-validation-source-20260925/research/data/universe/nse_holidays.json research/data/universe/nse_holidays.json
+                    install -D /tmp/void-validation-source-20260925/research/data/market_data/index_replay.jsonl research/data/market_data/index_replay.jsonl
+                    cp /tmp/void-validation-source-20260925/SNAPSHOT.json SNAPSHOT.json
+                    test -f SNAPSHOT.json
+                    test -f CMakeLists.txt
+                    test ! -e .env
+                    test -d vendor/googletest
+                    git rev-parse HEAD
+                '''
+            }
+        }
+        stage('02 Configure C++ tests') {
+            steps {
+                sh '''
+                    cmake -S . -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release \
+                        -DHFT_ENABLE_DPDK=OFF -DHFT_ENABLE_LTO=OFF \
+                        -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST="$WORKSPACE/vendor/googletest"
+                '''
+            }
+        }
+        stage('03 Build test targets') {
+            steps {
+                sh '''
+                    cmake --build "$BUILD_DIR" -j2 --target prod_core_tests \
+                        test_fair_value_calc test_regime_filter \
+                        test_slippage_model test_india_transaction_costs latency_regression
+                '''
+            }
+        }
+        stage('04 Core correctness') {
+            steps {
+                sh '''
+                    set -eu
+                    mkdir -p test-results
+                    for target in prod_core_tests test_fair_value_calc test_regime_filter \
+                        test_slippage_model test_india_transaction_costs; do
+                        GTEST_OUTPUT="xml:$WORKSPACE/test-results/$target.xml" "$BUILD_DIR/$target"
+                    done
+                '''
+            }
+        }
+        stage('05 Latency diagnostic') {
+            steps {
+                sh '"$BUILD_DIR/latency_regression"'
+            }
+        }
+    }
+    post {
+        always {
+            junit testResults: 'test-results/*.xml', allowEmptyResults: true
+            archiveArtifacts artifacts: 'SNAPSHOT.json,test-results/*.xml', allowEmptyArchive: true
+        }
+    }
+}

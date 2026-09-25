@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-09-24T22:26:44.380252+05:30",
+  "built_at": "2026-09-25T16:22:11.169103+05:30",
   "format": "exchange -> [[YYYYMMDD, first_bar_minute, last_bar_minute]], each holding until the next",
   "sessions": {
     "BCD": [

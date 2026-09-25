@@ -131,18 +131,40 @@ does not replace those checks.
 
 Open http://127.0.0.1:8080/job/VOID-SYSTEMS/ for the native department overview.
 
+The separate `whole-system` Multibranch Pipeline is documented in
+`docs/jenkins_whole_system.md`. Its `master` build #3 passed all ten stages and
+1,088 tests; it does not replace the three existing single-branch jobs.
+
 | Department | Current Jenkins status | Intended validation scope |
 |---|---|---|
 | Research | `void-research` configured; build #2 verified | Data quality, frozen evidence, research tests and statistical gates |
-| Trading Engineering | Folder created; jobs not yet configured | C++ build, core tests, latency regression |
-| Intelligence | Folder created; jobs not yet configured | Python agent and orchestrator tests |
-| Risk & Governance | Folder created; jobs not yet configured | Risk validation and approval evidence |
-| Infrastructure | Folder created; jobs not yet configured | Configuration and monitoring tests |
+| Trading Engineering | `cpp-validation` configured; build #3 SUCCESS, 119 tests passed | C++ configure/build, core correctness and latency diagnostic |
+| Intelligence | `agent-validation` configured; build #1 SUCCESS, 218 tests passed | Existing Python agent test group in test mode |
+| Risk & Governance | Folder created; no job configured | Risk validation and approval evidence |
+| Infrastructure | Folder created; no job configured | Configuration and monitoring tests |
 
 These are ordinary nested Jenkins folders. The research job's previous root URL
 changed when it moved into `VOID-SYSTEMS/Research`; its build history remains intact.
-The remaining folders do not yet provide whole-repository test coverage.
-No custom HTML, new plugins, schedules or trading controls were added for this organization.
+The validation jobs have native Pipeline Graph View stage graphs:
+
+- C++: http://127.0.0.1:8080/job/VOID-SYSTEMS/job/Trading-Engineering/job/cpp-validation/3/stages/
+- Python: http://127.0.0.1:8080/job/VOID-SYSTEMS/job/Intelligence/job/agent-validation/1/stages/
+
+Their definitions are `Jenkinsfile.trading-validation` and
+`Jenkinsfile.intelligence-validation`. The local Jenkins jobs use inline copies
+of these files and the same static source revision, `04f1b6d12b89fe19c04dbc606ff776cf12377fd9`,
+from `/tmp/void-validation-source-20260925`. Each has a Jenkins-managed workspace,
+JUnit results and a `SNAPSHOT.json` artifact. The C++ job includes the two
+committed holiday/replay fixtures needed by `prod_core_tests`. The Python job
+uses the repository `.venv` with `AGENT_TEST_MODE=true`; neither job starts an
+engine, agent session or order flow.
+
+These jobs are manually triggered and do not update when this checkout changes.
+The `/tmp` snapshot is needed if a Jenkins workspace is removed; reprovision it
+before such a build. For ongoing CI, configure reviewed source control checkout
+and credentials, then switch to pipeline-from-SCM. Risk & Governance and
+Infrastructure still have no validation jobs. No custom HTML, new plugins,
+schedules or trading controls were added for this organization.
 
 ## Local Jenkins setup
 
