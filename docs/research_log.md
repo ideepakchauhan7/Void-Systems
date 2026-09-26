@@ -2509,3 +2509,29 @@ The calibration is in the record: absolute drawdown is a capital-review trigger 
 - the relative stop (−12.5% trailing-12-month excess) belongs to the MFT-153 monitor, not `config.yaml`.
 
 The intraday ₹15,000 `daily_loss_limit` is unchanged.
+
+## 86 · Shadow relative stop on the a2mom forward holdout (MFT-157)
+
+*2026-09-26 · Data & infrastructure · A2 momentum · status: Current*
+
+**`research/data/research/momentum_relative_stop_monitor.py`** reads the holdout's hash-sealed `decisions.jsonl`. It measures the book's trailing net excess over the equal-weighted hold of its own universe, with drifting weights, delivery statutory cost and 2 bps slippage per rebalance. It then writes `relative_stop.json` next to the ledger.
+- **Stop:** −12.5% over 252 sessions, as calibrated in the MFT-046 record. Before 252 forward sessions exist, the window is everything observed so far, which can only fire earlier.
+- **When it runs:** as the last step of `momentum_forward_refresh.sh`, weekdays at 20:45.
+- **Status today:** `NO_FORWARD_DECISION_YET`. The first forward decision (2026-09-30) is written after the first October session.
+- **Check on real data:** replayed on the June–August 2026 in-sample decisions, it produced 62 sessions and plausible returns (book daily volatility 0.89%, universe 0.72%).
+
+Advisory only. The pilot tier it would serve (MFT-153) is not approved; a breach is a report for the Head of Trading.
+
+## 87 · Share-count risk caps reject the a2mom delivery basket (MFT-158)
+
+*2026-09-26 · Measurement · A2 momentum · status: Current*
+
+Sizing the last three real a2mom decisions (2026-06-30, 07-31, 08-31; ₹5M across 104–106 legs of ~₹47k) against RiskGate:
+
+| Cap | Result |
+|---|---|
+| `max_single_order_qty` 25 | 73–78 legs need more than 25 shares; entry needs **885–1,143 orders instead of ~105**, about 10× the brokerage the backtest charged |
+| `max_position_qty` 500 | 8–12 legs (prices ₹13–94) are refused; the largest needs ~3,700 shares |
+| notional caps | fit |
+
+This corrects MFT-134's "risk caps admit the book". **Slicing is not a fix:** a 10× order count breaks the cost basis the candidate was judged on. The proposed fix is portfolio-profile share-count caps, with values by MFT-046 record. That is a decision for the Head of Trading; see MFT-158.

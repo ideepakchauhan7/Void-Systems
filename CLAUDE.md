@@ -188,6 +188,7 @@ Agents never write C++ logs and never place alpha orders. Port standard (2026-09
   - a portfolio book's delivery intents are paced by `DeliveryIntentPacer`: newest per symbol, `portfolio_orders_per_minute` (default 60), cleared on kill, lock and EOD.
 
   **Still missing before a portfolio strategy can run:**
+  - share-count caps sized for a delivery book (MFT-158): today's `max_single_order_qty` 25 and `max_position_qty` 500 reject most of a ₹5M a2mom basket;
   - broker holdings reconciliation (MFT-155). Live only; paper is unaffected;
   - the strategy itself (MFT-022 registration, MFT-143 replay path);
   - the relative-stop monitor (MFT-153).
@@ -293,7 +294,7 @@ This section applies when the user asks for backlog work ("next MFT task", "work
 
 **IDs**
 - The MFT number always leads the issue title. Refer to items by MFT number, never by Linear's `COD-` number, and never renumber.
-- New items take the next unused number: **MFT-156** as of 2026-09-26 (MFT-141–144 filed by MFT-131, MFT-145 by MFT-066, MFT-146/147 families #17/#18, MFT-148 gate defect #15, MFT-149 A17 shadow ledger, MFT-150/151 FDR and portfolio-gate proposals, MFT-152 portfolio mode (ADR 0002), MFT-153 pilot tier, MFT-154 a2mom forward-holdout automation, MFT-155 holdings reconciliation) (MFT-119/120 are reserved). Check both Linear and `git grep -oh "MFT-[0-9]*" | sort -uV | tail` before assigning one. MFT-127–129 were once used without a Linear issue and had to be recovered from git, so **any work that takes an MFT number gets its Linear issue in the same session.**
+- New items take the next unused number: **MFT-159** as of 2026-09-26 (MFT-156 flatten skips book-less positions, MFT-157 shadow relative stop, MFT-158 share-count caps for delivery books, MFT-141–144 filed by MFT-131, MFT-145 by MFT-066, MFT-146/147 families #17/#18, MFT-148 gate defect #15, MFT-149 A17 shadow ledger, MFT-150/151 FDR and portfolio-gate proposals, MFT-152 portfolio mode (ADR 0002), MFT-153 pilot tier, MFT-154 a2mom forward-holdout automation, MFT-155 holdings reconciliation) (MFT-119/120 are reserved). Check both Linear and `git grep -oh "MFT-[0-9]*" | sort -uV | tail` before assigning one. MFT-127–129 were once used without a Linear issue and had to be recovered from git, so **any work that takes an MFT number gets its Linear issue in the same session.**
 
 **While working**
 - Read the issue's **Evidence paths** first; line references may have drifted. If reality contradicts the issue, comment on the issue and report it rather than working around it.
