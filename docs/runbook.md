@@ -408,16 +408,32 @@ If $\text{fill\_rate} < \text{min\_fill\_rate}$ (configured default: `0.05` / 5%
 - The diagnostic `basket_replay` is paper only. It is not a strategy and never appears in `strategy_registry`.
 - A campaign lives in `runtime/basket_replay/<decision_date>/`: `basket.json`, one shared `order_fill_journal.jsonl`, `portfolio_risk_state.json`, `sessions/<stamp>/`, and a report per session in `reports/`.
 
-**Each trading morning (before 09:15 IST):**
-1. `.venv/bin/python infrastructure/ops/scripts/basket_replay.py prepare`
-   - It reads the latest hash-verified ledger row.
-   - It builds the basket file once per campaign.
-   - It writes an isolated session config. `config.yaml` is never modified.
-   - Check that `counting_ledger` is `true` in the printed manifest.
-2. Run the printed `launch` line, which calls `upstox_paper_validation.sh` for one appended session. After the session, the script scores it with `basket_replay.py report` and appends `basket_replay_clean` to the manifest record.
-3. Set `BASKET_REPLAY_FLAGS` for the two special sessions:
-   - session 3, the kill drill: `--kill-drill`. During the session, `POST /internal/killswitch`, confirm the delivery book is frozen and not sold, then `POST /internal/portfolio/acknowledge`;
-   - session 5, liquidation: `--liquidation`. Before the close, `POST /internal/portfolio/flatten`.
+**Each trading morning (before 09:15 IST), from a real terminal, after refreshing the Upstox token:**
+
+```bash
+infrastructure/ops/scripts/basket_replay_session.sh                 # sessions 1, 2, 4
+infrastructure/ops/scripts/basket_replay_session.sh --kill-drill    # session 3
+infrastructure/ops/scripts/basket_replay_session.sh --liquidation   # session 5
+```
+
+**What the wrapper does:**
+- detaches into a `systemd --user` scope and inhibits sleep, so the session survives the shell;
+- loads `.env`;
+- runs `basket_replay.py prepare`, which reads the latest hash-verified ledger row, builds the basket once per campaign, and writes an isolated session config. `config.yaml` is never modified;
+- runs one `upstox_paper_validation.sh` session, which waits for 09:15, scores the session with `basket_replay.py report` and appends `basket_replay_clean` to the manifest record.
+
+It refuses when the ledger holds no forward decision, or when the decision is not from the counting ledger. `--dry-run` prepares and prints the launch without running anything. The log is `logs/basket_replay_<date>.log`.
+
+**During the drill sessions:**
+- **Session 3:** `POST /internal/killswitch`, confirm the delivery book is frozen and not sold, then `POST /internal/portfolio/acknowledge`.
+- **Session 5:** `POST /internal/portfolio/flatten` before the close, then wait for `flatten_pending` to reach 0 on `/internal/risk_metrics`.
+
+**Rehearsal (not counting).** Add `--rehearsal` to any of the three commands. It replays the in-sample 2026-08-31 basket from `runtime/basket_replay_rehearsal/`, scored into `runtime/basket_replay_rehearsal/manifest.jsonl`; the counting manifest is never touched. Planned for 2026-09-28 to 09-30:
+1. Mon: enter.
+2. Tue: restart and hold.
+3. Wed: `--kill-drill --liquidation` (kill drill, acknowledge, then liquidate).
+
+This shakes out the live feed, the 105-name subscription and the sandbox, and gives ~105 sandbox ack samples for the MFT-140 limit before the first counting session.
 
 **What counts.** Only a session with `basket_replay_clean: true` counts toward the five. Criterion 8 compares the journaled delivery fees (`pnl_fee`) with `india_costs` (MFT-159). `pnl_reconciled` covers the session's own fills, starting from the positions the engine restored.
 
