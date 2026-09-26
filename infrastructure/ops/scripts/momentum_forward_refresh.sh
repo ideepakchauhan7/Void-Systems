@@ -18,3 +18,5 @@ echo "== $(date -Iseconds) momentum forward refresh"
 "$PY" research/data/research/corporate_actions.py --start "$(date -d '-60 days' +%F)" --end "$today"
 "$PY" research/data/research/pit_panel.py
 "$PY" -m data.research.momentum_forward_holdout
+# Shadow relative stop (MFT-157): trailing net excess vs the universe from the ledger. Advisory only.
+"$PY" -m data.research.momentum_relative_stop_monitor

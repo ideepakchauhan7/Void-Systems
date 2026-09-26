@@ -1,0 +1,18 @@
+{
+  "advisory_only": true,
+  "alpha_name": "a2mom_12m1_quintile_longonly",
+  "cumulative_book_net": 0.0,
+  "cumulative_universe": 0.0,
+  "decisions_used": 0,
+  "first_breach_date": null,
+  "generated_at": "2026-09-26T13:22:42.408954+05:30",
+  "on_breach": "Report to the Head of Trading: the edge test failed. Demotion and exit are human decisions (MFT-153).",
+  "orders_emitted": 0,
+  "pilot_tier_approved": false,
+  "sessions_observed": 0,
+  "status": "NO_FORWARD_DECISION_YET",
+  "stop_level": -0.125,
+  "trailing_excess": null,
+  "window_complete": false,
+  "window_sessions": 252
+}
