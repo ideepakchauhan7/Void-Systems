@@ -1095,3 +1095,136 @@ def test_a_document_without_test_span_keeps_its_rule_until_rerun() -> None:
     from agents.research.alpha_candidate_ranker import per_observation_scale
 
     assert per_observation_scale(_ev(n_observations=68)) is None
+
+
+# MFT-150 (approved 2026-09-26): Benjamini-Hochberg across family leaders.
+def test_bh_admits_the_leaders_below_the_step_up_line() -> None:
+    from agents.research.alpha_statistics import family_adjusted_threshold, fdr_required_probability
+
+    # m = 4, q = 0.05: the lines are 0.0125, 0.025, 0.0375, 0.05. p(3) = 0.03 <= 0.0375
+    # is the largest k under its line, so k* = 3 and the cutoff is p(3), even though
+    # p(2) = 0.028 is above its own line (step-up, not step-down).
+    required, k_star = fdr_required_probability([0.01, 0.028, 0.03, 0.9], 0.95)
+    assert k_star == 3
+    assert abs(required - (1 - 0.03)) < 1e-12
+    # Bonferroni would admit only p <= 0.0125: BH admits a superset.
+    assert required < family_adjusted_threshold(0.95, 4)
+
+
+def test_bh_admits_nothing_when_no_leader_is_under_its_line() -> None:
+    from agents.research.alpha_statistics import family_adjusted_threshold, fdr_required_probability
+
+    # The 2026-09-26 corpus under gate defect #15: the best leaders at 0.0076 and 0.0206
+    # against 18 families (line 0.00278 at rank 1). Nothing passes, as with Bonferroni.
+    leaders = [0.00755, 0.02062, 0.0325, 0.03688, 0.05679, 0.18964] + [0.9] * 12
+    required, k_star = fdr_required_probability(leaders, 0.95)
+    assert k_star == 0
+    assert required == family_adjusted_threshold(0.95, 18)
+    assert all(1 - p < required for p in leaders)
+
+
+def test_bh_is_never_stricter_than_bonferroni() -> None:
+    import random
+
+    from agents.research.alpha_statistics import family_adjusted_threshold, fdr_required_probability
+
+    rng = random.Random(150)
+    for _ in range(500):
+        m = rng.randint(2, 30)
+        ps = [rng.random() ** 3 for _ in range(m)]
+        required, _ = fdr_required_probability(ps, 0.95)
+        bonferroni = family_adjusted_threshold(0.95, m)
+        admitted_bh = {i for i, p in enumerate(ps) if 1 - p >= required}
+        admitted_bonf = {i for i, p in enumerate(ps) if 1 - p >= bonferroni}
+        assert admitted_bonf <= admitted_bh
+
+
+def test_bh_is_never_stricter_than_bonferroni_for_any_document() -> None:
+    """The 2026-09-26 corpus: two leaders at p = 0 made k* = 2 and p(k*) = 0, which
+    required P = 1.0 of everyone, stricter than Bonferroni's 0.99722."""
+    from agents.research.alpha_statistics import family_adjusted_threshold, fdr_required_probability
+
+    leaders = [0.0, 0.0, 0.0206, 0.0325, 0.0334, 0.0568] + [1.0] * 12
+    required, k_star = fdr_required_probability(leaders, 0.95)
+    assert k_star == 2
+    assert required == family_adjusted_threshold(0.95, 18)  # 0.99722, not 1.0
+    # A non-leader document at p = 0.002 passes Bonferroni, so it must pass BH.
+    assert 1 - 0.002 >= required
+
+
+# MFT-153 (approved 2026-09-26, option A): the pilot tier, computed beside the recommendation.
+def _pilot_setup(tmp_path, *, stop: dict | None = None, generated_at: str = "2026-09-26T02:00:00+05:30",
+                 leg: str = "longonly"):
+    import json as _json
+
+    from agents.research.alpha_candidate_ranker import load_evidence
+
+    holdout = tmp_path / "x_forward_holdout_20260918"
+    holdout.mkdir()
+    (holdout / "protocol.json").write_text(_json.dumps({"alpha_name": "cand", "status": "FROZEN_FORWARD_HOLDOUT"}))
+    (holdout / "status.json").write_text(_json.dumps({"source_hashes_verified": True, "generated_at": generated_at}))
+    if stop is not None:
+        (holdout / "relative_stop.json").write_text(_json.dumps(stop))
+    evidence = load_evidence({"alpha_name": "cand", "sharpe_ratio": 1.2, "study": {"study": "a2", "leg": leg}},
+                             "cand.json")
+    return evidence
+
+
+def _deflated(p: float) -> dict:
+    return {"deflated_probability": p, "required_probability": 0.997222,
+            "sharpe_basis": "per observation (annualised / 3.464, gate defect #15)"}
+
+
+def test_pilot_is_eligible_only_when_every_measured_condition_holds(tmp_path) -> None:
+    from datetime import datetime, timezone
+
+    from agents.research.alpha_candidate_ranker import pilot_assessment
+
+    now = datetime(2026, 9, 27, tzinfo=timezone.utc)
+    ev = _pilot_setup(tmp_path, stop={"status": "WITHIN_LIMIT", "decisions_used": 3})
+    ok = pilot_assessment(ev, _deflated(0.941), ["deflated_sharpe"], root=tmp_path, now=now)
+    assert ok["status"] == "PILOT_ELIGIBLE" and ok["stage_eligible"] == "pilot"
+    assert pilot_assessment(ev, _deflated(0.89), ["deflated_sharpe"], root=tmp_path, now=now)["status"] == "NOT_ELIGIBLE"
+    assert pilot_assessment(ev, _deflated(0.95), ["deflated_sharpe", "capacity"], root=tmp_path,
+                            now=now)["status"] == "NOT_ELIGIBLE"
+    annualised = dict(_deflated(0.95), sharpe_basis="annualised: test_span_years not reported")
+    assert pilot_assessment(ev, annualised, ["deflated_sharpe"], root=tmp_path, now=now)["status"] == "NOT_ELIGIBLE"
+    stale = datetime(2026, 10, 10, tzinfo=timezone.utc)  # the holdout stopped refreshing
+    assert pilot_assessment(ev, _deflated(0.95), ["deflated_sharpe"], root=tmp_path,
+                            now=stale)["checks"]["frozen_forward_holdout_running"] is False
+
+
+def test_a_dollar_neutral_book_does_not_qualify(tmp_path) -> None:
+    from datetime import datetime, timezone
+
+    from agents.research.alpha_candidate_ranker import pilot_assessment
+
+    ev = _pilot_setup(tmp_path, leg="neutral")
+    result = pilot_assessment(ev, _deflated(0.95), ["deflated_sharpe"], root=tmp_path,
+                              now=datetime(2026, 9, 27, tzinfo=timezone.utc))
+    assert result["status"] == "NOT_ELIGIBLE" and result["checks"]["bounded_failure_mode_long_only"] is False
+
+
+def test_a_relative_stop_breach_freezes_and_recommends_exit(tmp_path) -> None:
+    from datetime import datetime, timezone
+
+    from agents.research.alpha_candidate_ranker import pilot_assessment
+
+    ev = _pilot_setup(tmp_path, stop={"status": "BREACHED", "decisions_used": 14})
+    result = pilot_assessment(ev, _deflated(0.95), ["deflated_sharpe"], root=tmp_path,
+                              now=datetime(2026, 9, 27, tzinfo=timezone.utc))
+    assert result["status"] == "FROZEN_RECOMMEND_EXIT" and result["stage_eligible"] is None
+
+
+def test_stage_two_needs_probability_months_and_positive_forward_excess(tmp_path) -> None:
+    from datetime import datetime, timezone
+
+    from agents.research.alpha_candidate_ranker import pilot_assessment
+
+    now = datetime(2026, 9, 27, tzinfo=timezone.utc)
+    stop = {"status": "WITHIN_LIMIT", "decisions_used": 24, "cumulative_book_net": 0.40, "cumulative_universe": 0.25}
+    ev = _pilot_setup(tmp_path, stop=stop)
+    assert pilot_assessment(ev, _deflated(0.985), ["deflated_sharpe"], root=tmp_path, now=now)["stage_eligible"] == "stage2"
+    assert pilot_assessment(ev, _deflated(0.975), ["deflated_sharpe"], root=tmp_path, now=now)["stage_eligible"] == "pilot"
+    result = pilot_assessment(ev, _deflated(0.985), ["deflated_sharpe"], root=tmp_path, now=now)
+    assert "sign-off" in result["stage_change_requires"]  # eligibility only; the book changes by approval

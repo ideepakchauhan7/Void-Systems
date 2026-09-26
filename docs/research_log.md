@@ -2651,3 +2651,21 @@ Three small engine fixes (`c8b20bb9`; authorizations `0a94ce43`):
   - **each scaling stage needs your sign-off** by name, with an MFT-046 record; the ranker only marks eligibility.
 
 **Not implemented yet.** The ranker's BH rule and its `PILOT_ELIGIBLE` class are the next work. The research gates themselves are unchanged, and nothing is marked `PAPER_TRADE`.
+
+## 96 · BH cross-family rule and the pilot tier implemented (MFT-150, MFT-153)
+
+*2026-09-26 · Gate change · Gates · status: Current*
+
+Implements log 95.
+
+**MFT-150.** `alpha_statistics.fdr_required_probability` applies Benjamini–Hochberg at q = 0.05 over each family's best document. The ranker now scores every document first, then sets the cutoff.
+- **The first version was stricter than Bonferroni.** On the real corpus it required P = 1.0 of everyone: two pre-#15 documents on the annualised basis sit at p = 0, which made k* = 2 and p(k*) = 0.
+- **The fix:** the cutoff is floored at Bonferroni, so it is never stricter. A test pins this case.
+- **Re-rank:** nothing changes. a2mom is `MORE_RESEARCH`, P = 0.941 against 0.997222.
+- **Caveat:** until those two documents are re-run, they occupy BH ranks 1–2 and lower the rank-3 line for everyone else, from 0.0028 to 0.0083. Nobody benefits today (rank 3 is at 0.0206).
+
+**MFT-153.** `pilot_assessment` computes a pilot status beside the recommendation.
+- **Status values:** `PILOT_ELIGIBLE` on four measured checks (every gate but `deflated_sharpe`; P ≥ 0.90 per observation; `study.leg == longonly`; a fresh, hash-verified frozen forward holdout). `FROZEN_RECOMMEND_EXIT` on a relative-stop breach.
+- **Stages:** `stage_eligible` is only marked; changing the book needs sign-off and an MFT-046 record.
+- **The rules:** the promotion-pack README gains the pilot route, and the relative-stop monitor is now the pilot's edge stop.
+- **Re-rank:** a2mom is `PILOT_ELIGIBLE`, stage `pilot`. Its research recommendation is unchanged.

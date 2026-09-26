@@ -300,7 +300,11 @@ So "none passes after the fix" holds for every document that can be rescored. It
 
 ---
 
-## Gate change: false-discovery rate instead of family-wise error (PROPOSED 2026-09-26, MFT-150; not approved, not implemented)
+## Gate change: false-discovery rate instead of family-wise error (MFT-150: APPROVED and IMPLEMENTED 2026-09-26)
+
+**Approved** by Deepak Chauhan, Head of Trading, 2026-09-26 (BH at q = 0.05); record `docs/mft_readiness/evidence/mft-150-153-decision-brief-2026-09-26.md`. **Implemented** in `alpha_statistics.fdr_required_probability` and the ranker. Two findings from the implementation:
+- it is floored at Bonferroni, so it is never stricter;
+- two pre-#15 documents at p = 0 hold BH ranks 1–2 until they are re-run. The original proposal follows.
 
 **Today.** Each family must reach `1 − 0.05/F` (Bonferroni). That bounds the chance of even ONE false promotion across the whole programme at 5%. It is the right bound for a desk that will ever run exactly one strategy. It is conservative for a desk that means to run several, where the relevant risk is the *share* of promoted strategies that are false.
 
@@ -342,7 +346,13 @@ It is scored in two tiers:
 
 ---
 
-## Pilot tier: a way for a well-evidenced candidate to earn its first rupee (PROPOSED 2026-09-26, MFT-153; not approved, not implemented)
+## Pilot tier: a way for a well-evidenced candidate to earn its first rupee (MFT-153: APPROVED, option A, and IMPLEMENTED 2026-09-26)
+
+**Approved** by Deepak Chauhan, Head of Trading, 2026-09-26, with two details:
+- the relative stop freezes the book and recommends exit;
+- each scaling stage needs his sign-off.
+
+**Implemented** as `pilot_assessment` in the ranker (`PILOT_ELIGIBLE`, `FROZEN_RECOMMEND_EXIT`, `stage_eligible`) and in the promotion-pack README's pilot route. The original proposal follows.
 
 **Why.** After gate defect #15, a strategy that survives costs here (days-to-months holds, so ~12–50 observations a year) needs deflated P ≥ 0.997 at 18 families. a2mom's evidence is real by any conventional standard:
 - +8–10%/yr over its own universe, point-in-time;

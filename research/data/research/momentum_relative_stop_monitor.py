@@ -6,8 +6,10 @@ the one calibrated in docs/mft_readiness/evidence/mft-046-portfolio-limits-2026-
 -12.5% over 252 sessions fires within 3 years ~8% of the time if the edge is real
 and ~42% if it is zero.
 
-Advisory only. It places no orders and changes nothing: the pilot tier it would
-serve (MFT-153) is not approved, so a breach is a report for the Head of Trading.
+Since MFT-153 (approved 2026-09-26) this is the pilot's edge stop. A breach FREEZES
+the pilot and recommends exit: the ranker's pilot status becomes
+FROZEN_RECOMMEND_EXIT. It places no orders itself; liquidation is only ever the
+Head of Trading's explicit portfolio flatten.
 Before 252 forward sessions exist the window is everything observed so far, which
 can only fire earlier than the calibrated rule, never later.
 """
@@ -111,8 +113,9 @@ def run(out_dir: Path = DEFAULT_OUT) -> dict:
         **evaluate(returns),
         "advisory_only": True,
         "orders_emitted": 0,
-        "pilot_tier_approved": False,
-        "on_breach": "Report to the Head of Trading: the edge test failed. Demotion and exit are human decisions (MFT-153).",
+        "pilot_tier_approved": True,
+        "on_breach": "Freeze the pilot and recommend exit (MFT-153): the ranker marks FROZEN_RECOMMEND_EXIT; "
+                     "the Head of Trading decides, and liquidation is only the explicit portfolio flatten.",
     }
     write_json(out_dir / "relative_stop.json", snapshot)
     return snapshot

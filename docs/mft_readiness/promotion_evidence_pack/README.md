@@ -27,6 +27,27 @@ beyond `ObserveOnlyStrategy` and the paper-only `paper_smoke` diagnostic — so 
 factory branch for a new name and its approved pack land in the same change or
 not at all.
 
+## The pilot route (MFT-153, approved 2026-09-26)
+
+A pack may also be approved against the ranker's **`PILOT_ELIGIBLE`** status, not only against `PAPER_TRADE`. The ranker computes it beside the recommendation, never in place of it (`pilot_assessment` in `alpha_candidate_ranker.py`).
+
+**Eligibility, all measured:**
+- every gate except `deflated_sharpe` passes;
+- deflated P ≥ 0.90 on the per-observation basis;
+- `study.leg == longonly`, the bounded failure mode;
+- a frozen forward holdout is declared for the name, and its status is fresh and hash-verified.
+
+**A pilot pack must also:**
+- **write the stops in:** 25% drawdown freeze, 7% day-loss freeze, and the −12.5% relative stop. The relative stop **freezes the book and recommends exit**, and liquidation is always the explicit `POST /internal/portfolio/flatten`;
+- **fix the book at the tested size** (₹5M for a2mom);
+- **cite the ranker run** that showed `PILOT_ELIGIBLE`.
+
+**Scaling beyond the pilot size:** the ranker marks `stage_eligible` (`stage2`: P ≥ 0.98, ≥ 24 forward months, positive forward excess; `full`: the standing bar). The book changes only after the Head of Trading signs off by name, with an MFT-046 record.
+
+**Demotion:** `FROZEN_RECOMMEND_EXIT` (a relative-stop breach) or `NOT_ELIGIBLE` withdraws the basis of the approval, and the pack must be re-reviewed.
+
+Everything else below applies unchanged: the MFT-102 sessions, the approver, and what an approved pack does not grant.
+
 ## Relationship to the other controls
 
 | Control | What it does | This pack |

@@ -31,6 +31,7 @@ import math
 import os
 import sys
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
@@ -38,6 +39,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 from agents.research.alpha_statistics import (  # noqa: E402
     evaluate_deflated_sharpe,
     family_adjusted_threshold,
+    fdr_required_probability,
 )
 from agents.shared.firm_management import log_agent, read_json, safe_float, telegram_send, write_report  # noqa: E402
 
@@ -328,6 +330,8 @@ class CandidateEvidence:
     # a claim the study author is making.
     confirms: str | None = None
     point_in_time: bool = False
+    # MFT-153: the study's declared leg; "longonly" is the pilot tier's bounded failure mode.
+    leg: str = ""
     max_drawdown: float = 0.0
     profit_factor: float = 0.0
     gates: list[Gate] = field(default_factory=list)
@@ -498,6 +502,7 @@ def load_evidence(data: dict, source: str) -> CandidateEvidence:
         point_in_time=bool(data.get("point_in_time_data")),
         max_drawdown=safe_float(data.get("max_drawdown")),
         profit_factor=safe_float(data.get("profit_factor")),
+        leg=str((data.get("study") or {}).get("leg") or "") if isinstance(data.get("study"), dict) else "",
     )
 
 
@@ -912,6 +917,82 @@ def evaluate_gates(evidence: CandidateEvidence, deflated: dict) -> list[Gate]:
     return gates
 
 
+# MFT-153 (approved 2026-09-26, option A): the pilot tier. A candidate passing every
+# gate but deflated_sharpe may run at its TESTED size under stops. This computes
+# eligibility BESIDE the recommendation and never replaces it: nothing becomes
+# PAPER_TRADE here, and the research gates are unchanged. Registration still needs
+# the MFT-022 evidence pack, approved by the Head of Trading, and the MFT-102
+# held-basket sessions -- those are checked there, not here.
+PILOT_MIN_PROBABILITY = 0.90
+PILOT_STAGE2_PROBABILITY = 0.98
+PILOT_STAGE2_FORWARD_MONTHS = 24
+PILOT_BOOK_INR = 5_000_000  # the tested size; a shrunk book is a different strategy
+FORWARD_HOLDOUT_ROOT = Path("intelligence/agents/reports")
+FORWARD_STATUS_MAX_AGE_DAYS = 7
+
+
+def forward_holdout_dir(alpha_name: str, root: Path = FORWARD_HOLDOUT_ROOT) -> Path | None:
+    """The frozen forward holdout declared for this candidate, if any."""
+    for protocol in sorted(Path(root).glob("*forward_holdout*/protocol.json")):
+        data = read_json(str(protocol), {}) or {}
+        if data.get("alpha_name") == alpha_name and data.get("status") == "FROZEN_FORWARD_HOLDOUT":
+            return protocol.parent
+    return None
+
+
+def pilot_assessment(evidence: CandidateEvidence, deflated: dict, failed_gates: list[str],
+                     root: Path = FORWARD_HOLDOUT_ROOT, now: datetime | None = None) -> dict:
+    probability = float(deflated.get("deflated_probability", 0.0))
+    holdout = forward_holdout_dir(evidence.name, root)
+    status = read_json(str(holdout / "status.json"), {}) if holdout else {}
+    stop = read_json(str(holdout / "relative_stop.json"), {}) if holdout else {}
+    fresh = False
+    if status.get("source_hashes_verified") is True and status.get("generated_at"):
+        stamped = datetime.fromisoformat(status["generated_at"])
+        if stamped.tzinfo is None:
+            stamped = stamped.replace(tzinfo=timezone.utc)
+        age = (now or datetime.now(timezone.utc)) - stamped
+        fresh = age.days <= FORWARD_STATUS_MAX_AGE_DAYS
+    checks = {
+        "every_gate_but_deflated_sharpe": set(failed_gates) <= {"deflated_sharpe"},
+        "deflated_probability_at_least_0_90_per_observation": probability >= PILOT_MIN_PROBABILITY and str(
+            deflated.get("sharpe_basis", "")).startswith("per observation"),
+        "bounded_failure_mode_long_only": evidence.leg == "longonly",
+        "frozen_forward_holdout_running": holdout is not None and fresh,
+    }
+    months = int(stop.get("decisions_used") or 0)
+    excess = float(stop.get("cumulative_book_net") or 0.0) - float(stop.get("cumulative_universe") or 0.0)
+    if not all(checks.values()):
+        verdict, stage = "NOT_ELIGIBLE", None
+    elif stop.get("status") == "BREACHED":
+        # The edge test failed: freeze and recommend exit. The Head of Trading
+        # decides; liquidation is only ever the explicit portfolio flatten.
+        verdict, stage = "FROZEN_RECOMMEND_EXIT", None
+    else:
+        verdict = "PILOT_ELIGIBLE"
+        if probability >= float(deflated.get("required_probability", 1.0)):
+            stage = "full"
+        elif (probability >= PILOT_STAGE2_PROBABILITY and months >= PILOT_STAGE2_FORWARD_MONTHS and excess > 0):
+            stage = "stage2"
+        else:
+            stage = "pilot"
+    return {
+        "status": verdict,
+        "checks": checks,
+        "stage_eligible": stage,
+        "book_inr_at_pilot": PILOT_BOOK_INR,
+        "forward_holdout": str(holdout) if holdout else None,
+        "forward_decisions": months,
+        "forward_excess": round(excess, 5),
+        "relative_stop_status": stop.get("status"),
+        "stage_change_requires": "Head of Trading sign-off by name and an MFT-046 record (MFT-153)",
+        "still_required_before_capital": ["MFT-102 held-basket paper sessions", "MFT-022 evidence pack approved "
+                                          "against PILOT_ELIGIBLE", "MFT-155 holdings reconciliation",
+                                          "MFT-093..096 regulatory items"],
+        "requires_your_approval": True,
+    }
+
+
 def recommend(gates: list[Gate]) -> str:
     """PAPER_TRADE requires every gate. There is no partial credit: a candidate
     that clears six gates and fails the cost gate is not 'almost ready', it is
@@ -1131,7 +1212,8 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
     for candidate in evidence_list:
         families.setdefault(candidate.family, []).append(candidate.sharpe)
     n_families = len(families)
-    required_probability = family_adjusted_threshold(MIN_DEFLATED_PROBABILITY, n_families)
+    # Kept for the record beside the BH value (MFT-150): the pre-2026-09-26 rule.
+    bonferroni_required = family_adjusted_threshold(MIN_DEFLATED_PROBABILITY, n_families)
 
     # LINEAGE. Within a family the benchmark is an expected maximum over that
     # family's trials, so a family of ONE has a benchmark of exactly 0.0 and any
@@ -1160,6 +1242,7 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
             confirms_index.setdefault(candidate.confirms, []).append(candidate.name)
 
     ranked: list[dict] = []
+    deflated_by_name: dict[str, dict] = {}
     scored_gates: dict[str, list[Gate]] = {}
     pending: list[tuple[CandidateEvidence, dict, list[Gate]]] = []
     # GATE DEFECT #13 WAS STRUCTURALLY INERT UNDER THE SCOPED-PIT ROUTE (fixed
@@ -1211,7 +1294,6 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
             "n_trials_all_families": len(evidence_list),
             "n_documents_superseded": superseded,
             "base_probability": MIN_DEFLATED_PROBABILITY,
-            "required_probability": round(required_probability, 6),
             "annualised_sharpe": evidence.sharpe,
             "sharpe_basis": (f"per observation (annualised / {k:.3f}, gate defect #15)" if scale
                              else "annualised: test_span_years not reported, so this document "
@@ -1221,6 +1303,25 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
             deflated["pooled_with_parent"] = pooled_with_parent
         if lineage_error:
             deflated["lineage_error"] = lineage_error
+        deflated_by_name[evidence.name] = deflated
+
+    # MFT-150 (approved 2026-09-26): the cross-family correction is Benjamini-
+    # Hochberg over each family's best document, which needs every document
+    # scored first. Nothing new is measured, so it applies to every document at
+    # the next re-rank.
+    leader_p: dict[str, float] = {}
+    for candidate in evidence_list:
+        p = 1.0 - float(deflated_by_name[candidate.name]["deflated_probability"])
+        leader_p[candidate.family] = min(p, leader_p.get(candidate.family, 1.0))
+    required_probability, bh_rank = fdr_required_probability(list(leader_p.values()), MIN_DEFLATED_PROBABILITY)
+    for evidence in evidence_list:
+        deflated = deflated_by_name[evidence.name]
+        deflated.update({
+            "required_probability": round(required_probability, 6),
+            "cross_family_rule": f"Benjamini-Hochberg q={1 - MIN_DEFLATED_PROBABILITY:.2f} over "
+                                 f"{n_families} family leaders, k*={bh_rank} (MFT-150)",
+            "bonferroni_required_probability": round(bonferroni_required, 6),
+        })
         gates = evaluate_gates(evidence, deflated)
         scored_gates[evidence.name] = gates
         if evidence.name in eligible_names:
@@ -1240,6 +1341,7 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
         ranked.append({
             "alpha_name": evidence.name,
             "recommendation": recommendation,
+            "pilot": pilot_assessment(evidence, deflated, failed),
             "deflated_sharpe": deflated,
             "gates": [gate.as_dict() for gate in gates],
             "gates_passed": sum(gate.passed for gate in gates),

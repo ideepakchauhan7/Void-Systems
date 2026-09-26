@@ -204,6 +204,37 @@ def family_adjusted_threshold(base_probability: float, n_families: int) -> float
     return min(1.0 - 1e-12, 1.0 - alpha)
 
 
+def fdr_required_probability(leader_p_values: list[float], base_probability: float) -> tuple[float, int]:
+    """MFT-150 (approved 2026-09-26): the cross-family rule is Benjamini-Hochberg.
+
+    Each family is represented by its best document, p = 1 - P_deflated. With the
+    m leader p-values sorted, k* is the largest k with p(k) <= k/m * q, where
+    q = 1 - base_probability. Every document whose p <= p(k*) passes, so the
+    required probability is 1 - p(k*). With no k* nothing can pass, and the
+    Bonferroni value 1 - q/m is returned: no leader is below it, so no document is.
+
+    BH bounds the expected SHARE of false promotions at q, where Bonferroni bounds
+    the chance of even one. It admits everything Bonferroni admits, and possibly
+    more. Returns (required probability, k*).
+    """
+    q = 1.0 - float(base_probability)
+    ps = sorted(float(p) for p in leader_p_values)
+    m = len(ps)
+    if m <= 1:
+        return float(base_probability), int(bool(ps) and ps[0] <= q)
+    k_star = 0
+    for k, p in enumerate(ps, 1):
+        if p <= k / m * q:
+            k_star = k
+    bonferroni = family_adjusted_threshold(base_probability, m)
+    if k_star == 0:
+        return bonferroni, 0
+    # Never stricter than Bonferroni: when leaders sit at p = 0 (2026-09-26: two
+    # pre-#15 documents on the annualised basis), p(k*) collapses to 0, but a
+    # document at p <= q/m still passes Bonferroni and must pass BH.
+    return min(bonferroni, 1.0 - ps[k_star - 1]), k_star
+
+
 def sample_skewness(values: list[float]) -> float:
     n = len(values)
     if n < 3:
