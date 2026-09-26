@@ -184,6 +184,12 @@ struct ProdConfig {
     // MFT-152 step 5: release rate of a portfolio book's delivery orders,
     // clamped 1..400 (the broker allows 500/min across all orders).
     uint64_t portfolio_orders_per_minute = 60;
+    // MFT-158: share caps for Delivery orders and positions, in place of
+    // max_single_order_qty / max_position_qty (sized for intraday). The rupee
+    // caps still bind. 0 = unset = the global caps apply. Values by MFT-046
+    // record (docs/mft_readiness/evidence/mft-158-2026-09-26.md). Restart-only.
+    Quantity portfolio_max_single_order_qty = 0;
+    Quantity portfolio_max_position_qty = 0;
     // MFT-050: append-only audit trail; every AuditEvent is written here as
     // a JSONL line by OrderManager::append_audit_locked when persistence is
     // enabled at startup.
@@ -397,6 +403,8 @@ inline ProdConfig load_config(const std::filesystem::path& path) {
     cfg.portfolio_max_day_loss_pct = std::clamp(j.value("portfolio_max_day_loss_pct", cfg.portfolio_max_day_loss_pct), 0.0, 100.0);
     cfg.portfolio_state_path = j.value("portfolio_state_path", cfg.portfolio_state_path.string());
     cfg.portfolio_orders_per_minute = std::clamp<uint64_t>(j.value("portfolio_orders_per_minute", cfg.portfolio_orders_per_minute), 1, 400);
+    cfg.portfolio_max_single_order_qty = std::max<Quantity>(0, j.value("portfolio_max_single_order_qty", cfg.portfolio_max_single_order_qty));
+    cfg.portfolio_max_position_qty = std::max<Quantity>(0, j.value("portfolio_max_position_qty", cfg.portfolio_max_position_qty));
     cfg.audit_trail_path = j.value("audit_trail_path", cfg.audit_trail_path.string());
     cfg.order_fill_journal_path = j.value("order_fill_journal_path", cfg.order_fill_journal_path.string());
     cfg.duration_sec = j.value("duration_sec", cfg.duration_sec);
@@ -537,6 +545,16 @@ inline bool is_portfolio_profile(const ProdConfig& cfg, const std::string& strat
 }
 
 // MFT-152 step 4: all three must be set before any Delivery intent may pass.
+// MFT-158: the share caps that apply to an order of this product.
+inline Quantity single_order_qty_cap(const ProdConfig& cfg, Product product) {
+    return is_delivery(product) && cfg.portfolio_max_single_order_qty > 0 ? cfg.portfolio_max_single_order_qty
+                                                                         : cfg.max_single_order_qty;
+}
+inline Quantity position_qty_cap(const ProdConfig& cfg, Product product) {
+    return is_delivery(product) && cfg.portfolio_max_position_qty > 0 ? cfg.portfolio_max_position_qty
+                                                                     : cfg.max_position_qty;
+}
+
 inline bool portfolio_limits_configured(const ProdConfig& cfg) {
     return cfg.portfolio_capital_inr > 0.0 && cfg.portfolio_max_drawdown_pct > 0.0 &&
            cfg.portfolio_max_day_loss_pct > 0.0;

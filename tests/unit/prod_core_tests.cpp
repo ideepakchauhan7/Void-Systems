@@ -6804,6 +6804,65 @@ static void test_mft152_risk_gate_product_rules() {
     assert(std::string(to_string(RejectReason::ProductMismatch)) == "PRODUCT_MISMATCH");
 }
 
+// MFT-158: Delivery orders use the portfolio share caps when set; unset keeps
+// the global caps; intraday orders always use the global caps; the rupee caps
+// still bind a delivery order.
+static void test_mft158_delivery_share_caps() {
+    ProdConfig cfg = mft152_paper_cfg();
+    cfg.max_single_order_qty = 25;
+    cfg.max_position_qty = 500;
+    cfg.max_order_value_paise = rupees_to_paise(1'000'000.0);
+    cfg.max_symbol_notional_paise = rupees_to_paise(1'000'000.0);
+    cfg.max_gross_exposure_paise = rupees_to_paise(10'000'000.0);
+    cfg.portfolio_capital_inr = 5'000'000.0;
+    cfg.portfolio_max_drawdown_pct = 25.0;
+    cfg.portfolio_max_day_loss_pct = 7.0;
+    OrderManager oms;
+    PositionPnL pnl;
+    L2OrderBook del_book("SYM_DEL");
+    L2OrderBook mis_book("SYM_MIS");
+    assert(del_book.apply_snapshot(1, bids(), asks(), 0));
+    assert(mis_book.apply_snapshot(1, bids(), asks(), 0));
+    assert(pnl.apply_fill(mft152_fill(1, "SYM_DEL", Side::Buy, 400, 100.0, now_ns(), Product::Delivery)));
+
+    OrderIntent big_delivery("SYM_DEL", Side::Buy, OrderType::Limit, 200, del_book.best_bid().price, "rebalance");
+    big_delivery.product = Product::Delivery;  // 200 > 25 per order; 600 > 500 per position
+    OrderIntent big_intraday("SYM_MIS", Side::Buy, OrderType::Limit, 200, mis_book.best_bid().price, "intraday");
+
+    {
+        RiskGate risk(cfg);  // portfolio share caps unset: the global caps apply
+        assert(risk.check(big_delivery, del_book, oms, pnl).reason == RejectReason::MaxOrderSize);
+        assert(risk.check(big_intraday, mis_book, oms, pnl).reason == RejectReason::MaxOrderSize);
+    }
+    cfg.portfolio_max_single_order_qty = 50'000;
+    {
+        RiskGate risk(cfg);  // order cap lifted, position cap still global
+        assert(risk.check(big_delivery, del_book, oms, pnl).reason == RejectReason::PositionLimit);
+    }
+    cfg.portfolio_max_position_qty = 50'000;
+    {
+        RiskGate risk(cfg);
+        const auto ok = risk.check(big_delivery, del_book, oms, pnl);
+        assert(ok.allowed());
+        assert(!(ok.soft_warning && ok.soft_reason == RejectReason::PositionLimit));  // soft cap follows the product
+        assert(risk.check(big_intraday, mis_book, oms, pnl).reason == RejectReason::MaxOrderSize);
+    }
+    cfg.max_order_value_paise = rupees_to_paise(10'000.0);  // 200 x Rs 100 = Rs 20,000
+    {
+        RiskGate risk(cfg);
+        assert(risk.check(big_delivery, del_book, oms, pnl).reason == RejectReason::FatFinger);
+    }
+    const std::filesystem::path config_path = "logs/test_config/mft158_share_caps.json";
+    std::filesystem::create_directories(config_path.parent_path());
+    {
+        std::ofstream out(config_path);
+        out << R"({"active_strategy":"observe_only","portfolio_max_single_order_qty":50000,"portfolio_max_position_qty":-3})";
+    }
+    const ProdConfig parsed = load_config(config_path);
+    assert(parsed.portfolio_max_single_order_qty == 50'000);
+    assert(parsed.portfolio_max_position_qty == 0);
+}
+
 // Step 2: the session flatten (EOD, square-off, overnight guard) closes
 // intraday positions and leaves delivery ones; flatten_all (kill paths) still
 // closes both, in each position's own product. A flatten in the wrong product
@@ -7269,3 +7328,4 @@ TEST(ProdCore, mft152_delivery_pnl_split) { test_mft152_delivery_pnl_split(); }
 TEST(ProdCore, mft152_portfolio_monitor_limits) { test_mft152_portfolio_monitor_limits(); }
 TEST(ProdCore, mft152_delivery_intent_pacer) { test_mft152_delivery_intent_pacer(); }
 TEST(ProdCore, mft152_kill_freezes_delivery_book) { test_mft152_kill_freezes_delivery_book(); }
+TEST(ProdCore, mft158_delivery_share_caps) { test_mft158_delivery_share_caps(); }

@@ -46,7 +46,7 @@ public:
             const PriceTicks trigger = intent.trigger_price > 0 ? intent.trigger_price : intent.stop_loss_price;
             if (trigger <= 0) return {RejectReason::BadPrice};
         }
-        if (intent.qty > cfg.max_single_order_qty && !allow_reduce_only) return {RejectReason::MaxOrderSize};
+        if (intent.qty > single_order_qty_cap(cfg, intent.product) && !allow_reduce_only) return {RejectReason::MaxOrderSize};
         const SessionStatus session = SessionManager::status_for_config(cfg);
         if (!session.can_place_orders) return {RejectReason::MarketClosed};
         if (cfg.enforce_fo_lot_size && SessionManager::is_fo_symbol(intent.symbol) &&
@@ -95,7 +95,7 @@ public:
             std::llabs(projected) > cfg.fo_client_position_limit_qty && !reducing) {
             return {RejectReason::PositionLimit};
         }
-        if (std::llabs(projected) > cfg.max_position_qty && !reducing) return {RejectReason::PositionLimit};
+        if (std::llabs(projected) > position_qty_cap(cfg, intent.product) && !reducing) return {RejectReason::PositionLimit};
         const NotionalPaise projected_symbol_notional = safe_notional(reference, std::llabs(projected));
         if (cfg.max_symbol_notional_paise > 0 && projected_symbol_notional > cfg.max_symbol_notional_paise && !reducing) {
             return {RejectReason::PositionLimit};
@@ -164,7 +164,7 @@ public:
         }
         if (!allow_reduce_only && !reducing) {
             const Quantity soft_position = static_cast<Quantity>(
-                static_cast<double>(cfg.max_position_qty) * cfg.soft_limit_ratio);
+                static_cast<double>(position_qty_cap(cfg, intent.product)) * cfg.soft_limit_ratio);
             const NotionalPaise soft_symbol_notional = static_cast<NotionalPaise>(
                 static_cast<double>(cfg.max_symbol_notional_paise) * cfg.soft_limit_ratio);
             const NotionalPaise soft_order_notional = static_cast<NotionalPaise>(
