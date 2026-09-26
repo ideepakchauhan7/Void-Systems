@@ -102,6 +102,8 @@
       "annualised_sharpe": 1.290112747752299,
       "base_probability": 0.95,
       "benchmark_sharpe_from_selection_bias": 0.2154,
+      "bonferroni_required_probability": 0.997222,
+      "cross_family_rule": "Benjamini-Hochberg q=0.05 over 18 family leaders, k*=2 (MFT-150)",
       "deflated_probability": 0.941,
       "family": "A2 cross-sectional momentum, monthly rebalance",
       "kurtosis": 7.9826,
@@ -180,6 +182,29 @@
       "net_edge_bps": 825.1148066552015,
       "profit_factor": 2.7133888594407853,
       "sharpe_ratio": 1.290112747752299
+    },
+    "pilot": {
+      "book_inr_at_pilot": 5000000,
+      "checks": {
+        "bounded_failure_mode_long_only": true,
+        "deflated_probability_at_least_0_90_per_observation": true,
+        "every_gate_but_deflated_sharpe": true,
+        "frozen_forward_holdout_running": true
+      },
+      "forward_decisions": 0,
+      "forward_excess": 0.0,
+      "forward_holdout": "intelligence/agents/reports/momentum_forward_holdout_20260918",
+      "relative_stop_status": "NO_FORWARD_DECISION_YET",
+      "requires_your_approval": true,
+      "stage_change_requires": "Head of Trading sign-off by name and an MFT-046 record (MFT-153)",
+      "stage_eligible": "pilot",
+      "status": "PILOT_ELIGIBLE",
+      "still_required_before_capital": [
+        "MFT-102 held-basket paper sessions",
+        "MFT-022 evidence pack approved against PILOT_ELIGIBLE",
+        "MFT-155 holdings reconciliation",
+        "MFT-093..096 regulatory items"
+      ]
     },
     "rank": 1,
     "recommendation": "MORE_RESEARCH",

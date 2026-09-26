@@ -1,0 +1,2189 @@
+{
+  "activation_allowed": false,
+  "classification": "DIAGNOSTIC_ONLY_NOT_CERTIFIED_RESEARCH_CLEAN",
+  "cutoff": "2026-09-17",
+  "exchange_archive_sha256": "94a9cbc4bccae1c207380d6f52bfc672a32cc2f663380c9310b5d8eb80fc66a0",
+  "input_sha256": {
+    "intelligence/agents/reports/ml_momentum_label_audit_20260926/audit.json": "cc3583cd57d536803358333482b12c263e6194f1da39fb18ff636fbe107e964d",
+    "intelligence/agents/reports/ml_momentum_label_audit_20260926/ml_protocol.json": "399da450f39f2b62380476e3645e8613faf2fc66d71b867a38ae23d4fc0df41e",
+    "intelligence/agents/reports/momentum_validation_20260917/reconciliation/successor_protocol.json": "f2b4a47caffceeb0ca28b0ffad933818a658e379e5f582f7b60bc4f3fd7100a0",
+    "research/data/lake/reference/corporate_actions/raw/actions_20150601_20150630.jsonl": "0081de046c316382df957781a91360e9ab2cc691744e1d3a72e1683265a06aca",
+    "research/data/lake/reference/corporate_actions/raw/actions_20150701_20150930.jsonl": "dad58a75be8792f88bb29cf234b85429c2f0611a72a557e1ed65536bdba727af",
+    "research/data/lake/reference/corporate_actions/raw/actions_20151001_20151231.jsonl": "1d10ff674f137ab87d6a7fa4aef5fe02c6ac2b626c459a4edc33e012705c9162",
+    "research/data/lake/reference/corporate_actions/raw/actions_20160101_20160331.jsonl": "1eb702404b20e6450d7445127cdf290fd14be1ca12aa12e02b0394ac65d7f998",
+    "research/data/lake/reference/corporate_actions/raw/actions_20160401_20160630.jsonl": "1d2b028c0cfdf7d714faea09d5cfcab5ef45c28598b3f2fc7f3a6a3d487fc6fc",
+    "research/data/lake/reference/corporate_actions/raw/actions_20160701_20160930.jsonl": "3e59d66f51e49586348d7d0baf893bdb7438c8228fcea7531b07214fd8518846",
+    "research/data/lake/reference/corporate_actions/raw/actions_20161001_20161231.jsonl": "7baaac53720ea2985e72357db9f037c1034f8677a052673f5028054b2e29f08a",
+    "research/data/lake/reference/corporate_actions/raw/actions_20170101_20170331.jsonl": "afa7ce3cb7f785a6b0ab747cb8555801d61f12e3357ec929fa46327decb8e1da",
+    "research/data/lake/reference/corporate_actions/raw/actions_20170401_20170630.jsonl": "d10dbf924b01b9757a6968478997e90f2edb63815ca0b9c05352270604c56ad3",
+    "research/data/lake/reference/corporate_actions/raw/actions_20170701_20170930.jsonl": "bf1ca335301701f5f0c64cd971889ef80ba55b6d45ec76a02bd19d71d1589603",
+    "research/data/lake/reference/corporate_actions/raw/actions_20171001_20171231.jsonl": "98643e43d6b3991472ecfcb296bbcabbc46c0fc28dd9e2e0a5596be7c76a9e64",
+    "research/data/lake/reference/corporate_actions/raw/actions_20180101_20180331.jsonl": "00e5425ece66043294b08e312e98a3a231c6f31e685fd86a207087e6acb8c2c8",
+    "research/data/lake/reference/corporate_actions/raw/actions_20180401_20180630.jsonl": "9b36026e769d1301ac8494950108c44058d180dfc482be71a34e1cd5fee3243c",
+    "research/data/lake/reference/corporate_actions/raw/actions_20180701_20180930.jsonl": "7d0baac6877050c21c27f0d55929cf84bfba7fa83afda50761a046f36b22810b",
+    "research/data/lake/reference/corporate_actions/raw/actions_20181001_20181231.jsonl": "c0779e7a9adb0fcc03b650aa723f40e482b0ec5999aa50b0138230725adfce1b",
+    "research/data/lake/reference/corporate_actions/raw/actions_20190101_20190331.jsonl": "dc0c0c5162490e0942261faa8766a7bbdf38e3616bdd657a29059c0401cd0610",
+    "research/data/lake/reference/corporate_actions/raw/actions_20190401_20190630.jsonl": "56e9ae44c654fe9dff5974763d1c01be8bf661ff4b7f5b42bb5a59f8a37ef51a",
+    "research/data/lake/reference/corporate_actions/raw/actions_20190701_20190930.jsonl": "c722595c7d57f1b53e4052815e109b76da0cf8583675c21165915474c26f2c35",
+    "research/data/lake/reference/corporate_actions/raw/actions_20191001_20191231.jsonl": "ba20055d453d27f9743a0818dda01735646343dd1c902370b97a0aec52acb317",
+    "research/data/lake/reference/corporate_actions/raw/actions_20200101_20200331.jsonl": "b4d4adbf1ca937455f3a9094294806678bc4fd218722905c50df3b6b0822f5ee",
+    "research/data/lake/reference/corporate_actions/raw/actions_20200401_20200630.jsonl": "61929110e57988d070d029342cd753ea15a5177ec903ab2af455b7837fec0de6",
+    "research/data/lake/reference/corporate_actions/raw/actions_20200701_20200930.jsonl": "203ac989d8948a3fce312d624c639b57da977eda13cd4d215909ee55324e83b0",
+    "research/data/lake/reference/corporate_actions/raw/actions_20201001_20201231.jsonl": "19940a41883988ab8b48d7f781ee589e3f94f4b62cadc25b3bb393d7c66c6b7d",
+    "research/data/lake/reference/corporate_actions/raw/actions_20210101_20210331.jsonl": "6c8187a908ae799e72d9c7024c1331f57d791c5e4adf9be5f020de09e806003f",
+    "research/data/lake/reference/corporate_actions/raw/actions_20210401_20210630.jsonl": "59a362f3d9904f9f16a0cdfcfbf5e20c2dc12bee37cf820e6f92780b45fb55dc",
+    "research/data/lake/reference/corporate_actions/raw/actions_20210701_20210930.jsonl": "55aabfc4a072f910e9f92e88a83e39a8133f1bd5891d4bb887494324fc74e95c",
+    "research/data/lake/reference/corporate_actions/raw/actions_20211001_20211231.jsonl": "d011a723ef0ee6119ed5858f9e7510f8c2ee3b0d2af4c48367f0b43bce4d1e16",
+    "research/data/lake/reference/corporate_actions/raw/actions_20220101_20220331.jsonl": "1f8bab36d1ec20f71e9ae013148336b57551a951c83ee5184c91bf33e0a9505a",
+    "research/data/lake/reference/corporate_actions/raw/actions_20220401_20220630.jsonl": "ac8d8d92b8dc1716ef825f599f0b1c6351fa4f283374db9230295eeb9ae95946",
+    "research/data/lake/reference/corporate_actions/raw/actions_20220701_20220930.jsonl": "2d618ca881f6f2e1c58fc42c10a238fdfc1d4d126009ab188e95d0bf9f23aa82",
+    "research/data/lake/reference/corporate_actions/raw/actions_20221001_20221231.jsonl": "af35bdb53fa1dbb98446236009119bee83d7d0aaeea8b56713238dc6a70d4488",
+    "research/data/lake/reference/corporate_actions/raw/actions_20230101_20230331.jsonl": "d9a7dc0fe3aaf7a6c5867b0cd8be9e7bd3b825afb3d4445d6a6d63af0eca79af",
+    "research/data/lake/reference/corporate_actions/raw/actions_20230401_20230630.jsonl": "fa20f3b09497f694ad0b92fccca5d6af03db8f5813b35dc52eaa0eecbcdc0d20",
+    "research/data/lake/reference/corporate_actions/raw/actions_20230701_20230930.jsonl": "13dc5b3a379839db9ef7a41c66f4f737ff1d76a61793466c7bb1104885fd7531",
+    "research/data/lake/reference/corporate_actions/raw/actions_20231001_20231231.jsonl": "6f34939f072536b804cb3d9d0a1ec085c862364c05ef3534e79434c9519660b1",
+    "research/data/lake/reference/corporate_actions/raw/actions_20240101_20240331.jsonl": "969bc2764faf51bc21887dc45e4fa2468b662cbe6a282bc93bd319c2cb02fd1d",
+    "research/data/lake/reference/corporate_actions/raw/actions_20240401_20240630.jsonl": "7346576a1f160bb877501e795be860ede974ea8b9b42baa1e4c200d74338aa7d",
+    "research/data/lake/reference/corporate_actions/raw/actions_20240701_20240930.jsonl": "ef2db9c3d055b032786937fbf992b32d7e36c477675024c452bcc59aa194d2b0",
+    "research/data/lake/reference/corporate_actions/raw/actions_20241001_20241231.jsonl": "c06ef63f755b36f6e33ddcd26a6159270cedb4572a0dea40ed4f5a3ca78218cb",
+    "research/data/lake/reference/corporate_actions/raw/actions_20250101_20250331.jsonl": "ea9d79221c8d875b93e72792f9c8008841dbc0a070e591a0be9a47145af6e5db",
+    "research/data/lake/reference/corporate_actions/raw/actions_20250401_20250630.jsonl": "5eccc07658b4d9b51afb4cbb484c6d1286e217174797458ac759df3452e7533b",
+    "research/data/lake/reference/corporate_actions/raw/actions_20250701_20250930.jsonl": "afb21b992fdfcb74fd08bca644617167b8c293292afbaba7bd29e8a6ff3dd557",
+    "research/data/lake/reference/corporate_actions/raw/actions_20251001_20251231.jsonl": "2a6208db068b9e36b0741dad42029ec787feee8eec484e2e9290abe6c123bdfe",
+    "research/data/lake/reference/corporate_actions/raw/actions_20260101_20260331.jsonl": "eb258132c59bb0315f56ec100249f9ab6105b6e0f87ddffc14fad0a8d451810e",
+    "research/data/lake/reference/corporate_actions/raw/actions_20260401_20260630.jsonl": "3b32b625315f95dad93c3e81eb0ec4741a15a05265ac52af2189478ecd6e830e",
+    "research/data/lake/reference/corporate_actions/raw/actions_20260701_20260904.jsonl": "cf2de79acef9160c72f5185eb402af50b8d544b4793151daeddc0e69dda539bf",
+    "research/data/lake/reference/corporate_actions/raw/actions_20260728_20260926.jsonl": "415185483ad9393564c13766e8a13e6a22a200d7849b098c11d9fae90ed1ab2e",
+    "research/data/lake/reference/corporate_actions/raw/actions_20260901_20260925.jsonl": "898274a92331e5cbd63059d391ecbfb6bdccf6bc9111891dac44114a42b7f0b1",
+    "research/data/lake/reference/corporate_actions/raw/actions_20260905_20260919.jsonl": "7da425c7e97c746568ee740dab5c375b98207f111ac9b3d9522e163337b5ba04"
+  },
+  "missing_endpoint_closes": 234,
+  "model_training_allowed": false,
+  "note": "A verified BE trade is a valuation mark, not proof of an executable exit or total return. All non-BE outcomes remain unpriced for the ML target.",
+  "orders_emitted": 0,
+  "promotion_allowed": false,
+  "rows": [
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2015-10-30",
+      "instrument": "NSE_EQ_INE317A01028",
+      "label_end_date": "2015-11-30",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 86.55,
+      "decision_date": "2015-10-30",
+      "instrument": "NSE_EQ_INE975A01015",
+      "label_end_date": "2015-11-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 365.7,
+      "decision_date": "2015-12-31",
+      "instrument": "NSE_EQ_INE180A01020",
+      "label_end_date": "2016-01-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2016-01-29",
+      "instrument": "NSE_EQ_INE011A01019",
+      "label_end_date": "2016-02-29",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 198.75,
+      "decision_date": "2016-03-31",
+      "instrument": "NSE_EQ_INE584F01014",
+      "label_end_date": "2016-04-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 23.075,
+      "decision_date": "2016-07-29",
+      "instrument": "NSE_EQ_INE324A01024",
+      "label_end_date": "2016-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 183.0,
+      "decision_date": "2016-07-29",
+      "instrument": "NSE_EQ_INE688A01022",
+      "label_end_date": "2016-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 61.25,
+      "decision_date": "2016-07-29",
+      "instrument": "NSE_EQ_INE825H01017",
+      "label_end_date": "2016-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2016-11-30",
+      "instrument": "NSE_EQ_INE605A01026",
+      "label_end_date": "2016-12-30",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 106.25,
+      "decision_date": "2016-11-30",
+      "instrument": "NSE_EQ_INE948A01012",
+      "label_end_date": "2016-12-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 59.8,
+      "decision_date": "2016-12-30",
+      "instrument": "NSE_EQ_INE306C01019",
+      "label_end_date": "2017-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 37.8,
+      "decision_date": "2016-12-30",
+      "instrument": "NSE_EQ_INE345B01019",
+      "label_end_date": "2017-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2017-02-28",
+      "instrument": "NSE_EQ_INE018B01012",
+      "label_end_date": "2017-03-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2017-02-28",
+      "instrument": "NSE_EQ_INE594A01014",
+      "label_end_date": "2017-03-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2017-02-28",
+      "instrument": "NSE_EQ_INE648A01026",
+      "label_end_date": "2017-03-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2017-02-28",
+      "instrument": "NSE_EQ_INE654A01024",
+      "label_end_date": "2017-03-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2017-02-28",
+      "instrument": "NSE_EQ_INE797A01021",
+      "label_end_date": "2017-03-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2017-03-31",
+      "instrument": "NSE_EQ_INE910H01017",
+      "label_end_date": "2017-04-28",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2017-04-28",
+      "instrument": "NSE_EQ_INE353G01020",
+      "label_end_date": "2017-05-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 33.8,
+      "decision_date": "2017-05-31",
+      "instrument": "NSE_EQ_INE914E01024",
+      "label_end_date": "2017-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2017-06-30",
+      "instrument": "NSE_EQ_INE069A01017",
+      "label_end_date": "2017-07-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2017-06-30",
+      "instrument": "NSE_EQ_INE224E01028",
+      "label_end_date": "2017-07-31",
+      "next_eq_date": "2017-08-23",
+      "status": "BE_VALUATION_BASIS_UNVERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2017-07-31",
+      "instrument": "NSE_EQ_INE149A01025",
+      "label_end_date": "2017-08-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 11.95,
+      "decision_date": "2017-07-31",
+      "instrument": "NSE_EQ_INE251H01024",
+      "label_end_date": "2017-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2017-09-29",
+      "instrument": "NSE_EQ_INE224E01028",
+      "label_end_date": "2017-10-31",
+      "next_eq_date": "2018-05-02",
+      "status": "BE_VALUATION_BASIS_UNVERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2017-09-29",
+      "instrument": "NSE_EQ_INE510K01019",
+      "label_end_date": "2017-10-31",
+      "next_eq_date": "2018-02-07",
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 612.2,
+      "decision_date": "2017-09-29",
+      "instrument": "NSE_EQ_INE530B01024",
+      "label_end_date": "2017-10-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 26.85,
+      "decision_date": "2017-10-31",
+      "instrument": "NSE_EQ_INE130C01021",
+      "label_end_date": "2017-11-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 68.75,
+      "decision_date": "2017-10-31",
+      "instrument": "NSE_EQ_INE172N01012",
+      "label_end_date": "2017-11-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 410.5,
+      "decision_date": "2017-10-31",
+      "instrument": "NSE_EQ_INE236G01019",
+      "label_end_date": "2017-11-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 42.4,
+      "decision_date": "2017-10-31",
+      "instrument": "NSE_EQ_INE500A01029",
+      "label_end_date": "2017-11-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 32.7,
+      "decision_date": "2017-10-31",
+      "instrument": "NSE_EQ_INE523B01011",
+      "label_end_date": "2017-11-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 179.45,
+      "decision_date": "2017-10-31",
+      "instrument": "NSE_EQ_INE655A01013",
+      "label_end_date": "2017-11-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 548.65,
+      "decision_date": "2017-10-31",
+      "instrument": "NSE_EQ_INE752P01024",
+      "label_end_date": "2017-11-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 99.95,
+      "decision_date": "2018-03-28",
+      "instrument": "NSE_EQ_INE051B01021",
+      "label_end_date": "2018-04-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 2.0,
+      "decision_date": "2018-03-28",
+      "instrument": "NSE_EQ_INE221H01019",
+      "label_end_date": "2018-04-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 3.2,
+      "decision_date": "2018-03-28",
+      "instrument": "NSE_EQ_INE346H01014",
+      "label_end_date": "2018-04-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 321.8,
+      "decision_date": "2018-04-30",
+      "instrument": "NSE_EQ_INE034H01016",
+      "label_end_date": "2018-05-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 5.45,
+      "decision_date": "2018-04-30",
+      "instrument": "NSE_EQ_INE099J01015",
+      "label_end_date": "2018-05-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 64.4,
+      "decision_date": "2018-04-30",
+      "instrument": "NSE_EQ_INE345B01019",
+      "label_end_date": "2018-05-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 487.65,
+      "decision_date": "2018-05-31",
+      "instrument": "NSE_EQ_INE274G01010",
+      "label_end_date": "2018-06-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 260.0,
+      "decision_date": "2018-06-29",
+      "instrument": "NSE_EQ_INE032A01023",
+      "label_end_date": "2018-07-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 196.5,
+      "decision_date": "2018-06-29",
+      "instrument": "NSE_EQ_INE855B01025",
+      "label_end_date": "2018-07-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 327.1,
+      "decision_date": "2018-07-31",
+      "instrument": "NSE_EQ_INE650K01021",
+      "label_end_date": "2018-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 204.15,
+      "decision_date": "2018-09-28",
+      "instrument": "NSE_EQ_INE008I01026",
+      "label_end_date": "2018-10-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 27.95,
+      "decision_date": "2018-09-28",
+      "instrument": "NSE_EQ_INE366A01033",
+      "label_end_date": "2018-10-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2018-10-31",
+      "instrument": "NSE_EQ_INE439L01019",
+      "label_end_date": "2018-11-30",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 2.1,
+      "decision_date": "2018-10-31",
+      "instrument": "NSE_EQ_INE694A01020",
+      "label_end_date": "2018-11-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 10.9,
+      "decision_date": "2018-10-31",
+      "instrument": "NSE_EQ_INE806A01020",
+      "label_end_date": "2018-11-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2018-11-30",
+      "instrument": "NSE_EQ_INE688I01017",
+      "label_end_date": "2018-12-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 6.9,
+      "decision_date": "2018-12-31",
+      "instrument": "NSE_EQ_INE619A01027",
+      "label_end_date": "2019-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 30.0,
+      "decision_date": "2018-12-31",
+      "instrument": "NSE_EQ_INE824B01021",
+      "label_end_date": "2019-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 25.55,
+      "decision_date": "2018-12-31",
+      "instrument": "NSE_EQ_INE879I01012",
+      "label_end_date": "2019-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 7.0,
+      "decision_date": "2019-01-31",
+      "instrument": "NSE_EQ_INE293A01013",
+      "label_end_date": "2019-02-28",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2019-02-28",
+      "instrument": "NSE_EQ_INE077A01010",
+      "label_end_date": "2019-03-29",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 57.35,
+      "decision_date": "2019-02-28",
+      "instrument": "NSE_EQ_INE421A01028",
+      "label_end_date": "2019-03-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2019-02-28",
+      "instrument": "NSE_EQ_INE705A01016",
+      "label_end_date": "2019-03-29",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 69.35,
+      "decision_date": "2019-03-29",
+      "instrument": "NSE_EQ_INE603A01013",
+      "label_end_date": "2019-04-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 189.55,
+      "decision_date": "2019-04-30",
+      "instrument": "NSE_EQ_INE530B01024",
+      "label_end_date": "2019-05-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 67.85,
+      "decision_date": "2019-05-31",
+      "instrument": "NSE_EQ_INE802G01018",
+      "label_end_date": "2019-06-28",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2019-06-28",
+      "instrument": "NSE_EQ_INE180K01011",
+      "label_end_date": "2019-07-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 45.0,
+      "decision_date": "2019-07-31",
+      "instrument": "NSE_EQ_INE415A01038",
+      "label_end_date": "2019-08-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 12.05,
+      "decision_date": "2019-07-31",
+      "instrument": "NSE_EQ_INE942G01012",
+      "label_end_date": "2019-08-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2019-08-30",
+      "instrument": "NSE_EQ_INE122R01018",
+      "label_end_date": "2019-09-30",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 375.1,
+      "decision_date": "2019-08-30",
+      "instrument": "NSE_EQ_INE151A01013",
+      "label_end_date": "2019-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 15.9,
+      "decision_date": "2019-08-30",
+      "instrument": "NSE_EQ_INE416L01017",
+      "label_end_date": "2019-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 291.55,
+      "decision_date": "2019-08-30",
+      "instrument": "NSE_EQ_INE426D01013",
+      "label_end_date": "2019-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 79.1,
+      "decision_date": "2019-08-30",
+      "instrument": "NSE_EQ_INE538A01037",
+      "label_end_date": "2019-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2019-08-30",
+      "instrument": "NSE_EQ_INE650K01021",
+      "label_end_date": "2019-09-30",
+      "next_eq_date": "2020-09-15",
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 7.7,
+      "decision_date": "2019-09-30",
+      "instrument": "NSE_EQ_INE153A01019",
+      "label_end_date": "2019-10-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2019-09-30",
+      "instrument": "NSE_EQ_INE580B01029",
+      "label_end_date": "2019-10-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 3.45,
+      "decision_date": "2019-10-31",
+      "instrument": "NSE_EQ_INE191I01012",
+      "label_end_date": "2019-11-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 51.65,
+      "decision_date": "2019-10-31",
+      "instrument": "NSE_EQ_INE655A01013",
+      "label_end_date": "2019-11-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 8.4,
+      "decision_date": "2019-10-31",
+      "instrument": "NSE_EQ_INE966H01019",
+      "label_end_date": "2019-11-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2019-11-29",
+      "instrument": "NSE_EQ_INE067A01029",
+      "label_end_date": "2019-12-31",
+      "next_eq_date": "2020-02-13",
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 51.6,
+      "decision_date": "2019-11-29",
+      "instrument": "NSE_EQ_INE087A01019",
+      "label_end_date": "2019-12-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 1285.25,
+      "decision_date": "2019-11-29",
+      "instrument": "NSE_EQ_INE117A01022",
+      "label_end_date": "2019-12-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 0.9,
+      "decision_date": "2019-11-29",
+      "instrument": "NSE_EQ_INE330H01018",
+      "label_end_date": "2019-12-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2019-11-29",
+      "instrument": "NSE_EQ_INE335K01011",
+      "label_end_date": "2019-12-31",
+      "next_eq_date": "2021-05-03",
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 23.35,
+      "decision_date": "2019-12-31",
+      "instrument": "NSE_EQ_INE495B01038",
+      "label_end_date": "2020-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 64.85,
+      "decision_date": "2019-12-31",
+      "instrument": "NSE_EQ_INE555B01013",
+      "label_end_date": "2020-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 201.09000000000003,
+      "decision_date": "2020-02-28",
+      "instrument": "NSE_EQ_INE00WC01019",
+      "label_end_date": "2020-03-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2020-02-28",
+      "instrument": "NSE_EQ_INE141A01014",
+      "label_end_date": "2020-03-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 2187.5,
+      "decision_date": "2020-02-28",
+      "instrument": "NSE_EQ_INE192R01011",
+      "label_end_date": "2020-03-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2020-02-28",
+      "instrument": "NSE_EQ_INE428A01015",
+      "label_end_date": "2020-03-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2020-02-28",
+      "instrument": "NSE_EQ_INE434A01013",
+      "label_end_date": "2020-03-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2020-02-28",
+      "instrument": "NSE_EQ_INE667A01018",
+      "label_end_date": "2020-03-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 22.25,
+      "decision_date": "2020-03-31",
+      "instrument": "NSE_EQ_INE036A01016",
+      "label_end_date": "2020-04-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 174.9,
+      "decision_date": "2020-03-31",
+      "instrument": "NSE_EQ_INE045B01015",
+      "label_end_date": "2020-04-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 58.9,
+      "decision_date": "2020-03-31",
+      "instrument": "NSE_EQ_INE111B01023",
+      "label_end_date": "2020-04-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 7.0,
+      "decision_date": "2020-03-31",
+      "instrument": "NSE_EQ_INE175A01038",
+      "label_end_date": "2020-04-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2020-03-31",
+      "instrument": "NSE_EQ_INE264A01014",
+      "label_end_date": "2020-04-30",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 38.15,
+      "decision_date": "2020-03-31",
+      "instrument": "NSE_EQ_INE711A01022",
+      "label_end_date": "2020-04-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 1.195,
+      "decision_date": "2020-03-31",
+      "instrument": "NSE_EQ_INE785M01013",
+      "label_end_date": "2020-04-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 6.7,
+      "decision_date": "2020-04-30",
+      "instrument": "NSE_EQ_INE013A01015",
+      "label_end_date": "2020-05-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 13.4,
+      "decision_date": "2020-04-30",
+      "instrument": "NSE_EQ_INE336H01015",
+      "label_end_date": "2020-05-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 75.65,
+      "decision_date": "2020-05-29",
+      "instrument": "NSE_EQ_INE111B01023",
+      "label_end_date": "2020-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 60.45,
+      "decision_date": "2020-05-29",
+      "instrument": "NSE_EQ_INE126M01010",
+      "label_end_date": "2020-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2020-05-29",
+      "instrument": "NSE_EQ_INE153U01017",
+      "label_end_date": "2020-06-30",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 529.85,
+      "decision_date": "2020-07-31",
+      "instrument": "NSE_EQ_INE959A01019",
+      "label_end_date": "2020-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 3.45,
+      "decision_date": "2020-10-30",
+      "instrument": "NSE_EQ_INE040H01021",
+      "label_end_date": "2020-11-27",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2020-10-30",
+      "instrument": "NSE_EQ_INE093A01033",
+      "label_end_date": "2020-11-27",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 3.1,
+      "decision_date": "2020-10-30",
+      "instrument": "NSE_EQ_INE614G01033",
+      "label_end_date": "2020-11-27",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 106.05,
+      "decision_date": "2021-01-29",
+      "instrument": "NSE_EQ_INE898S01029",
+      "label_end_date": "2021-02-26",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2021-04-30",
+      "instrument": "NSE_EQ_INE974H01013",
+      "label_end_date": "2021-05-31",
+      "next_eq_date": null,
+      "status": "SUCCESSOR_ENTITLEMENT_REQUIRED",
+      "successor_events": [
+        "megh_mol_scheme_2021",
+        "megh_mfl_demerger_2021"
+      ]
+    },
+    {
+      "adjusted_be_mark": 860.6700000000001,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE00WC01019",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 180.1,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE010J01012",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 88.0,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE036A01016",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 79.1,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE067A01029",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 369.95,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE074A01025",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 130.975,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE177H01013",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 83.15,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE201A01024",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 1124.9,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE364U01010",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 1019.85,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE399L01023",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 12.55,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE455F01025",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 799.7,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE483C01032",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 393.95,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE501A01019",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 147.0,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE511C01022",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 254.4,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE530B01024",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 683.4,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE572E01012",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 678.1,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE615I01010",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 267.55,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE666D01022",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 942.8,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE674A01014",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 646.15,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE738I01010",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 9.85,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE748C01020",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 2161.45,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE794A01010",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 22.69,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE814H01011",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 1059.45,
+      "decision_date": "2021-05-31",
+      "instrument": "NSE_EQ_INE931S01010",
+      "label_end_date": "2021-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 239.45,
+      "decision_date": "2021-06-30",
+      "instrument": "NSE_EQ_INE082A01010",
+      "label_end_date": "2021-07-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 252.55,
+      "decision_date": "2021-06-30",
+      "instrument": "NSE_EQ_INE121E01018",
+      "label_end_date": "2021-07-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 303.35,
+      "decision_date": "2021-06-30",
+      "instrument": "NSE_EQ_INE260D01016",
+      "label_end_date": "2021-07-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 74.95,
+      "decision_date": "2021-06-30",
+      "instrument": "NSE_EQ_INE548A01028",
+      "label_end_date": "2021-07-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 665.725,
+      "decision_date": "2021-06-30",
+      "instrument": "NSE_EQ_INE736A01011",
+      "label_end_date": "2021-07-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 94.4,
+      "decision_date": "2021-07-30",
+      "instrument": "NSE_EQ_INE824B01021",
+      "label_end_date": "2021-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 1379.95,
+      "decision_date": "2021-08-31",
+      "instrument": "NSE_EQ_INE419U01012",
+      "label_end_date": "2021-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 14.9578125,
+      "decision_date": "2021-09-30",
+      "instrument": "NSE_EQ_INE07O001018",
+      "label_end_date": "2021-10-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 663.025,
+      "decision_date": "2021-09-30",
+      "instrument": "NSE_EQ_INE418L01021",
+      "label_end_date": "2021-10-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 47.35,
+      "decision_date": "2021-09-30",
+      "instrument": "NSE_EQ_INE500A01029",
+      "label_end_date": "2021-10-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 17.25,
+      "decision_date": "2021-09-30",
+      "instrument": "NSE_EQ_INE836F01026",
+      "label_end_date": "2021-10-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 60.9,
+      "decision_date": "2021-12-31",
+      "instrument": "NSE_EQ_INE064C01014",
+      "label_end_date": "2022-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 2579.75,
+      "decision_date": "2022-01-31",
+      "instrument": "NSE_EQ_INE09N301011",
+      "label_end_date": "2022-02-28",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 317.75,
+      "decision_date": "2022-02-28",
+      "instrument": "NSE_EQ_INE024L01027",
+      "label_end_date": "2022-03-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 22.75,
+      "decision_date": "2022-04-29",
+      "instrument": "NSE_EQ_INE270A01029",
+      "label_end_date": "2022-05-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 6.0,
+      "decision_date": "2022-06-30",
+      "instrument": "NSE_EQ_INE752P01024",
+      "label_end_date": "2022-07-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 82.79,
+      "decision_date": "2022-07-29",
+      "instrument": "NSE_EQ_INE814H01011",
+      "label_end_date": "2022-08-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 136.7,
+      "decision_date": "2022-08-30",
+      "instrument": "NSE_EQ_INE036A01016",
+      "label_end_date": "2022-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 103.4,
+      "decision_date": "2022-08-30",
+      "instrument": "NSE_EQ_INE517B01013",
+      "label_end_date": "2022-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 539.9,
+      "decision_date": "2022-08-30",
+      "instrument": "NSE_EQ_INE572J01011",
+      "label_end_date": "2022-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 16.4,
+      "decision_date": "2022-08-30",
+      "instrument": "NSE_EQ_INE614G01033",
+      "label_end_date": "2022-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 149.2,
+      "decision_date": "2022-08-30",
+      "instrument": "NSE_EQ_INE615H01020",
+      "label_end_date": "2022-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2022-09-30",
+      "instrument": "NSE_EQ_INE877F01012",
+      "label_end_date": "2022-10-31",
+      "next_eq_date": "2022-12-26",
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2022-10-31",
+      "instrument": "NSE_EQ_INE018I01017",
+      "label_end_date": "2022-11-30",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2022-10-31",
+      "instrument": "NSE_EQ_INE722A01011",
+      "label_end_date": "2022-11-30",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2023-01-31",
+      "instrument": "NSE_EQ_INE312H01016",
+      "label_end_date": "2023-02-28",
+      "next_eq_date": null,
+      "status": "SUCCESSOR_ENTITLEMENT_REQUIRED",
+      "successor_events": [
+        "inoxleisure_pvr_merger_2023"
+      ]
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2023-01-31",
+      "instrument": "NSE_EQ_INE988K01017",
+      "label_end_date": "2023-02-28",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 93.6,
+      "decision_date": "2023-02-28",
+      "instrument": "NSE_EQ_INE109A01011",
+      "label_end_date": "2023-03-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 34.85,
+      "decision_date": "2023-02-28",
+      "instrument": "NSE_EQ_INE771A01026",
+      "label_end_date": "2023-03-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 68.175,
+      "decision_date": "2023-03-31",
+      "instrument": "NSE_EQ_INE418H01029",
+      "label_end_date": "2023-04-28",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2023-04-28",
+      "instrument": "NSE_EQ_INE285B01017",
+      "label_end_date": "2023-05-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 50.55,
+      "decision_date": "2023-04-28",
+      "instrument": "NSE_EQ_INE771A01026",
+      "label_end_date": "2023-05-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2023-06-30",
+      "instrument": "NSE_EQ_INE001A01036",
+      "label_end_date": "2023-07-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2023-06-30",
+      "instrument": "NSE_EQ_INE052T01013",
+      "label_end_date": "2023-07-31",
+      "next_eq_date": "2024-04-10",
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 378.3,
+      "decision_date": "2023-07-31",
+      "instrument": "NSE_EQ_INE00M201021",
+      "label_end_date": "2023-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 186.75,
+      "decision_date": "2023-07-31",
+      "instrument": "NSE_EQ_INE036A01016",
+      "label_end_date": "2023-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 41.95,
+      "decision_date": "2023-07-31",
+      "instrument": "NSE_EQ_INE093R01011",
+      "label_end_date": "2023-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 840.5,
+      "decision_date": "2023-07-31",
+      "instrument": "NSE_EQ_INE251B01027",
+      "label_end_date": "2023-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 48.6,
+      "decision_date": "2023-07-31",
+      "instrument": "NSE_EQ_INE274G01010",
+      "label_end_date": "2023-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 758.025,
+      "decision_date": "2023-07-31",
+      "instrument": "NSE_EQ_INE927D01028",
+      "label_end_date": "2023-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 30.6,
+      "decision_date": "2023-09-29",
+      "instrument": "NSE_EQ_INE040H01021",
+      "label_end_date": "2023-10-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 1523.85,
+      "decision_date": "2023-09-29",
+      "instrument": "NSE_EQ_INE096B01018",
+      "label_end_date": "2023-10-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 727.825,
+      "decision_date": "2023-10-31",
+      "instrument": "NSE_EQ_INE619B01017",
+      "label_end_date": "2023-11-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 270.24,
+      "decision_date": "2023-10-31",
+      "instrument": "NSE_EQ_INE667G01015",
+      "label_end_date": "2023-11-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 105.03,
+      "decision_date": "2023-11-30",
+      "instrument": "NSE_EQ_INE814H01011",
+      "label_end_date": "2023-12-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 374.35,
+      "decision_date": "2023-12-29",
+      "instrument": "NSE_EQ_INE019C01026",
+      "label_end_date": "2024-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 382.25,
+      "decision_date": "2023-12-29",
+      "instrument": "NSE_EQ_INE232I01014",
+      "label_end_date": "2024-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 32.5,
+      "decision_date": "2023-12-29",
+      "instrument": "NSE_EQ_INE270A01029",
+      "label_end_date": "2024-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2023-12-29",
+      "instrument": "NSE_EQ_INE493A01027",
+      "label_end_date": "2024-01-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 133.0,
+      "decision_date": "2023-12-29",
+      "instrument": "NSE_EQ_INE510W01014",
+      "label_end_date": "2024-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 29.8,
+      "decision_date": "2023-12-29",
+      "instrument": "NSE_EQ_INE614G01033",
+      "label_end_date": "2024-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 117.0,
+      "decision_date": "2023-12-29",
+      "instrument": "NSE_EQ_INE870H01013",
+      "label_end_date": "2024-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 62.85,
+      "decision_date": "2023-12-29",
+      "instrument": "NSE_EQ_INE886H01027",
+      "label_end_date": "2024-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 18.2,
+      "decision_date": "2024-01-31",
+      "instrument": "NSE_EQ_INE351F01018",
+      "label_end_date": "2024-02-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 10.05,
+      "decision_date": "2024-01-31",
+      "instrument": "NSE_EQ_INE399K01017",
+      "label_end_date": "2024-02-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 728.085,
+      "decision_date": "2024-01-31",
+      "instrument": "NSE_EQ_INE672A01018",
+      "label_end_date": "2024-02-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 173.0,
+      "decision_date": "2024-01-31",
+      "instrument": "NSE_EQ_INE763I01026",
+      "label_end_date": "2024-02-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 637.2,
+      "decision_date": "2024-01-31",
+      "instrument": "NSE_EQ_INE839M01018",
+      "label_end_date": "2024-02-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 392.55,
+      "decision_date": "2024-01-31",
+      "instrument": "NSE_EQ_INE993A01026",
+      "label_end_date": "2024-02-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 585.7,
+      "decision_date": "2024-02-29",
+      "instrument": "NSE_EQ_INE049B01025",
+      "label_end_date": "2024-03-28",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 498.25,
+      "decision_date": "2024-03-28",
+      "instrument": "NSE_EQ_INE0I7C01011",
+      "label_end_date": "2024-04-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2024-03-28",
+      "instrument": "NSE_EQ_INE425B01027",
+      "label_end_date": "2024-04-30",
+      "next_eq_date": "2025-07-21",
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2024-04-30",
+      "instrument": "NSE_EQ_INE334L01012",
+      "label_end_date": "2024-05-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 10.25,
+      "decision_date": "2024-05-31",
+      "instrument": "NSE_EQ_INE455F01025",
+      "label_end_date": "2024-06-28",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 643.15,
+      "decision_date": "2024-06-28",
+      "instrument": "NSE_EQ_INE045601015",
+      "label_end_date": "2024-07-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 383.45,
+      "decision_date": "2024-06-28",
+      "instrument": "NSE_EQ_INE0KL801015",
+      "label_end_date": "2024-07-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 619.1666666666666,
+      "decision_date": "2024-06-28",
+      "instrument": "NSE_EQ_INE542W01017",
+      "label_end_date": "2024-07-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2024-07-31",
+      "instrument": "NSE_EQ_IN9155A01020",
+      "label_end_date": "2024-08-30",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 37.65,
+      "decision_date": "2024-07-31",
+      "instrument": "NSE_EQ_INE335K01011",
+      "label_end_date": "2024-08-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 30.11,
+      "decision_date": "2024-08-30",
+      "instrument": "NSE_EQ_INE615R01029",
+      "label_end_date": "2024-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 1740.35,
+      "decision_date": "2024-08-30",
+      "instrument": "NSE_EQ_INE704P01017",
+      "label_end_date": "2024-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 280.5,
+      "decision_date": "2024-09-30",
+      "instrument": "NSE_EQ_INE036A01016",
+      "label_end_date": "2024-10-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2024-09-30",
+      "instrument": "NSE_EQ_INE043D01016",
+      "label_end_date": "2024-10-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 429.75,
+      "decision_date": "2024-09-30",
+      "instrument": "NSE_EQ_INE07K301024",
+      "label_end_date": "2024-10-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2024-09-30",
+      "instrument": "NSE_EQ_INE243D01012",
+      "label_end_date": "2024-10-31",
+      "next_eq_date": "2025-01-27",
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 42.73,
+      "decision_date": "2024-09-30",
+      "instrument": "NSE_EQ_INE614G01033",
+      "label_end_date": "2024-10-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2024-09-30",
+      "instrument": "NSE_EQ_INE886H01027",
+      "label_end_date": "2024-10-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 560.45,
+      "decision_date": "2024-11-29",
+      "instrument": "NSE_EQ_INE666D01022",
+      "label_end_date": "2024-12-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 325.05,
+      "decision_date": "2024-12-31",
+      "instrument": "NSE_EQ_INE248A01017",
+      "label_end_date": "2025-01-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2025-02-28",
+      "instrument": "NSE_EQ_INE763G01038",
+      "label_end_date": "2025-03-28",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 9.74,
+      "decision_date": "2025-04-30",
+      "instrument": "NSE_EQ_INE051B01021",
+      "label_end_date": "2025-05-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 2194.7,
+      "decision_date": "2025-05-30",
+      "instrument": "NSE_EQ_INE00M901018",
+      "label_end_date": "2025-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 711.35,
+      "decision_date": "2025-05-30",
+      "instrument": "NSE_EQ_INE011E01029",
+      "label_end_date": "2025-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 409.65,
+      "decision_date": "2025-05-30",
+      "instrument": "NSE_EQ_INE036A01016",
+      "label_end_date": "2025-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 313.8,
+      "decision_date": "2025-05-30",
+      "instrument": "NSE_EQ_INE052I01032",
+      "label_end_date": "2025-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 155.08,
+      "decision_date": "2025-05-30",
+      "instrument": "NSE_EQ_INE510W01014",
+      "label_end_date": "2025-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 66.09,
+      "decision_date": "2025-05-30",
+      "instrument": "NSE_EQ_INE517B01013",
+      "label_end_date": "2025-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 30.55,
+      "decision_date": "2025-05-30",
+      "instrument": "NSE_EQ_INE549A01026",
+      "label_end_date": "2025-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 70.29,
+      "decision_date": "2025-05-30",
+      "instrument": "NSE_EQ_INE614G01033",
+      "label_end_date": "2025-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 445.275,
+      "decision_date": "2025-05-30",
+      "instrument": "NSE_EQ_INE790G01023",
+      "label_end_date": "2025-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 185.3,
+      "decision_date": "2025-06-30",
+      "instrument": "NSE_EQ_INE879I01012",
+      "label_end_date": "2025-07-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 56.95,
+      "decision_date": "2025-08-29",
+      "instrument": "NSE_EQ_INE0LXG01040",
+      "label_end_date": "2025-09-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2025-08-29",
+      "instrument": "NSE_EQ_INE140A01024",
+      "label_end_date": "2025-09-30",
+      "next_eq_date": null,
+      "status": "SUCCESSOR_ENTITLEMENT_REQUIRED",
+      "successor_events": [
+        "pel_piramal_finance_merger_2025"
+      ]
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2025-09-30",
+      "instrument": "NSE_EQ_INE274G01010",
+      "label_end_date": "2025-10-31",
+      "next_eq_date": null,
+      "status": "NO_VERIFIED_ENDPOINT_PRICE",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 58.82,
+      "decision_date": "2025-11-28",
+      "instrument": "NSE_EQ_INE069I01010",
+      "label_end_date": "2025-12-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 257.18,
+      "decision_date": "2026-01-30",
+      "instrument": "NSE_EQ_INE255Z01019",
+      "label_end_date": "2026-02-27",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 536.15,
+      "decision_date": "2026-04-30",
+      "instrument": "NSE_EQ_INE089C01029",
+      "label_end_date": "2026-05-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 1107.3,
+      "decision_date": "2026-04-30",
+      "instrument": "NSE_EQ_INE0Q3J01015",
+      "label_end_date": "2026-05-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 1062.1,
+      "decision_date": "2026-04-30",
+      "instrument": "NSE_EQ_INE0SII01026",
+      "label_end_date": "2026-05-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 233.4,
+      "decision_date": "2026-04-30",
+      "instrument": "NSE_EQ_INE367G01038",
+      "label_end_date": "2026-05-29",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 179.66,
+      "decision_date": "2026-05-29",
+      "instrument": "NSE_EQ_INE078V01014",
+      "label_end_date": "2026-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 7620.5,
+      "decision_date": "2026-05-29",
+      "instrument": "NSE_EQ_INE864I01014",
+      "label_end_date": "2026-06-30",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 465.65,
+      "decision_date": "2026-06-30",
+      "instrument": "NSE_EQ_INE416D01022",
+      "label_end_date": "2026-07-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": 169.89,
+      "decision_date": "2026-06-30",
+      "instrument": "NSE_EQ_INE510W01014",
+      "label_end_date": "2026-07-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    },
+    {
+      "adjusted_be_mark": null,
+      "decision_date": "2026-06-30",
+      "instrument": "NSE_EQ_INE572A01028",
+      "label_end_date": "2026-07-31",
+      "next_eq_date": null,
+      "status": "SUCCESSOR_ENTITLEMENT_REQUIRED",
+      "successor_events": [
+        "jb_torrent_pharma_merger_2026"
+      ]
+    },
+    {
+      "adjusted_be_mark": 347.3,
+      "decision_date": "2026-07-31",
+      "instrument": "NSE_EQ_INE989C01038",
+      "label_end_date": "2026-08-31",
+      "next_eq_date": null,
+      "status": "BE_VALUATION_BASIS_VERIFIED",
+      "successor_events": []
+    }
+  ],
+  "status_counts": {
+    "BE_VALUATION_BASIS_UNVERIFIED": 2,
+    "BE_VALUATION_BASIS_VERIFIED": 182,
+    "NO_VERIFIED_ENDPOINT_PRICE": 46,
+    "SUCCESSOR_ENTITLEMENT_REQUIRED": 4
+  },
+  "unresolved_endpoints": 52
+}

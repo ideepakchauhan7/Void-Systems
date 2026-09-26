@@ -43,6 +43,9 @@ feedparser==6.0.14
 pytz==2026.3.post1
 matplotlib==3.11.1
 seaborn==0.13.2
+# Operator-approved research notebooks; use the same .venv as scripted studies.
+jupyterlab==4.6.4
+ipykernel==7.3.0
 requests==2.34.2
 # MFT-105 (operator-approved): the AES-256-GCM primitive matching
 # connectivity/upstox/UpstoxAuth.cpp's own token-vault scheme. Python's

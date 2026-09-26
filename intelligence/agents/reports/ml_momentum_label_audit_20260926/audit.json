@@ -1,0 +1,1257 @@
+{
+  "activation_allowed": false,
+  "classification": "DIAGNOSTIC_ONLY_NOT_CERTIFIED_RESEARCH_CLEAN",
+  "complete_label_periods": 130,
+  "cutoff": "2026-09-17",
+  "input_sha256": {
+    "intelligence/agents/reports/momentum_forward_holdout_20260918/protocol.json": "06d5931eb54bde151ae92687080ff1b968d768cbc04b4291bbb4e104b3decabc",
+    "research/data/lake/reference/pit_panel/adjusted_close.npz": "a55d4312b4cf8ad32a122e1dd7d53a426817dc733ca11549ad8f7835f7ab2eaf",
+    "research/data/lake/reference/pit_panel/entities.jsonl": "d449a56be7b764c1347ec4004a700cddd6a711e819e31d68e906c72861ac8a82",
+    "research/data/lake/reference/pit_panel/turnover.npz": "bba18e140516d62de13f456765805d2ef7b73904113907aeba5c4b404305480b"
+  },
+  "label_complete": false,
+  "missing_endpoint_closes": 234,
+  "model_training_allowed": false,
+  "orders_emitted": 0,
+  "periods": [
+    {
+      "decision_date": "2015-10-30",
+      "eligible_names": 500,
+      "label_end_date": "2015-11-30",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE317A01028",
+        "NSE_EQ_INE975A01015"
+      ]
+    },
+    {
+      "decision_date": "2015-11-30",
+      "eligible_names": 507,
+      "label_end_date": "2015-12-31",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2015-12-31",
+      "eligible_names": 518,
+      "label_end_date": "2016-01-29",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE180A01020"
+      ]
+    },
+    {
+      "decision_date": "2016-01-29",
+      "eligible_names": 530,
+      "label_end_date": "2016-02-29",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE011A01019"
+      ]
+    },
+    {
+      "decision_date": "2016-02-29",
+      "eligible_names": 543,
+      "label_end_date": "2016-03-31",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2016-03-31",
+      "eligible_names": 539,
+      "label_end_date": "2016-04-29",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE584F01014"
+      ]
+    },
+    {
+      "decision_date": "2016-04-29",
+      "eligible_names": 539,
+      "label_end_date": "2016-05-31",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2016-05-31",
+      "eligible_names": 550,
+      "label_end_date": "2016-06-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2016-06-30",
+      "eligible_names": 553,
+      "label_end_date": "2016-07-29",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2016-07-29",
+      "eligible_names": 557,
+      "label_end_date": "2016-08-31",
+      "missing_endpoint_closes": 3,
+      "missing_instruments": [
+        "NSE_EQ_INE324A01024",
+        "NSE_EQ_INE688A01022",
+        "NSE_EQ_INE825H01017"
+      ]
+    },
+    {
+      "decision_date": "2016-08-31",
+      "eligible_names": 556,
+      "label_end_date": "2016-09-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2016-09-30",
+      "eligible_names": 561,
+      "label_end_date": "2016-10-28",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2016-10-28",
+      "eligible_names": 563,
+      "label_end_date": "2016-11-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2016-11-30",
+      "eligible_names": 561,
+      "label_end_date": "2016-12-30",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE605A01026",
+        "NSE_EQ_INE948A01012"
+      ]
+    },
+    {
+      "decision_date": "2016-12-30",
+      "eligible_names": 560,
+      "label_end_date": "2017-01-31",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE306C01019",
+        "NSE_EQ_INE345B01019"
+      ]
+    },
+    {
+      "decision_date": "2017-01-31",
+      "eligible_names": 553,
+      "label_end_date": "2017-02-28",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2017-02-28",
+      "eligible_names": 555,
+      "label_end_date": "2017-03-31",
+      "missing_endpoint_closes": 5,
+      "missing_instruments": [
+        "NSE_EQ_INE018B01012",
+        "NSE_EQ_INE594A01014",
+        "NSE_EQ_INE648A01026",
+        "NSE_EQ_INE654A01024",
+        "NSE_EQ_INE797A01021"
+      ]
+    },
+    {
+      "decision_date": "2017-03-31",
+      "eligible_names": 554,
+      "label_end_date": "2017-04-28",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE910H01017"
+      ]
+    },
+    {
+      "decision_date": "2017-04-28",
+      "eligible_names": 560,
+      "label_end_date": "2017-05-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE353G01020"
+      ]
+    },
+    {
+      "decision_date": "2017-05-31",
+      "eligible_names": 559,
+      "label_end_date": "2017-06-30",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE914E01024"
+      ]
+    },
+    {
+      "decision_date": "2017-06-30",
+      "eligible_names": 558,
+      "label_end_date": "2017-07-31",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE069A01017",
+        "NSE_EQ_INE224E01028"
+      ]
+    },
+    {
+      "decision_date": "2017-07-31",
+      "eligible_names": 560,
+      "label_end_date": "2017-08-31",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE149A01025",
+        "NSE_EQ_INE251H01024"
+      ]
+    },
+    {
+      "decision_date": "2017-08-31",
+      "eligible_names": 561,
+      "label_end_date": "2017-09-29",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2017-09-29",
+      "eligible_names": 562,
+      "label_end_date": "2017-10-31",
+      "missing_endpoint_closes": 3,
+      "missing_instruments": [
+        "NSE_EQ_INE224E01028",
+        "NSE_EQ_INE510K01019",
+        "NSE_EQ_INE530B01024"
+      ]
+    },
+    {
+      "decision_date": "2017-10-31",
+      "eligible_names": 562,
+      "label_end_date": "2017-11-30",
+      "missing_endpoint_closes": 7,
+      "missing_instruments": [
+        "NSE_EQ_INE130C01021",
+        "NSE_EQ_INE172N01012",
+        "NSE_EQ_INE236G01019",
+        "NSE_EQ_INE500A01029",
+        "NSE_EQ_INE523B01011",
+        "NSE_EQ_INE655A01013",
+        "NSE_EQ_INE752P01024"
+      ]
+    },
+    {
+      "decision_date": "2017-11-30",
+      "eligible_names": 557,
+      "label_end_date": "2017-12-29",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2017-12-29",
+      "eligible_names": 558,
+      "label_end_date": "2018-01-31",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2018-01-31",
+      "eligible_names": 563,
+      "label_end_date": "2018-02-28",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2018-02-28",
+      "eligible_names": 566,
+      "label_end_date": "2018-03-28",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2018-03-28",
+      "eligible_names": 567,
+      "label_end_date": "2018-04-30",
+      "missing_endpoint_closes": 3,
+      "missing_instruments": [
+        "NSE_EQ_INE051B01021",
+        "NSE_EQ_INE221H01019",
+        "NSE_EQ_INE346H01014"
+      ]
+    },
+    {
+      "decision_date": "2018-04-30",
+      "eligible_names": 556,
+      "label_end_date": "2018-05-31",
+      "missing_endpoint_closes": 3,
+      "missing_instruments": [
+        "NSE_EQ_INE034H01016",
+        "NSE_EQ_INE099J01015",
+        "NSE_EQ_INE345B01019"
+      ]
+    },
+    {
+      "decision_date": "2018-05-31",
+      "eligible_names": 553,
+      "label_end_date": "2018-06-29",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE274G01010"
+      ]
+    },
+    {
+      "decision_date": "2018-06-29",
+      "eligible_names": 553,
+      "label_end_date": "2018-07-31",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE032A01023",
+        "NSE_EQ_INE855B01025"
+      ]
+    },
+    {
+      "decision_date": "2018-07-31",
+      "eligible_names": 556,
+      "label_end_date": "2018-08-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE650K01021"
+      ]
+    },
+    {
+      "decision_date": "2018-08-31",
+      "eligible_names": 559,
+      "label_end_date": "2018-09-28",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2018-09-28",
+      "eligible_names": 560,
+      "label_end_date": "2018-10-31",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE008I01026",
+        "NSE_EQ_INE366A01033"
+      ]
+    },
+    {
+      "decision_date": "2018-10-31",
+      "eligible_names": 558,
+      "label_end_date": "2018-11-30",
+      "missing_endpoint_closes": 3,
+      "missing_instruments": [
+        "NSE_EQ_INE439L01019",
+        "NSE_EQ_INE694A01020",
+        "NSE_EQ_INE806A01020"
+      ]
+    },
+    {
+      "decision_date": "2018-11-30",
+      "eligible_names": 554,
+      "label_end_date": "2018-12-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE688I01017"
+      ]
+    },
+    {
+      "decision_date": "2018-12-31",
+      "eligible_names": 559,
+      "label_end_date": "2019-01-31",
+      "missing_endpoint_closes": 3,
+      "missing_instruments": [
+        "NSE_EQ_INE619A01027",
+        "NSE_EQ_INE824B01021",
+        "NSE_EQ_INE879I01012"
+      ]
+    },
+    {
+      "decision_date": "2019-01-31",
+      "eligible_names": 557,
+      "label_end_date": "2019-02-28",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE293A01013"
+      ]
+    },
+    {
+      "decision_date": "2019-02-28",
+      "eligible_names": 557,
+      "label_end_date": "2019-03-29",
+      "missing_endpoint_closes": 3,
+      "missing_instruments": [
+        "NSE_EQ_INE077A01010",
+        "NSE_EQ_INE421A01028",
+        "NSE_EQ_INE705A01016"
+      ]
+    },
+    {
+      "decision_date": "2019-03-29",
+      "eligible_names": 555,
+      "label_end_date": "2019-04-30",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE603A01013"
+      ]
+    },
+    {
+      "decision_date": "2019-04-30",
+      "eligible_names": 553,
+      "label_end_date": "2019-05-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE530B01024"
+      ]
+    },
+    {
+      "decision_date": "2019-05-31",
+      "eligible_names": 553,
+      "label_end_date": "2019-06-28",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE802G01018"
+      ]
+    },
+    {
+      "decision_date": "2019-06-28",
+      "eligible_names": 556,
+      "label_end_date": "2019-07-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE180K01011"
+      ]
+    },
+    {
+      "decision_date": "2019-07-31",
+      "eligible_names": 556,
+      "label_end_date": "2019-08-30",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE415A01038",
+        "NSE_EQ_INE942G01012"
+      ]
+    },
+    {
+      "decision_date": "2019-08-30",
+      "eligible_names": 551,
+      "label_end_date": "2019-09-30",
+      "missing_endpoint_closes": 6,
+      "missing_instruments": [
+        "NSE_EQ_INE122R01018",
+        "NSE_EQ_INE151A01013",
+        "NSE_EQ_INE416L01017",
+        "NSE_EQ_INE426D01013",
+        "NSE_EQ_INE538A01037",
+        "NSE_EQ_INE650K01021"
+      ]
+    },
+    {
+      "decision_date": "2019-09-30",
+      "eligible_names": 548,
+      "label_end_date": "2019-10-31",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE153A01019",
+        "NSE_EQ_INE580B01029"
+      ]
+    },
+    {
+      "decision_date": "2019-10-31",
+      "eligible_names": 549,
+      "label_end_date": "2019-11-29",
+      "missing_endpoint_closes": 3,
+      "missing_instruments": [
+        "NSE_EQ_INE191I01012",
+        "NSE_EQ_INE655A01013",
+        "NSE_EQ_INE966H01019"
+      ]
+    },
+    {
+      "decision_date": "2019-11-29",
+      "eligible_names": 546,
+      "label_end_date": "2019-12-31",
+      "missing_endpoint_closes": 5,
+      "missing_instruments": [
+        "NSE_EQ_INE067A01029",
+        "NSE_EQ_INE087A01019",
+        "NSE_EQ_INE117A01022",
+        "NSE_EQ_INE330H01018",
+        "NSE_EQ_INE335K01011"
+      ]
+    },
+    {
+      "decision_date": "2019-12-31",
+      "eligible_names": 546,
+      "label_end_date": "2020-01-31",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE495B01038",
+        "NSE_EQ_INE555B01013"
+      ]
+    },
+    {
+      "decision_date": "2020-01-31",
+      "eligible_names": 550,
+      "label_end_date": "2020-02-28",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2020-02-28",
+      "eligible_names": 553,
+      "label_end_date": "2020-03-31",
+      "missing_endpoint_closes": 6,
+      "missing_instruments": [
+        "NSE_EQ_INE00WC01019",
+        "NSE_EQ_INE141A01014",
+        "NSE_EQ_INE192R01011",
+        "NSE_EQ_INE428A01015",
+        "NSE_EQ_INE434A01013",
+        "NSE_EQ_INE667A01018"
+      ]
+    },
+    {
+      "decision_date": "2020-03-31",
+      "eligible_names": 547,
+      "label_end_date": "2020-04-30",
+      "missing_endpoint_closes": 7,
+      "missing_instruments": [
+        "NSE_EQ_INE036A01016",
+        "NSE_EQ_INE045B01015",
+        "NSE_EQ_INE111B01023",
+        "NSE_EQ_INE175A01038",
+        "NSE_EQ_INE264A01014",
+        "NSE_EQ_INE711A01022",
+        "NSE_EQ_INE785M01013"
+      ]
+    },
+    {
+      "decision_date": "2020-04-30",
+      "eligible_names": 543,
+      "label_end_date": "2020-05-29",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE013A01015",
+        "NSE_EQ_INE336H01015"
+      ]
+    },
+    {
+      "decision_date": "2020-05-29",
+      "eligible_names": 551,
+      "label_end_date": "2020-06-30",
+      "missing_endpoint_closes": 3,
+      "missing_instruments": [
+        "NSE_EQ_INE111B01023",
+        "NSE_EQ_INE126M01010",
+        "NSE_EQ_INE153U01017"
+      ]
+    },
+    {
+      "decision_date": "2020-06-30",
+      "eligible_names": 549,
+      "label_end_date": "2020-07-31",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2020-07-31",
+      "eligible_names": 554,
+      "label_end_date": "2020-08-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE959A01019"
+      ]
+    },
+    {
+      "decision_date": "2020-08-31",
+      "eligible_names": 550,
+      "label_end_date": "2020-09-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2020-09-30",
+      "eligible_names": 556,
+      "label_end_date": "2020-10-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2020-10-30",
+      "eligible_names": 552,
+      "label_end_date": "2020-11-27",
+      "missing_endpoint_closes": 3,
+      "missing_instruments": [
+        "NSE_EQ_INE040H01021",
+        "NSE_EQ_INE093A01033",
+        "NSE_EQ_INE614G01033"
+      ]
+    },
+    {
+      "decision_date": "2020-11-27",
+      "eligible_names": 546,
+      "label_end_date": "2020-12-31",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2020-12-31",
+      "eligible_names": 543,
+      "label_end_date": "2021-01-29",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2021-01-29",
+      "eligible_names": 550,
+      "label_end_date": "2021-02-26",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE898S01029"
+      ]
+    },
+    {
+      "decision_date": "2021-02-26",
+      "eligible_names": 552,
+      "label_end_date": "2021-03-31",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2021-03-31",
+      "eligible_names": 550,
+      "label_end_date": "2021-04-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2021-04-30",
+      "eligible_names": 550,
+      "label_end_date": "2021-05-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE974H01013"
+      ]
+    },
+    {
+      "decision_date": "2021-05-31",
+      "eligible_names": 554,
+      "label_end_date": "2021-06-30",
+      "missing_endpoint_closes": 23,
+      "missing_instruments": [
+        "NSE_EQ_INE00WC01019",
+        "NSE_EQ_INE010J01012",
+        "NSE_EQ_INE036A01016",
+        "NSE_EQ_INE067A01029",
+        "NSE_EQ_INE074A01025",
+        "NSE_EQ_INE177H01013",
+        "NSE_EQ_INE201A01024",
+        "NSE_EQ_INE364U01010",
+        "NSE_EQ_INE399L01023",
+        "NSE_EQ_INE455F01025",
+        "NSE_EQ_INE483C01032",
+        "NSE_EQ_INE501A01019",
+        "NSE_EQ_INE511C01022",
+        "NSE_EQ_INE530B01024",
+        "NSE_EQ_INE572E01012",
+        "NSE_EQ_INE615I01010",
+        "NSE_EQ_INE666D01022",
+        "NSE_EQ_INE674A01014",
+        "NSE_EQ_INE738I01010",
+        "NSE_EQ_INE748C01020",
+        "NSE_EQ_INE794A01010",
+        "NSE_EQ_INE814H01011",
+        "NSE_EQ_INE931S01010"
+      ]
+    },
+    {
+      "decision_date": "2021-06-30",
+      "eligible_names": 531,
+      "label_end_date": "2021-07-30",
+      "missing_endpoint_closes": 5,
+      "missing_instruments": [
+        "NSE_EQ_INE082A01010",
+        "NSE_EQ_INE121E01018",
+        "NSE_EQ_INE260D01016",
+        "NSE_EQ_INE548A01028",
+        "NSE_EQ_INE736A01011"
+      ]
+    },
+    {
+      "decision_date": "2021-07-30",
+      "eligible_names": 540,
+      "label_end_date": "2021-08-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE824B01021"
+      ]
+    },
+    {
+      "decision_date": "2021-08-31",
+      "eligible_names": 545,
+      "label_end_date": "2021-09-30",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE419U01012"
+      ]
+    },
+    {
+      "decision_date": "2021-09-30",
+      "eligible_names": 546,
+      "label_end_date": "2021-10-29",
+      "missing_endpoint_closes": 4,
+      "missing_instruments": [
+        "NSE_EQ_INE07O001018",
+        "NSE_EQ_INE418L01021",
+        "NSE_EQ_INE500A01029",
+        "NSE_EQ_INE836F01026"
+      ]
+    },
+    {
+      "decision_date": "2021-10-29",
+      "eligible_names": 544,
+      "label_end_date": "2021-11-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2021-11-30",
+      "eligible_names": 550,
+      "label_end_date": "2021-12-31",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2021-12-31",
+      "eligible_names": 551,
+      "label_end_date": "2022-01-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE064C01014"
+      ]
+    },
+    {
+      "decision_date": "2022-01-31",
+      "eligible_names": 549,
+      "label_end_date": "2022-02-28",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE09N301011"
+      ]
+    },
+    {
+      "decision_date": "2022-02-28",
+      "eligible_names": 559,
+      "label_end_date": "2022-03-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE024L01027"
+      ]
+    },
+    {
+      "decision_date": "2022-03-31",
+      "eligible_names": 562,
+      "label_end_date": "2022-04-29",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2022-04-29",
+      "eligible_names": 563,
+      "label_end_date": "2022-05-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE270A01029"
+      ]
+    },
+    {
+      "decision_date": "2022-05-31",
+      "eligible_names": 563,
+      "label_end_date": "2022-06-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2022-06-30",
+      "eligible_names": 565,
+      "label_end_date": "2022-07-29",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE752P01024"
+      ]
+    },
+    {
+      "decision_date": "2022-07-29",
+      "eligible_names": 566,
+      "label_end_date": "2022-08-30",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE814H01011"
+      ]
+    },
+    {
+      "decision_date": "2022-08-30",
+      "eligible_names": 560,
+      "label_end_date": "2022-09-30",
+      "missing_endpoint_closes": 5,
+      "missing_instruments": [
+        "NSE_EQ_INE036A01016",
+        "NSE_EQ_INE517B01013",
+        "NSE_EQ_INE572J01011",
+        "NSE_EQ_INE614G01033",
+        "NSE_EQ_INE615H01020"
+      ]
+    },
+    {
+      "decision_date": "2022-09-30",
+      "eligible_names": 552,
+      "label_end_date": "2022-10-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE877F01012"
+      ]
+    },
+    {
+      "decision_date": "2022-10-31",
+      "eligible_names": 552,
+      "label_end_date": "2022-11-30",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE018I01017",
+        "NSE_EQ_INE722A01011"
+      ]
+    },
+    {
+      "decision_date": "2022-11-30",
+      "eligible_names": 550,
+      "label_end_date": "2022-12-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2022-12-30",
+      "eligible_names": 554,
+      "label_end_date": "2023-01-31",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2023-01-31",
+      "eligible_names": 557,
+      "label_end_date": "2023-02-28",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE312H01016",
+        "NSE_EQ_INE988K01017"
+      ]
+    },
+    {
+      "decision_date": "2023-02-28",
+      "eligible_names": 557,
+      "label_end_date": "2023-03-31",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE109A01011",
+        "NSE_EQ_INE771A01026"
+      ]
+    },
+    {
+      "decision_date": "2023-03-31",
+      "eligible_names": 555,
+      "label_end_date": "2023-04-28",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE418H01029"
+      ]
+    },
+    {
+      "decision_date": "2023-04-28",
+      "eligible_names": 554,
+      "label_end_date": "2023-05-31",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE285B01017",
+        "NSE_EQ_INE771A01026"
+      ]
+    },
+    {
+      "decision_date": "2023-05-31",
+      "eligible_names": 560,
+      "label_end_date": "2023-06-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2023-06-30",
+      "eligible_names": 563,
+      "label_end_date": "2023-07-31",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE001A01036",
+        "NSE_EQ_INE052T01013"
+      ]
+    },
+    {
+      "decision_date": "2023-07-31",
+      "eligible_names": 563,
+      "label_end_date": "2023-08-31",
+      "missing_endpoint_closes": 6,
+      "missing_instruments": [
+        "NSE_EQ_INE00M201021",
+        "NSE_EQ_INE036A01016",
+        "NSE_EQ_INE093R01011",
+        "NSE_EQ_INE251B01027",
+        "NSE_EQ_INE274G01010",
+        "NSE_EQ_INE927D01028"
+      ]
+    },
+    {
+      "decision_date": "2023-08-31",
+      "eligible_names": 552,
+      "label_end_date": "2023-09-29",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2023-09-29",
+      "eligible_names": 554,
+      "label_end_date": "2023-10-31",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE040H01021",
+        "NSE_EQ_INE096B01018"
+      ]
+    },
+    {
+      "decision_date": "2023-10-31",
+      "eligible_names": 552,
+      "label_end_date": "2023-11-30",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE619B01017",
+        "NSE_EQ_INE667G01015"
+      ]
+    },
+    {
+      "decision_date": "2023-11-30",
+      "eligible_names": 550,
+      "label_end_date": "2023-12-29",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE814H01011"
+      ]
+    },
+    {
+      "decision_date": "2023-12-29",
+      "eligible_names": 558,
+      "label_end_date": "2024-01-31",
+      "missing_endpoint_closes": 8,
+      "missing_instruments": [
+        "NSE_EQ_INE019C01026",
+        "NSE_EQ_INE232I01014",
+        "NSE_EQ_INE270A01029",
+        "NSE_EQ_INE493A01027",
+        "NSE_EQ_INE510W01014",
+        "NSE_EQ_INE614G01033",
+        "NSE_EQ_INE870H01013",
+        "NSE_EQ_INE886H01027"
+      ]
+    },
+    {
+      "decision_date": "2024-01-31",
+      "eligible_names": 551,
+      "label_end_date": "2024-02-29",
+      "missing_endpoint_closes": 6,
+      "missing_instruments": [
+        "NSE_EQ_INE351F01018",
+        "NSE_EQ_INE399K01017",
+        "NSE_EQ_INE672A01018",
+        "NSE_EQ_INE763I01026",
+        "NSE_EQ_INE839M01018",
+        "NSE_EQ_INE993A01026"
+      ]
+    },
+    {
+      "decision_date": "2024-02-29",
+      "eligible_names": 549,
+      "label_end_date": "2024-03-28",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE049B01025"
+      ]
+    },
+    {
+      "decision_date": "2024-03-28",
+      "eligible_names": 551,
+      "label_end_date": "2024-04-30",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE0I7C01011",
+        "NSE_EQ_INE425B01027"
+      ]
+    },
+    {
+      "decision_date": "2024-04-30",
+      "eligible_names": 550,
+      "label_end_date": "2024-05-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE334L01012"
+      ]
+    },
+    {
+      "decision_date": "2024-05-31",
+      "eligible_names": 551,
+      "label_end_date": "2024-06-28",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE455F01025"
+      ]
+    },
+    {
+      "decision_date": "2024-06-28",
+      "eligible_names": 551,
+      "label_end_date": "2024-07-31",
+      "missing_endpoint_closes": 3,
+      "missing_instruments": [
+        "NSE_EQ_INE045601015",
+        "NSE_EQ_INE0KL801015",
+        "NSE_EQ_INE542W01017"
+      ]
+    },
+    {
+      "decision_date": "2024-07-31",
+      "eligible_names": 552,
+      "label_end_date": "2024-08-30",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_IN9155A01020",
+        "NSE_EQ_INE335K01011"
+      ]
+    },
+    {
+      "decision_date": "2024-08-30",
+      "eligible_names": 548,
+      "label_end_date": "2024-09-30",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE615R01029",
+        "NSE_EQ_INE704P01017"
+      ]
+    },
+    {
+      "decision_date": "2024-09-30",
+      "eligible_names": 543,
+      "label_end_date": "2024-10-31",
+      "missing_endpoint_closes": 6,
+      "missing_instruments": [
+        "NSE_EQ_INE036A01016",
+        "NSE_EQ_INE043D01016",
+        "NSE_EQ_INE07K301024",
+        "NSE_EQ_INE243D01012",
+        "NSE_EQ_INE614G01033",
+        "NSE_EQ_INE886H01027"
+      ]
+    },
+    {
+      "decision_date": "2024-10-31",
+      "eligible_names": 540,
+      "label_end_date": "2024-11-29",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2024-11-29",
+      "eligible_names": 548,
+      "label_end_date": "2024-12-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE666D01022"
+      ]
+    },
+    {
+      "decision_date": "2024-12-31",
+      "eligible_names": 552,
+      "label_end_date": "2025-01-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE248A01017"
+      ]
+    },
+    {
+      "decision_date": "2025-01-31",
+      "eligible_names": 554,
+      "label_end_date": "2025-02-28",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2025-02-28",
+      "eligible_names": 557,
+      "label_end_date": "2025-03-28",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE763G01038"
+      ]
+    },
+    {
+      "decision_date": "2025-03-28",
+      "eligible_names": 560,
+      "label_end_date": "2025-04-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2025-04-30",
+      "eligible_names": 561,
+      "label_end_date": "2025-05-30",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE051B01021"
+      ]
+    },
+    {
+      "decision_date": "2025-05-30",
+      "eligible_names": 565,
+      "label_end_date": "2025-06-30",
+      "missing_endpoint_closes": 9,
+      "missing_instruments": [
+        "NSE_EQ_INE00M901018",
+        "NSE_EQ_INE011E01029",
+        "NSE_EQ_INE036A01016",
+        "NSE_EQ_INE052I01032",
+        "NSE_EQ_INE510W01014",
+        "NSE_EQ_INE517B01013",
+        "NSE_EQ_INE549A01026",
+        "NSE_EQ_INE614G01033",
+        "NSE_EQ_INE790G01023"
+      ]
+    },
+    {
+      "decision_date": "2025-06-30",
+      "eligible_names": 555,
+      "label_end_date": "2025-07-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE879I01012"
+      ]
+    },
+    {
+      "decision_date": "2025-07-31",
+      "eligible_names": 561,
+      "label_end_date": "2025-08-29",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2025-08-29",
+      "eligible_names": 556,
+      "label_end_date": "2025-09-30",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE0LXG01040",
+        "NSE_EQ_INE140A01024"
+      ]
+    },
+    {
+      "decision_date": "2025-09-30",
+      "eligible_names": 557,
+      "label_end_date": "2025-10-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE274G01010"
+      ]
+    },
+    {
+      "decision_date": "2025-10-31",
+      "eligible_names": 560,
+      "label_end_date": "2025-11-28",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2025-11-28",
+      "eligible_names": 555,
+      "label_end_date": "2025-12-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE069I01010"
+      ]
+    },
+    {
+      "decision_date": "2025-12-31",
+      "eligible_names": 555,
+      "label_end_date": "2026-01-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2026-01-30",
+      "eligible_names": 558,
+      "label_end_date": "2026-02-27",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE255Z01019"
+      ]
+    },
+    {
+      "decision_date": "2026-02-27",
+      "eligible_names": 558,
+      "label_end_date": "2026-03-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2026-03-30",
+      "eligible_names": 565,
+      "label_end_date": "2026-04-30",
+      "missing_endpoint_closes": 0,
+      "missing_instruments": []
+    },
+    {
+      "decision_date": "2026-04-30",
+      "eligible_names": 563,
+      "label_end_date": "2026-05-29",
+      "missing_endpoint_closes": 4,
+      "missing_instruments": [
+        "NSE_EQ_INE089C01029",
+        "NSE_EQ_INE0Q3J01015",
+        "NSE_EQ_INE0SII01026",
+        "NSE_EQ_INE367G01038"
+      ]
+    },
+    {
+      "decision_date": "2026-05-29",
+      "eligible_names": 560,
+      "label_end_date": "2026-06-30",
+      "missing_endpoint_closes": 2,
+      "missing_instruments": [
+        "NSE_EQ_INE078V01014",
+        "NSE_EQ_INE864I01014"
+      ]
+    },
+    {
+      "decision_date": "2026-06-30",
+      "eligible_names": 557,
+      "label_end_date": "2026-07-31",
+      "missing_endpoint_closes": 3,
+      "missing_instruments": [
+        "NSE_EQ_INE416D01022",
+        "NSE_EQ_INE510W01014",
+        "NSE_EQ_INE572A01028"
+      ]
+    },
+    {
+      "decision_date": "2026-07-31",
+      "eligible_names": 554,
+      "label_end_date": "2026-08-31",
+      "missing_endpoint_closes": 1,
+      "missing_instruments": [
+        "NSE_EQ_INE989C01038"
+      ]
+    }
+  ],
+  "periods_with_missing_endpoints": 91,
+  "promotion_allowed": false,
+  "target": "next completed month-end adjusted-close return for each eligible stock",
+  "universe": "PIT trailing-liquidity top 500 with existing hysteresis"
+}

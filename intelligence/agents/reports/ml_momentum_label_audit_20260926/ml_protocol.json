@@ -1,0 +1,23 @@
+{
+  "status": "FROZEN_NOT_RUN",
+  "declared_date": "2026-09-26",
+  "objective": "Test whether a fixed two-feature linear predictor improves next-month cross-sectional ranking over the existing A2 12-1 momentum rank.",
+  "hypothesis_family": "A2 cross-sectional momentum, monthly rebalance",
+  "trial_count_increment": 1,
+  "cutoff": "2026-09-17",
+  "decision_calendar": "Completed NSE month-end sessions strictly before cutoff month; no use of the frozen post-cutoff forward holdout.",
+  "universe": "Existing PIT trailing-liquidity top 500 with hysteresis and at least 30 eligible names.",
+  "features": [
+    "A2 formation return: adjusted close at t-21 divided by t-273 minus one",
+    "Trailing daily-return sample volatility over the 252 sessions ending t-21, requiring at least 126 observations"
+  ],
+  "target": "Next completed month-end price-only adjusted return for each eligible stock, with verified BE-series marks and successor entitlements only where the existing reconciliation proves the basis.",
+  "missing_label_policy": "Fail closed if any eligible stock lacks a verified next-month endpoint or entitlement. No zero fill, stale-price carry, survivor-only drop, or best-case recovery.",
+  "model": "Ridge linear regression with intercept, training-only feature standardization and fixed penalty 1.0; no parameter search.",
+  "baseline": "Existing A2 raw 12-1 momentum rank on exactly the same eligible names and decision dates.",
+  "evaluation": "Expanding chronological training from first complete labels; first test decision in 2021; purge one holding month plus five sessions before each fit. One prediction per eligible stock per test month. Compare monthly Spearman rank IC and equal-weight top-quintile price-only return against the same-universe benchmark. Count independent observations by decision month, not by stock row. No profitability or execution claim without the existing costed backtester and gates.",
+  "selection_rule": "Report every test month and the aggregate paired difference. Do not retune features, penalty, split, universe, or test period after seeing outcomes.",
+  "promotion_allowed": false,
+  "activation_allowed": false,
+  "orders_emitted": 0
+}
