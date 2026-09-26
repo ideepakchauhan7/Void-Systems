@@ -9,6 +9,7 @@
 #include "apps/trading-core/engine/InternalAPIServer.h"
 #include "apps/trading-core/engine/ProcessTuning.hpp"
 #include "markets/risk/portfolio/portfolio_risk_monitor.h"
+#include "apps/trading-core/engine/delivery_intent_pacer.h"
 #include "markets/connectivity/feeds/market_data_source.h"
 #include "markets/connectivity/gateway/execution_gateway.h"
 #include "markets/connectivity/gateway/UpstoxOrderGateway.hpp"
@@ -359,8 +360,7 @@ public:
         // delivery book has its own limits, checked just below.
         if (!risk_.locked() && pnl_.intraday_total_pnl() < -cfg_.daily_loss_limit_paise) {
             risk_.trigger_kill_switch("daily loss limit");
-            gateway_->cancel_all();
-            gateway_->flatten_all(books_);
+            kill_flatten("daily loss limit");
             metrics.kill_switches++;
         }
         maybe_check_portfolio_limits();
@@ -397,44 +397,15 @@ public:
             is_portfolio_profile(cfg_, cfg_.active_strategy) ? Product::Delivery : Product::Unset;
         for (auto& intent : intents_buffer_) intent.product = profile_product;
 
-        for (const auto& intent : intents_buffer_) {
-            if (reconcile_existing_intent(intent, metrics)) {
-                drain_reports(metrics);
-                continue;
-            }
-            if (intent_recently_touched(intent)) {
-                logger_.log_fast("orders", "INFO", "intent_skipped_quote_cooldown",
-                                 std::string("\"symbol\":\"") + intent.symbol +
-                                     "\",\"side\":\"" + to_string(intent.side) +
-                                     "\",\"tag\":\"" + json_escape(intent.tag) + "\"");
-                continue;
-            }
-            const int64_t gateway_start = now_ns();
-            const OrderId id = gateway_->submit(intent, *book);
-            const uint64_t gateway_us = static_cast<uint64_t>((now_ns() - gateway_start) / 1000);
-            const uint64_t risk_us = gateway_->last_risk_us();
-            metrics.risk_us += risk_us;
-            metrics.risk_hist.record(risk_us);
-            metrics.oms_us += gateway_us;
-            metrics.gateway_hist.record(gateway_us);
-            if (gateway_->last_soft_warning()) metrics.soft_limit_warnings++;
-            if (id == 0) {
-                const RejectReason reason = gateway_->last_reject();
-                if (reason != RejectReason::None) {
-                    metrics.record_reject(reason);
-                    if (reason == RejectReason::DailyLoss) {
-                        risk_.trigger_kill_switch("daily loss limit");
-                        gateway_->cancel_all();
-                        gateway_->flatten_all(books_);
-                        metrics.kill_switches++;
-                    }
-                }
-                continue;
-            }
-            metrics.orders++;
-            mark_intent_touched(intent, now_ns());
-            drain_reports(metrics);
+        // MFT-152 step 5: a portfolio book's delivery intents are queued and
+        // released at a steady rate instead of being rejected by the throttle.
+        if (is_delivery(profile_product)) {
+            for (const auto& intent : intents_buffer_) delivery_pacer_.enqueue(intent);
+            intents_buffer_.clear();
         }
+
+        for (const auto& intent : intents_buffer_) submit_intent(intent, *book, metrics);
+        release_paced_delivery_intents(metrics);
 
         drain_reports(metrics);
         maybe_check_overnight_position_guard(metrics);
@@ -510,6 +481,7 @@ public:
         // MFT-152 step 4: a lock survives a restart; so do the peak and baseline.
         portfolio_monitor_ = PortfolioRiskMonitor(cfg_.portfolio_state_path);
         portfolio_monitor_.load();
+        delivery_pacer_ = DeliveryIntentPacer(cfg_.portfolio_orders_per_minute);  // MFT-152 step 5
         if (portfolio_monitor_.state().locked) {
             risk_.set_portfolio_lock(true);
             logger_.log_fast("risk", "CRITICAL", "portfolio_lock_restored",
@@ -644,8 +616,7 @@ private:
         if (!std::filesystem::exists(kill_switch_flag_path_, ec) || ec) return;
 
         risk_.trigger_kill_switch("operator kill switch flag");
-        gateway_->cancel_all();
-        gateway_->flatten_all(books_);
+        kill_flatten("operator kill switch flag");
         metrics.kill_switches++;
         logger_.log_fast("risk", "ERROR", "operator_kill_switch_flag_triggered",
                          std::string("\"path\":\"") + kill_switch_flag_path_.string() + "\"");
@@ -799,6 +770,22 @@ private:
             }
             force_reload_config(source, reason);
         }
+        if (api_portfolio_flatten_requested_.exchange(false, std::memory_order_acq_rel)) {
+            std::string source, reason;
+            {
+                std::lock_guard<std::mutex> lock(api_control_mutex_);
+                source = api_portfolio_flatten_source_;
+                reason = api_portfolio_flatten_reason_;
+            }
+            const std::string lock_reason = "operator liquidation: " + reason;
+            portfolio_monitor_.lock(lock_reason);
+            lock_portfolio(lock_reason);
+            gateway_->cancel_all();
+            gateway_->flatten_all(books_);
+            logger_.log_fast("risk", "WARN", "portfolio_flatten_requested",
+                             std::string("\"source\":\"") + json_escape(source) +
+                                 "\",\"reason\":\"" + json_escape(reason) + "\"");
+        }
         if (api_portfolio_ack_requested_.exchange(false, std::memory_order_acq_rel)) {
             std::string source;
             {
@@ -863,8 +850,7 @@ private:
             }
             trading_paused_.store(true, std::memory_order_release);
             risk_.trigger_kill_switch(reason);
-            gateway_->cancel_all();
-            gateway_->flatten_all(books_);
+            kill_flatten(reason);
             metrics.kill_switches++;
             logger_.log_fast("risk", "ERROR", "api_kill_switch_triggered",
                              std::string("\"reason\":\"") + json_escape(reason) +
@@ -960,6 +946,17 @@ private:
         }
         // MFT-152 step 4: the human review of a portfolio lock decided to
         // continue. Clears the lock and re-bases peak and day baseline.
+        // MFT-152 step 5: the explicit, audited liquidation of the delivery book
+        // (a kill no longer does it). Cancels, flattens everything, locks.
+        if (is_post && path == "/internal/portfolio/flatten") {
+            {
+                std::lock_guard<std::mutex> lock(api_control_mutex_);
+                api_portfolio_flatten_source_ = internal_api_server_.current_client_address();
+                api_portfolio_flatten_reason_ = extract_json_string(body, "reason", "internal api portfolio flatten");
+            }
+            api_portfolio_flatten_requested_.store(true, std::memory_order_release);
+            return json_response("{\"ok\":true,\"queued\":true,\"action\":\"portfolio_flatten\"}\n", 202);
+        }
         if (is_post && path == "/internal/portfolio/acknowledge") {
             {
                 std::lock_guard<std::mutex> lock(api_control_mutex_);
@@ -1126,6 +1123,9 @@ public:
 
     // MFT-110: public accessor for testing market-data recorder drops
     MarketDataRecorder& market_data_recorder_for_test() { return market_data_recorder_; }
+    // MFT-152 step 5: read-only views for the kill-semantics tests.
+    const PositionPnL& pnl_for_test() const { return pnl_; }
+    const PortfolioRiskState& portfolio_state_for_test() const { return portfolio_monitor_.state(); }
 
     // MFT-110: live Prometheus metrics endpoint renderer.
     // Emits normalized message counts, orders, fills, cancels, amends, drops,
@@ -1711,6 +1711,10 @@ private:
             eod_flatten_triggered_ = true;
             gateway_->cancel_all();
             gateway_->flatten_intraday(books_);
+            if (const size_t dropped = delivery_pacer_.clear(); dropped > 0) {  // MFT-152 step 5
+                logger_.log_fast("orders", "WARN", "paced_delivery_intents_dropped",
+                                 std::string("\"count\":") + std::to_string(dropped) + ",\"cause\":\"eod\"");
+            }
             logger_.log_fast("risk", "WARN", "eod_flatten_triggered",
                              std::string("\"ist_seconds\":") + std::to_string(status.ist_seconds_since_midnight));
             acted = true;
@@ -1725,6 +1729,80 @@ private:
             acted = true;
         }
         return acted;
+    }
+
+    // One intent through reconcile, cooldown and IExecutionGateway -> RiskGate
+    // -> OMS. The per-tick loop's body, unchanged, so paced delivery intents
+    // take exactly the same path with their own symbol's book (MFT-152 step 5).
+    void submit_intent(const OrderIntent& intent, const L2OrderBook& target_book, Metrics& metrics) {
+        if (reconcile_existing_intent(intent, metrics)) {
+            drain_reports(metrics);
+            return;
+        }
+        if (intent_recently_touched(intent)) {
+            logger_.log_fast("orders", "INFO", "intent_skipped_quote_cooldown",
+                             std::string("\"symbol\":\"") + intent.symbol +
+                                 "\",\"side\":\"" + to_string(intent.side) +
+                                 "\",\"tag\":\"" + json_escape(intent.tag) + "\"");
+            return;
+        }
+        const int64_t gateway_start = now_ns();
+        const OrderId id = gateway_->submit(intent, target_book);
+        const uint64_t gateway_us = static_cast<uint64_t>((now_ns() - gateway_start) / 1000);
+        const uint64_t risk_us = gateway_->last_risk_us();
+        metrics.risk_us += risk_us;
+        metrics.risk_hist.record(risk_us);
+        metrics.oms_us += gateway_us;
+        metrics.gateway_hist.record(gateway_us);
+        if (gateway_->last_soft_warning()) metrics.soft_limit_warnings++;
+        if (id == 0) {
+            const RejectReason reason = gateway_->last_reject();
+            if (reason != RejectReason::None) {
+                metrics.record_reject(reason);
+                if (reason == RejectReason::DailyLoss) {
+                    risk_.trigger_kill_switch("daily loss limit");
+                    kill_flatten("daily loss limit");
+                    metrics.kill_switches++;
+                }
+            }
+            return;
+        }
+        metrics.orders++;
+        mark_intent_touched(intent, now_ns());
+        drain_reports(metrics);
+    }
+
+    // MFT-152 step 5: released only while the book may trade at all.
+    void release_paced_delivery_intents(Metrics& metrics) {
+        if (delivery_pacer_.size() == 0) return;
+        if (cfg_.observe_only || trading_paused_.load(std::memory_order_acquire) || risk_.locked() ||
+            risk_.portfolio_locked() || !session_manager_.status().can_place_orders) {
+            return;
+        }
+        const auto released = delivery_pacer_.release(now_ns(), [this](const OrderIntent& intent) {
+            const L2OrderBook* target = books_.find(intent.symbol);
+            return target != nullptr && target->mid() > 0;
+        });
+        for (const auto& intent : released) submit_intent(intent, *books_.find(intent.symbol), metrics);
+    }
+
+    // MFT-152 step 5 (ADR 0002 section 6, signed off): every kill path cancels
+    // all orders and flattens INTRADAY positions; a delivery book is frozen by
+    // the portfolio lock, not dumped at market. The kill switch itself still
+    // blocks every order. Liquidation is POST /internal/portfolio/flatten.
+    void kill_flatten(const std::string& reason) {
+        gateway_->cancel_all();
+        gateway_->flatten_intraday(books_);
+        const size_t dropped = delivery_pacer_.clear();
+        if (pnl_.has_delivery_positions() && !risk_.portfolio_locked()) {
+            const std::string lock_reason = "kill switch: " + reason;
+            portfolio_monitor_.lock(lock_reason);
+            lock_portfolio(lock_reason);
+        }
+        if (dropped > 0) {
+            logger_.log_fast("orders", "WARN", "paced_delivery_intents_dropped",
+                             std::string("\"count\":") + std::to_string(dropped) + ",\"cause\":\"kill\"");
+        }
     }
 
     // MFT-152 step 4. Book equity = configured capital + delivery P&L.
@@ -1742,6 +1820,7 @@ private:
 
     void lock_portfolio(const std::string& reason) {
         risk_.set_portfolio_lock(true);
+        delivery_pacer_.clear();  // MFT-152 step 5: nothing queued fires after a lock
         logger_.log_fast("risk", "CRITICAL", "portfolio_lock_triggered",
                          std::string("\"reason\":\"") + json_escape(reason) + "\"");
     }
@@ -1832,6 +1911,10 @@ private:
     std::atomic<bool> api_portfolio_ack_requested_{false};  // MFT-152 step 4
     std::string api_portfolio_ack_source_;
     PortfolioRiskMonitor portfolio_monitor_;  // MFT-152 step 4
+    DeliveryIntentPacer delivery_pacer_;       // MFT-152 step 5
+    std::atomic<bool> api_portfolio_flatten_requested_{false};
+    std::string api_portfolio_flatten_source_;
+    std::string api_portfolio_flatten_reason_;
     std::atomic<bool> api_reload_requested_{false};
     std::atomic<PromotionState> promotion_state_{PromotionState::STARTUP};
     mutable std::mutex api_control_mutex_;

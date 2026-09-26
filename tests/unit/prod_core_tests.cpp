@@ -7060,6 +7060,94 @@ static void test_mft152_portfolio_monitor_limits() {
     std::filesystem::remove(path);
 }
 
+// Step 5: a 130-order rebalance is queued and released at the configured rate
+// -- never all at once, never lost -- newest intent per symbol, and symbols
+// without a live book wait their turn.
+static void test_mft152_delivery_intent_pacer() {
+    DeliveryIntentPacer pacer(60);
+    for (int i = 0; i < 130; ++i) {
+        OrderIntent intent("SYM_" + std::to_string(i), Side::Buy, OrderType::Limit, 10, rupees_to_paise(100.0), "rebal");
+        intent.product = Product::Delivery;
+        pacer.enqueue(intent);
+    }
+    OrderIntent newer("SYM_7", Side::Sell, OrderType::Limit, 3, rupees_to_paise(101.0), "rebal_v2");
+    pacer.enqueue(newer);
+    assert(pacer.size() == 130);   // replaced in place, not appended
+    auto all = [](const OrderIntent&) { return true; };
+    const int64_t t0 = 1'000'000'000'000LL;
+    const auto first = pacer.release(t0, all);
+    assert(first.size() == DeliveryIntentPacer::kBurst);   // a burst, not the whole book
+    assert(first[0].symbol == "SYM_0");
+    size_t released = first.size();
+    bool saw_newer = false;
+    for (int sec = 1; sec <= 120; ++sec) {
+        for (const auto& i : pacer.release(t0 + sec * 1'000'000'000LL, all)) {
+            ++released;
+            if (i.symbol == "SYM_7") saw_newer = i.side == Side::Sell && i.qty == 3;
+        }
+        assert(released <= DeliveryIntentPacer::kBurst + static_cast<size_t>(sec) + 1);  // ~1 a second at 60/min
+    }
+    assert(released == 125 && pacer.size() == 5);
+    assert(saw_newer);
+    // A symbol without a live book is kept, not dropped.
+    DeliveryIntentPacer waiting(60);
+    waiting.enqueue(OrderIntent("NO_BOOK", Side::Buy, OrderType::Limit, 1, rupees_to_paise(10.0), "w"));
+    assert(waiting.release(t0, [](const OrderIntent&) { return false; }).empty());
+    assert(waiting.size() == 1);
+    assert(waiting.clear() == 1 && waiting.size() == 0);
+}
+
+// Step 5: a kill flattens intraday positions and FREEZES the delivery book
+// with the kill's reason -- it does not sell it. Liquidating the book is the
+// explicit POST /internal/portfolio/flatten. Driven through the real API path.
+static void test_mft152_kill_freezes_delivery_book() {
+    const auto journal_path = mft152_write_journal("kill", true);   // SIM_DEL delivery 15, SIM_MIS intraday 4
+    const std::filesystem::path dir = "logs/test_mft152_kill";
+    std::filesystem::create_directories(dir);
+    const auto state_path = dir / "portfolio_state.json";
+    std::filesystem::remove(state_path);
+
+    ProdConfig cfg;
+    cfg.symbol = "SIM_DEL";
+    cfg.instrument_keys = {"SIM_DEL", "SIM_MIS"};
+    cfg.log_dir = dir;
+    cfg.metrics_path = dir / "metrics.csv";
+    cfg.kill_switch_flag_path = dir / "absent.flag";
+    cfg.order_fill_journal_path = journal_path;
+    cfg.portfolio_state_path = state_path;
+    cfg.portfolio_capital_inr = 5'000'000.0;
+    cfg.portfolio_max_drawdown_pct = 25.0;
+    cfg.portfolio_max_day_loss_pct = 7.0;
+    cfg.max_single_order_qty = 1000;
+    cfg.max_position_qty = 1000;
+
+    auto system = std::make_unique<TradingSystem>(cfg);
+    Metrics metrics;
+    system->start_session(metrics);   // journal restore + portfolio state load
+    assert(system->test_enqueue_market_data(snapshot_msg("SIM_DEL", 1), metrics));
+    assert(system->test_enqueue_market_data(snapshot_msg("SIM_MIS", 2), metrics));
+    system->drain_market_data_queue(metrics);
+    assert(system->pnl_for_test().net_qty("SIM_DEL") == 15);
+    assert(system->pnl_for_test().net_qty("SIM_MIS") == 4);
+    assert(!system->portfolio_state_for_test().locked);
+
+    system->test_handle_internal_api("POST", "/internal/killswitch", R"({"reason":"mft152 test"})");
+    system->test_drain_pending_api_actions(metrics);
+    assert(metrics.kill_switches >= 1);
+    assert(system->pnl_for_test().net_qty("SIM_MIS") == 0);    // intraday: flattened
+    assert(system->pnl_for_test().net_qty("SIM_DEL") == 15);   // delivery: kept, frozen
+    assert(system->portfolio_state_for_test().locked);
+    assert(system->portfolio_state_for_test().reason.find("kill switch") != std::string::npos);
+
+    system->test_handle_internal_api("POST", "/internal/portfolio/flatten", R"({"reason":"mft152 exit"})");
+    system->test_drain_pending_api_actions(metrics);
+    assert(system->pnl_for_test().net_qty("SIM_DEL") == 0);    // explicit liquidation, in its own product
+    system->test_finish_session(metrics);
+
+    std::filesystem::remove(state_path);
+    std::filesystem::remove(journal_path);
+}
+
 TEST(ProdCore, order_book) { test_order_book(); }
 TEST(ProdCore, multi_symbol_book_isolation) { test_multi_symbol_book_isolation(); }
 TEST(ProdCore, queue_overflow_detection) { test_queue_overflow_detection(); }
@@ -7179,3 +7267,5 @@ TEST(ProdCore, mft152_live_start_admits_only_journaled_delivery) { test_mft152_l
 TEST(ProdCore, mft152_portfolio_lock_and_fail_closed) { test_mft152_portfolio_lock_and_fail_closed(); }
 TEST(ProdCore, mft152_delivery_pnl_split) { test_mft152_delivery_pnl_split(); }
 TEST(ProdCore, mft152_portfolio_monitor_limits) { test_mft152_portfolio_monitor_limits(); }
+TEST(ProdCore, mft152_delivery_intent_pacer) { test_mft152_delivery_intent_pacer(); }
+TEST(ProdCore, mft152_kill_freezes_delivery_book) { test_mft152_kill_freezes_delivery_book(); }

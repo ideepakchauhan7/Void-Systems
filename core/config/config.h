@@ -181,6 +181,9 @@ struct ProdConfig {
     double portfolio_max_drawdown_pct = 0.0;
     double portfolio_max_day_loss_pct = 0.0;
     std::filesystem::path portfolio_state_path = "runtime/portfolio_risk_state.json";
+    // MFT-152 step 5: release rate of a portfolio book's delivery orders,
+    // clamped 1..400 (the broker allows 500/min across all orders).
+    uint64_t portfolio_orders_per_minute = 60;
     // MFT-050: append-only audit trail; every AuditEvent is written here as
     // a JSONL line by OrderManager::append_audit_locked when persistence is
     // enabled at startup.
@@ -393,6 +396,7 @@ inline ProdConfig load_config(const std::filesystem::path& path) {
     cfg.portfolio_max_drawdown_pct = std::clamp(j.value("portfolio_max_drawdown_pct", cfg.portfolio_max_drawdown_pct), 0.0, 100.0);
     cfg.portfolio_max_day_loss_pct = std::clamp(j.value("portfolio_max_day_loss_pct", cfg.portfolio_max_day_loss_pct), 0.0, 100.0);
     cfg.portfolio_state_path = j.value("portfolio_state_path", cfg.portfolio_state_path.string());
+    cfg.portfolio_orders_per_minute = std::clamp<uint64_t>(j.value("portfolio_orders_per_minute", cfg.portfolio_orders_per_minute), 1, 400);
     cfg.audit_trail_path = j.value("audit_trail_path", cfg.audit_trail_path.string());
     cfg.order_fill_journal_path = j.value("order_fill_journal_path", cfg.order_fill_journal_path.string());
     cfg.duration_sec = j.value("duration_sec", cfg.duration_sec);
