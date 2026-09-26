@@ -19,6 +19,7 @@
 #include <cstdlib>
 #include <mutex>
 #include <string>
+#include <vector>
 #include <unordered_set>
 #include <utility>
 
@@ -43,11 +44,17 @@ public:
     virtual size_t expire_gtd(int64_t) { return 0; }
     virtual void update_config(const ProdConfig&) {}
     virtual void cancel_all() {}
-    virtual void flatten_all(const FixedL2BookStore&) {}
-    // MFT-152: the session controls (EOD flatten, square-off, overnight guard)
-    // flatten intraday positions only; a delivery position is held by design.
-    // Kill-switch paths keep calling flatten_all(). ADR 0002.
-    virtual void flatten_intraday(const FixedL2BookStore&) {}
+    // MFT-156: each flatten returns the symbols it could NOT submit (no book
+    // yet, no valid mid, or refused) so the caller can retry them on the
+    // symbol's next book instead of leaving the position silently open.
+    virtual std::vector<std::string> flatten_all(const FixedL2BookStore&) { return {}; }
+    // MFT-152: intraday positions only; a delivery position is held by design.
+    // Used by the session controls and, since MFT-152 step 5, by every kill path
+    // (a delivery book is frozen by the portfolio lock instead). ADR 0002.
+    virtual std::vector<std::string> flatten_intraday(const FixedL2BookStore&) { return {}; }
+    // MFT-156: flatten one symbol's open position, whatever its product. True
+    // when submitted or when there is nothing to flatten.
+    virtual bool flatten_symbol(const std::string&, const FixedL2BookStore&) { return true; }
     // MFT-027: re-evaluate every open order for this book's symbol
     // against the book that just arrived. No-op by default -- a real
     // broker (UpstoxOrderGateway) manages its own resting-order matching;
@@ -243,9 +250,15 @@ public:
         }
     }
 
-    void flatten_all(const FixedL2BookStore& books) override { flatten_positions(pnl_.open_positions(), books); }
-    void flatten_intraday(const FixedL2BookStore& books) override {
-        flatten_positions(pnl_.open_intraday_positions(), books);
+    std::vector<std::string> flatten_all(const FixedL2BookStore& books) override {
+        return flatten_positions(pnl_.open_positions(), books);
+    }
+    std::vector<std::string> flatten_intraday(const FixedL2BookStore& books) override {
+        return flatten_positions(pnl_.open_intraday_positions(), books);
+    }
+    bool flatten_symbol(const std::string& symbol, const FixedL2BookStore& books) override {
+        const Quantity qty = pnl_.net_qty(symbol);
+        return qty == 0 || flatten_positions({{symbol, qty}}, books).empty();
     }
 
     RejectReason last_reject() const override { return last_reject_.load(std::memory_order_relaxed); }
@@ -254,12 +267,16 @@ public:
     uint64_t last_risk_us() const override { return last_risk_us_.load(std::memory_order_relaxed); }
 
 private:
-    void flatten_positions(const std::vector<std::pair<std::string, Quantity>>& positions,
-                           const FixedL2BookStore& books) {
+    std::vector<std::string> flatten_positions(const std::vector<std::pair<std::string, Quantity>>& positions,
+                                               const FixedL2BookStore& books) {
+        std::vector<std::string> skipped;  // MFT-156
         for (const auto& [symbol, qty] : positions) {
             if (qty == 0) continue;
             const L2OrderBook* book = books.find(symbol);
-            if (!book) continue;
+            if (!book || book->mid() <= 0) {
+                skipped.push_back(symbol);
+                continue;
+            }
             OrderIntent flatten;
             flatten.symbol = symbol;
             flatten.side = qty > 0 ? Side::Sell : Side::Buy;
@@ -268,8 +285,9 @@ private:
             flatten.price = book->mid();
             flatten.tag = "emergency_flatten";
             flatten.product = pnl_.position_product(symbol);  // MFT-152: close in the position's own product
-            submit_impl(flatten, *book, true, true);
+            if (submit_impl(flatten, *book, true, true) == 0) skipped.push_back(symbol);
         }
+        return skipped;
     }
 
     OrderId submit_impl(const OrderIntent& intent, const L2OrderBook& book,

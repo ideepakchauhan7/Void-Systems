@@ -28,6 +28,7 @@
 #include "markets/strategies/base/strategy_factory.h"
 #include <array>
 #include <atomic>
+#include <map>
 #include <chrono>
 #include <cstdlib>
 #include <cstdint>
@@ -343,6 +344,7 @@ public:
         update_book_snapshot(*book);
 
         pnl_.mark(book->symbol(), book->mid());
+        retry_pending_flatten(book->symbol());  // MFT-156
         update_session_state(metrics);
         if (handle_session_actions(metrics)) {
             drain_reports(metrics);
@@ -792,7 +794,7 @@ private:
             portfolio_monitor_.lock(lock_reason);
             lock_portfolio(lock_reason);
             gateway_->cancel_all();
-            gateway_->flatten_all(books_);
+            note_flatten_skipped(gateway_->flatten_all(books_), "portfolio_flatten");
             logger_.log_fast("risk", "WARN", "portfolio_flatten_requested",
                              std::string("\"source\":\"") + json_escape(source) +
                                  "\",\"reason\":\"" + json_escape(reason) + "\"");
@@ -806,6 +808,7 @@ private:
             const int64_t equity = portfolio_equity_paise();
             portfolio_monitor_.acknowledge(equity, ist_yyyymmdd());
             risk_.set_portfolio_lock(false);
+            drop_pending_flatten("portfolio_flatten");  // MFT-156: the review decided to keep the book
             logger_.log_fast("risk", "WARN", "portfolio_lock_acknowledged",
                              std::string("\"source\":\"") + json_escape(source) +
                                  "\",\"rebased_equity_paise\":" + std::to_string(equity));
@@ -1380,8 +1383,19 @@ private:
             << ",\"latency_ms\":" << latency_ms
             << ",\"book_gaps\":" << m.book_gaps
             << ",\"stale_feed_events\":" << m.stale_feed_events
-            << ",\"kill_switches\":" << m.kill_switches
-            << "}\n";
+            << ",\"kill_switches\":" << m.kill_switches;
+        {  // MFT-156: positions a flatten could not reach yet
+            std::lock_guard<std::mutex> lock(pending_flatten_mutex_);
+            out << ",\"flatten_pending\":" << pending_flatten_.size() << ",\"flatten_pending_symbols\":[";
+            bool first = true;
+            for (const auto& [symbol, cause] : pending_flatten_) {
+                out << (first ? "" : ",") << "{\"symbol\":\"" << json_escape(symbol) << "\",\"cause\":\""
+                    << json_escape(cause) << "\"}";
+                first = false;
+            }
+            out << "]";
+        }
+        out << "}\n";
         return out.str();
     }
 
@@ -1721,7 +1735,7 @@ private:
         if (cfg_.auto_eod_flatten && status.eod_flatten_due && !eod_flatten_triggered_) {
             eod_flatten_triggered_ = true;
             gateway_->cancel_all();
-            gateway_->flatten_intraday(books_);
+            note_flatten_skipped(gateway_->flatten_intraday(books_), "eod_flatten");
             if (const size_t dropped = delivery_pacer_.clear(); dropped > 0) {  // MFT-152 step 5
                 logger_.log_fast("orders", "WARN", "paced_delivery_intents_dropped",
                                  std::string("\"count\":") + std::to_string(dropped) + ",\"cause\":\"eod\"");
@@ -1733,7 +1747,7 @@ private:
         if (cfg_.auto_intraday_squareoff && status.square_off_due && !squareoff_triggered_) {
             squareoff_triggered_ = true;
             gateway_->cancel_all();
-            gateway_->flatten_intraday(books_);
+            note_flatten_skipped(gateway_->flatten_intraday(books_), "intraday_squareoff");
             metrics.kill_switches++;
             logger_.log_fast("risk", "ERROR", "intraday_squareoff_triggered",
                              std::string("\"ist_seconds\":") + std::to_string(status.ist_seconds_since_midnight));
@@ -1803,7 +1817,7 @@ private:
     // blocks every order. Liquidation is POST /internal/portfolio/flatten.
     void kill_flatten(const std::string& reason) {
         gateway_->cancel_all();
-        gateway_->flatten_intraday(books_);
+        note_flatten_skipped(gateway_->flatten_intraday(books_), "kill: " + reason);
         const size_t dropped = delivery_pacer_.clear();
         if (pnl_.has_delivery_positions() && !risk_.portfolio_locked()) {
             const std::string lock_reason = "kill switch: " + reason;
@@ -1814,6 +1828,50 @@ private:
             logger_.log_fast("orders", "WARN", "paced_delivery_intents_dropped",
                              std::string("\"count\":") + std::to_string(dropped) + ",\"cause\":\"kill\"");
         }
+    }
+
+    // MFT-156: a flatten that could not reach a symbol (no book yet, no valid
+    // mid, or refused) is remembered and retried on that symbol's next valid
+    // book -- ONE symbol at a time, never a repeated full flatten, which in live
+    // could double-sell while earlier flatten orders are still in flight.
+    void note_flatten_skipped(const std::vector<std::string>& skipped, const std::string& cause) {
+        if (skipped.empty()) return;
+        std::lock_guard<std::mutex> lock(pending_flatten_mutex_);
+        for (const auto& symbol : skipped) {
+            pending_flatten_[symbol] = cause;
+            logger_.log_fast("risk", "WARN", "flatten_pending",
+                             std::string("\"symbol\":\"") + json_escape(symbol) + "\",\"cause\":\"" +
+                                 json_escape(cause) + "\"");
+        }
+        pending_flatten_count_.store(pending_flatten_.size(), std::memory_order_release);
+    }
+
+    void retry_pending_flatten(const std::string& symbol) {
+        if (pending_flatten_count_.load(std::memory_order_acquire) == 0) return;
+        std::lock_guard<std::mutex> lock(pending_flatten_mutex_);
+        const auto it = pending_flatten_.find(symbol);
+        if (it == pending_flatten_.end()) return;
+        if (!gateway_->flatten_symbol(symbol, books_)) return;  // still unreachable: keep waiting
+        logger_.log_fast("risk", "WARN", "flatten_pending_done",
+                         std::string("\"symbol\":\"") + json_escape(symbol) + "\",\"cause\":\"" +
+                             json_escape(it->second) + "\"");
+        pending_flatten_.erase(it);
+        pending_flatten_count_.store(pending_flatten_.size(), std::memory_order_release);
+    }
+
+    void drop_pending_flatten(const std::string& cause) {
+        std::lock_guard<std::mutex> lock(pending_flatten_mutex_);
+        for (auto it = pending_flatten_.begin(); it != pending_flatten_.end();) {
+            if (it->second != cause) {
+                ++it;
+                continue;
+            }
+            logger_.log_fast("risk", "WARN", "flatten_pending_dropped",
+                             std::string("\"symbol\":\"") + json_escape(it->first) + "\",\"cause\":\"" +
+                                 json_escape(cause) + "\"");
+            it = pending_flatten_.erase(it);
+        }
+        pending_flatten_count_.store(pending_flatten_.size(), std::memory_order_release);
     }
 
     // MFT-152 step 4. Book equity = configured capital + delivery P&L.
@@ -1870,7 +1928,7 @@ private:
         overnight_guard_latched_ = true;
         risk_.trigger_overnight_position_guard("position survived square-off");
         gateway_->cancel_all();
-        gateway_->flatten_intraday(books_);
+        note_flatten_skipped(gateway_->flatten_intraday(books_), "overnight_guard");
         logger_.log_fast(
             "risk", "CRITICAL", "overnight_position_guard_triggered",
             std::string("\"phase\":\"") + to_string(status.phase) +
@@ -1920,6 +1978,9 @@ private:
     std::atomic<bool> api_resume_requested_{false};
     std::atomic<bool> api_overnight_ack_requested_{false};
     std::atomic<bool> api_portfolio_ack_requested_{false};  // MFT-152 step 4
+    mutable std::mutex pending_flatten_mutex_;                 // MFT-156: read by the API thread
+    std::map<std::string, std::string> pending_flatten_;      // symbol -> cause
+    std::atomic<size_t> pending_flatten_count_{0};
     std::string api_portfolio_ack_source_;
     PortfolioRiskMonitor portfolio_monitor_;  // MFT-152 step 4
     DeliveryIntentPacer delivery_pacer_;       // MFT-152 step 5

@@ -386,20 +386,29 @@ void UpstoxOrderGateway::cancel_all() {
     for (const auto& order : oms_.open_orders()) cancel(order.client_order_id);
 }
 
-void UpstoxOrderGateway::flatten_all(const FixedL2BookStore& books) {
-    flatten_positions(pnl_.open_positions(), books);
+std::vector<std::string> UpstoxOrderGateway::flatten_all(const FixedL2BookStore& books) {
+    return flatten_positions(pnl_.open_positions(), books);
 }
 
-void UpstoxOrderGateway::flatten_intraday(const FixedL2BookStore& books) {
-    flatten_positions(pnl_.open_intraday_positions(), books);
+std::vector<std::string> UpstoxOrderGateway::flatten_intraday(const FixedL2BookStore& books) {
+    return flatten_positions(pnl_.open_intraday_positions(), books);
 }
 
-void UpstoxOrderGateway::flatten_positions(const std::vector<std::pair<std::string, Quantity>>& positions,
-                                           const FixedL2BookStore& books) {
+bool UpstoxOrderGateway::flatten_symbol(const std::string& symbol, const FixedL2BookStore& books) {
+    const Quantity qty = pnl_.net_qty(symbol);
+    return qty == 0 || flatten_positions({{symbol, qty}}, books).empty();
+}
+
+std::vector<std::string> UpstoxOrderGateway::flatten_positions(
+    const std::vector<std::pair<std::string, Quantity>>& positions, const FixedL2BookStore& books) {
+    std::vector<std::string> skipped;  // MFT-156: reported to the caller, retried on the next book
     for (const auto& [symbol, qty] : positions) {
         if (qty == 0) continue;
         const L2OrderBook* book = books.find(symbol);
-        if (!book) continue;
+        if (!book || book->mid() <= 0) {
+            skipped.push_back(symbol);
+            continue;
+        }
         OrderIntent flatten;
         flatten.symbol = symbol;
         flatten.side = qty > 0 ? Side::Sell : Side::Buy;
@@ -410,8 +419,9 @@ void UpstoxOrderGateway::flatten_positions(const std::vector<std::pair<std::stri
         // MFT-152: a delivery holding is sold as "D"; sending it as the
         // configured "I" would open an intraday short beside it.
         flatten.product = pnl_.position_product(symbol);
-        (void)submit_impl(flatten, *book, true);
+        if (submit_impl(flatten, *book, true) == 0) skipped.push_back(symbol);
     }
+    return skipped;
 }
 
 void UpstoxOrderGateway::update_config(const ProdConfig&) {

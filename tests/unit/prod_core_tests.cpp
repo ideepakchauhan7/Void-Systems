@@ -7453,6 +7453,107 @@ static void test_mft152_kill_freezes_delivery_book() {
     std::filesystem::remove(journal_path);
 }
 
+// MFT-156: a flatten that finds no book for a position reports it, retries it
+// on that symbol's first valid book, and shows it on /internal/risk_metrics.
+static std::unique_ptr<TradingSystem> mft156_system(const std::string& name, const std::vector<std::string>& keys,
+                                                    const std::filesystem::path& journal_path) {
+    const std::filesystem::path dir = "logs/test_mft156_" + name;
+    std::filesystem::create_directories(dir);
+    std::filesystem::remove(dir / "portfolio_state.json");
+    ProdConfig cfg;
+    cfg.symbol = keys.front();
+    cfg.instrument_keys = keys;
+    cfg.log_dir = dir;
+    cfg.metrics_path = dir / "metrics.csv";
+    cfg.kill_switch_flag_path = dir / "absent.flag";
+    cfg.order_fill_journal_path = journal_path;
+    cfg.portfolio_state_path = dir / "portfolio_state.json";
+    cfg.portfolio_capital_inr = 5'000'000.0;
+    cfg.portfolio_max_drawdown_pct = 25.0;
+    cfg.portfolio_max_day_loss_pct = 7.0;
+    cfg.max_single_order_qty = 1000;
+    cfg.max_position_qty = 1000;
+    return std::make_unique<TradingSystem>(cfg);
+}
+
+static std::string mft156_risk_metrics(TradingSystem& system) {
+    return system.test_handle_internal_api("GET", "/internal/risk_metrics", "").body;
+}
+
+static void test_mft156_flatten_waits_for_the_book_then_completes() {
+    {  // kill before SIM_MIS's first book: pending, then flattened when the book arrives
+        const auto journal = mft152_write_journal("mft156_kill", true);  // SIM_DEL delivery 15, SIM_MIS intraday 4
+        auto system = mft156_system("kill", {"SIM_DEL", "SIM_MIS"}, journal);
+        Metrics metrics;
+        system->start_session(metrics);
+        assert(system->test_enqueue_market_data(snapshot_msg("SIM_DEL", 1), metrics));
+        system->drain_market_data_queue(metrics);
+        system->test_handle_internal_api("POST", "/internal/killswitch", R"({"reason":"mft156"})");
+        system->test_drain_pending_api_actions(metrics);
+        assert(system->pnl_for_test().net_qty("SIM_MIS") == 4);  // no book yet: could not be flattened
+        const std::string pending = mft156_risk_metrics(*system);
+        assert(pending.find("\"flatten_pending\":1") != std::string::npos);
+        assert(pending.find("\"symbol\":\"SIM_MIS\",\"cause\":\"kill: ") != std::string::npos);
+
+        assert(system->test_enqueue_market_data(snapshot_msg("SIM_MIS", 2), metrics));
+        system->drain_market_data_queue(metrics);
+        assert(system->pnl_for_test().net_qty("SIM_MIS") == 0);   // retried on its first book
+        assert(system->pnl_for_test().net_qty("SIM_DEL") == 15);  // the delivery book stays frozen
+        assert(mft156_risk_metrics(*system).find("\"flatten_pending\":0") != std::string::npos);
+        system->test_finish_session(metrics);
+        std::filesystem::remove(journal);
+    }
+    const auto write_delivery_journal = [](const std::string& name) {
+        const auto path = std::filesystem::temp_directory_path() / ("void_systems_mft156_" + name + ".jsonl");
+        std::filesystem::remove(path);
+        WriteAheadJournal journal;
+        assert(journal.open(path));
+        OrderManager oms;
+        oms.set_journal(&journal);
+        mft152_journal_fill(oms, "SIM_D1", Side::Buy, 10, 100.0, Product::Delivery);
+        mft152_journal_fill(oms, "SIM_D2", Side::Buy, 20, 100.0, Product::Delivery);
+        journal.close();
+        return path;
+    };
+    {  // portfolio flatten after a restart: names without a book are pending, then sold
+        const auto journal = write_delivery_journal("flatten");
+        auto system = mft156_system("flatten", {"SIM_D1", "SIM_D2"}, journal);
+        Metrics metrics;
+        system->start_session(metrics);
+        assert(system->test_enqueue_market_data(snapshot_msg("SIM_D1", 1), metrics));
+        system->drain_market_data_queue(metrics);
+        system->test_handle_internal_api("POST", "/internal/portfolio/flatten", R"({"reason":"mft156"})");
+        system->test_drain_pending_api_actions(metrics);
+        assert(system->pnl_for_test().net_qty("SIM_D1") == 0);
+        assert(system->pnl_for_test().net_qty("SIM_D2") == 20);
+        assert(mft156_risk_metrics(*system).find("\"symbol\":\"SIM_D2\",\"cause\":\"portfolio_flatten\"") !=
+               std::string::npos);
+        assert(system->test_enqueue_market_data(snapshot_msg("SIM_D2", 2), metrics));
+        system->drain_market_data_queue(metrics);
+        assert(system->pnl_for_test().net_qty("SIM_D2") == 0);  // liquidation completed, in its own product
+        system->test_finish_session(metrics);
+        std::filesystem::remove(journal);
+    }
+    {  // ...unless the review acknowledges first: the book is kept, the pending sale dropped
+        const auto journal = write_delivery_journal("ack");
+        auto system = mft156_system("ack", {"SIM_D1", "SIM_D2"}, journal);
+        Metrics metrics;
+        system->start_session(metrics);
+        assert(system->test_enqueue_market_data(snapshot_msg("SIM_D1", 1), metrics));
+        system->drain_market_data_queue(metrics);
+        system->test_handle_internal_api("POST", "/internal/portfolio/flatten", R"({"reason":"mft156"})");
+        system->test_drain_pending_api_actions(metrics);
+        system->test_handle_internal_api("POST", "/internal/portfolio/acknowledge", "{}");
+        system->test_drain_pending_api_actions(metrics);
+        assert(mft156_risk_metrics(*system).find("\"flatten_pending\":0") != std::string::npos);
+        assert(system->test_enqueue_market_data(snapshot_msg("SIM_D2", 2), metrics));
+        system->drain_market_data_queue(metrics);
+        assert(system->pnl_for_test().net_qty("SIM_D2") == 20);  // not sold after the acknowledgement
+        system->test_finish_session(metrics);
+        std::filesystem::remove(journal);
+    }
+}
+
 TEST(ProdCore, order_book) { test_order_book(); }
 TEST(ProdCore, multi_symbol_book_isolation) { test_multi_symbol_book_isolation(); }
 TEST(ProdCore, queue_overflow_detection) { test_queue_overflow_detection(); }
@@ -7574,6 +7675,7 @@ TEST(ProdCore, mft152_delivery_pnl_split) { test_mft152_delivery_pnl_split(); }
 TEST(ProdCore, mft152_portfolio_monitor_limits) { test_mft152_portfolio_monitor_limits(); }
 TEST(ProdCore, mft152_delivery_intent_pacer) { test_mft152_delivery_intent_pacer(); }
 TEST(ProdCore, mft152_kill_freezes_delivery_book) { test_mft152_kill_freezes_delivery_book(); }
+TEST(ProdCore, mft156_flatten_waits_for_the_book_then_completes) { test_mft156_flatten_waits_for_the_book_then_completes(); }
 TEST(ProdCore, mft158_delivery_share_caps) { test_mft158_delivery_share_caps(); }
 TEST(ProdCore, mft159_delivery_costs_and_attribution) { test_mft159_delivery_costs_and_attribution(); }
 TEST(ProdCore, mft143_basket_replay_strategy) { test_mft143_basket_replay_strategy(); }

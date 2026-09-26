@@ -298,6 +298,13 @@ The script writes `runtime/kill_switch.flag` (path configurable via `kill_switch
 
 To liquidate the delivery book, call `POST /internal/portfolio/flatten` with `{"reason": "..."}`. It cancels all orders, flattens everything in each position's own product, keeps the book locked, and logs the caller. Dumping a 100-name delivery book at market is itself the largest risk, which is why it is a deliberate act and not a reflex. With no delivery position, a kill behaves exactly as before.
 
+**Pending flattens (MFT-156).** A flatten cannot reach a position whose symbol has no valid book yet, which is common just after a restart. Such a position is not skipped silently:
+- the engine logs `flatten_pending` (risk log, WARN) with the symbol and cause;
+- it lists the position under `flatten_pending` / `flatten_pending_symbols` on `GET /internal/risk_metrics`;
+- it flattens that one symbol when its first valid book arrives (`flatten_pending_done`).
+
+A kill, an EOD flatten or a portfolio liquidation is **complete only when `flatten_pending` is 0**. If a symbol stays pending (no ticks: suspended, illiquid, or not subscribed), close it by hand at the broker and record it.
+
 After any kill-switch event:
 
 1. Confirm open orders are cancelled in `logs/trades.log`.
@@ -361,7 +368,7 @@ After any kill-switch event:
 **What the engine does.** RiskGate rejects every delivery order with `PORTFOLIO_RISK_LIMIT`. The strategy can neither buy nor sell, and **nothing is liquidated**: the book is frozen for review. The log shows `portfolio_lock_triggered` (CRITICAL) with the reason. The lock, peak and baseline live in `portfolio_state_path` (default `runtime/portfolio_risk_state.json`) and survive a restart. An unreadable state file locks the book.
 
 **Review, then act:**
-1. **Continue:** `POST /internal/portfolio/acknowledge`. This clears the lock and re-bases peak and day baseline to the current equity; the caller's address is logged.
+1. **Continue:** `POST /internal/portfolio/acknowledge`. This clears the lock and re-bases peak and day baseline to the current equity; the caller's address is logged. It also drops any sale still pending from a portfolio flatten (`flatten_pending_dropped`): the review decided to keep the book.
 2. **Exit:** liquidate deliberately. Reduce-only flatten orders still pass.
 
 **Do not** edit or delete the state file to clear a lock. That erases the peak, and the audit trail with it.

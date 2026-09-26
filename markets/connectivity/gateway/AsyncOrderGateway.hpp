@@ -159,12 +159,16 @@ public:
     // flatten_all() — emergency flatten via market orders. These are
     // latency-tolerant (already blocking in the existing call sites), so we
     // forward synchronously to preserve ordering with the kill-switch flow.
-    void flatten_all(const FixedL2BookStore& books) override {
-        inner_->flatten_all(books);
+    std::vector<std::string> flatten_all(const FixedL2BookStore& books) override {
+        return inner_->flatten_all(books);
     }
     // MFT-152: same synchronous forwarding as flatten_all().
-    void flatten_intraday(const FixedL2BookStore& books) override {
-        inner_->flatten_intraday(books);
+    std::vector<std::string> flatten_intraday(const FixedL2BookStore& books) override {
+        return inner_->flatten_intraday(books);
+    }
+    // MFT-156: same synchronous forwarding.
+    bool flatten_symbol(const std::string& symbol, const FixedL2BookStore& books) override {
+        return inner_->flatten_symbol(symbol, books);
     }
 
     // reevaluate_open_orders() — paper-only path, no-op for live gateway.

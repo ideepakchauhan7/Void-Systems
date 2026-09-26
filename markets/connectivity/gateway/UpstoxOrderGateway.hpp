@@ -83,8 +83,9 @@ public:
     bool amend(OrderId id, Quantity qty, PriceTicks price) override;
     bool poll_report(ExecutionReport& out) override;
     void cancel_all() override;
-    void flatten_all(const FixedL2BookStore& books) override;
-    void flatten_intraday(const FixedL2BookStore& books) override;  // MFT-152
+    std::vector<std::string> flatten_all(const FixedL2BookStore& books) override;
+    std::vector<std::string> flatten_intraday(const FixedL2BookStore& books) override;  // MFT-152
+    bool flatten_symbol(const std::string& symbol, const FixedL2BookStore& books) override;  // MFT-156
     // MFT-117: re-derives the access token exactly as the constructor's own
     // resolution does (sandbox-then-regular env/.env lookup) so a refreshed
     // credential reaches a running live engine on every reload_config() call
@@ -148,8 +149,8 @@ public:
 
 private:
     OrderId submit_impl(const OrderIntent& raw_intent, const L2OrderBook& book, bool allow_reduce_only);
-    void flatten_positions(const std::vector<std::pair<std::string, Quantity>>& positions,
-                           const FixedL2BookStore& books);  // MFT-152
+    std::vector<std::string> flatten_positions(const std::vector<std::pair<std::string, Quantity>>& positions,
+                                               const FixedL2BookStore& books);  // MFT-152, MFT-156
     bool margin_check(const OrderIntent& intent, const L2OrderBook& book);
     std::string render_place_order_payload(const OrderIntent& intent,
                                            PriceTicks rounded_price,

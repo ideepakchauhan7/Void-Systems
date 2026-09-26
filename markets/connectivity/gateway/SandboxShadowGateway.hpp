@@ -98,8 +98,13 @@ public:
     size_t expire_gtd(int64_t now) override { return inner_->expire_gtd(now); }
     void update_config(const ProdConfig& cfg) override { inner_->update_config(cfg); }
     void cancel_all() override { inner_->cancel_all(); }
-    void flatten_all(const FixedL2BookStore& books) override { inner_->flatten_all(books); }
-    void flatten_intraday(const FixedL2BookStore& books) override { inner_->flatten_intraday(books); }
+    std::vector<std::string> flatten_all(const FixedL2BookStore& books) override { return inner_->flatten_all(books); }
+    std::vector<std::string> flatten_intraday(const FixedL2BookStore& books) override {
+        return inner_->flatten_intraday(books);
+    }
+    bool flatten_symbol(const std::string& symbol, const FixedL2BookStore& books) override {  // MFT-156
+        return inner_->flatten_symbol(symbol, books);
+    }
     void reevaluate_open_orders(const L2OrderBook& book) override { inner_->reevaluate_open_orders(book); }
     RejectReason last_reject() const override { return inner_->last_reject(); }
     bool last_soft_warning() const override { return inner_->last_soft_warning(); }
