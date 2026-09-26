@@ -2535,3 +2535,21 @@ Sizing the last three real a2mom decisions (2026-06-30, 07-31, 08-31; ₹5M acro
 | notional caps | fit |
 
 This corrects MFT-134's "risk caps admit the book". **Slicing is not a fix:** a 10× order count breaks the cost basis the candidate was judged on. The proposed fix is portfolio-profile share-count caps, with values by MFT-046 record. That is a decision for the Head of Trading; see MFT-158.
+
+## 88 · a2mom replay route, basket and session shape approved (MFT-141, MFT-142)
+
+*2026-09-26 · Governance · A2 momentum · status: Current*
+
+**Approved by Deepak Chauhan, Head of Trading, 2026-09-26.** Records: `docs/mft_readiness/evidence/mft-141-2026-09-26.md` and `mft-142-2026-09-26.md`.
+
+- **Route (MFT-141):** the five MFT-102 sessions run **before** pack approval. They use a paper-only `basket_replay` diagnostic built like `paper_smoke`, under a recorded exception to MFT-022.
+  - It emits only from a frozen basket file.
+  - It never carries a strategy name or the a2mom name.
+  - The factory test widens by exactly one type.
+  - Nothing is registered or promoted. Pack approval still needs a promotable candidate or an approved pilot tier (MFT-153).
+- **Basket and shape (MFT-142):**
+  - the basket is the holdout's first forward decision (2026-09-30), hash-sealed and sized at 95% of ₹5M;
+  - five sessions: enter → restart and hold → kill drill (freeze) → re-emit or delta → liquidate;
+  - nine clean-session criteria, set before the first session.
+
+This changes the order of a promotion step, not a gate or threshold. **Still blocking the build (MFT-143):** the share-count caps (MFT-158) and MFT-143's own CORE-AUTH record.
