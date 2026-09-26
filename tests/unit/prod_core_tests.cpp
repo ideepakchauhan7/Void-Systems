@@ -7563,6 +7563,73 @@ static void test_mft156_flatten_waits_for_the_book_then_completes() {
     }
 }
 
+// MFT-160: brokerage is charged once per order, and a reload changes nothing:
+// the paper gateway charges it, so PositionPnL must not, before or after a reload.
+static void test_mft160_reload_does_not_double_brokerage() {
+    const std::filesystem::path dir = "logs/test_mft160";
+    std::filesystem::create_directories(dir);
+    const auto config_path = dir / "config.json";
+    std::ofstream(config_path) << nlohmann::json{
+        {"active_strategy", "observe_only"}, {"paper_trade", true}, {"symbol", "SIM_A"},
+        {"instrument_keys", {"SIM_A"}}, {"log_dir", dir.string()}, {"metrics_path", (dir / "metrics.csv").string()},
+        {"kill_switch_flag_path", (dir / "absent.flag").string()},
+        {"order_fill_journal_path", (dir / "journal.jsonl").string()},
+        {"brokerage_per_executed_order", 20.0}}.dump();
+    std::filesystem::remove(dir / "journal.jsonl");
+    auto system = std::make_unique<TradingSystem>(load_config(config_path));
+    Metrics metrics;
+    system->start_session(metrics);
+    assert(system->pnl_for_test().brokerage_per_executed_order() == 0);
+    const auto response = system->test_handle_internal_api("POST", "/internal/config/reload", R"({"reason":"mft160"})");
+    assert(response.status == 200 || response.status == 202);
+    system->test_drain_pending_api_actions(metrics);
+    assert(system->pnl_for_test().brokerage_per_executed_order() == 0);  // was Rs 20 on top of the gateway's Rs 23.60
+    system->test_finish_session(metrics);
+}
+
+// MFT-161: paced delivery orders go out on idle polls; a quiet feed does not hold them.
+static void test_mft161_paced_orders_released_when_idle() {
+    const std::filesystem::path dir = "logs/test_mft161";
+    std::filesystem::remove_all(dir);
+    std::filesystem::create_directories(dir);
+    std::vector<std::string> keys;
+    for (int i = 0; i < 12; ++i) keys.push_back("SIM_I" + std::to_string(100 + i));
+    ProdConfig cfg;
+    cfg.paper_trade = true;
+    cfg.active_strategy = "basket_replay";
+    cfg.execution_profiles = {{"basket_replay", "portfolio"}};
+    // 89 shares a leg: each fills whole at the best ask (100 shares), so no order
+    // stays open waiting for a tick, and only the pacer decides what goes out.
+    cfg.basket_replay_path = mft143_write_basket("idle", keys, 9'000.0);
+    cfg.symbol = keys.front();
+    cfg.instrument_keys = keys;
+    cfg.log_dir = dir;
+    cfg.metrics_path = dir / "metrics.csv";
+    cfg.kill_switch_flag_path = dir / "absent.flag";
+    cfg.order_fill_journal_path = dir / "journal.jsonl";
+    cfg.portfolio_state_path = dir / "portfolio_state.json";
+    cfg.portfolio_capital_inr = 5'000'000.0;
+    cfg.portfolio_max_drawdown_pct = 25.0;
+    cfg.portfolio_max_day_loss_pct = 7.0;
+    cfg.portfolio_orders_per_minute = 400;
+    cfg.portfolio_max_single_order_qty = 50'000;
+    cfg.portfolio_max_position_qty = 50'000;
+    auto system = std::make_unique<TradingSystem>(cfg);
+    Metrics metrics;
+    system->start_session(metrics);
+    uint64_t seq = 1;
+    for (const auto& key : keys) assert(system->test_enqueue_market_data(snapshot_msg(key, seq++), metrics));
+    system->drain_market_data_queue(metrics);  // one tick each: 12 queued, the burst of 5 released
+    const uint64_t after_ticks = metrics.orders;
+    assert(after_ticks < keys.size());
+    for (int i = 0; i < 40 && metrics.orders < keys.size(); ++i) {  // no more ticks at all
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        system->service_idle(metrics);
+    }
+    assert(metrics.orders == keys.size());  // the rest went out on idle polls
+    system->test_finish_session(metrics);
+}
+
 TEST(ProdCore, order_book) { test_order_book(); }
 TEST(ProdCore, multi_symbol_book_isolation) { test_multi_symbol_book_isolation(); }
 TEST(ProdCore, queue_overflow_detection) { test_queue_overflow_detection(); }
@@ -7685,6 +7752,8 @@ TEST(ProdCore, mft152_portfolio_monitor_limits) { test_mft152_portfolio_monitor_
 TEST(ProdCore, mft152_delivery_intent_pacer) { test_mft152_delivery_intent_pacer(); }
 TEST(ProdCore, mft152_kill_freezes_delivery_book) { test_mft152_kill_freezes_delivery_book(); }
 TEST(ProdCore, mft156_flatten_waits_for_the_book_then_completes) { test_mft156_flatten_waits_for_the_book_then_completes(); }
+TEST(ProdCore, mft160_reload_does_not_double_brokerage) { test_mft160_reload_does_not_double_brokerage(); }
+TEST(ProdCore, mft161_paced_orders_released_when_idle) { test_mft161_paced_orders_released_when_idle(); }
 TEST(ProdCore, mft158_delivery_share_caps) { test_mft158_delivery_share_caps(); }
 TEST(ProdCore, mft159_delivery_costs_and_attribution) { test_mft159_delivery_costs_and_attribution(); }
 TEST(ProdCore, mft143_basket_replay_strategy) { test_mft143_basket_replay_strategy(); }

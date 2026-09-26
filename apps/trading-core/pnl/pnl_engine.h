@@ -27,6 +27,11 @@ public:
         journal_ = journal;
     }
 
+    NotionalPaise brokerage_per_executed_order() const {  // MFT-160
+        std::lock_guard<std::mutex> lock(mutex_);
+        return brokerage_per_executed_order_paise_;
+    }
+
     void set_brokerage_per_executed_order(NotionalPaise fee_paise) {
         std::lock_guard<std::mutex> lock(mutex_);
         brokerage_per_executed_order_paise_ = std::max<NotionalPaise>(0, fee_paise);

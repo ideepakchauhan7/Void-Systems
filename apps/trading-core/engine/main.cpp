@@ -194,7 +194,9 @@ int main(int argc, char** argv) {
                     const uint64_t max_runtime_ms = cfg.duration_sec == 0 ? 0 : cfg.duration_sec * 1000ULL;
                     // 25 ms idle poll: a kill or a stalled feed is acted on within ~25 ms
                     // even when no tick arrives (MFT-135).
-                    delivered = hft::prod::run_upstox_feed(cfg, sink, nullptr, cfg.live_max_messages, max_runtime_ms, 25);
+                    // MFT-161: the engine's logger, so feed errors reach system.log, not only stderr.
+                    delivered = hft::prod::run_upstox_feed(cfg, sink, system->feed_logger(), cfg.live_max_messages,
+                                                           max_runtime_ms, 25);
                     return delivered;
                 });
             if (delivered == 0) {

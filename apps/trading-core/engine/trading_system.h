@@ -119,6 +119,7 @@ public:
         oms_.set_logger(&logger_);
         oms_.set_journal(&journal_);
         pnl_.set_journal(&journal_);
+        apply_pnl_brokerage();  // MFT-160
         kill_switch_flag_path_ = cfg_.kill_switch_flag_path;
         intents_buffer_.reserve(2);
         books_.reserve(cfg_.instrument_keys.size());
@@ -254,6 +255,7 @@ public:
         maybe_check_kill_switch_flag(metrics);
         maybe_check_feed_staleness();
         handle_pending_api_actions(metrics);
+        release_paced_delivery_intents(metrics);  // MFT-161: a quiet feed must not hold them
         maybe_check_overnight_position_guard(metrics);
         publish_metrics(metrics);
     }
@@ -282,6 +284,9 @@ public:
     void test_finish_session(Metrics& metrics) {
         finish_session(metrics);
     }
+    // MFT-161: the live feed logs through the engine's logger. It runs on the
+    // engine thread (run_callback_stream), so the logger keeps one producer.
+    AsyncJsonLogger* feed_logger() { return &logger_; }
 
     void drain_market_data_queue(Metrics& metrics) {
         NormalizedMessage queued;
@@ -881,7 +886,7 @@ private:
             risk_.update_config(cfg_);
             session_manager_.update_config(cfg_);
             gateway_->update_config(cfg_);
-            pnl_.set_brokerage_per_executed_order(cfg_.brokerage_per_executed_order_paise);
+            apply_pnl_brokerage();  // MFT-160: identical to startup; a reload changes nothing
             if (!strategy_ || cfg_.active_strategy != old_strategy) {
                 strategy_ = make_strategy(cfg_);
                 warn_if_strategy_unsupported();
@@ -1828,6 +1833,14 @@ private:
             logger_.log_fast("orders", "WARN", "paced_delivery_intents_dropped",
                              std::string("\"count\":") + std::to_string(dropped) + ",\"cause\":\"kill\"");
         }
+    }
+
+    // MFT-160: brokerage is charged exactly once per order. The paper gateway
+    // charges it itself (x (1 + GST), once per order), so PositionPnL must not;
+    // the live Upstox gateway charges nothing, so PositionPnL does. Called at
+    // startup and on every reload, so a reload changes nothing.
+    void apply_pnl_brokerage() {
+        pnl_.set_brokerage_per_executed_order(cfg_.paper_trade ? 0 : cfg_.brokerage_per_executed_order_paise);
     }
 
     // MFT-156: a flatten that could not reach a symbol (no book yet, no valid
