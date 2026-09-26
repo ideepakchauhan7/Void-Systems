@@ -542,3 +542,141 @@ def test_relative_stops_follow_the_holdout_the_ranker_named(tmp_path, monkeypatc
     ranked = [{"alpha_name": "a", "pilot": {"forward_holdout": "h"}}, {"alpha_name": "b", "pilot": {}}, "junk"]
     assert live_dashboard.relative_stops(ranked) == {"a": {"status": "BREACHED"}}
     assert live_dashboard.relative_stops(None) == {}
+
+
+# ── MFT-163: desk-level readings ─────────────────────────────────────────────
+
+def _ist(*args):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime(*args, tzinfo=ZoneInfo("Asia/Kolkata"))
+
+
+def test_market_clock_follows_the_engines_cash_session() -> None:
+    from ops.monitoring.desk_book import market_clock
+
+    c = market_clock(_ist(2026, 9, 28, 9, 10), set())            # Monday pre-open match
+    assert c["phase"] == "PRE-OPEN MATCH" and c["next_event"] == "open" and c["seconds_to_next"] == 300
+    c = market_clock(_ist(2026, 9, 28, 15, 22), set())
+    assert c["phase"] == "OPEN" and c["next_event"] == "square-off"
+    c = market_clock(_ist(2026, 9, 26, 23, 0), set())             # Saturday
+    assert c["phase"] == "CLOSED" and c["next_at"] == _ist(2026, 9, 28, 9, 15)
+    c = market_clock(_ist(2026, 10, 1, 16, 5), {"2026-10-02"})    # Thursday after close; Friday a holiday
+    assert c["phase"] == "CLOSED" and c["next_at"] == _ist(2026, 10, 5, 9, 15)
+
+
+def test_token_expiry_reads_only_the_exp_and_its_status(tmp_path) -> None:
+    import base64
+    import json
+
+    from ops.monitoring.desk_book import token_expiry
+    from ops.monitoring.live_dashboard import LiveDashboard
+
+    payload = base64.urlsafe_b64encode(json.dumps({"exp": 1790820000}).encode()).decode().rstrip("=")
+    (tmp_path / ".env").write_text(f"OTHER=1\nexport UPSTOX_ACCESS_TOKEN='x.{payload}.sig'\n")
+    assert token_expiry(tmp_path / ".env") == 1790820000
+    assert token_expiry(tmp_path / "missing") is None
+    now = _ist(2026, 10, 1, 10, 0)
+    label, style = LiveDashboard.token_status(int(_ist(2026, 10, 1, 14, 0).timestamp()), now)
+    assert "before the close" in label and "red" in style
+    assert LiveDashboard.token_status(int(_ist(2026, 10, 2, 3, 30).timestamp()), now)[0].startswith("valid 17h 30m")
+    assert LiveDashboard.token_status(int(_ist(2026, 10, 1, 9, 0).timestamp()), now)[0] == "EXPIRED"
+
+
+def test_campaign_scoreboard_mirrors_the_validator(tmp_path) -> None:
+    import json
+
+    from ops.monitoring.desk_book import campaign_scoreboard
+
+    clean = {"session_id": "s1", "duration_seconds": 22500, "crashed": False, "reconnect_test_passed": True,
+             "token_valid_through_session": True, "risk_tests_passed": True, "pnl_reconciled": True,
+             "kill_switch_us": 900, "messages": 1000, "feed_to_signal_us": 100_000, "broker_ack_samples": 3,
+             "broker_ack_max_us": 80_000, "basket_replay": True, "basket_replay_clean": True}
+    short = dict(clean, session_id="s2", duration_seconds=100, reconnect_test_passed=False)
+    manifest = tmp_path / "m.jsonl"
+    manifest.write_text(json.dumps(clean) + "\n" + json.dumps(short) + "\n{torn")
+    board = campaign_scoreboard(manifest, broker_ack_limit_us=150_000)
+    assert (board["recorded"], board["clean"]) == (2, 1)
+    assert board["sessions"][1]["failed"] == ["full window", "reconnect drill"]
+    unset = campaign_scoreboard(manifest, broker_ack_limit_us=0)  # MFT-140 limit unset: nothing passes
+    assert unset["clean"] == 0 and "broker ack" in unset["sessions"][0]["failed"]
+    instant = tmp_path / "instant.jsonl"  # even a 0 µs ack cannot pass an unset limit
+    instant.write_text(json.dumps(dict(clean, broker_ack_max_us=0)) + "\n")
+    assert campaign_scoreboard(instant, broker_ack_limit_us=0)["clean"] == 0
+    assert campaign_scoreboard(tmp_path / "none.jsonl", 1)["recorded"] == 0
+
+
+def test_rebalance_progress_classifies_every_leg() -> None:
+    from ops.monitoring.desk_book import rebalance_progress
+
+    basket = {"decision_date": "2026-09-30", "scope_keys": ["A", "B", "C", "D", "E"],
+              "legs": [{"instrument_key": k, "target_inr": 10_000.0, "reference_close": px}
+                       for k, px in (("A", 100), ("B", 100), ("C", 100), ("D", 20_000), ("E", 100), ("Z", 1))],
+              "out_of_scope": [{"instrument_key": "Z"}]}
+    positions = {"A": {"qty": 99, "mark_price": 101.0, "product": "DELIVERY"},
+                 "OLD": {"qty": 5, "mark_price": 50.0, "product": "DELIVERY"}}
+    rb = rebalance_progress(basket, positions, [{"symbol": "B"}], {"C": "MAX_ORDER_VALUE"})
+    status = {r["key"]: r["status"] for r in rb["legs"]}
+    assert status == {"A": "FILLED", "B": "WORKING", "C": "REJECTED MAX_ORDER_VALUE", "D": "UNAFFORDABLE", "E": "NOT STARTED"}
+    assert rb["counts"] == {"FILLED": 1, "WORKING": 1, "REJECTED": 1, "NOT STARTED": 1, "UNAFFORDABLE": 1}
+    assert rb["target_inr"] == 50_000.0 and rb["held_inr"] == 9_999.0 and rb["exits_pending"] == ["OLD"]
+
+
+def test_execution_quality_measures_slippage_against_the_decision_touch() -> None:
+    from ops.monitoring.desk_book import concentration, execution_quality
+
+    journal = [
+        {"event": "submit", "client_order_id": 1, "side": "BUY", "price": 10_000},
+        {"event": "fill", "client_order_id": 1, "fill_qty": 5, "fill_price": 10_010, "product": "DELIVERY", "side": "BUY"},
+        {"event": "fill", "client_order_id": 1, "fill_qty": 5, "fill_price": 10_020, "product": "DELIVERY", "side": "BUY"},
+        {"event": "submit", "client_order_id": 2, "side": "SELL", "price": 10_000},
+        {"event": "fill", "client_order_id": 2, "fill_qty": 10, "fill_price": 9_990, "product": "DELIVERY", "side": "SELL"},
+        {"event": "pnl_fee", "client_order_id": 1, "fee_paise": 2_000, "product": "DELIVERY"},
+    ]
+    q = execution_quality(journal, brokerage_rupees=20.0)
+    assert q["orders"] == 2 and q["measured"] == 2
+    assert abs(q["slippage_bps_worst"] - 15.0) < 1e-9          # bought 1.5 paise above a 100.00 ask
+    assert abs(q["slippage_bps_wavg"] - (15.0 * 100_150 + 10.0 * 99_900) / 200_050) < 1e-9
+    assert q["fees_inr"] == 20.0 and q["expected_fees_inr"] is not None
+    assert execution_quality([], 20.0)["slippage_bps_wavg"] is None  # nothing measured is N/A, not 0
+
+    c = concentration({"A": {"qty": 10, "mark_price": 300.0, "product": "DELIVERY"},
+                       "B": {"qty": 10, "mark_price": 100.0, "product": "DELIVERY"},
+                       "M": {"qty": 1, "mark_price": 9e9, "product": "INTRADAY"}}, 10_000.0)
+    assert c["names"] == 2 and c["invested_inr"] == 4_000.0 and c["cash_inr"] == 6_000.0
+    assert c["top"][0] == ("A", 0.75) and round(c["effective_names"], 2) == 1.6
+
+
+def test_book_and_desk_views_render_and_alerts_can_be_acknowledged(tmp_path, monkeypatch) -> None:
+    from ops.monitoring import live_dashboard
+
+    desk = {"rebalance": {"decision_date": "2026-09-30", "counts": {"FILLED": 1, "NOT STARTED": 1},
+                          "legs": [{"key": "NSE_EQ|INE1", "status": "FILLED", "target_inr": 1000.0, "qty": 9,
+                                    "value_inr": 990.0, "pct_of_target": 99.0},
+                                   {"key": "NSE_EQ|INE2", "status": "NOT STARTED", "target_inr": 1000.0, "qty": 0,
+                                    "value_inr": None, "pct_of_target": None}],
+                          "target_inr": 2000.0, "held_inr": 990.0, "exits_pending": [], "out_of_scope": 0},
+            "execution_today": {"orders": 1, "notional_inr": 990.0, "slippage_bps_wavg": 3.2, "slippage_bps_worst": 3.2,
+                                "fees_inr": 1.5, "fees_bps": 15.2, "expected_fees_inr": 1.5},
+            "campaign": {"required": 5, "recorded": 1, "clean": 0, "broker_ack_limit_set": False, "path": "m.jsonl",
+                         "sessions": [{"session_id": "s1", "clean": False, "failed": ["broker ack"]}]},
+            "controls": [{"event": "api_kill_switch_triggered", "ts_wall_ns": 1, "source": "127.0.0.1", "reason": "drill"}],
+            "acks": set()}
+    alerts = [{"ts_ns": 1, "level": "WARN", "message": "feed stale"}]
+    dashboard = _dashboard(monkeypatch, width=220, desk=desk, alerts=alerts)
+    dashboard.view = 6
+    screen = _screen(dashboard)
+    assert "1 filled" in screen and "49.5%" in screen and "+3.2 bps" in screen and "INE2" in screen
+    lines = screen.splitlines()
+    assert next(i for i, x in enumerate(lines) if "NOT STARTED" in x) < next(i for i, x in enumerate(lines) if "INE1" in x)
+    assert "Delivery names" in screen  # labels are not ellipsised
+    assert "ALERTS 1 unacked" in screen and "MARKET" in screen and "CAMPAIGN 0/5 clean" in screen
+    dashboard.view = 7
+    screen = _screen(dashboard)
+    assert "broker ack" in screen and "is unset (MFT-140)" in screen and "api_kill_switch_triggered" in screen
+    assert "source=127.0.0.1 reason=drill" in screen and "NEW" in screen
+
+    monkeypatch.setattr(live_dashboard, "ROOT", tmp_path)
+    dashboard.handle_key("a")
+    assert (tmp_path / "runtime/dashboard_alert_acks.json").exists()
+    assert not dashboard.unacked_alerts() and "ALERTS none new" in _screen(dashboard)

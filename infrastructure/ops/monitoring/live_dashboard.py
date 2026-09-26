@@ -41,6 +41,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 sys.path.append(str(Path(__file__).resolve().parents[3] / "intelligence"))
 
 from agents.shared.firm_management import log_agent, safe_float, safe_int  # noqa: E402
+from ops.monitoring import desk_book  # noqa: E402
 from rich import box  # noqa: E402
 from rich.console import Console, Group  # noqa: E402
 from rich.layout import Layout  # noqa: E402
@@ -64,7 +65,12 @@ ENGINE_STALE_S = 3.0
 RENDER_HZ = 4
 MIN_W, MIN_H = 100, 24
 SIDE_BY_SIDE_MIN_W = 170
-VIEWS = {1: "MARKET", 2: "EXECUTION", 3: "RISK", 4: "LOGS", 5: "RESEARCH"}
+VIEWS = {1: "MARKET", 2: "EXECUTION", 3: "RISK", 4: "LOGS", 5: "RESEARCH", 6: "BOOK", 7: "DESK"}
+COUNTING_MANIFEST = Path("runtime/upstox_paper_validation_sessions.jsonl")   # upstox_paper_validation.sh default
+REHEARSAL_MANIFEST = Path("runtime/basket_replay_rehearsal/manifest.jsonl")  # basket_replay_session.sh --rehearsal
+ALERT_ACKS = Path("runtime/dashboard_alert_acks.json")  # the console's own file; never read by the engine
+SCOPE_FILE = Path("intelligence/agents/signals/paper_strategy_scope_a2mom_12m1_quintile_longonly.json")
+SYMBOL_NAMES: dict[str, str] = {}  # instrument key -> trading symbol, filled once from the scope file
 ENGINE_BINARIES = {"trading_firm", "trading_engine"}
 LIMIT_KEYS = ("max_gross_exposure", "max_order_value", "max_position_qty", "max_single_order_qty",
               "max_open_orders", "max_orders_per_second", "daily_loss_limit",
@@ -176,9 +182,9 @@ def layout_child_names(layout: Any) -> list[str]:
 
 
 def short_symbol(key: Any) -> str:
-    """Engine books are keyed by instrument key (NSE_EQ|INE002A01018); the ISIN
-    after the segment is what fits. Trading symbols need the instrument master (Phase 2)."""
-    return str(key).split("|")[-1]
+    """Engine books are keyed by instrument key (NSE_EQ|INE002A01018). The trading
+    symbol when the a2mom scope names it, else the ISIN after the segment."""
+    return SYMBOL_NAMES.get(str(key)) or str(key).split("|")[-1]
 
 
 def data_table(symbol_header: str, numeric: dict[str, int], text_cols: tuple[str, ...] = ()) -> Table:
@@ -295,8 +301,13 @@ def find_engine(proc: Path = Path("/proc")) -> dict[str, Any] | None:
 
 def engine_config(engine: dict[str, Any]) -> dict[str, Any]:
     cfg = as_dict(_json(Path(engine["config"]), None))
+    cwd = Path(engine["cwd"])
+    files = {k: str(cwd / str(cfg[k])) for k in ("basket_replay_path", "order_fill_journal_path") if cfg.get(k)}
     return {"path": engine["config"], "readable": bool(cfg),
             "limits": {k: cfg[k] for k in LIMIT_KEYS if k in cfg},
+            "session": {**files, "active_strategy": cfg.get("active_strategy"),  # MFT-163
+                        "portfolio_capital_inr": cfg.get("portfolio_capital_inr"),
+                        "brokerage_per_executed_order": cfg.get("brokerage_per_executed_order")},
             "log_dir": str(Path(engine["cwd"]) / str(cfg.get("log_dir") or "logs")),
             "health_port": safe_int(cfg.get("health_port")) or None}
 
@@ -518,6 +529,52 @@ def system_stats() -> dict[str, Any]:
     return out
 
 
+def desk_snapshot(data: dict[str, Any], log_dir: Path) -> dict[str, Any]:
+    """MFT-163: desk-level readings from files only (desk_book). Each part fails alone."""
+    if not SYMBOL_NAMES:
+        scope = as_dict(_json(ROOT / SCOPE_FILE, {}))
+        SYMBOL_NAMES.update({m["instrument_key"]: m["symbol"] for m in scope.get("members") or []
+                             if isinstance(m, dict) and m.get("instrument_key") and m.get("symbol")})
+    session = as_dict(as_dict(data.get("engine_config")).get("session"))
+    base = as_dict(_json(ROOT / "config.yaml", {}))
+    ack_limit = safe_int(base.get("paper_validation_broker_ack_us"))
+    out: dict[str, Any] = {"session": session}
+    parts = {
+        "token_exp": lambda: desk_book.token_expiry(ROOT / ".env"),
+        "campaign": lambda: desk_book.campaign_scoreboard(ROOT / COUNTING_MANIFEST, ack_limit),
+        "rehearsal": lambda: (desk_book.campaign_scoreboard(ROOT / REHEARSAL_MANIFEST, ack_limit)
+                              if (ROOT / REHEARSAL_MANIFEST).exists() else None),
+        "benchmark": lambda: desk_book.forward_benchmark(ROOT / str(as_dict(next(
+            (as_dict(r).get("pilot") for r in data.get("ranked") or [] if as_dict(as_dict(r).get("pilot")).get("forward_holdout")),
+            {})).get("forward_holdout") or "-")),
+        "controls": lambda: desk_book.control_actions(
+            desk_book.read_jsonl(log_dir / "risk.log") + desk_book.read_jsonl(log_dir / "system.log")),
+        "acks": lambda: desk_book.load_acks(ROOT / ALERT_ACKS),
+    }
+    positions = positions_map(data.get("positions"))
+    capital = num(session.get("portfolio_capital_inr"))
+    if session.get("basket_replay_path"):
+        rejected = {str(r.get("symbol")): str(r.get("reason")) for r in desk_book.read_jsonl(log_dir / "risk.log")
+                    if r.get("event") == "order_rejected"}
+        parts["rebalance"] = lambda: desk_book.rebalance_progress(
+            as_dict(_json(Path(session["basket_replay_path"]), {})), positions, orders_list(data.get("orders")), rejected)
+    parts["concentration"] = lambda: desk_book.concentration(positions, capital)
+    if session.get("order_fill_journal_path"):
+        journal = Path(session["order_fill_journal_path"])
+        midnight = datetime.now(IST).replace(hour=0, minute=0, second=0, microsecond=0)
+        brokerage = num(session.get("brokerage_per_executed_order")) or 20.0
+        parts["execution_today"] = lambda: desk_book.execution_quality(
+            desk_book.read_jsonl(journal, int(midnight.timestamp() * 1e9)), brokerage)
+        parts["execution_campaign"] = lambda: desk_book.execution_quality(desk_book.read_jsonl(journal), brokerage)
+    for key, read in parts.items():
+        try:
+            out[key] = read()
+        except Exception as exc:  # one unreadable file must not blank the others
+            out[key] = None
+            out.setdefault("errors", {})[key] = f"{type(exc).__name__}: {exc}"[:120]
+    return out
+
+
 # ── snapshot builder ──────────────────────────────────────────────────────────
 
 class DashboardDataFetcher:
@@ -610,6 +667,8 @@ class DashboardDataFetcher:
             data["data_quality"] = _json(ROOT / "intelligence/agents/signals/research_historical_data_quality.json", None)
             data["pit_quality"] = _json(ROOT / "intelligence/agents/signals/research_candidate_pit_quality.json", None)
             last["files"] = now
+        if self._every("desk", 5):
+            data["desk"] = desk_snapshot(data, log_dir)
         if self._every("agents", 15):
             data["agent_health"] = agent_health()
         if self._every("system", 5):
@@ -641,10 +700,11 @@ class LiveDashboard:
         self.events: deque[str] = deque(maxlen=50)
         self._quit_armed_at = 0.0
         self._refresh_now: asyncio.Event | None = None
+        self.holidays, self.holidays_end = desk_book.load_holidays(ROOT / "research/data/universe/nse_holidays.json")
 
     def build_layout(self) -> Layout:
         layout = Layout()
-        layout.split_column(Layout(name="header", size=4), Layout(name="body"),
+        layout.split_column(Layout(name="header", size=5), Layout(name="body"),
                             Layout(name="status", size=7), Layout(name="footer", size=1))
         return layout
 
@@ -761,7 +821,57 @@ class LiveDashboard:
             style = "bold black on cyan" if key == self.view else "grey62"
             line2.append(f"[{key}]{name}", style=style)
             line2.append(" ")
-        return Panel(Group(line1, line2), style=PANEL, border_style="grey35", box=box.SQUARE)
+        return Panel(Group(line1, line2, self.render_desk_line()), style=PANEL, border_style="grey35", box=box.SQUARE)
+
+    def render_desk_line(self, now: datetime | None = None) -> Text:
+        """MFT-163: market clock, token life, campaign score and unacknowledged alerts."""
+        now = now or datetime.now(IST)
+        desk = as_dict(self.fetcher.data.get("desk"))
+        clock = desk_book.market_clock(now, self.holidays)
+        line = Text(" MARKET ", style="grey62")
+        phase = clock["phase"]
+        line.append(phase, style={"OPEN": "bold green", "PRE-OPEN": "yellow", "PRE-OPEN MATCH": "yellow",
+                                  "CLOSING": "yellow"}.get(phase, "grey62"))
+        line.append(f"  next {clock['next_event']} {clock['next_at']:%a %H:%M} in "
+                    f"{desk_book.fmt_duration(clock['seconds_to_next'])}", style="white")
+        if self.holidays_end and now.strftime("%Y-%m-%d") > self.holidays_end:
+            line.append(f" (holiday list ends {self.holidays_end})", style="grey50")
+        line.append("  TOKEN ", style="grey62")
+        line.append(*self.token_status(desk.get("token_exp"), now))
+        campaign = as_dict(desk.get("campaign"))
+        line.append("  CAMPAIGN ", style="grey62")
+        if campaign:
+            done = safe_int(campaign.get("clean"))
+            line.append(f"{done}/{safe_int(campaign.get('required'))} clean ({safe_int(campaign.get('recorded'))} recorded)",
+                        style="green" if done >= safe_int(campaign.get("required")) else "white")
+            if not campaign.get("broker_ack_limit_set"):
+                line.append(" · ack limit unset", style="yellow")
+        else:
+            line.append(NA, style="grey50")
+        unacked = self.unacked_alerts()
+        line.append("  ALERTS ", style="grey62")
+        line.append(f"{len(unacked)} unacked (7, a)" if unacked else "none new",
+                    style="bold yellow" if unacked else "green")
+        return line
+
+    @staticmethod
+    def token_status(exp: Any, now: datetime) -> tuple[str, str]:
+        if not exp:
+            return f"{NA} (none in .env)", "yellow"
+        left = safe_float(exp) - now.timestamp()
+        expires = datetime.fromtimestamp(safe_float(exp), IST)
+        if left <= 0:
+            return "EXPIRED", "bold white on red3"
+        close = now.replace(hour=15, minute=30, second=0, microsecond=0)
+        if now < close and expires < close:
+            return f"DIES {expires:%H:%M}, before the close", "bold red"
+        return f"valid {desk_book.fmt_duration(left)} (to {expires:%a %H:%M})", "green"
+
+    def unacked_alerts(self) -> list[dict[str, Any]]:
+        d = self.fetcher.data
+        acks = as_dict(d.get("desk")).get("acks") or set()
+        alerts = d.get("alerts") if isinstance(d.get("alerts"), list) else []
+        return [a for a in alerts if isinstance(a, dict) and desk_book.alert_id(a) not in acks]
 
     def feed_status(self, health: dict[str, Any], engine_label: str) -> tuple[str, str]:
         if not health:
@@ -1204,6 +1314,218 @@ class LiveDashboard:
                     grid.add_row(f"  {key}", str(value))
         return grid
 
+    # ── view 6: book (MFT-163) ──
+    def render_book(self) -> Any:
+        desk = as_dict(self.fetcher.data.get("desk"))
+        return self.split(self.panel(self.render_rebalance(as_dict(desk.get("rebalance"))), "REBALANCE"),
+                          self.panel(Group(self.render_concentration(as_dict(desk.get("concentration"))), Text(""),
+                                           self.render_execution_quality(desk), Text(""),
+                                           self.render_benchmark(as_dict(desk.get("benchmark")))),
+                                     "BOOK · EXECUTION · BENCHMARK"))
+
+    def render_rebalance(self, rb: dict[str, Any]) -> Any:
+        if not rb:
+            return Text("No basket session: the running engine's config has no basket_replay_path "
+                        "(or no engine is running).", style="grey50")
+        c = as_dict(rb.get("counts"))
+        legs = rb.get("legs") or []
+        target, held = num(rb.get("target_inr")), num(rb.get("held_inr"))
+        head = Text(f"Decision {rb.get('decision_date', NA)} · {len(legs)} legs: ", style="grey62")
+        for label, key, style in (("filled", "FILLED", "green"), ("working", "WORKING", "cyan"),
+                                  ("rejected", "REJECTED", "bold red"), ("not started", "NOT STARTED", "white"),
+                                  ("unaffordable", "UNAFFORDABLE", "grey50")):
+            head.append(f"{safe_int(c.get(key))} {label}  ", style=style)
+        used = held / target * 100 if target and held is not None else 0.0
+        deployed = Text("Deployed ", style="grey62")
+        deployed.append(f"{pct_bar(min(used, 100.0))} {inr(held)} of {inr(target)} ({used:.1f}%)",
+                        style="green" if used >= 97 else "white")  # MFT-142: 97% invested floor
+        paced = as_dict(as_dict(self.fetcher.data.get("risk")).get("portfolio")).get("paced_intents")
+        extra = Text(f"Queued in the pacer: {safe_int(paced) if paced is not None else NA} · "
+                     f"exits pending: {len(rb.get('exits_pending') or [])} · out of scope: {safe_int(rb.get('out_of_scope'))}",
+                     style="grey62")
+        order = ("REJECTED", "WORKING", "NOT STARTED", "UNAFFORDABLE", "FILLED")  # what needs attention first
+        rank = {s: i for i, s in enumerate(order)}
+        kind = lambda r: next((s for s in order if str(r["status"]).startswith(s)), "")  # noqa: E731
+        rows = sorted(legs, key=lambda r: (rank.get(kind(r), len(order)), safe_float(r.get("pct_of_target"))))
+        table = data_table("SYMBOL", {"TARGET": 10, "QTY": 6, "VALUE": 10, "% TGT": 6}, ("STATUS",))
+        colour = {"FILLED": "green", "WORKING": "cyan", "REJECTED": "bold red", "UNAFFORDABLE": "grey50"}
+        for i, r in enumerate(rows):
+            pct = num(r.get("pct_of_target"))
+            table.add_row(short_symbol(r["key"]), Text(str(r["status"]), style=colour.get(kind(r), "white")),
+                          inr(num(r.get("target_inr"))), f"{safe_int(r.get('qty')):,}", inr(num(r.get("value_inr"))),
+                          f"{pct:.0f}%" if pct is not None else NA,
+                          style="bold black on cyan" if i == self.selected else None)
+        return Group(head, deployed, extra, table)
+
+    def render_concentration(self, conc: dict[str, Any]) -> Any:
+        grid = self.kv_grid()
+        grid.add_row(Text("BOOK", style="bold grey70"), "")
+        if not conc or not conc.get("names"):
+            grid.add_row("Delivery names", Text("none held", style="grey50"))
+            return grid
+        grid.add_row("Delivery names", f"{safe_int(conc.get('names'))}"
+                     + (f" ({safe_int(conc.get('unmarked'))} without a mark)" if conc.get("unmarked") else ""))
+        cash = num(conc.get("cash_inr"))
+        grid.add_row("Invested / cash", f"{inr(num(conc.get('invested_inr')))} / {inr(cash) if cash is not None else NA}")
+        eff = num(conc.get("effective_names"))
+        grid.add_row("Effective names (1/HHI)", f"{eff:.0f}" if eff else NA)
+        top = conc.get("top") or []
+        grid.add_row("Top weights", ", ".join(f"{short_symbol(k)} {w:.1%}" for k, w in top) or NA)
+        grid.add_row("Sectors", Text(f"{NA}: no sector map in the repo", style="grey50"))
+        return grid
+
+    def render_execution_quality(self, desk: dict[str, Any]) -> Any:
+        grid = self.kv_grid(3)
+        grid.add_row(Text("EXECUTION QUALITY", style="bold grey70"), Text("today", style="grey62"), Text("campaign", style="grey62"))
+        today, camp = as_dict(desk.get("execution_today")), as_dict(desk.get("execution_campaign"))
+
+        def both(fn: Any) -> tuple[str, str]:
+            return fn(today) if today else NA, fn(camp) if camp else NA
+
+        def slip(e: dict[str, Any]) -> str:
+            w, worst = num(e.get("slippage_bps_wavg")), num(e.get("slippage_bps_worst"))
+            return f"{w:+.1f} bps (worst {worst:+.1f})" if w is not None else NA
+
+        def fees(e: dict[str, Any]) -> str:
+            bps = num(e.get("fees_bps"))
+            return f"{inr(num(e.get('fees_inr')))} = {bps:.1f} bps" if bps is not None else NA
+
+        def model(e: dict[str, Any]) -> str:
+            exp, got = num(e.get("expected_fees_inr")), num(e.get("fees_inr"))
+            return f"{inr(exp)} ({(got - exp) / exp:+.1%})" if exp and got is not None else NA
+
+        grid.add_row("Orders filled", *both(lambda e: f"{safe_int(e.get('orders'))} ({inr(num(e.get('notional_inr')))})"))
+        grid.add_row("Slippage vs decision", *both(slip))
+        grid.add_row("Fees charged", *both(fees))
+        grid.add_row("Fees per india_costs", *both(model))
+        note = Text("Decision price = the touch each order was sized on (ask for buys, bid for sells), so the half-spread is "
+                    "NOT in these bps; the cost model assumes 2.0 bps slippage. Paper fills walk the live book: depth, not impact.",
+                    style="grey50")
+        return Group(grid, note)
+
+    def render_benchmark(self, bm: dict[str, Any]) -> Any:
+        grid = self.kv_grid()
+        grid.add_row(Text("FORWARD TEST vs OWN UNIVERSE", style="bold grey70"), "")
+        if not bm:
+            grid.add_row("Forward holdout", Text(f"{NA}: no pilot candidate names one", style="grey50"))
+            return grid
+        decisions = safe_int(bm.get("decisions"))
+        grid.add_row("Decisions since cutoff", f"{decisions} (cutoff {bm.get('cutoff', NA)}, panel {bm.get('latest_panel_date', NA)})")
+        if not decisions:
+            grid.add_row("Book / universe / excess", Text("N/A: no completed forward month yet", style="grey50"))
+        else:
+            b, u, x = num(bm.get("book")), num(bm.get("universe")), num(bm.get("excess"))
+            grid.add_row("Book / universe / excess", " / ".join(f"{v:+.2%}" if v is not None else NA for v in (b, u, x)))
+        t, stop = num(bm.get("trailing_excess")), num(bm.get("stop_level"))
+        grid.add_row("Relative stop (MFT-157)", str(bm.get("stop_status") or NA))
+        grid.add_row("  trailing excess / stop", f"{f'{t:+.1%}' if t is not None else NA} / "
+                     f"{f'{stop:+.1%}' if stop is not None else NA}")
+        grid.add_row("As of", str(bm.get("generated_at") or NA)[:16])
+        return grid
+
+    @staticmethod
+    def kv_grid(columns: int = 2) -> Table:
+        grid = Table.grid(padding=(0, 2), expand=True)
+        grid.add_column(style="grey62", no_wrap=True, min_width=24)  # labels never ellipsise
+        for _ in range(columns - 1):
+            grid.add_column(justify="right", no_wrap=True)
+        return grid
+
+    # ── view 7: desk (MFT-163) ──
+    def render_desk(self) -> Any:
+        d = self.fetcher.data
+        desk = as_dict(d.get("desk"))
+        left = Group(self.render_campaign(as_dict(desk.get("campaign")), "COUNTING (MFT-102)"),
+                     Text(""), self.render_campaign(as_dict(desk.get("rehearsal")), "REHEARSAL (does not count)"),
+                     Text(""), self.render_reconciliation())
+        return self.split(self.panel(left, "CAMPAIGN · RECONCILIATION"),
+                          self.panel(Group(self.render_controls(desk.get("controls") or []), Text(""), self.render_alerts()),
+                                     "CONTROL ACTIONS · ALERTS"))
+
+    def render_campaign(self, camp: dict[str, Any], title: str) -> Any:
+        head = Text(f"{title}: ", style="bold grey70")
+        if not camp:
+            head.append("no manifest", style="grey50")
+            return head
+        head.append(f"{safe_int(camp.get('clean'))}/{safe_int(camp.get('required'))} clean, "
+                    f"{safe_int(camp.get('recorded'))} recorded", style="white")
+        parts: list[Any] = [head]
+        if not camp.get("broker_ack_limit_set"):
+            parts.append(Text("paper_validation_broker_ack_us is unset (MFT-140): no session can pass the broker-ack check.",
+                              style="yellow"))
+        sessions = camp.get("sessions") or []
+        if sessions:
+            table = data_table("SESSION", {}, ("RESULT",))
+            table.add_column("FAILED CHECKS", overflow="fold", ratio=1)
+            for s in sessions[-8:]:
+                table.add_row(str(s.get("session_id")), Text("CLEAN" if s.get("clean") else "not clean",
+                                                             style="green" if s.get("clean") else "yellow"),
+                              ", ".join(s.get("failed") or []) or "-")
+            parts.append(table)
+        parts.append(Text(f"{camp.get('path')} · a display mirror; the decision is "
+                          "trading_firm --validate-upstox-paper-manifest", style="grey50"))
+        return Group(*parts)
+
+    def render_reconciliation(self) -> Any:
+        grid = self.kv_grid()
+        grid.add_row(Text("RECONCILIATION", style="bold grey70"), "")
+        grid.add_row("P&L (paper)", "per session, in the manifest's P&L reconciled check")
+        grid.add_row("Broker holdings", Text(f"{NA}: MFT-155 not built (live only; paper has no broker book)", style="grey50"))
+        grid.add_row("Broker funds / margin", Text(f"{NA}: no broker call from this console; needed before live", style="grey50"))
+        return grid
+
+    def render_controls(self, rows: list[Any]) -> Any:
+        parts: list[Any] = [Text("CONTROL ACTIONS · risk.log + system.log, newest first", style="bold grey70")]
+        rows = sorted((r for r in rows if isinstance(r, dict)), key=lambda r: -safe_float(r.get("ts_wall_ns")))[:12]
+        if not rows:
+            parts.append(Text("None in this session's logs.", style="grey50"))
+            return Group(*parts)
+        table = data_table("EVENT", {}, ("TIME",))
+        table.add_column("SOURCE / REASON", overflow="ellipsis", no_wrap=True, ratio=1)
+        for r in rows:
+            detail = " ".join(f"{k}={r[k]}" for k in ("source", "reason", "count", "symbol", "cause") if r.get(k) not in (None, ""))
+            level = str(r.get("level") or "").upper()
+            table.add_row(Text(str(r.get("event")), style="red" if level == "CRITICAL" else None), wall_time(r), detail or "-")
+        parts.append(table)
+        return Group(*parts)
+
+    def render_alerts(self) -> Any:
+        d = self.fetcher.data
+        acks = as_dict(d.get("desk")).get("acks") or set()
+        alerts = [a for a in (d.get("alerts") or []) if isinstance(a, dict)]
+        parts: list[Any] = [Text("ALERTS · a acknowledges every one shown (kept in runtime/, never sent to the engine)",
+                                 style="bold grey70")]
+        if not alerts:
+            parts.append(Text("None.", style="grey50"))
+            return Group(*parts)
+        table = data_table("MESSAGE", {}, ("STATE", "LEVEL"))
+        for a in alerts:
+            new = desk_book.alert_id(a) not in acks
+            level = str(a.get("level") or "INFO").upper()
+            table.add_row(str(a.get("message") or a.get("event") or "")[:80],
+                          Text("NEW" if new else "acked", style="bold yellow" if new else "grey50"),
+                          Text(level, style="red" if level in {"CRITICAL", "ERROR"} else None))
+        parts.append(table)
+        return Group(*parts)
+
+    def acknowledge_alerts(self) -> None:
+        unacked = self.unacked_alerts()
+        if not unacked:
+            return
+        desk = as_dict(self.fetcher.data.get("desk"))
+        acks = set(desk.get("acks") or set()) | {desk_book.alert_id(a) for a in unacked}
+        try:
+            desk_book.save_acks(ROOT / ALERT_ACKS, acks)
+        except OSError as exc:
+            self.events.appendleft(f"{datetime.now(IST):%H:%M:%S} alert ack NOT saved: {exc}")
+            return
+        self.fetcher.data = {**self.fetcher.data, "desk": {**desk, "acks": acks}}  # swap, never mutate
+        self.events.appendleft(f"{datetime.now(IST):%H:%M:%S} acknowledged {len(unacked)} alert(s)")
+        try:
+            log_agent(AGENT, "INFO", "operator console: alerts acknowledged", count=len(unacked))
+        except Exception:
+            pass
+
     # ── status bar / footer ──
     def render_status(self) -> Panel:
         d = self.fetcher.data
@@ -1258,7 +1580,7 @@ class LiveDashboard:
 
     @staticmethod
     def render_footer() -> Text:
-        text = Text(" q quit  1-5 views  j/k ↑/↓ select  [ ] symbol  f log filter  r refresh  ? help   ", style="grey62")
+        text = Text(" q quit  1-7 views  j/k ↑/↓ select  [ ] symbol  f log filter  a ack alerts  r refresh  ? help   ", style="grey62")
         text.append("p s c x K: disabled — read-only console, no command reaches the engine", style="grey50")
         return text
 
@@ -1267,6 +1589,8 @@ class LiveDashboard:
         table.add_column("KEY")
         table.add_column("ACTION")
         for key, action in [("1 2 3 4 5", "market / execution / risk / logs / research views"),
+                            ("6 7", "book (rebalance, execution quality, benchmark) / desk (campaign, controls, alerts)"),
+                            ("a", "acknowledge the alerts shown (the console's own file; nothing reaches the engine)"),
                             ("j k ↑ ↓", "move selection"), ("[ ]", "previous / next symbol in the depth ladder"),
                             ("f", "logs view: cycle filter ALL / WARN+ / ERROR"), ("r", "refresh now"), ("?", "toggle this help"),
                             ("q", "quit (press twice within 3 s when the engine reports LIVE)")]:
@@ -1293,6 +1617,10 @@ class LiveDashboard:
             body = self.render_risk_view()
         elif self.view == 4:
             body = self.render_logs()
+        elif self.view == 6:
+            body = self.render_book()
+        elif self.view == 7:
+            body = self.render_desk()
         else:
             body = self.render_research()
         self.layout["body"].update(body)
@@ -1314,6 +1642,8 @@ class LiveDashboard:
             return len(positions_map(d.get("positions")))
         if self.view == 5:
             return len(d.get("ranked") or []) if isinstance(d.get("ranked"), list) else 0
+        if self.view == 6:
+            return len(as_dict(as_dict(d.get("desk")).get("rebalance")).get("legs") or [])
         return 0
 
     def handle_key(self, key: str) -> None:
@@ -1329,6 +1659,8 @@ class LiveDashboard:
             self.symbol_index += 1 if key == "]" else -1
         elif key == "f":
             self.log_filter = (self.log_filter + 1) % len(LOG_FILTERS)
+        elif key == "a":
+            self.acknowledge_alerts()
         elif key == "?":
             self.show_help = not self.show_help
         elif key == "r" and self._refresh_now is not None:
