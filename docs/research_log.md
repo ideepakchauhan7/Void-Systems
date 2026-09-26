@@ -2596,3 +2596,9 @@ The paper-only `basket_replay` diagnostic, the session builder and the MFT-142 s
 **Measured on the MFT-143 engine dry run:** 17.1 bps one-way on a buy of ₹45k legs (10 STT, ~1.5 stamp, ~5 brokerage), matching `india_costs` to 15 paise over 60 fills.
 
 **Consequence for any paper record of a2mom:** read it only from sessions after this commit. MFT-142 criterion 8 now passes on real engine output, so replay sessions can count.
+
+## 92 · Flattens report and retry positions without a book (MFT-156)
+
+*2026-09-26 · Engine & paper · Engine · status: Current*
+
+Every flatten used to skip a position whose symbol had no book, silently: the kill paths, EOD, square-off, the overnight guard and the portfolio liquidation. After a restart that covers most of a 105-name delivery book. The skipped symbols are now pending: each is retried alone on its first valid book, reported on `/internal/risk_metrics`, and dropped only by a portfolio acknowledgement. Code `de495d1b`; evidence `docs/mft_readiness/evidence/mft-156-2026-09-26.md`. MFT-142 session 5 (liquidation) can now be judged.

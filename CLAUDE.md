@@ -194,6 +194,8 @@ Agents never write C++ logs and never place alpha orders. Port standard (2026-09
   - a delivery fee reduces the delivery book's P&L, never the intraday P&L that `daily_loss_limit` judges;
   - fees are journaled (`pnl_fee`), so a restart keeps them. A journal written since then will not replay on an older binary.
 
+  **MFT-156 landed 2026-09-26 (`de495d1b`):** a flatten that cannot reach a position (no book yet) records it as pending, retries that symbol alone on its next valid book, and shows it on `/internal/risk_metrics` (`flatten_pending`). A kill or liquidation is complete only when that is 0.
+
   **Still missing before a portfolio strategy can run:**
   - broker holdings reconciliation (MFT-155). Live only; paper is unaffected;
   - the strategy itself (MFT-022 registration). The paper replay path exists (MFT-143, `5c1a2661`): `basket_replay`, driven by `infrastructure/ops/scripts/basket_replay.py prepare|report` (runbook § Basket Replay Sessions).;
