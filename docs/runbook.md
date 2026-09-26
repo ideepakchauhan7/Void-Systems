@@ -694,6 +694,13 @@ then runs `ops/monitoring/live_dashboard.py` in the foreground. Useful flags:
 - `--post-market` runs `latency_heatmap.py` and `pnl_chart_generator.py`
   for the current date instead of starting the live stack.
 
+**Reading the delivery book on the dashboard (MFT-162).** View 3 (RISK):
+- **PROD** is `CNC` for a delivery position (held across days) and `MIS` for intraday (flattened at 15:20).
+- **Daily loss limit** is measured on **Intraday P&L**, the figure the engine judges. **Daily P&L** above it includes the delivery book, which the limit does not judge.
+- **Delivery book** shows the lock, equity against capital, and the drawdown from peak and loss from the day's open against the 25% and 7% limits. A limit reads N/A until the engine has marked every delivery position once.
+- **Flatten pending** must read `none` before a kill or liquidation is complete (MFT-156). The header's RISK field shows `BOOK LOCKED …` and `FLATTEN PENDING n` too.
+- View 5 (RESEARCH) shows each candidate's pilot status and its relative stop (MFT-153, MFT-157).
+
 `ops/monitoring/healthcheck.sh` and `ops/monitoring/alerts/check_metrics_alerts.sh`
 are independent of `monitoring_main.py` - they poll `/healthz` and `/metrics`
 respectively and are meant to be run on their own loop or cron cadence

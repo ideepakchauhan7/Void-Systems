@@ -2669,3 +2669,16 @@ Implements log 95.
 - **Stages:** `stage_eligible` is only marked; changing the book needs sign-off and an MFT-046 record.
 - **The rules:** the promotion-pack README gains the pilot route, and the relative-stop monitor is now the pilot's edge stop.
 - **Re-rank:** a2mom is `PILOT_ELIGIBLE`, stage `pilot`. Its research recommendation is unchanged.
+
+## 97 · The desk terminal shows the delivery book (MFT-162)
+
+*2026-09-26 · Engine & paper · Engine · status: Current*
+
+The desk terminal (`live_dashboard.py`) predated portfolio mode. One reading was **wrong**: its daily-loss bar measured total P&L, but the engine judges `daily_loss_limit` on intraday P&L only. A ₹41,500 day made of ₹40,000 delivery and ₹1,500 intraday read 277% of the ₹15,000 limit, where the engine sees 10%.
+
+- **Engine (CORE-AUTH, read-only):** `/internal/risk_metrics` publishes `intraday_pnl_paise` and a `portfolio` object (lock and reason, equity, peak, day baseline, the 25%/7% limits, paced-queue depth). Positions carry `product`. No order or risk decision changed.
+- **Dashboard:**
+  - header: `BOOK LOCKED` and `FLATTEN PENDING n`;
+  - view 3: CNC/MIS, the delivery book against its limits, pending flattens, the CNC share caps;
+  - view 5: pilot status and the relative stop.
+- Needs an engine rebuild and restart before Monday's rehearsal. Record: `docs/mft_readiness/evidence/mft-162-2026-09-26.md`.
