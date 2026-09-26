@@ -2553,3 +2553,16 @@ This corrects MFT-134's "risk caps admit the book". **Slicing is not a fix:** a 
   - nine clean-session criteria, set before the first session.
 
 This changes the order of a promotion step, not a gate or threshold. **Still blocking the build (MFT-143):** the share-count caps (MFT-158) and MFT-143's own CORE-AUTH record.
+
+## 89 · Delivery share caps approved and applied (MFT-158)
+
+*2026-09-26 · Governance · A2 momentum · status: Current*
+
+**Approved by Deepak Chauhan, Head of Trading, 2026-09-26.** Record: `docs/mft_readiness/evidence/mft-158-2026-09-26.md` (`685b95a4`), committed before the code (`a3c3b4a0`) and before the config write (`d2b600db`).
+
+`Delivery` orders now use `portfolio_max_single_order_qty` and `portfolio_max_position_qty`, both 50,000, in place of 25 and 500.
+- **Why 50,000:** it is the ₹100k `max_symbol_notional` at a ₹2 price, the lowest seen in 24 months of baskets. Those baskets needed up to 22,171 shares a leg.
+- **The rupee caps still bind:** ₹50k per order and ₹100k per name, priced off the live book.
+- **Unset** falls back to the global caps; intraday is unchanged.
+
+The loosening applies to delivery orders only, and removes the last engine-side obstacle to entering the ₹5M a2mom basket in one order per leg. The replay harness (MFT-143) is next.

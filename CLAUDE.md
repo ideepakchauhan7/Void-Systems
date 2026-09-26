@@ -187,8 +187,9 @@ Agents never write C++ logs and never place alpha orders. Port standard (2026-09
   - liquidation is the explicit `POST /internal/portfolio/flatten`;
   - a portfolio book's delivery intents are paced by `DeliveryIntentPacer`: newest per symbol, `portfolio_orders_per_minute` (default 60), cleared on kill, lock and EOD.
 
+  **MFT-158 landed 2026-09-26 (`a3c3b4a0`, config `d2b600db`):** `Delivery` orders use `portfolio_max_single_order_qty` / `portfolio_max_position_qty` (50,000 each, the ₹100k `max_symbol_notional` at a ₹2 price) in place of the intraday 25/500. Unset falls back to the global caps. The rupee caps still bind.
+
   **Still missing before a portfolio strategy can run:**
-  - share-count caps sized for a delivery book (MFT-158): today's `max_single_order_qty` 25 and `max_position_qty` 500 reject most of a ₹5M a2mom basket;
   - broker holdings reconciliation (MFT-155). Live only; paper is unaffected;
   - the strategy itself (MFT-022 registration, MFT-143 replay path);
   - the relative-stop monitor (MFT-153).
