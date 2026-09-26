@@ -2578,3 +2578,21 @@ The paper-only `basket_replay` diagnostic, the session builder and the MFT-142 s
 **Findings:**
 - the MFT-022 factory test had never named `recovery_drill`, and now names every diagnostic;
 - **paper charges equity-intraday costs on delivery fills** (about 4 bps against 22.7 bps a round trip), so no replay session counts until MFT-159 is fixed. The same defect would flatter any paper P&L of a held book.
+
+## 91 · Paper now charges delivery costs on delivery fills (MFT-159)
+
+*2026-09-26 · Cost model · A2 momentum · status: Current*
+
+**Before this change, paper P&L for a held book was flattered:**
+- every paper fill was charged equity-intraday rates;
+- every fee counted as intraday P&L, judged by the intraday `daily_loss_limit`, and was invisible to the portfolio equity;
+- a restart dropped the accumulated fees.
+
+**Fixed in `6d8ba5cc`:**
+- delivery fills pay the delivery stack;
+- delivery fees stay on the delivery book;
+- fees are journaled and survive restarts.
+
+**Measured on the MFT-143 engine dry run:** 17.1 bps one-way on a buy of ₹45k legs (10 STT, ~1.5 stamp, ~5 brokerage), matching `india_costs` to 15 paise over 60 fills.
+
+**Consequence for any paper record of a2mom:** read it only from sessions after this commit. MFT-142 criterion 8 now passes on real engine output, so replay sessions can count.

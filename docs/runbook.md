@@ -412,7 +412,7 @@ If $\text{fill\_rate} < \text{min\_fill\_rate}$ (configured default: `0.05` / 5%
    - session 3, the kill drill: `--kill-drill`. During the session, `POST /internal/killswitch`, confirm the delivery book is frozen and not sold, then `POST /internal/portfolio/acknowledge`;
    - session 5, liquidation: `--liquidation`. Before the close, `POST /internal/portfolio/flatten`.
 
-**What counts.** Only a session with `basket_replay_clean: true` counts toward the five. Until MFT-159 lands, criterion 8 (costs) fails closed, so **no session counts yet**. Paper charges intraday statutory costs on delivery fills.
+**What counts.** Only a session with `basket_replay_clean: true` counts toward the five. Criterion 8 compares the journaled delivery fees (`pnl_fee`) with `india_costs` (MFT-159). `pnl_reconciled` covers the session's own fills, starting from the positions the engine restored.
 
 ## Margin Parity: Paper vs Live Execution
 

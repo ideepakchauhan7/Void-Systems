@@ -189,9 +189,14 @@ Agents never write C++ logs and never place alpha orders. Port standard (2026-09
 
   **MFT-158 landed 2026-09-26 (`a3c3b4a0`, config `d2b600db`):** `Delivery` orders use `portfolio_max_single_order_qty` / `portfolio_max_position_qty` (50,000 each, the ₹100k `max_symbol_notional` at a ₹2 price) in place of the intraday 25/500. Unset falls back to the global caps. The rupee caps still bind.
 
+  **MFT-159 landed 2026-09-26 (`6d8ba5cc`):**
+  - paper fills pay their product's cost stack (delivery: STT on both sides);
+  - a delivery fee reduces the delivery book's P&L, never the intraday P&L that `daily_loss_limit` judges;
+  - fees are journaled (`pnl_fee`), so a restart keeps them. A journal written since then will not replay on an older binary.
+
   **Still missing before a portfolio strategy can run:**
   - broker holdings reconciliation (MFT-155). Live only; paper is unaffected;
-  - the strategy itself (MFT-022 registration). The paper replay path exists (MFT-143, `5c1a2661`): `basket_replay`, driven by `infrastructure/ops/scripts/basket_replay.py prepare|report` (runbook § Basket Replay Sessions). Replay sessions cannot count until MFT-159: paper charges intraday costs on delivery fills;
+  - the strategy itself (MFT-022 registration). The paper replay path exists (MFT-143, `5c1a2661`): `basket_replay`, driven by `infrastructure/ops/scripts/basket_replay.py prepare|report` (runbook § Basket Replay Sessions).;
   - the relative-stop monitor (MFT-153).
 - **Risk cannot be bypassed.** Every order goes `strategy → OrderIntent → IExecutionGateway → RiskGate → OMS`. `IExecutionGateway` owns the `RiskGate` call. Strategy code must never touch `OrderManager` directly.
 - **The strategy library is empty, and the factory is fail-safe.** `void-systems/markets/strategies/base/strategy_factory.h::make_strategy()` returns `ObserveOnlyStrategy` for *every* name, including stale HFT names left in old configs. `is_supported_strategy()` reports which names are genuinely runnable (the non-trading names, plus the three paper-only diagnostics in paper mode) so a stale config can be flagged rather than silently running observe-only forever. `trading_system.h` re-invokes the factory on hot reload. The registration point is the factory — README's "register in `void-systems/apps/trading-core/engine/trading_system.h`" is stale.
@@ -295,7 +300,7 @@ This section applies when the user asks for backlog work ("next MFT task", "work
 
 **IDs**
 - The MFT number always leads the issue title. Refer to items by MFT number, never by Linear's `COD-` number, and never renumber.
-- New items take the next unused number: **MFT-160** as of 2026-09-26 (MFT-159 paper delivery cost class, MFT-156 flatten skips book-less positions, MFT-157 shadow relative stop, MFT-158 share-count caps for delivery books, MFT-141–144 filed by MFT-131, MFT-145 by MFT-066, MFT-146/147 families #17/#18, MFT-148 gate defect #15, MFT-149 A17 shadow ledger, MFT-150/151 FDR and portfolio-gate proposals, MFT-152 portfolio mode (ADR 0002), MFT-153 pilot tier, MFT-154 a2mom forward-holdout automation, MFT-155 holdings reconciliation) (MFT-119/120 are reserved). Check both Linear and `git grep -oh "MFT-[0-9]*" | sort -uV | tail` before assigning one. MFT-127–129 were once used without a Linear issue and had to be recovered from git, so **any work that takes an MFT number gets its Linear issue in the same session.**
+- New items take the next unused number: **MFT-161** as of 2026-09-26 (MFT-160 double brokerage after a hot reload, MFT-159 paper delivery cost class, MFT-156 flatten skips book-less positions, MFT-157 shadow relative stop, MFT-158 share-count caps for delivery books, MFT-141–144 filed by MFT-131, MFT-145 by MFT-066, MFT-146/147 families #17/#18, MFT-148 gate defect #15, MFT-149 A17 shadow ledger, MFT-150/151 FDR and portfolio-gate proposals, MFT-152 portfolio mode (ADR 0002), MFT-153 pilot tier, MFT-154 a2mom forward-holdout automation, MFT-155 holdings reconciliation) (MFT-119/120 are reserved). Check both Linear and `git grep -oh "MFT-[0-9]*" | sort -uV | tail` before assigning one. MFT-127–129 were once used without a Linear issue and had to be recovered from git, so **any work that takes an MFT number gets its Linear issue in the same session.**
 
 **While working**
 - Read the issue's **Evidence paths** first; line references may have drifted. If reality contradicts the issue, comment on the issue and report it rather than working around it.
