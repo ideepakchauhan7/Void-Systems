@@ -67,7 +67,8 @@ SIDE_BY_SIDE_MIN_W = 170
 VIEWS = {1: "MARKET", 2: "EXECUTION", 3: "RISK", 4: "LOGS", 5: "RESEARCH"}
 ENGINE_BINARIES = {"trading_firm", "trading_engine"}
 LIMIT_KEYS = ("max_gross_exposure", "max_order_value", "max_position_qty", "max_single_order_qty",
-              "max_open_orders", "max_orders_per_second", "daily_loss_limit")
+              "max_open_orders", "max_orders_per_second", "daily_loss_limit",
+              "portfolio_max_single_order_qty", "portfolio_max_position_qty")  # MFT-158
 LATENCY_STAGES = ("feed_to_signal", "signal", "risk", "gateway", "fill", "end_to_end")
 ENGINE_LOGS = ("system", "errors", "risk", "trades")
 SECRET_HINTS = ("token", "secret", "password", "auth_code", "api_key")
@@ -468,6 +469,19 @@ def position_costs_from_trades(path: Path, max_lines: int = 5000) -> dict[str, d
     return {s: r for s, r in state.items() if abs(r["qty"]) > 0}
 
 
+def relative_stops(ranked: Any) -> dict[str, dict[str, Any]]:
+    """MFT-157's shadow relative stop for each pilot candidate, read from the
+    forward holdout the ranker named in the row's `pilot` block."""
+    out: dict[str, dict[str, Any]] = {}
+    for row in ranked if isinstance(ranked, list) else []:
+        where = as_dict(as_dict(row).get("pilot")).get("forward_holdout")
+        if isinstance(where, str) and where:
+            stop = _json(ROOT / where / "relative_stop.json", None)
+            if isinstance(stop, dict):
+                out[str(row.get("alpha_name"))] = stop
+    return out
+
+
 def agent_health() -> dict[str, int]:
     counts = {"healthy": 0, "idle": 0, "degraded": 0, "failed": 0}
     now = time.time()
@@ -592,6 +606,7 @@ class DashboardDataFetcher:
             trades = log_dir / "trades.log"
             data["position_costs"] = position_costs_from_trades(trades) if trades.exists() else {}
             data["ranked"] = _json(ROOT / "intelligence/agents/proposals/ranked_candidates.json", None)
+            data["relative_stops"] = relative_stops(data["ranked"])
             data["data_quality"] = _json(ROOT / "intelligence/agents/signals/research_historical_data_quality.json", None)
             data["pit_quality"] = _json(ROOT / "intelligence/agents/signals/research_candidate_pit_quality.json", None)
             last["files"] = now
@@ -769,10 +784,18 @@ class LiveDashboard:
     def risk_status(health: dict[str, Any], risk: dict[str, Any]) -> tuple[str, str]:
         if not health and not risk:
             return NA, "grey50"
+        # MFT-156: a kill or liquidation is complete only when nothing is pending.
+        pending = safe_int(risk.get("flatten_pending"))
+        tail = f" · FLATTEN PENDING {pending}" if pending else ""
+        book = as_dict(risk.get("portfolio"))
         if health.get("risk_locked") is True or risk.get("risk_locked") is True:
-            return f"LOCKED {risk.get('kill_reason') or ''}".strip(), "bold white on red3"
+            return f"LOCKED {risk.get('kill_reason') or ''}".strip() + tail, "bold white on red3"
+        if book.get("locked") is True:  # MFT-152: the delivery book is frozen, never auto-sold
+            return f"BOOK LOCKED {book.get('reason') or ''}".strip() + tail, "bold white on red3"
         if health.get("overnight_position_guard") is True or risk.get("overnight_position_guard") is True:
-            return f"OVERNIGHT GUARD {risk.get('overnight_position_guard_reason') or ''}".strip(), "bold red"
+            return f"OVERNIGHT GUARD {risk.get('overnight_position_guard_reason') or ''}".strip() + tail, "bold red"
+        if pending:
+            return tail.lstrip(" ·"), "bold red"
         return "OK", "green"
 
     # ── view 1: market ──
@@ -897,7 +920,7 @@ class LiveDashboard:
         symbols = set(rows) | {s for s, r in by_symbol.items() if isinstance(r, dict)}
         if not symbols:
             return Text("No open positions.", style="grey50")
-        table = data_table("SYMBOL", {"QTY": 6, "AVG": 9, "MARK": 9, "VALUE": 10, "UNREAL": 10, "REALIZED": 10})
+        table = data_table("SYMBOL", {"QTY": 6, "AVG": 9, "MARK": 9, "VALUE": 10, "UNREAL": 10, "REALIZED": 10}, ("PROD",))
         ordered = sorted(symbols, key=lambda s: -abs(safe_float(rows.get(s, {}).get("value"))))
         for i, symbol in enumerate(ordered):
             row, eng = rows.get(symbol, {}), as_dict(by_symbol.get(symbol))
@@ -911,7 +934,10 @@ class LiveDashboard:
                 avg = num(as_dict(costs.get(symbol)).get("avg_price"))
                 unreal = (mark - avg) * qty if None not in (mark, avg, qty) and mark and avg else None
                 realized = None
-            table.add_row(short_symbol(symbol), Text(f"{qty:+,.0f}" if qty is not None else NA, style="green" if (qty or 0) > 0 else ("red" if (qty or 0) < 0 else "grey62")),
+            # MFT-152: CNC = delivery, held across days; MIS = intraday, flattened at 15:20.
+            product = row.get("product", eng.get("product"))
+            prod = Text("CNC", style="cyan") if product == "DELIVERY" else Text("MIS" if product else "", style="grey62")
+            table.add_row(short_symbol(symbol), prod, Text(f"{qty:+,.0f}" if qty is not None else NA, style="green" if (qty or 0) > 0 else ("red" if (qty or 0) < 0 else "grey62")),
                           price(avg), price(mark),
                           inr(num(row.get("value"))) if mark else NA,  # engine reports value 0 when it has no mark
                           Text(inr(unreal), style=self.pnl_color(unreal) if unreal is not None else "grey50"),
@@ -939,11 +965,24 @@ class LiveDashboard:
             grid.add_row(label, Text(value, style=style if value != NA else "grey50"))
 
         row("Daily P&L", inr(daily), self.pnl_color(daily))
-        if limit and daily is not None:
-            used = max(0.0, -daily) / limit * 100
+        # MFT-162: the engine judges daily_loss_limit on intraday P&L only (MFT-152 step 4);
+        # a delivery book's move is judged by the portfolio limits below.
+        judged = paise(risk.get("intraday_pnl_paise"))
+        if judged is not None:
+            row("Intraday P&L", inr(judged), self.pnl_color(judged))
+        else:
+            judged = daily  # older engine: no split published
+        if limit and judged is not None:
+            used = max(0.0, -judged) / limit * 100
             row("Daily loss limit", f"{pct_bar(used)} {used:5.1f}% of {inr(limit)}", self.risk_color(used))
         else:
             row("Daily loss limit", NA)
+        # Above the limits table, so a short terminal clips configuration, not the book.
+        if "flatten_pending" in risk:  # MFT-156
+            symbols = [short_symbol(as_dict(p).get("symbol")) for p in risk.get("flatten_pending_symbols") or []]
+            pending = safe_int(risk.get("flatten_pending"))
+            row("Flatten pending", f"{pending}: {', '.join(symbols)}" if pending else "none", "bold red" if pending else "green")
+        self.delivery_book_rows(as_dict(risk.get("portfolio")), row)
         row("Realized", inr(paise(pnl.get("realized_pnl_paise"))))
         row("Unrealized", inr(paise(pnl.get("unrealized_pnl_paise"))))
         row("Week / Month", f"{inr(paise(pnl.get('weekly_pnl_paise')))} / {inr(paise(pnl.get('monthly_pnl_paise')))}")
@@ -959,7 +998,9 @@ class LiveDashboard:
         else:
             row("Exposure limit", inr(cap) if cap else NA)
         for key, label in (("max_order_value", "Max order value"), ("max_position_qty", "Max position qty"),
-                           ("max_single_order_qty", "Max order qty"), ("max_open_orders", "Max open orders")):
+                           ("max_single_order_qty", "Max order qty"), ("max_open_orders", "Max open orders"),
+                           ("portfolio_max_single_order_qty", "CNC max order qty"),
+                           ("portfolio_max_position_qty", "CNC max position qty")):
             value = num(limits.get(key))
             row(label, NA if value is None else (inr(value) if key == "max_order_value" else f"{value:,.0f}"))
         row("Orders/Fills/Cxl/Rej", "/".join(str(safe_int(risk.get(k))) if k in risk else NA
@@ -989,6 +1030,28 @@ class LiveDashboard:
             note = (f"Limits from {config.get('path')} (engine pid {engine.get('pid')}; the engine re-reads it on reload)."
                     + (f" Not set there, so the engine's built-in default applies: {', '.join(missing)}." if missing else ""))
         return Group(grid, Text(note, style="grey50"))
+
+    def delivery_book_rows(self, book: dict[str, Any], row: Any) -> None:
+        """MFT-162: the delivery book against its MFT-046 limits. A breach LOCKS
+        (freezes) the book; liquidation is only POST /internal/portfolio/flatten."""
+        if not book:
+            row("Delivery book", NA)
+            return
+        locked = book.get("locked") is True
+        row("Delivery book", f"LOCKED: {book.get('reason') or '-'}" if locked else "trading allowed",
+            "bold red" if locked else "green")
+        cap, equity = paise(book.get("capital_paise")), paise(book.get("equity_paise"))
+        row("  Equity / capital", f"{inr(equity)} / {inr(cap)}" if cap else NA)
+        for label, ref_key, limit_key in (("  Drawdown from peak", "peak_equity_paise", "max_drawdown_pct"),
+                                          ("  Day loss from open", "day_baseline_paise", "max_day_loss_pct")):
+            ref, max_pct = paise(book.get(ref_key)), num(book.get(limit_key))
+            if not cap or not ref or equity is None or not max_pct:
+                row(label, NA)  # no reference yet: the engine sets it on the first marked observation
+                continue
+            pct = max(0.0, ref - equity) / cap * 100
+            used = pct / max_pct * 100
+            row(label, f"{pct_bar(used)} {pct:4.1f}% of {max_pct:g}%", self.risk_color(used))
+        row("  Paced orders queued", str(safe_int(book.get("paced_intents"))))
 
     # ── view 2: execution ──
     def render_execution(self) -> Any:
@@ -1077,6 +1140,7 @@ class LiveDashboard:
         table.add_column("RECOMMENDATION")
         table.add_column("P(skill) / req", justify="right")
         table.add_column("FAILED")
+        table.add_column("PILOT (MFT-153)")
         for i, r in enumerate(rows):
             dsr = as_dict(r.get("deflated_sharpe"))
             p, req = num(dsr.get("deflated_probability")), num(dsr.get("required_probability"))
@@ -1086,11 +1150,34 @@ class LiveDashboard:
                           Text(rec, style="bold cyan" if rec == "PAPER_TRADE" else "white"),
                           f"{p:.4f} / {req:.5f}" if p is not None and req is not None else NA,
                           ", ".join(r.get("failed_gates") or []) or "-",
+                          self.pilot_cell(as_dict(r.get("pilot"))),
                           style="bold black on cyan" if i == self.selected else None)
+        stops = []
+        for name, stop in as_dict(d.get("relative_stops")).items():  # MFT-157
+            excess, level = num(stop.get("trailing_excess")), num(stop.get("stop_level"))
+            line = Text(f"Relative stop · {name}: ", style="grey62")
+            status = str(stop.get("status", NA))
+            line.append(status, style="bold red" if "BREACH" in status else "white")
+            line.append(f"  trailing excess {excess:+.1%}" if excess is not None else "  trailing excess N/A", style="white")
+            line.append(f" vs stop {level:+.1%}" if level is not None else "", style="grey62")
+            line.append(f"  · {safe_int(stop.get('sessions_observed'))}/{safe_int(stop.get('window_sessions'))} sessions"
+                        f" · {str(stop.get('generated_at', NA))[:16]}", style="grey62")
+            stops.append(line)
         left = Group(table if rows else Text("No ranked candidates file (intelligence/agents/proposals/ranked_candidates.json).", style="grey50"),
+                     *stops,
                      Text("Holds ranked rows only; the full per-gate corpus view is N/A until the ranker writes it. "
-                          "PAPER_TRADE is the ranker's recommendation, not a decision (MFT-022).", style="grey50"))
+                          "PAPER_TRADE and PILOT_ELIGIBLE are the ranker's recommendations, not decisions "
+                          "(MFT-022, MFT-153: each stage needs the Head of Trading's sign-off).", style="grey50"))
         return self.split(self.panel(left, "RANKED CANDIDATES"), self.panel(self.render_data_quality(), "DATA QUALITY"))
+
+    @staticmethod
+    def pilot_cell(pilot: dict[str, Any]) -> Text:
+        status = str(pilot.get("status") or "")
+        if not status:
+            return Text("-", style="grey50")
+        style = {"PILOT_ELIGIBLE": "bold cyan", "FROZEN_RECOMMEND_EXIT": "bold white on red3"}.get(status, "white")
+        stage = pilot.get("stage_eligible")
+        return Text(f"{status} ({stage})" if stage else status, style=style)
 
     def render_data_quality(self) -> Any:
         d = self.fetcher.data

@@ -241,6 +241,7 @@ public:
         PriceTicks mark = 0;
         int64_t realized_pnl = 0;
         int64_t unrealized_pnl = 0;
+        Product product = Product::Unset;  // MFT-162: of the open position; Unset when flat
     };
 
     // Every symbol with an open position or realized P&L, for the read-only API.
@@ -256,6 +257,7 @@ public:
             row.net_qty = pos.net_qty;
             row.mark = pos.last_price;
             row.realized_pnl = pos.realized_pnl;
+            row.product = pos.net_qty == 0 ? Product::Unset : pos.product;
             int64_t open_qty = 0;
             int64_t open_notional = 0;
             for (const auto& lot : pos.lots) {

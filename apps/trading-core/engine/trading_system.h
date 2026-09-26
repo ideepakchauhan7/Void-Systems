@@ -505,6 +505,7 @@ public:
             logger_.log_fast("risk", "CRITICAL", "portfolio_lock_restored",
                              std::string("\"reason\":\"") + json_escape(portfolio_monitor_.state().reason) + "\"");
         }
+        publish_portfolio_view(true);
         if (!ProcessTuning::lock_memory_and_prefault()) {
             logger_.log_fast("system", "WARN", "memory_lock_failed");
         }
@@ -814,6 +815,7 @@ private:
             portfolio_monitor_.acknowledge(equity, ist_yyyymmdd());
             risk_.set_portfolio_lock(false);
             drop_pending_flatten("portfolio_flatten");  // MFT-156: the review decided to keep the book
+            publish_portfolio_view(true);
             logger_.log_fast("risk", "WARN", "portfolio_lock_acknowledged",
                              std::string("\"source\":\"") + json_escape(source) +
                                  "\",\"rebased_equity_paise\":" + std::to_string(equity));
@@ -1040,6 +1042,7 @@ public:
             latest_metrics_ = metrics;
             latest_metrics_.dropped_messages += logger_.dropped() + market_data_recorder_.dropped();
         }
+        publish_portfolio_view();
         log_latency_snapshot_if_due(metrics);
         write_heartbeat_if_due();
     }
@@ -1320,6 +1323,7 @@ private:
                 << ",\"price\":" << paise_to_rupees(mark)
                 << ",\"value\":" << paise_to_rupees(safe_notional(mark, std::llabs(qty)))
                 << ",\"value_paise\":" << safe_notional(mark, std::llabs(qty))
+                << ",\"product\":\"" << to_string(pnl_.position_product(symbol)) << "\""  // MFT-162
                 << "}";
         }
         out << "},\"count\":" << positions.size() << "}\n";
@@ -1351,6 +1355,7 @@ private:
                 << ",\"mark_price\":" << paise_to_rupees(row.mark)
                 << ",\"realized_pnl_paise\":" << row.realized_pnl
                 << ",\"unrealized_pnl_paise\":" << row.unrealized_pnl
+                << ",\"product\":\"" << to_string(row.product) << "\""  // MFT-162
                 << "}";
         }
         out << "}}\n";
@@ -1375,6 +1380,7 @@ private:
             << ",\"gross_exposure_paise\":" << pnl_.gross_exposure()
             << ",\"daily_pnl_paise\":" << pnl_.daily_pnl()
             << ",\"daily_loss_limit_paise\":" << cfg_.daily_loss_limit_paise
+            << ",\"intraday_pnl_paise\":" << pnl_.intraday_total_pnl()  // MFT-162: what the limit judges
             << ",\"orders\":" << m.orders
             << ",\"fills\":" << m.fills
             << ",\"cancels\":" << m.cancels
@@ -1399,6 +1405,19 @@ private:
                 first = false;
             }
             out << "]";
+        }
+        {  // MFT-162: the delivery book against its limits (MFT-046 values)
+            std::lock_guard<std::mutex> lock(portfolio_view_mutex_);
+            const PortfolioView& v = portfolio_view_;
+            out << ",\"portfolio\":{\"locked\":" << (v.locked ? "true" : "false")
+                << ",\"reason\":\"" << json_escape(v.reason) << "\""
+                << ",\"capital_paise\":" << static_cast<int64_t>(cfg_.portfolio_capital_inr * 100.0)
+                << ",\"equity_paise\":" << v.equity_paise
+                << ",\"peak_equity_paise\":" << v.peak_equity_paise
+                << ",\"day_baseline_paise\":" << v.day_baseline_paise
+                << ",\"max_drawdown_pct\":" << cfg_.portfolio_max_drawdown_pct
+                << ",\"max_day_loss_pct\":" << cfg_.portfolio_max_day_loss_pct
+                << ",\"paced_intents\":" << v.paced_intents << "}";
         }
         out << "}\n";
         return out.str();
@@ -1905,6 +1924,22 @@ private:
         delivery_pacer_.clear();  // MFT-152 step 5: nothing queued fires after a lock
         logger_.log_fast("risk", "CRITICAL", "portfolio_lock_triggered",
                          std::string("\"reason\":\"") + json_escape(reason) + "\"");
+        publish_portfolio_view(true);
+    }
+
+    // MFT-162: the delivery book's state for the read-only API. Copied here, on
+    // the engine thread, so the API thread never reads the monitor or the pacer.
+    // At most every 200 ms from publish_metrics (which runs per message); a
+    // lock or an acknowledgement publishes at once.
+    void publish_portfolio_view(bool force = false) {
+        const int64_t now = now_ns();
+        if (!force && now - last_portfolio_view_ns_ < 200'000'000) return;
+        last_portfolio_view_ns_ = now;
+        const PortfolioRiskState& state = portfolio_monitor_.state();
+        PortfolioView view{state.locked, state.reason, portfolio_equity_paise(), state.peak_equity_paise,
+                           state.day_baseline_paise, delivery_pacer_.size()};
+        std::lock_guard<std::mutex> lock(portfolio_view_mutex_);
+        portfolio_view_ = std::move(view);
     }
 
     void maybe_check_portfolio_limits() {
@@ -1997,6 +2032,17 @@ private:
     std::string api_portfolio_ack_source_;
     PortfolioRiskMonitor portfolio_monitor_;  // MFT-152 step 4
     DeliveryIntentPacer delivery_pacer_;       // MFT-152 step 5
+    struct PortfolioView {                     // MFT-162: engine-thread copy for the API
+        bool locked = false;
+        std::string reason;
+        int64_t equity_paise = 0;
+        int64_t peak_equity_paise = 0;
+        int64_t day_baseline_paise = 0;
+        size_t paced_intents = 0;
+    };
+    mutable std::mutex portfolio_view_mutex_;
+    PortfolioView portfolio_view_;
+    int64_t last_portfolio_view_ns_ = 0;
     std::atomic<bool> api_portfolio_flatten_requested_{false};
     std::string api_portfolio_flatten_source_;
     std::string api_portfolio_flatten_reason_;

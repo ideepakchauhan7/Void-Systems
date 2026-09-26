@@ -482,3 +482,63 @@ def test_execution_view_shows_the_sandbox_shadow(monkeypatch) -> None:
     dashboard.view = 2
     screen = _screen(dashboard)
     assert "Upstox sandbox shadow" in screen and "45.1 / 124.8" in screen
+
+
+def test_risk_view_judges_the_daily_limit_on_intraday_pnl_and_shows_the_delivery_book(monkeypatch) -> None:
+    # MFT-162: a ₹40k delivery drop is judged by the portfolio limits, not the ₹15k daily loss limit.
+    cap = 500_000_000  # ₹5M in paise
+    risk = {"daily_pnl_paise": -4_150_000, "intraday_pnl_paise": -150_000, "daily_loss_limit_paise": 1_500_000,
+            "flatten_pending": 1, "flatten_pending_symbols": [{"symbol": "NSE_EQ|INE1", "cause": "kill: t"}],
+            "portfolio": {"locked": True, "reason": "kill switch: t", "capital_paise": cap,
+                          "equity_paise": cap - 50_000_000, "peak_equity_paise": cap,
+                          "day_baseline_paise": cap - 40_000_000, "max_drawdown_pct": 25.0,
+                          "max_day_loss_pct": 7.0, "paced_intents": 3}}
+    positions = {"positions": {"NSE_EQ|INE1": {"qty": 10, "mark_price": 100.0, "value": 1000.0, "product": "DELIVERY"},
+                               "NSE_EQ|INE2": {"qty": 5, "mark_price": 50.0, "value": 250.0, "product": "INTRADAY"}}}
+    dashboard = _dashboard(monkeypatch, width=220, health={"mode": "paper"}, risk=risk, positions=positions,
+                           pnl={"daily_pnl_paise": -4_150_000})
+    dashboard.view = 3
+    screen = _screen(dashboard)
+    assert "10.0% of ₹15,000" in screen          # ₹1,500 intraday loss, not the ₹41,500 total
+    assert "BOOK LOCKED kill switch: t · FLATTEN PENDING 1" in screen
+    assert "10.0% of 25%" in screen and "2.0% of 7%" in screen  # from the peak, from the day's open
+    assert "Flatten pending" in screen and "1: INE1" in screen
+    assert "Paced orders queued" in screen
+    lines = screen.splitlines()
+    assert "CNC" in next(line for line in lines if "INE1" in line and "+10" in line)
+    assert "MIS" in next(line for line in lines if "INE2" in line and "+5" in line)
+    # An engine without the split still shows the old bar, and says nothing about the book.
+    old = _dashboard(monkeypatch, width=220, pnl={"daily_pnl_paise": -150_000},
+                     risk={"daily_loss_limit_paise": 1_500_000})
+    old.view = 3
+    screen = _screen(old)
+    assert "10.0% of ₹15,000" in screen and "Intraday P&L" not in screen
+    assert "Delivery book" in screen and "BOOK LOCKED" not in screen
+
+
+def test_research_view_shows_the_pilot_status_and_relative_stop(monkeypatch) -> None:
+    ranked = [{"rank": 1, "alpha_name": "a2mom", "gates_passed": 9, "gates_total": 10,
+               "recommendation": "MORE_RESEARCH", "failed_gates": ["deflated_sharpe"],
+               "deflated_sharpe": {"deflated_probability": 0.941, "required_probability": 0.99722},
+               "pilot": {"status": "PILOT_ELIGIBLE", "stage_eligible": "pilot",
+                         "forward_holdout": "intelligence/agents/reports/x"}}]
+    stops = {"a2mom": {"status": "WITHIN_LIMIT", "trailing_excess": -0.031, "stop_level": -0.125,
+                       "sessions_observed": 40, "window_sessions": 252, "generated_at": "2026-10-05T20:45:00"}}
+    dashboard = _dashboard(monkeypatch, width=260, ranked=ranked, relative_stops=stops)
+    dashboard.view = 5
+    screen = _screen(dashboard)
+    assert "PILOT_ELIGIBLE (pilot)" in screen
+    assert "WITHIN_LIMIT" in screen and "-3.1%" in screen and "-12.5%" in screen and "40/252" in screen
+
+
+def test_relative_stops_follow_the_holdout_the_ranker_named(tmp_path, monkeypatch) -> None:
+    import json
+
+    from ops.monitoring import live_dashboard
+
+    (tmp_path / "h").mkdir()
+    (tmp_path / "h" / "relative_stop.json").write_text(json.dumps({"status": "BREACHED"}))
+    monkeypatch.setattr(live_dashboard, "ROOT", tmp_path)
+    ranked = [{"alpha_name": "a", "pilot": {"forward_holdout": "h"}}, {"alpha_name": "b", "pilot": {}}, "junk"]
+    assert live_dashboard.relative_stops(ranked) == {"a": {"status": "BREACHED"}}
+    assert live_dashboard.relative_stops(None) == {}

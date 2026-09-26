@@ -7622,12 +7622,55 @@ static void test_mft161_paced_orders_released_when_idle() {
     system->drain_market_data_queue(metrics);  // one tick each: 12 queued, the burst of 5 released
     const uint64_t after_ticks = metrics.orders;
     assert(after_ticks < keys.size());
+    std::this_thread::sleep_for(std::chrono::milliseconds(250));
+    system->publish_metrics(metrics);  // MFT-162: the queue depth reaches the API (releases nothing)
+    const auto risk = nlohmann::json::parse(system->test_handle_internal_api("GET", "/internal/risk_metrics", "").body);
+    assert(risk["portfolio"]["paced_intents"] == keys.size() - after_ticks);
     for (int i = 0; i < 40 && metrics.orders < keys.size(); ++i) {  // no more ticks at all
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
         system->service_idle(metrics);
     }
     assert(metrics.orders == keys.size());  // the rest went out on idle polls
     system->test_finish_session(metrics);
+}
+
+// MFT-162: the desk terminal reads the delivery book's state from the API --
+// product per position, the intraday P&L the daily loss limit judges, and the
+// portfolio lock with equity, peak and day baseline -- and the paced queue.
+static void test_mft162_api_publishes_the_delivery_book() {
+    const auto journal = mft152_write_journal("mft162", true);  // SIM_DEL delivery 15, SIM_MIS intraday 4
+    auto system = mft156_system("mft162", {"SIM_DEL", "SIM_MIS"}, journal);
+    Metrics metrics;
+    system->start_session(metrics);
+    assert(system->test_enqueue_market_data(snapshot_msg("SIM_DEL", 1), metrics));
+    assert(system->test_enqueue_market_data(snapshot_msg("SIM_MIS", 2), metrics));
+    system->drain_market_data_queue(metrics);
+    const auto get = [&](const char* path) {
+        return nlohmann::json::parse(system->test_handle_internal_api("GET", path, "").body);
+    };
+    const auto positions = get("/internal/positions")["positions"];
+    assert(positions["SIM_DEL"]["product"] == "DELIVERY");
+    assert(positions["SIM_MIS"]["product"] != "DELIVERY");
+    assert(get("/internal/pnl")["by_symbol"]["SIM_DEL"]["product"] == "DELIVERY");
+
+    auto risk = get("/internal/risk_metrics");
+    assert(risk["intraday_pnl_paise"] == system->pnl_for_test().intraday_total_pnl());
+    auto book = risk["portfolio"];
+    assert(book["locked"] == false && book["reason"] == "");
+    assert(book["capital_paise"] == rupees_to_paise(5'000'000.0));
+    assert(book["max_drawdown_pct"] == 25.0 && book["max_day_loss_pct"] == 7.0);
+    assert(book["paced_intents"] == 0);
+
+    system->test_handle_internal_api("POST", "/internal/killswitch", R"({"reason":"mft162"})");
+    system->test_drain_pending_api_actions(metrics);
+    risk = get("/internal/risk_metrics");
+    book = risk["portfolio"];
+    assert(book["locked"] == true);  // published at the lock, not on the next 200 ms tick
+    assert(book["reason"].get<std::string>().find("kill switch: mft162") != std::string::npos);
+    assert(book["equity_paise"] == rupees_to_paise(5'000'000.0) + system->pnl_for_test().delivery_pnl());
+    assert(risk["intraday_pnl_paise"] == system->pnl_for_test().intraday_total_pnl());
+    system->test_finish_session(metrics);
+    std::filesystem::remove(journal);
 }
 
 TEST(ProdCore, order_book) { test_order_book(); }
@@ -7754,6 +7797,7 @@ TEST(ProdCore, mft152_kill_freezes_delivery_book) { test_mft152_kill_freezes_del
 TEST(ProdCore, mft156_flatten_waits_for_the_book_then_completes) { test_mft156_flatten_waits_for_the_book_then_completes(); }
 TEST(ProdCore, mft160_reload_does_not_double_brokerage) { test_mft160_reload_does_not_double_brokerage(); }
 TEST(ProdCore, mft161_paced_orders_released_when_idle) { test_mft161_paced_orders_released_when_idle(); }
+TEST(ProdCore, mft162_api_publishes_the_delivery_book) { test_mft162_api_publishes_the_delivery_book(); }
 TEST(ProdCore, mft158_delivery_share_caps) { test_mft158_delivery_share_caps(); }
 TEST(ProdCore, mft159_delivery_costs_and_attribution) { test_mft159_delivery_costs_and_attribution(); }
 TEST(ProdCore, mft143_basket_replay_strategy) { test_mft143_basket_replay_strategy(); }
