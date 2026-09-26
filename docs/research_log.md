@@ -2682,3 +2682,16 @@ The desk terminal (`live_dashboard.py`) predated portfolio mode. One reading was
   - view 3: CNC/MIS, the delivery book against its limits, pending flattens, the CNC share caps;
   - view 5: pilot status and the relative stop.
 - Needs an engine rebuild and restart before Monday's rehearsal. Record: `docs/mft_readiness/evidence/mft-162-2026-09-26.md`.
+
+## 98 · Desk views for a portfolio desk (MFT-163)
+
+*2026-09-26 · Engine & paper · Engine · status: Current*
+
+The desk terminal gains the readings a held-book desk works from. Everything is dashboard-only and read from existing files.
+- **Header:** the market clock, the token's remaining life, the MFT-102 campaign score and unacknowledged alerts.
+- **View 6 (BOOK):** rebalance progress leg by leg; concentration; execution quality (fill VWAP against the touch the order was sized on, and fees against india_costs); and the forward test against its own universe.
+- **View 7 (DESK):** campaign scoreboards, reconciliation status, control actions and alert acknowledgement.
+
+**Why it matters for a2mom:** execution quality is the first place the cost model's 2.0 bps slippage assumption is measured. In paper it measures book depth, not market impact.
+
+**N/A with a reason:** sectors (no map), broker holdings (MFT-155) and broker funds. Record: `docs/mft_readiness/evidence/mft-163-2026-09-26.md`.

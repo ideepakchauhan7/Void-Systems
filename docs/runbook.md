@@ -701,6 +701,23 @@ then runs `ops/monitoring/live_dashboard.py` in the foreground. Useful flags:
 - **Flatten pending** must read `none` before a kill or liquidation is complete (MFT-156). The header's RISK field shows `BOOK LOCKED …` and `FLATTEN PENDING n` too.
 - View 5 (RESEARCH) shows each candidate's pilot status and its relative stop (MFT-153, MFT-157).
 
+**Desk views (MFT-163).** The header's third line shows:
+- the market phase and the next desk event (open, 15:20 EOD flatten, square-off, close). Holidays after the engine's holiday file ends are unknown and shown as trading days;
+- the access token's remaining life. `DIES hh:mm, before the close` means refresh it now; a session whose token dies does not count (MFT-067);
+- the MFT-102 campaign score and unacknowledged alerts.
+
+View 6 (BOOK):
+- **rebalance progress:** every basket leg filled, working, rejected with its reason, not started or unaffordable, and ₹ deployed against the 97% floor;
+- **concentration;**
+- **execution quality:** fill VWAP against the touch each order was sized on, and fees against india_costs;
+- **the forward test against its own universe.**
+
+View 7 (DESK):
+- the counting and rehearsal scoreboards: a display mirror, where `trading_firm --validate-upstox-paper-manifest` decides;
+- reconciliation status;
+- control actions from risk.log and system.log;
+- alerts. `a` acknowledges the alerts shown, recorded in `runtime/dashboard_alert_acks.json`; nothing reaches the engine.
+
 `ops/monitoring/healthcheck.sh` and `ops/monitoring/alerts/check_metrics_alerts.sh`
 are independent of `monitoring_main.py` - they poll `/healthz` and `/metrics`
 respectively and are meant to be run on their own loop or cron cadence
