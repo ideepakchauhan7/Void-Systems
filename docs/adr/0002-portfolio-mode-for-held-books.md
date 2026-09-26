@@ -3,7 +3,7 @@
 **Status:** ACCEPTED and IMPLEMENTED 2026-09-26 for:
 - steps 1–2 (`163efc88`);
 - step 3a, restart keeps a delivery book (`3ad0467e`);
-- step 4, portfolio risk limits (`06275218`). These freeze the book, never liquidate; the values are pending an MFT-046 record;
+- step 4, portfolio risk limits (`06275218`). These freeze the book, never liquidate; the values were approved and applied under MFT-046 on 2026-09-26 (`0ecbe06a`);
 - step 5, a kill freezes the delivery book, liquidation is `POST /internal/portfolio/flatten`, and delivery orders are paced (`f37c84b3`). §6 was signed off in-session.
 
 The authorization is `docs/mft_readiness/core_edit_authorizations/mft-152.md`. **Only step 3b is still PROPOSED:** broker holdings reconciliation, MFT-155.

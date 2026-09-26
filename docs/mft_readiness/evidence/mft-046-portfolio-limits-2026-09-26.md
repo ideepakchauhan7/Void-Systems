@@ -68,4 +68,15 @@ Approved by Deepak Chauhan, Head of Trading, to confirm the values above explici
 
 ## Applied
 
-Not applied. The config write must go through `intelligence/agents/shared/config_manager.py` after approval, and after this record is committed.
+Applied 2026-09-26 through `ConfigManager.write_risk_limits` (`intelligence/agents/shared/config_manager.py`), after this record was committed (`f9f288ad`).
+
+- **Keys written** (top-level in `config.yaml`): `portfolio_capital_inr: 5000000.0`, `portfolio_max_drawdown_pct: 25.0`, `portfolio_max_day_loss_pct: 7.0`. The diff is those three keys only; the ConfigManager round trip was checked identical before the write.
+- **Config commit:** `0ecbe06a`.
+- **Pre-change copy:** `runtime/config_backups/config.yaml.20260926T072120Z.bak`.
+- **Parsed by the engine's `load_config`:** 5e6 / 25 / 7, `portfolio_limits_configured() == true`, `execution_profiles` empty, `daily_loss_limit_paise` 1,500,000 (unchanged).
+- **Tests after the write:** `prod_core_tests` 121/121, pytest 983 passed.
+
+**Not changed:**
+- `execution_profiles` is still empty, so no strategy runs under the portfolio profile and no order is stamped `Delivery`. Registration stays blocked by MFT-022.
+- The relative stop (−12.5%) is not a `config.yaml` field. It belongs to the MFT-153 Python monitor.
+- The fields are restart-only; no reload was triggered. A running engine picks them up at its next start.

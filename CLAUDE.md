@@ -180,7 +180,7 @@ Agents never write C++ logs and never place alpha orders. Port standard (2026-09
   **Step 4 landed 2026-09-26 (`06275218`):**
   - the ₹15,000 `daily_loss_limit` now judges intraday P&L only;
   - delivery positions have portfolio limits (`portfolio_capital_inr`, `portfolio_max_drawdown_pct` from a persisted peak, `portfolio_max_day_loss_pct`). A breach, or unset limits, **locks** the book: `PORTFOLIO_RISK_LIMIT`, frozen and never auto-sold, until `POST /internal/portfolio/acknowledge` (runbook § Portfolio Lock);
-  - proposed values are 25% / 7% of ₹5M, calibrated in `docs/mft_readiness/evidence/mft-046-portfolio-limits-2026-09-26.md`. **They are pending approval and not in `config.yaml`, so any delivery order fails closed today.**
+  - values 25% / 7% of ₹5M, calibrated in `docs/mft_readiness/evidence/mft-046-portfolio-limits-2026-09-26.md`, **approved 2026-09-26 and in `config.yaml` since `0ecbe06a`** (research log 85). Restart-only; an engine started before that commit still fails every delivery order closed.
 
   **Step 5 landed 2026-09-26 (`f37c84b3`):**
   - every kill path (DLL check, `DailyLoss` reject, operator flag, API kill) flattens intraday positions and **freezes** a delivery book with the kill reason;
@@ -188,7 +188,6 @@ Agents never write C++ logs and never place alpha orders. Port standard (2026-09
   - a portfolio book's delivery intents are paced by `DeliveryIntentPacer`: newest per symbol, `portfolio_orders_per_minute` (default 60), cleared on kill, lock and EOD.
 
   **Still missing before a portfolio strategy can run:**
-  - approval of the limit values in the MFT-046 record, then the config write. Until then every delivery order fails closed;
   - broker holdings reconciliation (MFT-155). Live only; paper is unaffected;
   - the strategy itself (MFT-022 registration, MFT-143 replay path);
   - the relative-stop monitor (MFT-153).

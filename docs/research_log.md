@@ -2490,3 +2490,22 @@ The a2mom pack's "no holding-time cap, no overnight guard" predates MFT-039/040.
 It fails fast, so the observer never reads a half-built panel. It runs at 20:45 IST on weekdays from cron; the log is `runtime/momentum_forward_refresh.log`. It was verified in a bare environment: exit 0, 6 post-cutoff sessions, source hashes verified, status `ACCUMULATING_FIRST_COMPLETE_MONTH`. The first complete monthly decision follows the September month-end.
 
 No orders are placed. **Side effect:** each run rebuilds the PIT panel that every study reads. The MFT-132 note on unpinned panel hashes applies: studies should record the panel hash they ran on.
+
+## 85 · Portfolio-profile risk limits approved and applied (MFT-046)
+
+*2026-09-26 · Governance · Gates · status: Current*
+
+**Approved by Deepak Chauhan, Head of Trading, 2026-09-26.** Record: `docs/mft_readiness/evidence/mft-046-portfolio-limits-2026-09-26.md`, committed first (`f9f288ad`). Written to `config.yaml` through `ConfigManager` in a separate commit (`0ecbe06a`); pre-change copy in `runtime/config_backups/`.
+
+| Field | Value | On breach |
+|---|---|---|
+| `portfolio_capital_inr` | 5,000,000 | the denominator for both limits |
+| `portfolio_max_drawdown_pct` | 25 | freeze the delivery book for review; never auto-sell |
+| `portfolio_max_day_loss_pct` | 7 | same |
+
+The calibration is in the record: absolute drawdown is a capital-review trigger (about 3–4 reviews in 10 years), not an edge test. **These values stop delivery orders failing closed.** Nothing runs under them yet:
+- `execution_profiles` is empty;
+- no strategy is registered (MFT-022);
+- the relative stop (−12.5% trailing-12-month excess) belongs to the MFT-153 monitor, not `config.yaml`.
+
+The intraday ₹15,000 `daily_loss_limit` is unchanged.
