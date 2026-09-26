@@ -5641,7 +5641,7 @@ static void test_upstox_paper_validation_report() {
         sessions[i].session_id = "session_" + std::to_string(i);
         sessions[i].duration_seconds = 10;
         sessions[i].reconnect_test_passed = true;
-        sessions[i].token_refresh_test_passed = true;
+        sessions[i].token_valid_through_session = true;
         sessions[i].risk_tests_passed = true;
         sessions[i].pnl_reconciled = true;
         sessions[i].kill_switch_us = 1000;
@@ -5659,8 +5659,17 @@ static void test_upstox_paper_validation_report() {
     report = validate_upstox_paper_sessions(sessions, cfg);
     assert(!report.passed);
 
-    // MFT-045: assert that a failed risk check matrix also fails validation
+    // MFT-067: a session whose token was not valid through it fails; the old
+    // declared field no longer counts for anything.
     sessions[1].kill_switch_us = 1000;
+    sessions[1].token_valid_through_session = false;
+    report = validate_upstox_paper_sessions(sessions, cfg);
+    assert(!report.passed);
+    assert(std::any_of(report.failures.begin(), report.failures.end(),
+                       [](const std::string& f) { return f.find("MFT-067") != std::string::npos; }));
+    sessions[1].token_valid_through_session = true;
+
+    // MFT-045: assert that a failed risk check matrix also fails validation
     sessions[0].risk_tests_passed = false;
     report = validate_upstox_paper_sessions(sessions, cfg);
     assert(!report.passed);

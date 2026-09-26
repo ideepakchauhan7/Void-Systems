@@ -25,7 +25,7 @@ SCRIPT = ROOT / "infrastructure/ops/scripts/upstox_paper_validation.sh"
 
 def _session(
     tmp_path: Path, reconnects: int, malformed: int, env_override: str | None = None, drill: bool | None = None,
-    replay_exit: int | None = None,
+    replay_exit: int | None = None, token: str = "stub", extra_env: dict | None = None,
 ) -> tuple[dict, str]:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -54,7 +54,7 @@ def _session(
 
     env = {k: v for k, v in os.environ.items() if not k.startswith(("UPSTOX_", "VOID_SYSTEMS_"))}
     env.update(
-        UPSTOX_ACCESS_TOKEN="stub",
+        UPSTOX_ACCESS_TOKEN=token,
         UPSTOX_WAIT_FOR_MARKET="false",
         UPSTOX_PAPER_SESSIONS="1",
         UPSTOX_PAPER_SESSION_SECONDS="1",
@@ -63,8 +63,9 @@ def _session(
     )
     if env_override is not None:
         env["UPSTOX_RECONNECT_TEST_PASSED"] = env_override
+    env.update(extra_env or {})
     work = tmp_path / "work"
-    work.mkdir()
+    work.mkdir(exist_ok=True)
     (work / ".venv/bin").mkdir(parents=True)
     (work / ".venv/bin/python").symlink_to(sys.executable)  # the script calls .venv/bin/python
     if replay_exit is not None:  # MFT-143: a basket_replay session, scored by a stub report
@@ -133,3 +134,29 @@ def test_a_basket_replay_session_records_its_score(tmp_path: Path, replay_exit: 
 def test_other_sessions_carry_no_replay_fields(tmp_path: Path) -> None:
     record, _ = _session(tmp_path, reconnects=0, malformed=0)
     assert "basket_replay" not in record
+
+
+def test_token_validity_is_measured_not_declared(tmp_path: Path) -> None:
+    """MFT-067: an unreadable token is false even when the operator declares true."""
+    import base64
+    import shutil
+
+    def jwt(exp: int) -> str:
+        b64 = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b"=").decode()  # noqa: E731
+        return f"{b64({'alg': 'HS256'})}.{b64({'exp': exp})}.sig"
+
+    def run(case: str, token: str, declared: str | None = None) -> tuple[dict, str]:
+        base = tmp_path / case
+        base.mkdir()
+        (base / "work/infrastructure/ops/scripts").mkdir(parents=True)
+        shutil.copy(ROOT / "infrastructure/ops/scripts/token_validity.py", base / "work/infrastructure/ops/scripts/")
+        extra = {"UPSTOX_TOKEN_REFRESH_TEST_PASSED": declared} if declared is not None else {}
+        return _session(base, reconnects=0, malformed=0, token=token, extra_env=extra)
+
+    record, stderr = run("declared", "stub", declared="true")
+    assert record["token_valid_through_session"] is False and "token_refresh_test_passed" not in record
+    assert "ignoring UPSTOX_TOKEN_REFRESH_TEST_PASSED" in stderr
+    record, _ = run("valid", jwt(4_102_444_800))  # year 2100
+    assert record["token_valid_through_session"] is True
+    record, _ = run("expired", jwt(1))
+    assert record["token_valid_through_session"] is False

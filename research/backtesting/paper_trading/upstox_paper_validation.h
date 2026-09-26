@@ -30,7 +30,11 @@ struct UpstoxPaperValidationConfig {
     uint64_t max_kill_switch_us = 100'000;
     bool require_zero_crashes = true;
     bool require_reconnect_test = true;
-    bool require_token_refresh_test = true;
+    // MFT-067 (approved 2026-09-26): measured per session, replacing the
+    // operator-declared token_refresh_test_passed. An Upstox token lasts until
+    // 03:30 the next day, so the risk is a token that dies before the close or
+    // is rejected mid-session -- not a refresh.
+    bool require_token_valid_through_session = true;
     bool require_all_risk_tests = true;
     bool require_pnl_reconciliation = true;
 };
@@ -40,7 +44,7 @@ struct UpstoxPaperSessionResult {
     uint64_t duration_seconds = 0;
     bool crashed = false;
     bool reconnect_test_passed = false;
-    bool token_refresh_test_passed = false;
+    bool token_valid_through_session = false;  // MFT-067
     bool risk_tests_passed = false;
     bool pnl_reconciled = false;
     uint64_t kill_switch_us = 0;
@@ -88,8 +92,8 @@ inline UpstoxPaperValidationReport validate_upstox_paper_sessions(
         if (cfg.require_reconnect_test && !session.reconnect_test_passed) {
             report.fail("websocket reconnect test missing or failed: " + session.session_id);
         }
-        if (cfg.require_token_refresh_test && !session.token_refresh_test_passed) {
-            report.fail("token refresh test missing or failed: " + session.session_id);
+        if (cfg.require_token_valid_through_session && !session.token_valid_through_session) {
+            report.fail("token not valid through the session (MFT-067): " + session.session_id);
         }
         if (cfg.require_all_risk_tests && !session.risk_tests_passed) {
             report.fail("risk check test matrix missing or failed: " + session.session_id);
@@ -133,7 +137,7 @@ inline bool append_upstox_paper_session_manifest(
         {"duration_seconds", session.duration_seconds},
         {"crashed", session.crashed},
         {"reconnect_test_passed", session.reconnect_test_passed},
-        {"token_refresh_test_passed", session.token_refresh_test_passed},
+        {"token_valid_through_session", session.token_valid_through_session},
         {"risk_tests_passed", session.risk_tests_passed},
         {"pnl_reconciled", session.pnl_reconciled},
         {"kill_switch_us", session.kill_switch_us},
@@ -165,7 +169,7 @@ inline std::vector<UpstoxPaperSessionResult> load_upstox_paper_session_manifest(
         session.duration_seconds = j.value("duration_seconds", 0ULL);
         session.crashed = j.value("crashed", true);
         session.reconnect_test_passed = j.value("reconnect_test_passed", false);
-        session.token_refresh_test_passed = j.value("token_refresh_test_passed", false);
+        session.token_valid_through_session = j.value("token_valid_through_session", false);
         session.risk_tests_passed = j.value("risk_tests_passed", false);
         session.pnl_reconciled = j.value("pnl_reconciled", false);
         session.kill_switch_us = j.value("kill_switch_us", 0ULL);

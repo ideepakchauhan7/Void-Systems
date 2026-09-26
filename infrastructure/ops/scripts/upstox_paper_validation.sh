@@ -204,6 +204,16 @@ for session in $(seq 1 "${SESSIONS}"); do
   if .venv/bin/python infrastructure/ops/scripts/paper_pnl_reconcile.py --config "${CONFIG_PATH}" >> "${output_path}" 2>&1; then
     pnl_reconciled=true
   fi
+  # MFT-067: measured, fail closed -- the token's own exp is after the session end and
+  # no authentication failure was logged inside the session window.
+  if [[ -n "${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-}" ]]; then
+    echo "ignoring UPSTOX_TOKEN_REFRESH_TEST_PASSED=${UPSTOX_TOKEN_REFRESH_TEST_PASSED}: replaced by the measured token_valid_through_session (MFT-067)" >&2
+  fi
+  session_log_dir="$(.venv/bin/python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("log_dir","logs"))' "${CONFIG_PATH}" 2>/dev/null || echo logs)"
+  token_valid="$(.venv/bin/python infrastructure/ops/scripts/token_validity.py --session-start "${started}" \
+                   --session-end "${ended}" --log-dir "${session_log_dir}" --also "${output_path}" \
+                   2>>"${output_path}" || echo false)"
+  [[ "${token_valid}" == "true" ]] || token_valid=false
   # MFT-143: a basket_replay session carries its MFT-142 score. Only a clean replay
   # counts toward MFT-102's five (MFT-134). BASKET_REPLAY_FLAGS: --kill-drill for
   # session 3, --liquidation for session 5.
@@ -252,7 +262,7 @@ PY
     done
   fi
   cat >> "${MANIFEST}" <<JSON
-{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-false},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${kill_switch_us},"avg_inter_tick_gap_us":${avg_inter_tick_gap_us},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us},"gateway_ops":${gateway_ops},"idle_polls":${idle_polls},"engine_commit":"${engine_commit}","engine_tree_clean":${engine_tree_clean}${broker_fields}${replay_fields}}
+{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_valid_through_session":${token_valid},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${kill_switch_us},"avg_inter_tick_gap_us":${avg_inter_tick_gap_us},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us},"gateway_ops":${gateway_ops},"idle_polls":${idle_polls},"engine_commit":"${engine_commit}","engine_tree_clean":${engine_tree_clean}${broker_fields}${replay_fields}}
 JSON
   if [[ "${status}" -ne 0 ]]; then
     cat "${output_path}" >&2

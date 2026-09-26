@@ -1,0 +1,19 @@
+{
+  "auth_errors_logged": 5,
+  "checks": {
+    "engine_exited_without_crash": true,
+    "fake_token_in_no_file": true,
+    "feed_refused_with_auth_error": true,
+    "no_order_submitted": true,
+    "real_token_in_no_file": true
+  },
+  "exit_code": 4,
+  "generated_at": "2026-09-26T22:10:36.425506+05:30",
+  "instrument_key": "NSE_EQ|INE002A01018",
+  "journal_submits": 0,
+  "orders": 0,
+  "passed": true,
+  "run_dir": "runtime/token_drill/20260926_221033",
+  "sandbox_shadow_orders": false,
+  "schema": "mft-067-token-drill-v1"
+}
