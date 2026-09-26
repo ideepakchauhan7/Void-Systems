@@ -144,6 +144,9 @@ Named approvals that code depends on. Full text in the research log.
 - 2026-09-26 — MFT-146: family #17, A16 delayed FII index-futures positioning. Head of Trading (Deepak Chauhan).
 - 2026-09-26 — MFT-147: family #18, A17 NIFTY turn-of-month. Head of Trading (Deepak Chauhan).
 - 2026-09-26 — MFT-148: gate defect #15, deflated_sharpe on a per-observation basis. Head of Trading (Deepak Chauhan). Record: `docs/mft_readiness/evidence/mft-148-2026-09-26.md`.
+- 2026-09-26 — MFT-150: Benjamini–Hochberg at q = 0.05 replaces Bonferroni as the cross-family rule (not yet implemented). Head of Trading (Deepak Chauhan), in session chat. Record: `docs/mft_readiness/evidence/mft-150-153-decision-brief-2026-09-26.md`.
+- 2026-09-26 — MFT-153: the pilot tier, option A (tested ₹5M, approved stops). The relative stop freezes and recommends exit; each scaling stage needs his sign-off (not yet implemented). Head of Trading (Deepak Chauhan), in session chat. Record: as above.
+- 2026-09-26 — MFT-046 portfolio limits (₹5M, 25%, 7%), MFT-158 delivery share caps, MFT-141/142 replay route and basket, and MFT-067 measured token validity. Head of Trading (Deepak Chauhan). Records under `docs/mft_readiness/evidence/`.
 
 ## Two-Plane Architecture
 

@@ -1,6 +1,6 @@
 # Decision brief — MFT-153 (pilot tier) and MFT-150 (FDR across families) (2026-09-26)
 
-**Status: PROPOSED. Two decisions, neither approved.** Written by a Claude Code session at the Head of Trading's request ("go for all", 2026-09-26). The full proposals are in `docs/gate_proposal.md` (§ Pilot tier, § false-discovery rate). This brief puts them side by side with the numbers that decide them.
+**Status: APPROVED 2026-09-26** by Deepak Chauhan, Head of Trading: both decisions, and two pilot details (see "Approved by"). Written by a Claude Code session at the Head of Trading's request ("go for all", 2026-09-26). The full proposals are in `docs/gate_proposal.md` (§ Pilot tier, § false-discovery rate). **Neither is implemented yet**; the work that follows is below.
 
 ## Why this is the decision that matters now
 
@@ -85,5 +85,11 @@ Each gets a research-log entry before its code. The approval is yours by name; t
 
 ## Approved by
 
-- **MFT-150 (BH at q = 0.05):** _Pending: Deepak Chauhan, Head of Trading._
-- **MFT-153 (pilot tier), option A / B / C / D:** _Pending: Deepak Chauhan, Head of Trading._
+Approved by **Deepak Chauhan, Head of Trading, 2026-09-26**, in session chat. He asked to be questioned and to approve by his answers ("ask me question about it and i approve it"), and his answers are quoted exactly:
+
+- **MFT-150:** "BH at q = 0.05 (Recommended)". Benjamini–Hochberg at q = 0.05 across families replaces Bonferroni.
+- **MFT-153:** "A: as proposed (Recommended)". The pilot tier at the tested ₹5M, with the approved stops.
+- **Relative stop (−12.5% trailing-12-month excess):** "Freeze + recommend exit (Recommended)". The book is frozen and an exit recommendation raised. The Head of Trading decides, and liquidation stays the explicit `POST /internal/portfolio/flatten`. There is no automatic liquidation.
+- **Scaling between stages:** "Your sign-off each stage (Recommended)". The ranker marks a stage eligible, but the book grows only after the Head of Trading approves it by name and an MFT-046 record is filed.
+
+These answers were recorded by the Claude Code session that wrote the brief; the approval is the Head of Trading's own.

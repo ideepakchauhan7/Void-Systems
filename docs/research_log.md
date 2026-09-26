@@ -2631,3 +2631,23 @@ Three small engine fixes (`c8b20bb9`; authorizations `0a94ce43`):
 - **Brokerage.** Paper charged brokerage twice after any config hot reload. `PositionPnL`'s brokerage is now set the same way at startup and on reload: 0 in paper, where the gateway charges it; the configured value in live. Live P&L now carries brokerage from the start of the session. It still carries no statutory costs (MFT-054).
 - **Feed errors.** The live feed now logs through the engine's logger, so a rejected token appears in `system.log` as `upstox_feed_error` with its reason. Before, it went only to stderr, found by the MFT-067 drill.
 - **Paced orders.** Paced delivery orders are also released on idle polls, so a quiet feed no longer holds them.
+
+## 95 · FDR across families and the pilot tier approved (MFT-150, MFT-153)
+
+*2026-09-26 · Gate change · Gates · status: Current*
+
+**Approved by Deepak Chauhan, Head of Trading, 2026-09-26**, in session chat, answering questions put to him. Record: `docs/mft_readiness/evidence/mft-150-153-decision-brief-2026-09-26.md`.
+
+**MFT-150.** Benjamini–Hochberg at q = 0.05 replaces Bonferroni (`1 − 0.05/F`) as the cross-family rule.
+- **Direction: looser**, bounding the share of false promotions rather than the chance of one.
+- **Effect today: none.** Under gate defect #15 nothing passes either rule; a2mom's confirmation is at p = 0.037 against a BH threshold of 0.011.
+- It was decided while no candidate sits in the band it moves.
+
+**MFT-153.** The pilot tier, option A:
+- **Who qualifies:** a candidate passing every gate except `deflated_sharpe`, with P ≥ 0.90, long-only, a running frozen forward holdout, and a working held-book path. Today that is a2mom only.
+- **Size and stops:** it runs at the tested ₹5M under the approved stops (25% drawdown and 7% day freeze; −12.5% relative stop).
+- **Two details chosen:**
+  - the relative stop **freezes the book and recommends exit**; you decide, and nothing is liquidated automatically;
+  - **each scaling stage needs your sign-off** by name, with an MFT-046 record; the ranker only marks eligibility.
+
+**Not implemented yet.** The ranker's BH rule and its `PILOT_ELIGIBLE` class are the next work. The research gates themselves are unchanged, and nothing is marked `PAPER_TRADE`.
