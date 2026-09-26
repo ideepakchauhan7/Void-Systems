@@ -1641,5 +1641,7 @@
   },
   "portfolio_capital_inr": 5000000.0,
   "portfolio_max_drawdown_pct": 25.0,
-  "portfolio_max_day_loss_pct": 7.0
+  "portfolio_max_day_loss_pct": 7.0,
+  "portfolio_max_single_order_qty": 50000,
+  "portfolio_max_position_qty": 50000
 }
