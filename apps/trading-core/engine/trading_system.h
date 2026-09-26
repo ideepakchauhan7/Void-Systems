@@ -466,6 +466,17 @@ public:
                 oms_.restore_state(state.orders);
                 pnl_.restore_positions(state.positions, state.position_states,
                                        state.delivery_realized_paise);  // MFT-152 steps 3a, 4
+                // MFT-143: what was restored, per position, so a restart can be
+                // checked against the engine's own state (MFT-142 criterion 7).
+                for (const auto& [symbol, qty] : state.positions) {
+                    const auto ps = state.position_states.find(symbol);
+                    const bool known = ps != state.position_states.end();
+                    logger_.log_fast("system", "INFO", "journal_position_restored",
+                                     std::string("\"symbol\":\"") + json_escape(symbol) +
+                                         "\",\"qty\":" + std::to_string(qty) +
+                                         ",\"product\":\"" + to_string(known ? ps->second.product : Product::Unset) +
+                                         "\",\"avg_price_paise\":" + std::to_string(known ? ps->second.avg_price : 0));
+                }
                 logger_.log_fast("system", "INFO", "journal_recovery_complete",
                                  std::string("\"orders\":") + std::to_string(state.orders.size()) +
                                  ",\"positions\":" + std::to_string(state.positions.size()));

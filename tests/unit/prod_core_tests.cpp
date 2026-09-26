@@ -5957,17 +5957,19 @@ static void test_factory_constructs_only_observe_only_and_paper_smoke() {
     assert(book.apply_snapshot(1, bids(), asks(), 0, rupees_to_paise(100.05)));
 
     // Everything the factory could plausibly be handed: the non-trading names,
-    // every stale HFT name, alpha-sounding names that do not exist, and junk --
-    // including near-misses on "paper_smoke" that must NOT match.
+    // every diagnostic, every stale HFT name, alpha-sounding names that do not
+    // exist (including the a2mom candidate itself), and junk -- including
+    // near-misses on the diagnostic names that must NOT match.
     const char* names[] = {
         "observe_only", "none", "disabled", "no_strategy",
-        "paper_smoke",
+        "paper_smoke", "recovery_drill", "basket_replay",
         "market_making", "options_market_making", "cash_futures_arbitrage",
         "index_arbitrage", "momentum_intraday", "stat_arb_pairs",
         "stat_arb_basis", "stat_arb_intraday_mr", "stat_arb_etf",
         "stat_arb_all", "obi_momentum",
         "a8pead_h5_graded_neutral", "pead", "earnings_drift",
-        "", "not_a_strategy", "PAPER_SMOKE", "paper_smoke ",
+        "a2mom_12m1_quintile_longonly",
+        "", "not_a_strategy", "PAPER_SMOKE", "paper_smoke ", "BASKET_REPLAY", "basket_replay ",
     };
 
     ProdConfig paper;
@@ -5975,31 +5977,37 @@ static void test_factory_constructs_only_observe_only_and_paper_smoke() {
     ProdConfig live;
     live.paper_trade = false;
 
+    // MFT-143: every diagnostic is named, so a FOURTH factory type breaks this
+    // test. Until 2026-09-26 recovery_drill (MFT-065) was an unnamed third type,
+    // and the test could not see it.
+    auto type_count = [](IStrategy* s) {
+        return (dynamic_cast<ObserveOnlyStrategy*>(s) != nullptr) + (dynamic_cast<PaperSmokeStrategy*>(s) != nullptr) +
+               (dynamic_cast<RecoveryDrillStrategy*>(s) != nullptr) + (dynamic_cast<BasketReplayStrategy*>(s) != nullptr);
+    };
+
     for (const char* name : names) {
-        const bool is_smoke_name = std::string_view(name) == "paper_smoke";
+        const std::string_view n(name);
 
         // --- paper mode ----------------------------------------------------
         auto in_paper = make_strategy(name, paper);
         assert(in_paper != nullptr);
-        const bool paper_is_smoke =
-            dynamic_cast<PaperSmokeStrategy*>(in_paper.get()) != nullptr;
-        const bool paper_is_observe =
-            dynamic_cast<ObserveOnlyStrategy*>(in_paper.get()) != nullptr;
-        // Exactly one of the two permitted types -- never neither, never a third.
-        assert(paper_is_smoke != paper_is_observe);
-        // The diagnostic is reachable for exactly one name.
-        assert(paper_is_smoke == is_smoke_name);
+        assert(type_count(in_paper.get()) == 1);  // exactly one of the permitted types, never a fifth
+        // Each diagnostic is reachable for exactly its own name.
+        assert((dynamic_cast<PaperSmokeStrategy*>(in_paper.get()) != nullptr) == (n == "paper_smoke"));
+        assert((dynamic_cast<RecoveryDrillStrategy*>(in_paper.get()) != nullptr) == (n == "recovery_drill"));
+        assert((dynamic_cast<BasketReplayStrategy*>(in_paper.get()) != nullptr) == (n == "basket_replay"));
 
         intents.clear();
         in_paper->on_book("NSE_EQ|TEST", book, pnl, intents);
-        // Only the diagnostic emits an intent; every ObserveOnly path is silent.
-        assert(intents.empty() != is_smoke_name);
+        // On an ordinary book only paper_smoke emits: recovery_drill waits for its
+        // trigger symbol and basket_replay has no basket file here.
+        assert(intents.empty() != (n == "paper_smoke"));
 
         // --- live mode: only ObserveOnlyStrategy is ever constructible -----
         auto in_live = make_strategy(name, live);
         assert(in_live != nullptr);
         assert(dynamic_cast<ObserveOnlyStrategy*>(in_live.get()) != nullptr);
-        assert(dynamic_cast<PaperSmokeStrategy*>(in_live.get()) == nullptr);
+        assert(type_count(in_live.get()) == 1);
 
         intents.clear();
         in_live->on_book("NSE_EQ|TEST", book, pnl, intents);
@@ -6007,11 +6015,14 @@ static void test_factory_constructs_only_observe_only_and_paper_smoke() {
     }
 
     // is_supported_strategy agrees on the same boundary: the non-trading names
-    // always, "paper_smoke" only with paper_trade, and nothing else ever.
+    // always, the diagnostics only with paper_trade, and nothing else ever.
     assert(is_supported_strategy("observe_only", /*paper_trade=*/true));
     assert(is_supported_strategy("observe_only", /*paper_trade=*/false));
-    assert(is_supported_strategy("paper_smoke", /*paper_trade=*/true));
-    assert(!is_supported_strategy("paper_smoke", /*paper_trade=*/false));
+    for (const char* diag : {"paper_smoke", "recovery_drill", "basket_replay"}) {
+        assert(is_supported_strategy(diag, /*paper_trade=*/true));
+        assert(!is_supported_strategy(diag, /*paper_trade=*/false));
+    }
+    assert(!is_supported_strategy("a2mom_12m1_quintile_longonly", /*paper_trade=*/true));
     assert(!is_supported_strategy("a8pead_h5_graded_neutral", /*paper_trade=*/true));
     assert(!is_supported_strategy("market_making", /*paper_trade=*/true));
 }
@@ -6863,6 +6874,168 @@ static void test_mft158_delivery_share_caps() {
     assert(parsed.portfolio_max_position_qty == 0);
 }
 
+// MFT-143: writes a basket file in the builder's schema. Every leg is in scope
+// unless listed in `out_of_scope`.
+static std::filesystem::path mft143_write_basket(const std::string& name, const std::vector<std::string>& keys,
+                                                 double target_inr, const std::vector<std::string>& out_of_scope = {}) {
+    const std::filesystem::path dir = "logs/test_mft143";
+    std::filesystem::create_directories(dir);
+    nlohmann::json legs = nlohmann::json::array();
+    nlohmann::json scope = nlohmann::json::array();
+    for (const auto& key : keys) {
+        legs.push_back({{"instrument_key", key}, {"target_inr", target_inr}});
+        if (std::find(out_of_scope.begin(), out_of_scope.end(), key) == out_of_scope.end()) scope.push_back(key);
+    }
+    const auto path = dir / (name + "_basket.json");
+    std::ofstream(path) << nlohmann::json{{"schema", BasketReplayStrategy::kSchema}, {"decision_date", "2026-08-31"},
+                                          {"scope_keys", scope}, {"legs", legs}}.dump();
+    return path;
+}
+
+static void test_mft143_basket_replay_strategy() {
+    ProdConfig cfg;
+    cfg.paper_trade = true;
+    cfg.basket_replay_path = mft143_write_basket("unit", {"SYM_A", "SYM_B", "SYM_HELD", "SYM_OUT"}, 45'000.0, {"SYM_OUT"});
+    BasketReplayStrategy strategy(cfg);
+    assert(strategy.loaded());
+    assert(strategy.legs() == 3);
+    assert(strategy.refused_out_of_scope() == 1);  // refused and counted, never sized to zero
+
+    PositionPnL pnl;
+    assert(pnl.apply_fill(mft152_fill(1, "SYM_HELD", Side::Buy, 400, 100.0, now_ns(), Product::Delivery)));
+    assert(pnl.apply_fill(mft152_fill(2, "SYM_GONE", Side::Buy, 300, 100.0, now_ns(), Product::Delivery)));
+    assert(pnl.apply_fill(Fill(3, "SYM_MIS", Side::Buy, 7, rupees_to_paise(100.0), now_ns())));
+    auto book_for = [](const std::string& symbol) {
+        L2OrderBook book(symbol);
+        assert(book.apply_snapshot(1, bids(), asks(), 0));
+        return book;
+    };
+    std::vector<OrderIntent> out;
+
+    strategy.on_book("SYM_A", book_for("SYM_A"), pnl, out);  // flat leg: buy floor(45,000 / 100.10)
+    assert(out.size() == 1 && out[0].side == Side::Buy && out[0].type == OrderType::Market && out[0].qty == 449);
+    assert(std::string(out[0].tag) == BasketReplayStrategy::kTag);
+    strategy.on_book("SYM_A", book_for("SYM_A"), pnl, out);  // at most one intent per symbol per process
+    assert(out.size() == 1);
+    strategy.on_book("SYM_HELD", book_for("SYM_HELD"), pnl, out);  // held leg: hold
+    assert(out.size() == 1);
+    strategy.on_book("SYM_OUT", book_for("SYM_OUT"), pnl, out);  // refused at load
+    assert(out.size() == 1);
+    strategy.on_book("SYM_GONE", book_for("SYM_GONE"), pnl, out);  // delivery, not in basket: exit in full
+    assert(out.size() == 2 && out[1].side == Side::Sell && out[1].qty == 300);
+    strategy.on_book("SYM_MIS", book_for("SYM_MIS"), pnl, out);  // intraday position is not the basket's
+    assert(out.size() == 2);
+
+    L2OrderBook empty("SYM_B");
+    strategy.on_book("SYM_B", empty, pnl, out);  // no valid book yet: wait, do not use up the symbol
+    assert(out.size() == 2);
+    strategy.on_book("SYM_B", book_for("SYM_B"), pnl, out);
+    assert(out.size() == 3 && out[2].symbol == "SYM_B");
+
+    ProdConfig pricey = cfg;  // a leg worth less than one share is skipped and counted
+    pricey.basket_replay_path = mft143_write_basket("pricey", {"SYM_A"}, 50.0);
+    BasketReplayStrategy small(pricey);
+    small.on_book("SYM_A", book_for("SYM_A"), pnl, out);
+    assert(out.size() == 3 && small.unaffordable() == 1);
+
+    ProdConfig flipped = cfg;  // live config under a running strategy: silent
+    flipped.paper_trade = false;
+    BasketReplayStrategy reloaded(cfg);
+    reloaded.update_config(flipped);
+    reloaded.on_book("SYM_B", book_for("SYM_B"), pnl, out);
+    assert(out.size() == 3);
+
+    const auto bad = std::filesystem::path("logs/test_mft143/bad_basket.json");
+    std::ofstream(bad) << R"({"schema":"something-else","scope_keys":["SYM_A"],"legs":[{"instrument_key":"SYM_A","target_inr":1}]})";
+    ProdConfig wrong = cfg;
+    wrong.basket_replay_path = bad;
+    assert(!BasketReplayStrategy(wrong).loaded());
+    wrong.basket_replay_path = "logs/test_mft143/missing.json";
+    assert(!BasketReplayStrategy(wrong).loaded());
+}
+
+// MFT-143 dry run: a whole basket through the real engine (TradingSystem, its
+// market-data queue, the delivery pacer, RiskGate, OMS, paper fills), then a
+// restart that must restore the book and send nothing.
+static void test_mft143_basket_replay_dry_run() {
+    const std::filesystem::path dir = "logs/test_mft143/dry_run";
+    std::filesystem::remove_all(dir);
+    std::filesystem::create_directories(dir);
+    std::vector<std::string> keys;
+    for (int i = 0; i < 12; ++i) keys.push_back("SIM_B" + std::to_string(100 + i));
+
+    ProdConfig cfg;
+    cfg.paper_trade = true;
+    cfg.active_strategy = "basket_replay";
+    cfg.execution_profiles = {{"basket_replay", "portfolio"}};
+    cfg.basket_replay_path = mft143_write_basket("dry_run", keys, 0.95 * 5'000'000.0 / 105.0);
+    cfg.symbol = keys.front();
+    cfg.instrument_keys = keys;
+    cfg.log_dir = dir;
+    cfg.metrics_path = dir / "metrics.csv";
+    cfg.kill_switch_flag_path = dir / "absent.flag";
+    cfg.order_fill_journal_path = dir / "journal.jsonl";
+    cfg.portfolio_state_path = dir / "portfolio_state.json";
+    cfg.portfolio_capital_inr = 5'000'000.0;  // MFT-142 section 4 caps
+    cfg.portfolio_max_drawdown_pct = 25.0;
+    cfg.portfolio_max_day_loss_pct = 7.0;
+    cfg.portfolio_orders_per_minute = 400;   // the ceiling, so the test takes ~1 s rather than ~7
+    cfg.max_single_order_qty = 25;
+    cfg.max_position_qty = 500;
+    cfg.portfolio_max_single_order_qty = 50'000;
+    cfg.portfolio_max_position_qty = 50'000;
+    cfg.max_order_value_paise = rupees_to_paise(50'000.0);
+    cfg.max_symbol_notional_paise = rupees_to_paise(100'000.0);
+    cfg.max_gross_exposure_paise = rupees_to_paise(5'000'000.0);
+    const Quantity expected = static_cast<Quantity>(std::floor(0.95 * 5'000'000.0 / 105.0 / 100.10));
+
+    uint64_t seq = 1;
+    auto tick_all = [&](TradingSystem& system, Metrics& metrics) {
+        for (const auto& key : keys) assert(system.test_enqueue_market_data(snapshot_msg(key, seq++), metrics));
+        system.drain_market_data_queue(metrics);
+    };
+
+    {  // session 1: enter the basket
+        auto owned = std::make_unique<TradingSystem>(cfg);  // too large for the stack
+        TradingSystem& system = *owned;
+        Metrics metrics;
+        system.start_session(metrics);
+        for (int round = 0; round < 40; ++round) {
+            tick_all(system, metrics);
+            bool all_in = true;
+            for (const auto& key : keys) all_in = all_in && system.pnl_for_test().net_qty(key) == expected;
+            if (all_in) break;
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        for (const auto& key : keys) {
+            assert(system.pnl_for_test().net_qty(key) == expected);  // every leg reached RiskGate, was accepted, filled
+            assert(system.pnl_for_test().position_product(key) == Product::Delivery);
+        }
+        assert(metrics.orders == keys.size());  // one order per leg, no duplicates
+        system.test_finish_session(metrics);
+    }
+    {  // session 2: restart; the book is restored and nothing is sent
+        auto owned = std::make_unique<TradingSystem>(cfg);  // too large for the stack
+        TradingSystem& system = *owned;
+        Metrics metrics;
+        system.start_session(metrics);
+        for (int round = 0; round < 3; ++round) tick_all(system, metrics);
+        for (const auto& key : keys) assert(system.pnl_for_test().net_qty(key) == expected);
+        assert(metrics.orders == 0);
+        system.test_finish_session(metrics);
+    }
+    std::ifstream log(dir / "system.log");
+    size_t restored = 0;
+    for (std::string line; std::getline(log, line);) {
+        if (line.find("journal_position_restored") != std::string::npos &&
+            line.find("\"product\":\"DELIVERY\"") != std::string::npos &&
+            line.find("\"qty\":" + std::to_string(expected)) != std::string::npos) {
+            ++restored;
+        }
+    }
+    assert(restored == keys.size());
+}
+
 // Step 2: the session flatten (EOD, square-off, overnight guard) closes
 // intraday positions and leaves delivery ones; flatten_all (kill paths) still
 // closes both, in each position's own product. A flatten in the wrong product
@@ -7329,3 +7502,5 @@ TEST(ProdCore, mft152_portfolio_monitor_limits) { test_mft152_portfolio_monitor_
 TEST(ProdCore, mft152_delivery_intent_pacer) { test_mft152_delivery_intent_pacer(); }
 TEST(ProdCore, mft152_kill_freezes_delivery_book) { test_mft152_kill_freezes_delivery_book(); }
 TEST(ProdCore, mft158_delivery_share_caps) { test_mft158_delivery_share_caps(); }
+TEST(ProdCore, mft143_basket_replay_strategy) { test_mft143_basket_replay_strategy(); }
+TEST(ProdCore, mft143_basket_replay_dry_run) { test_mft143_basket_replay_dry_run(); }

@@ -24,7 +24,8 @@ SCRIPT = ROOT / "infrastructure/ops/scripts/upstox_paper_validation.sh"
 
 
 def _session(
-    tmp_path: Path, reconnects: int, malformed: int, env_override: str | None = None, drill: bool | None = None
+    tmp_path: Path, reconnects: int, malformed: int, env_override: str | None = None, drill: bool | None = None,
+    replay_exit: int | None = None,
 ) -> tuple[dict, str]:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -66,6 +67,13 @@ def _session(
     work.mkdir()
     (work / ".venv/bin").mkdir(parents=True)
     (work / ".venv/bin/python").symlink_to(sys.executable)  # the script calls .venv/bin/python
+    if replay_exit is not None:  # MFT-143: a basket_replay session, scored by a stub report
+        (work / "sessions/s1").mkdir(parents=True)
+        (work / "sessions/s1/config.json").write_text(json.dumps({"active_strategy": "basket_replay"}))
+        env["VOID_SYSTEMS_CONFIG"] = str(work / "sessions/s1/config.json")
+        stub = work / "infrastructure/ops/scripts/basket_replay.py"
+        stub.parent.mkdir(parents=True)
+        stub.write_text(f"import sys\nprint(sys.argv[1:])\nsys.exit({replay_exit})\n")
     run = subprocess.run(["bash", str(SCRIPT)], cwd=work, env=env, capture_output=True, text=True)
     assert run.returncode == 0, run.stderr
     manifest = work / "runtime/upstox_paper_validation_sessions.jsonl"
@@ -112,3 +120,16 @@ def test_the_drill_verdict_needs_reconnect_resume_and_no_malformed() -> None:
     assert reconnect_drill.verdict(before, None, ok, 100)["checks"]["reconnect_observed"] is False
     assert reconnect_drill.verdict(before, at, {**ok, "messages": 150}, 100)["checks"]["feed_resumed"] is False
     assert reconnect_drill.verdict(before, at, {**ok, "malformed_messages": 1}, 100)["passed"] is False
+
+
+@pytest.mark.parametrize(("replay_exit", "clean"), [(0, True), (1, False)])
+def test_a_basket_replay_session_records_its_score(tmp_path: Path, replay_exit: int, clean: bool) -> None:
+    record, _ = _session(tmp_path, reconnects=0, malformed=0, replay_exit=replay_exit)
+    assert record["basket_replay"] is True
+    assert record["basket_replay_clean"] is clean
+    assert record["basket_replay_report"].endswith("sessions/s1/basket_replay_report.json")
+
+
+def test_other_sessions_carry_no_replay_fields(tmp_path: Path) -> None:
+    record, _ = _session(tmp_path, reconnects=0, malformed=0)
+    assert "basket_replay" not in record

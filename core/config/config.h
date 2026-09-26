@@ -51,6 +51,8 @@ struct ProdConfig {
     int quote_spread_ticks = 2;
     int inventory_skew_ticks = 1;
     std::string active_strategy = "obi_momentum";
+    // MFT-143: basket file for the paper-only basket_replay diagnostic (restart-only).
+    std::filesystem::path basket_replay_path;
     // MFT-152 (ADR 0002): strategy name -> "intraday" | "portfolio". Absent or
     // any other value means intraday, the restrictive default. Deliberately
     // NOT in apply_hot_reload_safe_fields: switching a strategy's profile while
@@ -277,6 +279,7 @@ inline ProdConfig load_config(const std::filesystem::path& path) {
     cfg.quote_spread_ticks = j.value("quote_spread_ticks", cfg.quote_spread_ticks);
     cfg.inventory_skew_ticks = j.value("inventory_skew_ticks", cfg.inventory_skew_ticks);
     cfg.active_strategy = j.value("active_strategy", cfg.active_strategy);
+    cfg.basket_replay_path = j.value("basket_replay_path", cfg.basket_replay_path.string());
     if (const auto it = j.find("execution_profiles"); it != j.end() && it->is_object()) {
         for (const auto& [name, value] : it->items()) {
             if (value.is_string() && (value == "intraday" || value == "portfolio")) {

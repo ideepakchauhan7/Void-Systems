@@ -13,7 +13,8 @@
 // registered here explicitly, and none may be registered until it clears the
 // research gates in CLAUDE.md.
 //
-// One DIAGNOSTIC strategy is registered: `paper_smoke`. It is not an alpha, it
+// Three DIAGNOSTIC strategies are registered: `recovery_drill` (MFT-065),
+// `basket_replay` (MFT-143, a recorded MFT-022 exception) and `paper_smoke`. It is not an alpha, it
 // makes no claim to profitability, and it is constructible only when the config
 // is in paper mode -- a live config naming it falls through to observe-only. It
 // exists because the order path had never been exercised by anything that emits
@@ -25,6 +26,7 @@
 #define EVENT_STREET_STRATEGIES_BASE_STRATEGY_FACTORY_H
 
 #include "markets/strategies/base/strategy.h"
+#include "markets/strategies/diagnostics/basket_replay_strategy.h"
 #include "markets/strategies/diagnostics/paper_smoke_strategy.h"
 #include "markets/strategies/diagnostics/recovery_drill_strategy.h"
 
@@ -51,7 +53,7 @@ inline bool is_non_trading_strategy(std::string_view name) noexcept {
 // supported only when the config is in paper mode, so a live config naming it
 // is unsupported and falls through to observe-only below.
 inline bool is_diagnostic_strategy(std::string_view name) noexcept {
-    return name == "paper_smoke" || name == "recovery_drill";
+    return name == "paper_smoke" || name == "recovery_drill" || name == "basket_replay";
 }
 
 // True only for names this build can actually run. Callers use this to surface a
@@ -74,6 +76,9 @@ inline std::unique_ptr<IStrategy> make_strategy(std::string_view name, const Pro
     if (cfg.paper_trade) {
         if (name == "paper_smoke") return std::make_unique<PaperSmokeStrategy>(cfg);
         if (name == "recovery_drill") return std::make_unique<RecoveryDrillStrategy>(cfg);
+        // MFT-143: paper-only replay of a frozen basket file, a recorded MFT-022
+        // exception (MFT-141). Not a strategy name; never in strategy_registry.
+        if (name == "basket_replay") return std::make_unique<BasketReplayStrategy>(cfg);
     }
     return std::make_unique<ObserveOnlyStrategy>();
 }

@@ -204,6 +204,20 @@ for session in $(seq 1 "${SESSIONS}"); do
   if .venv/bin/python infrastructure/ops/scripts/paper_pnl_reconcile.py --config "${CONFIG_PATH}" >> "${output_path}" 2>&1; then
     pnl_reconciled=true
   fi
+  # MFT-143: a basket_replay session carries its MFT-142 score. Only a clean replay
+  # counts toward MFT-102's five (MFT-134). BASKET_REPLAY_FLAGS: --kill-drill for
+  # session 3, --liquidation for session 5.
+  replay_fields=""
+  if [[ "$(.venv/bin/python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("active_strategy",""))' "${CONFIG_PATH}" 2>/dev/null || true)" == "basket_replay" ]]; then
+    replay_clean=false
+    run_dir="$(dirname "${CONFIG_PATH}")"
+    # shellcheck disable=SC2086
+    if .venv/bin/python infrastructure/ops/scripts/basket_replay.py report --run-dir "${run_dir}" \
+         --metrics "${metrics_path}" ${BASKET_REPLAY_FLAGS:-} >> "${output_path}" 2>&1; then
+      replay_clean=true
+    fi
+    replay_fields=",\"basket_replay\":true,\"basket_replay_clean\":${replay_clean},\"basket_replay_report\":\"${run_dir}/basket_replay_report.json\""
+  fi
   # MFT-144/MFT-066: measured, fail closed. True only when a passing reconnect_drill.py
   # report was severed inside this session's window AND the session's own metrics show
   # a reconnect with no malformed messages.
@@ -238,7 +252,7 @@ PY
     done
   fi
   cat >> "${MANIFEST}" <<JSON
-{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-false},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${kill_switch_us},"avg_inter_tick_gap_us":${avg_inter_tick_gap_us},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us},"gateway_ops":${gateway_ops},"idle_polls":${idle_polls},"engine_commit":"${engine_commit}","engine_tree_clean":${engine_tree_clean}${broker_fields}}
+{"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_refresh_test_passed":${UPSTOX_TOKEN_REFRESH_TEST_PASSED:-false},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${kill_switch_us},"avg_inter_tick_gap_us":${avg_inter_tick_gap_us},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us},"gateway_ops":${gateway_ops},"idle_polls":${idle_polls},"engine_commit":"${engine_commit}","engine_tree_clean":${engine_tree_clean}${broker_fields}${replay_fields}}
 JSON
   if [[ "${status}" -ne 0 ]]; then
     cat "${output_path}" >&2
