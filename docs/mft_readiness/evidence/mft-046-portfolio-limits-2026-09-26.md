@@ -1,6 +1,6 @@
 # MFT-046 record — portfolio-profile risk limits (values)
 
-**Status: PROPOSED. Approval pending.** No `config.yaml` write may happen until the "Approved by" line below names the approver. The engine fails closed without these values: an unset limit rejects every `Delivery` intent (MFT-152 step 4). So nothing here is in force yet.
+**Status: APPROVED 2026-09-26** by Deepak Chauhan, Head of Trading (see "Approved by"). This record was committed before the `config.yaml` write, as MFT-046 requires; "Applied" below records the write. Without these values the engine fails closed: an unset limit rejects every `Delivery` intent (MFT-152 step 4). The relative stop is not a `config.yaml` field; it belongs to the MFT-153 Python monitor.
 
 **Fields** (new; they apply only to delivery positions under a `portfolio` execution profile):
 
@@ -64,7 +64,7 @@ It exists to catch a malfunction or a gap day and force a look. Order-level fat-
 
 ## Approved by
 
-_Pending: Deepak Chauhan, Head of Trading, to confirm the values above explicitly._
+Approved by Deepak Chauhan, Head of Trading, to confirm the values above explicitly._
 
 ## Applied
 
