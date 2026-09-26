@@ -10,9 +10,14 @@ Two independent records the engine leaves behind must agree:
    equal a recomputation from the journal fills: FIFO gross realized
    (``pnl_engine.h::apply_fifo_locked``, no lot multiplier) minus exactly the fees
    ``execution_gateway.h`` charges in paper -- ``brokerage_per_executed_order`` x
-   (1 + GST) once per order, plus the equity-intraday statutory stack per fill
-   excluding its brokerage. Note the paper gateway charges EQUITY-INTRADAY rates
-   whatever the instrument; this mirrors the engine, it does not endorse it.
+   (1 + GST) once per order, plus the statutory stack of the fill's product
+   excluding its brokerage: equity-delivery for a DELIVERY fill, equity-intraday
+   otherwise (MFT-159; until then paper charged intraday rates on every fill).
+
+A campaign journal spans several sessions (MFT-143). When the session's
+system.log records its startup, only journal fills inside the session window are
+this session's, and the FIFO starts from the lots the engine logged as restored
+(``journal_position_restored``), exactly as ``restore_positions`` rebuilt them.
 
 Exit 0 when reconciled, 1 when not, 2 when the inputs are missing. Writes
 ``pnl_reconciliation.json`` beside the journal.
@@ -31,7 +36,11 @@ sys.path.insert(0, str(ROOT / "research"))
 
 from data.research.india_costs import InstrumentClass, one_side, rates_for  # noqa: E402
 
-PAPER_CLASS = InstrumentClass.EQUITY_INTRADAY  # what execution_gateway.h charges in paper
+PAPER_CLASS = InstrumentClass.EQUITY_INTRADAY  # what execution_gateway.h charges a non-delivery fill
+
+
+def cost_class(product: str) -> InstrumentClass:
+    return InstrumentClass.EQUITY_DELIVERY if product == "DELIVERY" else PAPER_CLASS
 
 
 def llround(x: float) -> int:
@@ -51,10 +60,23 @@ def jsonl(path: Path) -> list[dict]:
     return rows
 
 
-def journal_fills(rows: list[dict]) -> list[dict]:
+def journal_fills(rows: list[dict], lo: float = 0, hi: float = math.inf) -> list[dict]:
     return [{"id": int(r["client_order_id"]), "symbol": str(r.get("symbol")), "side": str(r.get("side")),
-             "qty": int(r.get("fill_qty", 0)), "price": int(r.get("fill_price", 0))}
-            for r in rows if r.get("event") == "fill"]
+             "qty": int(r.get("fill_qty", 0)), "price": int(r.get("fill_price", 0)),
+             "product": str(r.get("product", ""))}
+            for r in rows if r.get("event") == "fill" and lo <= int(r.get("ts_wall_ns", 0)) <= hi]
+
+
+def session_window(system_log: Path) -> tuple[float, float, dict[str, tuple[int, int]]]:
+    """(start, end, restored lots) from the engine's system.log; the whole journal if absent."""
+    rows = jsonl(system_log) if system_log.is_file() else []
+    starts = [int(r["ts_wall_ns"]) for r in rows if r.get("event") == "startup" and "ts_wall_ns" in r]
+    if not starts:
+        return 0, math.inf, {}
+    ends = [int(r["ts_wall_ns"]) for r in rows if r.get("event") == "shutdown" and "ts_wall_ns" in r]
+    restored = {str(r["symbol"]): (int(r["qty"]), int(r["avg_price_paise"]))
+                for r in rows if r.get("event") == "journal_position_restored"}
+    return min(starts), (max(ends) if ends else math.inf), restored
 
 
 def trades_log(rows: list[dict]) -> tuple[list[dict], int | None]:
@@ -66,18 +88,21 @@ def trades_log(rows: list[dict]) -> tuple[list[dict], int | None]:
     return fills, (int(pnl[-1]["realized_paise"]) if pnl else None)
 
 
-def recompute_realized(fills: list[dict], brokerage_rupees: float) -> int:
-    """Realized paise exactly as the paper engine books it (see module docstring)."""
-    gst = rates_for(PAPER_CLASS).gst_rate
-    brokerage_fee = llround(llround(brokerage_rupees * 100) * (1.0 + gst))
-    lots: dict[str, deque] = {}
+def recompute_realized(fills: list[dict], brokerage_rupees: float,
+                       opening: dict[str, tuple[int, int]] | None = None) -> int:
+    """Realized paise exactly as the paper engine books it (see module docstring).
+    `opening` is symbol -> (qty, avg price paise) restored at session start."""
+    lots: dict[str, deque] = {s: deque([(q, px)]) for s, (q, px) in (opening or {}).items() if q}
     charged: set[int] = set()
     realized = 0
     for f in fills:
+        cls = cost_class(f.get("product", ""))
+        gst = rates_for(cls).gst_rate
+        brokerage_fee = llround(llround(brokerage_rupees * 100) * (1.0 + gst))
         if f["id"] not in charged and brokerage_fee > 0:
             charged.add(f["id"])
             realized -= brokerage_fee
-        stat = one_side(float(f["price"] * f["qty"]), f["side"] == "SELL", PAPER_CLASS)
+        stat = one_side(float(f["price"] * f["qty"]), f["side"] == "SELL", cls)
         fee = llround(stat.total - stat.brokerage * (1.0 + gst))
         if fee > 0:
             realized -= fee
@@ -107,14 +132,15 @@ def reconcile(config_path: Path) -> dict:
     if missing:
         return {"pnl_reconciled": False, "error": f"missing input: {', '.join(missing)}"}
 
-    j_fills = journal_fills(jsonl(journal))
+    lo, hi, restored = session_window(trades.parent / "system.log")
+    j_fills = journal_fills(jsonl(journal), lo, hi)
     t_fills, engine_realized = trades_log(jsonl(trades))
     key = lambda f: (f["id"], f["side"], f["qty"], f["price"])  # noqa: E731
     only_journal = sorted(set(map(key, j_fills)) - set(map(key, t_fills)))
     only_trades = sorted(set(map(key, t_fills)) - set(map(key, j_fills)))
     fills_match = not only_journal and not only_trades and len(j_fills) == len(t_fills)
 
-    recomputed = recompute_realized(j_fills, float(cfg.get("brokerage_per_executed_order", 20.0)))
+    recomputed = recompute_realized(j_fills, float(cfg.get("brokerage_per_executed_order", 20.0)), restored)
     if engine_realized is None:
         pnl_match = not j_fills  # no fills and no pnl_update is consistent; fills without one is not
     else:
@@ -128,7 +154,9 @@ def reconcile(config_path: Path) -> dict:
         "only_in_trades_log": only_trades,
         "engine_realized_paise": engine_realized,
         "recomputed_realized_paise": recomputed,
-        "fee_model": f"paper gateway: brokerage x (1+GST) per order + {PAPER_CLASS.value} statutory per fill",
+        "fee_model": "paper gateway: brokerage x (1+GST) per order + the fill product's statutory stack "
+                     "(equity_delivery for DELIVERY, equity_intraday otherwise)",
+        "restored_positions": len(restored),
         "journal": show(journal),
         "trades_log": show(trades),
     }

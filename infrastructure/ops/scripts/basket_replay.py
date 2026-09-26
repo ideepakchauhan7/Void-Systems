@@ -42,6 +42,7 @@ INVESTED_FLOOR = 0.97         # MFT-142 section 3, item 4
 PACER_BURST = 5               # DeliveryIntentPacer::kBurst
 ORDER_THROTTLE_METRIC = "reject_15"  # RejectReason::OrderThrottle's counter index in metrics.csv
 DRILL_REJECTS = {"KILL_SWITCH", "PORTFOLIO_RISK_LIMIT"}
+COST_TOLERANCE = 0.05         # MFT-142 section 3, item 8
 
 
 # ------------------------------------------------------------------ shared readers
@@ -204,6 +205,28 @@ def _events(path: Path, event: str) -> list[dict]:
     return [r for r in jsonl(path) if r.get("event") == event]
 
 
+def expected_delivery_fees_paise(fills: list[dict], brokerage_rupees: float) -> float:
+    """india_costs for DELIVERY fills: brokerage x (1 + GST) once per order, plus
+    the equity-delivery statutory stack per fill without its own brokerage."""
+    from data.research.india_costs import InstrumentClass, one_side, rates_for
+    gst = rates_for(InstrumentClass.EQUITY_DELIVERY).gst_rate
+    total = len({f["client_order_id"] for f in fills}) * brokerage_rupees * 100 * (1 + gst)
+    for f in fills:
+        st = one_side(float(int(f["fill_qty"]) * int(f["fill_price"])), f["side"] == "SELL",
+                      InstrumentClass.EQUITY_DELIVERY)
+        total += st.total - st.brokerage * (1 + gst)
+    return total
+
+
+def cost_check(journal: list[dict], brokerage_rupees: float) -> dict:
+    fills = [r for r in journal if r.get("event") == "fill" and r.get("product") == "DELIVERY"]
+    charged = sum(int(r["fee_paise"]) for r in journal if r.get("event") == "pnl_fee" and r.get("product") == "DELIVERY")
+    expected = expected_delivery_fees_paise(fills, brokerage_rupees)
+    ok = abs(charged - expected) <= COST_TOLERANCE * expected if expected else charged == 0
+    return {"passed": ok, "charged_paise": charged, "expected_paise": round(expected),
+            "tolerance": COST_TOLERANCE, "delivery_fills": len(fills)}
+
+
 def score(run_dir: Path, metrics_path: Path | None = None, kill_drill: bool = False,
           liquidation: bool = False) -> dict:
     cfg = read_json(run_dir / "config.json", {})
@@ -297,9 +320,8 @@ def score(run_dir: Path, metrics_path: Path | None = None, kill_drill: bool = Fa
         if prior_end[s]["qty"] != held_start[s]["qty"]
         or abs(prior_end[s]["avg_price_paise"] - held_start[s]["avg_price_paise"]) > 1})  # engine rounds to a paisa
     c["restart_integrity"] = {"passed": not mismatch, "first_session": not previous, "mismatch": mismatch}
-    # 8. costs: the engine journals no per-fill fee, and paper charges intraday rates on delivery fills
-    c["cost_reconciliation"] = {"passed": False, "reason": "blocked by MFT-159: paper fills are charged "
-                                "equity-intraday rates whatever the product, and fees are not journaled"}
+    # 8. costs: the delivery fees the engine journaled (MFT-159) against india_costs for the same fills
+    c["cost_reconciliation"] = cost_check(journal, float(cfg.get("brokerage_per_executed_order", 20.0)))
     # 9. portfolio lock
     state = read_json(cfg["portfolio_state_path"], {})
     lock_ok = bool(state.get("locked")) if liquidation else not state.get("locked")

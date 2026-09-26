@@ -6874,6 +6874,79 @@ static void test_mft158_delivery_share_caps() {
     assert(parsed.portfolio_max_position_qty == 0);
 }
 
+// MFT-159: a delivery fill is charged the delivery stack (STT on both sides),
+// an intraday fill exactly what it was; a delivery fee is the delivery book's
+// cost, never an intraday loss; and the journal keeps delivery fees across a restart.
+static void test_mft159_delivery_costs_and_attribution() {
+    namespace vc = void_systems::costs;
+    const auto path = std::filesystem::temp_directory_path() / "void_systems_mft159.jsonl";
+    std::filesystem::remove(path);
+    WriteAheadJournal journal;
+    assert(journal.open(path));
+    ProdConfig cfg = mft152_paper_cfg();
+    cfg.portfolio_capital_inr = 5'000'000.0;
+    cfg.portfolio_max_drawdown_pct = 25.0;
+    cfg.portfolio_max_day_loss_pct = 7.0;
+    OrderManager oms;
+    PositionPnL pnl;
+    oms.set_journal(&journal);
+    pnl.set_journal(&journal);
+    RiskGate risk(cfg);
+    PaperExecutionGateway gateway(oms, pnl, risk, nullptr, 1.0);
+    L2OrderBook del("SIM_DEL");
+    L2OrderBook mis("SIM_MIS");
+    assert(del.apply_snapshot(1, bids(), asks(), 0));
+    assert(mis.apply_snapshot(1, bids(), asks(), 0));
+    const PriceTicks ask = del.best_ask().price;
+    const PriceTicks bid = del.best_bid().price;
+
+    auto expected_fee = [](Quantity qty, PriceTicks px, bool sell, vc::InstrumentClass cls) {
+        const auto rates = vc::rates_for(cls);
+        const auto st = vc::one_side(static_cast<double>(qty * px), sell, cls);
+        return std::llround(static_cast<double>(rupees_to_paise(20.0)) * (1.0 + rates.gst_rate)) +
+               std::llround(st.total() - st.brokerage * (1.0 + rates.gst_rate));
+    };
+    const int64_t del_buy = expected_fee(100, ask, false, vc::InstrumentClass::EquityDelivery);
+    const int64_t del_sell = expected_fee(100, bid, true, vc::InstrumentClass::EquityDelivery);
+    const int64_t mis_buy = expected_fee(100, ask, false, vc::InstrumentClass::EquityIntraday);
+    // Delivery pays STT on the buy (0.1%); intraday pays none on a buy.
+    assert(del_buy - mis_buy >= std::llround(0.001 * static_cast<double>(100 * ask)) - 1);
+
+    OrderIntent buy_del("SIM_DEL", Side::Buy, OrderType::Market, 100, ask, "mft159");
+    buy_del.product = Product::Delivery;
+    assert(gateway.submit(buy_del, del) != 0);
+    OrderIntent buy_mis("SIM_MIS", Side::Buy, OrderType::Market, 100, ask, "mft159");
+    assert(gateway.submit(buy_mis, mis) != 0);
+    assert(pnl.net_qty("SIM_DEL") == 100 && pnl.net_qty("SIM_MIS") == 100);
+    assert(pnl.delivery_pnl() == -del_buy);        // the delivery book carries its own fee
+    assert(pnl.intraday_total_pnl() == -mis_buy);  // and the intraday P&L only the intraday one
+
+    OrderIntent sell_del("SIM_DEL", Side::Sell, OrderType::Market, 100, bid, "mft159");
+    sell_del.product = Product::Delivery;
+    assert(gateway.submit(sell_del, del) != 0);
+    assert(pnl.net_qty("SIM_DEL") == 0);
+    const int64_t delivery_total = (bid - ask) * 100 - del_buy - del_sell;
+    assert(pnl.delivery_pnl() == delivery_total);
+    assert(pnl.intraday_total_pnl() == -mis_buy);
+    journal.close();
+
+    size_t delivery_fee_lines = 0, other_fee_lines = 0;
+    std::ifstream in(path);
+    for (std::string line; std::getline(in, line);) {
+        if (line.find("\"event\":\"pnl_fee\"") == std::string::npos) continue;
+        (line.find("\"product\":\"DELIVERY\"") != std::string::npos ? delivery_fee_lines : other_fee_lines)++;
+    }
+    assert(delivery_fee_lines == 4 && other_fee_lines == 2);  // brokerage + statutory per order
+
+    const JournalReplayState state = replay_write_ahead_journal(path);
+    assert(state.valid);
+    assert(state.delivery_realized_paise == delivery_total);  // before MFT-159 the fees were lost: (bid - ask) x 100
+    PositionPnL restored;
+    restored.restore_positions(state.positions, state.position_states, state.delivery_realized_paise);
+    assert(restored.delivery_pnl() == delivery_total);
+    std::filesystem::remove(path);
+}
+
 // MFT-143: writes a basket file in the builder's schema. Every leg is in scope
 // unless listed in `out_of_scope`.
 static std::filesystem::path mft143_write_basket(const std::string& name, const std::vector<std::string>& keys,
@@ -7502,5 +7575,6 @@ TEST(ProdCore, mft152_portfolio_monitor_limits) { test_mft152_portfolio_monitor_
 TEST(ProdCore, mft152_delivery_intent_pacer) { test_mft152_delivery_intent_pacer(); }
 TEST(ProdCore, mft152_kill_freezes_delivery_book) { test_mft152_kill_freezes_delivery_book(); }
 TEST(ProdCore, mft158_delivery_share_caps) { test_mft158_delivery_share_caps(); }
+TEST(ProdCore, mft159_delivery_costs_and_attribution) { test_mft159_delivery_costs_and_attribution(); }
 TEST(ProdCore, mft143_basket_replay_strategy) { test_mft143_basket_replay_strategy(); }
 TEST(ProdCore, mft143_basket_replay_dry_run) { test_mft143_basket_replay_dry_run(); }

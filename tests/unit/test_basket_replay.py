@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from ops.scripts.basket_replay import build_basket, score, session_config
+from ops.scripts.basket_replay import build_basket, expected_delivery_fees_paise, score, session_config
 
 SCOPE = {
     "universe_fingerprint": "fp",
@@ -50,7 +50,7 @@ def _write(path: Path, rows: list[dict]) -> None:
 
 
 def _session(campaign: Path, name: str, basket: dict, *, t0: int, restored: list[dict], orders: list[tuple],
-             rejects: list[tuple] = (), locked: bool = False) -> Path:
+             rejects: list[tuple] = (), locked: bool = False, fee_scale: float = 1.0) -> Path:
     """One finished session. `orders` are (id, symbol, side, qty, price_paise)."""
     run = campaign / "sessions" / name
     logs = run / "logs"
@@ -75,8 +75,12 @@ def _session(campaign: Path, name: str, basket: dict, *, t0: int, restored: list
     for i, s, side, q, px in orders:
         rows.append({"event": "submit", "client_order_id": i, "symbol": s, "tag": "basket_replay",
                      "ts_wall_ns": t0 + i * 2 * 10**9})
-        rows.append({"event": "fill", "client_order_id": i, "symbol": s, "side": side, "fill_qty": q,
-                     "fill_price": px, "product": "DELIVERY", "ts_wall_ns": t0 + i * 2 * 10**9 + 1})
+        fill = {"event": "fill", "client_order_id": i, "symbol": s, "side": side, "fill_qty": q,
+                "fill_price": px, "product": "DELIVERY", "ts_wall_ns": t0 + i * 2 * 10**9 + 1}
+        rows.append(fill)
+        rows.append({"event": "pnl_fee", "client_order_id": i, "symbol": s, "product": "DELIVERY",
+                     "fee_paise": round(fee_scale * expected_delivery_fees_paise([fill], 20.0)),
+                     "ts_wall_ns": t0 + i * 2 * 10**9 + 2})
     _write(journal, rows)
     return run
 
@@ -86,14 +90,15 @@ def _basket() -> dict:
     return basket
 
 
-def test_a_clean_entry_then_restart_passes_every_criterion_but_the_blocked_cost_check(tmp_path: Path) -> None:
+def test_a_clean_entry_then_restart_passes_every_criterion(tmp_path: Path) -> None:
     basket = _basket()  # A: Rs 380,000 at Rs 100.10 -> 3,796 shares; B: at Rs 50.05 -> 7,592
     s1 = _session(tmp_path, "20261005_091500", basket, t0=10**18, restored=[],
                   orders=[(1, "NSE_EQ|A", "BUY", 3796, 10010), (2, "NSE_EQ|B", "BUY", 7592, 5005)])
     r1 = score(s1)
     failed = [k for k, v in r1["criteria"].items() if not v["passed"]]
-    assert failed == ["cost_reconciliation"]  # MFT-159 keeps every session from counting until fixed
-    assert r1["clean"] is False
+    assert failed == []
+    assert r1["clean"] is True
+    assert r1["criteria"]["cost_reconciliation"]["delivery_fills"] == 2
     assert r1["end_positions"]["NSE_EQ|A"] == {"qty": 3796, "avg_price_paise": 10010}
     (tmp_path / "reports").mkdir()
     (tmp_path / "reports" / "20261005_091500.json").write_text(json.dumps(r1))
@@ -153,3 +158,23 @@ def test_a_leg_may_miss_its_whole_share_target_by_one_share_only(tmp_path: Path,
     run = _session(tmp_path, "20261005_091500", _basket(), t0=10**18, restored=[],
                    orders=[(1, "NSE_EQ|A", "BUY", shares, 10010), (2, "NSE_EQ|B", "BUY", 7592, 5005)])
     assert score(run)["criteria"]["weights_reconcile"]["passed"] is ok
+
+
+def test_fees_charged_at_intraday_rates_fail_the_cost_check(tmp_path: Path) -> None:
+    # Pre-MFT-159 paper charged ~4 bps instead of ~22.7 per round trip; a buy's
+    # intraday stack is far less than a quarter of the delivery one.
+    run = _session(tmp_path, "20261005_091500", _basket(), t0=10**18, restored=[],
+                   orders=[(1, "NSE_EQ|A", "BUY", 3796, 10010)], fee_scale=0.25)
+    cost = score(run)["criteria"]["cost_reconciliation"]
+    assert cost["passed"] is False and cost["charged_paise"] < cost["expected_paise"]
+    near = _session(tmp_path / "near", "20261005_091500", _basket(), t0=10**18, restored=[],
+                    orders=[(1, "NSE_EQ|A", "BUY", 3796, 10010)], fee_scale=1.04)
+    assert score(near)["criteria"]["cost_reconciliation"]["passed"]  # within the 5% tolerance
+
+
+def test_delivery_fee_model_matches_the_stack() -> None:
+    fill = {"client_order_id": 1, "fill_qty": 3796, "fill_price": 10010, "side": "BUY"}
+    fee = expected_delivery_fees_paise([fill], 20.0)
+    notional = 3796 * 10010
+    # STT 0.1% on a delivery buy dominates; brokerage is Rs 20 + GST once per order.
+    assert 0.001 * notional < fee < 0.0015 * notional + 2360

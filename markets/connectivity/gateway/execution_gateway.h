@@ -385,21 +385,20 @@ private:
         if (!fill) return;
 
         pnl_.apply_fill(*fill);
+        // MFT-159: a delivery fill pays the delivery stack (STT on both sides);
+        // anything else the intraday stack, as before.
+        const auto cost_class = is_delivery(fill->product) ? void_systems::costs::InstrumentClass::EquityDelivery
+                                                           : void_systems::costs::InstrumentClass::EquityIntraday;
+        const auto rates = void_systems::costs::rates_for(cost_class);
         if (brokerage_charged_.insert(id).second) {
-            const auto rates = void_systems::costs::rates_for(
-                void_systems::costs::InstrumentClass::EquityIntraday);
             const auto brokerage_with_gst = static_cast<NotionalPaise>(std::llround(
                 static_cast<double>(brokerage_per_executed_order_paise_) * (1.0 + rates.gst_rate)));
-            pnl_.apply_fee(fill->symbol, brokerage_with_gst);
+            pnl_.apply_fee(fill->symbol, brokerage_with_gst, fill->product, id);
         }
         const auto statutory = void_systems::costs::one_side(
-            static_cast<double>(safe_notional(fill->price, fill->qty)),
-            fill->side == Side::Sell,
-            void_systems::costs::InstrumentClass::EquityIntraday);
-        const auto statutory_rates = void_systems::costs::rates_for(
-            void_systems::costs::InstrumentClass::EquityIntraday);
+            static_cast<double>(safe_notional(fill->price, fill->qty)), fill->side == Side::Sell, cost_class);
         pnl_.apply_fee(fill->symbol, static_cast<NotionalPaise>(std::llround(
-            statutory.total() - statutory.brokerage * (1.0 + statutory_rates.gst_rate))));
+            statutory.total() - statutory.brokerage * (1.0 + rates.gst_rate))), fill->product, id);
         risk_.record_fill();
         push_report({ExecutionReport::Type::Fill, id, {}, RejectReason::None, *fill, now_ns()});
         if (intent.order_class == OrderClass::Bracket && fill->leaves_qty == 0) {

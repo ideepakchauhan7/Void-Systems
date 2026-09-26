@@ -316,6 +316,14 @@ inline JournalReplayState replay_write_ahead_journal(const std::filesystem::path
             ++state.record_count;
             continue;
         }
+        // MFT-159: a delivery fee stays with the delivery book across a restart.
+        if (event == "pnl_fee") {
+            ++state.record_count;
+            if (is_delivery(product_from_journal(record.value("product", std::string{})))) {
+                state.delivery_realized_paise -= record.value("fee_paise", int64_t{0});
+            }
+            continue;
+        }
         if (!record.contains("client_order_id") || !record.contains("symbol") ||
             !record.contains("status") || !record.contains("qty")) {
             state.valid = false;

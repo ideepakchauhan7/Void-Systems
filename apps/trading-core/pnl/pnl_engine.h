@@ -52,6 +52,7 @@ public:
         const Product held_product = pos.net_qty == 0 ? Product::Unset : pos.product;
         if (brokerage_per_executed_order_paise_ > 0 &&
             fee_charged_orders_.insert(fill.client_order_id).second) {
+            journal_fee_locked(fill.symbol, brokerage_per_executed_order_paise_, fill.product, fill.client_order_id);
             pos.realized_pnl -= brokerage_per_executed_order_paise_;
             if (is_delivery(fill.product)) delivery_session_realized_ -= brokerage_per_executed_order_paise_;
         }
@@ -70,12 +71,19 @@ public:
         return true;
     }
 
-    void apply_fee(const std::string& symbol, NotionalPaise fee_paise) {
-        if (fee_paise <= 0) return;
+    // MFT-159: a delivery fee is the delivery book's cost, not an intraday loss,
+    // and it is journaled so a restart keeps it. The fee is applied even if the
+    // journal append fails: costs are never understated. Returns the append result.
+    bool apply_fee(const std::string& symbol, NotionalPaise fee_paise, Product product = Product::Unset,
+                   OrderId client_order_id = 0) {
+        if (fee_paise <= 0) return true;
         std::lock_guard<std::mutex> lock(mutex_);
+        const bool journaled = journal_fee_locked(symbol, fee_paise, product, client_order_id);
         positions_[symbol].realized_pnl -= fee_paise;
+        if (is_delivery(product)) delivery_session_realized_ -= fee_paise;
         recompute_rollups_locked();
         update_drawdown_locked(current_total_pnl_locked());
+        return journaled;
     }
 
     void mark(const std::string& symbol, PriceTicks mid) {
@@ -318,6 +326,17 @@ public:
     }
 
 private:
+    bool journal_fee_locked(const std::string& symbol, NotionalPaise fee_paise, Product product, OrderId id) {
+        if (!journal_) return true;
+        return journal_->append(std::string("{\"schema\":\"mft-063-v1\",\"event\":\"pnl_fee\"") +
+                                ",\"ts_ns\":" + std::to_string(now_ns()) +
+                                ",\"ts_wall_ns\":" + std::to_string(now_wall_ns()) +
+                                ",\"client_order_id\":" + std::to_string(id) +
+                                ",\"symbol\":\"" + journal_json_escape(symbol) +
+                                "\",\"fee_paise\":" + std::to_string(fee_paise) +
+                                ",\"product\":\"" + to_string(product) + "\"}");
+    }
+
     struct Lot {
         Quantity qty = 0;
         PriceTicks price = 0;

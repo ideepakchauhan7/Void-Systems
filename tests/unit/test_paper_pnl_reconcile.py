@@ -49,3 +49,41 @@ def test_missing_inputs_are_an_error_not_a_pass(tmp_path) -> None:
     config.write_text(json.dumps({"log_dir": str(tmp_path / "nope"), "order_fill_journal_path": str(tmp_path / "nope.jsonl")}))
     result = reconcile(config)
     assert result["pnl_reconciled"] is False and "missing input" in result["error"]
+
+
+def test_a_delivery_fill_is_recomputed_with_the_delivery_stack() -> None:
+    # MFT-159: the engine charges a DELIVERY fill equity-delivery rates (STT 0.1% on the buy).
+    from ops.scripts.basket_replay import expected_delivery_fees_paise
+    from ops.scripts.paper_pnl_reconcile import recompute_realized
+
+    fill = {"id": 1, "symbol": "X", "side": "BUY", "qty": 100, "price": 10010}
+    delivery = recompute_realized([dict(fill, product="DELIVERY")], 20.0)
+    intraday = recompute_realized([dict(fill, product="UNSET")], 20.0)
+    assert intraday - delivery >= 0.001 * 100 * 10010 - 1  # the delivery buy's STT
+    expected = expected_delivery_fees_paise(
+        [{"client_order_id": 1, "fill_qty": 100, "fill_price": 10010, "side": "BUY"}], 20.0)
+    assert abs(-delivery - expected) <= 1
+
+
+def test_a_campaign_session_reconciles_from_its_restored_lots(tmp_path) -> None:
+    # MFT-143: the journal holds an earlier session's buy; this session (startup at t=100)
+    # restores 10 @ Rs 100.00 and sells them @ Rs 101.00. Only the sell is this session's.
+    from ops.scripts.paper_pnl_reconcile import recompute_realized
+
+    earlier = {"event": "fill", "client_order_id": 1, "symbol": "S", "side": "BUY", "fill_qty": 10,
+               "fill_price": 10000, "product": "DELIVERY", "ts_wall_ns": 50}
+    sell = {"event": "fill", "client_order_id": 2, "symbol": "S", "side": "SELL", "fill_qty": 10,
+            "fill_price": 10100, "product": "DELIVERY", "ts_wall_ns": 150}
+    realized = recompute_realized([{"id": 2, "symbol": "S", "side": "SELL", "qty": 10, "price": 10100,
+                                    "product": "DELIVERY"}], 20.0, {"S": (10, 10000)})
+    assert realized < 1000  # +Rs 10 gross, less the sell's fees
+    accepted = {"event": "order_accepted", "cl_ord_id": 2, "symbol": "S", "side": "SELL", "qty": 10, "price_paise": 10100}
+    fill = {"event": "fill", "cl_ord_id": 2, "symbol": "S", "qty": 10, "price_paise": 10100}
+    pnl = {"event": "pnl_update", "realized_paise": realized, "unrealized_paise": 0}
+    config = _session(tmp_path, [accepted, fill, pnl], [earlier, sell])
+    (tmp_path / "logs" / "system.log").write_text("".join(json.dumps(r) + "\n" for r in [
+        {"event": "startup", "ts_wall_ns": 100},
+        {"event": "journal_position_restored", "symbol": "S", "qty": 10, "product": "DELIVERY", "avg_price_paise": 10000},
+        {"event": "shutdown", "ts_wall_ns": 200}]), encoding="utf-8")
+    result = reconcile(config)
+    assert result["pnl_reconciled"] is True and result["journal_fills"] == 1 and result["restored_positions"] == 1
