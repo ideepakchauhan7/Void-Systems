@@ -1638,5 +1638,8 @@
       "regime_filter_mandatory": true,
       "half_kelly_maximum": true
     }
-  }
+  },
+  "portfolio_capital_inr": 5000000.0,
+  "portfolio_max_drawdown_pct": 25.0,
+  "portfolio_max_day_loss_pct": 7.0
 }
