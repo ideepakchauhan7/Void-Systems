@@ -2622,3 +2622,12 @@ Every flatten used to skip a position whose symbol had no book, silently: the ki
   - no token in any file.
 
 **Found by the drill:** the feed writes the rejection reason to stdout only; `system.log` records a bare `feed_disconnect`. The measurement therefore also reads the session's engine output. Code `e6056369`.
+
+## 94 · Brokerage once per order; feed errors in system.log; paced orders on idle (MFT-160, MFT-161)
+
+*2026-09-26 · Engine & paper · Engine · status: Current*
+
+Three small engine fixes (`c8b20bb9`; authorizations `0a94ce43`):
+- **Brokerage.** Paper charged brokerage twice after any config hot reload. `PositionPnL`'s brokerage is now set the same way at startup and on reload: 0 in paper, where the gateway charges it; the configured value in live. Live P&L now carries brokerage from the start of the session. It still carries no statutory costs (MFT-054).
+- **Feed errors.** The live feed now logs through the engine's logger, so a rejected token appears in `system.log` as `upstox_feed_error` with its reason. Before, it went only to stderr, found by the MFT-067 drill.
+- **Paced orders.** Paced delivery orders are also released on idle polls, so a quiet feed no longer holds them.
