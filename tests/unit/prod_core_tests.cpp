@@ -6765,6 +6765,9 @@ static void test_mft152_upstox_payload_uses_the_intent_product() {
 static void test_mft152_risk_gate_product_rules() {
     ProdConfig cfg = mft152_paper_cfg();
     cfg.max_position_holding_time_sec = 1;
+    cfg.portfolio_capital_inr = 5'000'000.0;  // step 4: delivery needs configured limits
+    cfg.portfolio_max_drawdown_pct = 25.0;
+    cfg.portfolio_max_day_loss_pct = 7.0;
     RiskGate risk(cfg);
     OrderManager oms;
     PositionPnL pnl;
@@ -6934,6 +6937,129 @@ static void test_mft152_live_start_admits_only_journaled_delivery() {
     std::filesystem::remove(with_intraday);
 }
 
+// Step 4: a Delivery intent passes only while portfolio limits are configured
+// and the book is not locked; a lock freezes buys AND strategy sells, while a
+// reduce-only flatten still passes. Intraday orders are untouched.
+static void test_mft152_portfolio_lock_and_fail_closed() {
+    ProdConfig cfg = mft152_paper_cfg();
+    OrderManager oms;
+    PositionPnL pnl;
+    L2OrderBook book("SIM_P4");
+    assert(book.apply_snapshot(1, bids(), asks(), 0));
+    OrderIntent buy("SIM_P4", Side::Buy, OrderType::Limit, 5, book.best_bid().price, "p4_buy");
+    buy.product = Product::Delivery;
+    {
+        RiskGate unconfigured(cfg);
+        assert(unconfigured.check(buy, book, oms, pnl).reason == RejectReason::PortfolioRiskLimit);
+        OrderIntent intraday("SIM_P4", Side::Buy, OrderType::Limit, 5, book.best_bid().price, "p4_mis");
+        assert(unconfigured.check(intraday, book, oms, pnl).allowed());
+    }
+    cfg.portfolio_capital_inr = 5'000'000.0;
+    cfg.portfolio_max_drawdown_pct = 25.0;
+    cfg.portfolio_max_day_loss_pct = 7.0;
+    RiskGate risk(cfg);
+    assert(risk.check(buy, book, oms, pnl).allowed());
+    assert(pnl.apply_fill(mft152_fill(1, "SIM_P4", Side::Buy, 10, 100.0, now_ns(), Product::Delivery)));
+    risk.set_portfolio_lock(true);
+    assert(risk.check(buy, book, oms, pnl).reason == RejectReason::PortfolioRiskLimit);
+    OrderIntent strategy_sell("SIM_P4", Side::Sell, OrderType::Limit, 5, book.best_ask().price, "p4_sell");
+    strategy_sell.product = Product::Delivery;
+    assert(risk.check(strategy_sell, book, oms, pnl).reason == RejectReason::PortfolioRiskLimit);
+    assert(risk.check(strategy_sell, book, oms, pnl, true).allowed());  // operator flatten
+    risk.set_portfolio_lock(false);
+    assert(risk.check(buy, book, oms, pnl).allowed());
+    assert(std::string(to_string(RejectReason::PortfolioRiskLimit)) == "PORTFOLIO_RISK_LIMIT");
+
+    // The INR daily loss limit judges intraday P&L only: a delivery loss far
+    // beyond it does not trip it, an intraday loss does.
+    ProdConfig dl = cfg;
+    dl.daily_loss_limit_paise = rupees_to_paise(50.0);
+    RiskGate daily(dl);
+    PositionPnL mixed;
+    assert(mixed.apply_fill(mft152_fill(1, "SIM_P4", Side::Buy, 10, 100.0, now_ns(), Product::Delivery)));
+    mixed.mark("SIM_P4", rupees_to_paise(80.0));   // delivery -200
+    OrderIntent mis("SIM_P4B", Side::Buy, OrderType::Limit, 1, book.best_bid().price, "p4_mis2");
+    L2OrderBook book_b("SIM_P4B");
+    assert(book_b.apply_snapshot(1, bids(), asks(), 0));
+    assert(daily.check(mis, book_b, oms, mixed).allowed());
+    assert(mixed.apply_fill(Fill(2, "SIM_P4C", Side::Buy, 10, rupees_to_paise(100.0), now_ns())));
+    mixed.mark("SIM_P4C", rupees_to_paise(93.0));  // intraday -70
+    assert(daily.check(mis, book_b, oms, mixed).reason == RejectReason::DailyLoss);
+}
+
+// Step 4: delivery P&L is split from intraday P&L; the daily loss limit sees
+// only intraday, and journal history keeps portfolio equity across a restart.
+static void test_mft152_delivery_pnl_split() {
+    PositionPnL pnl;
+    assert(pnl.apply_fill(mft152_fill(1, "SIM_D4", Side::Buy, 10, 100.0, now_ns(), Product::Delivery)));
+    assert(pnl.apply_fill(Fill(2, "SIM_I4", Side::Buy, 10, rupees_to_paise(100.0), now_ns())));
+    pnl.mark("SIM_D4", rupees_to_paise(90.0));   // delivery -100
+    pnl.mark("SIM_I4", rupees_to_paise(99.0));   // intraday -10
+    assert(pnl.delivery_pnl() == rupees_to_paise(-100.0));
+    assert(pnl.intraday_total_pnl() == rupees_to_paise(-10.0));
+    assert(pnl.total_pnl() == rupees_to_paise(-110.0));
+    // Closing part of the delivery position realizes into delivery P&L only.
+    assert(pnl.apply_fill(mft152_fill(3, "SIM_D4", Side::Sell, 4, 95.0, now_ns(), Product::Delivery)));
+    pnl.mark("SIM_D4", rupees_to_paise(95.0));
+    assert(pnl.delivery_pnl() == rupees_to_paise(-20.0 - 30.0));  // realized 4 x -5, open 6 x -5
+    assert(pnl.intraday_total_pnl() == rupees_to_paise(-10.0));
+    assert(pnl.has_delivery_positions());
+
+    // Replay: realized delivery history survives a restart.
+    const auto path = mft152_write_journal("pnl_split", false);  // SIM_DEL: +10@100, +10@110, -5@120
+    const JournalReplayState state = replay_write_ahead_journal(path);
+    assert(state.delivery_realized_paise == rupees_to_paise(5 * (120.0 - 105.0)));
+    PositionPnL restored;
+    restored.restore_positions(state.positions, state.position_states, state.delivery_realized_paise);
+    assert(!restored.delivery_positions_marked());   // at cost until a live price
+    restored.mark("SIM_DEL", rupees_to_paise(105.0));
+    assert(restored.delivery_positions_marked());
+    assert(restored.delivery_pnl() == rupees_to_paise(75.0));   // history realized, flat mark
+    assert(restored.intraday_total_pnl() == 0);                 // history is not today's intraday P&L
+    std::filesystem::remove(path);
+}
+
+// Step 4: drawdown from a persisted peak and loss from the day baseline lock
+// the book; the lock and peak survive a reload; acknowledgement re-bases.
+static void test_mft152_portfolio_monitor_limits() {
+    const auto path = std::filesystem::temp_directory_path() / "void_systems_mft152_portfolio_state.json";
+    std::filesystem::remove(path);
+    const PortfolioLimits limits{rupees_to_paise(5'000'000.0), 25.0, 7.0};
+    const int64_t cap = rupees_to_paise(5'000'000.0);
+    {
+        PortfolioRiskMonitor m(path);
+        m.load();
+        assert(!m.evaluate(cap, limits, 20260928));
+        assert(!m.evaluate(cap + rupees_to_paise(1'000'000.0), limits, 20260928));   // new peak 60L
+        assert(!m.evaluate(cap + rupees_to_paise(700'000.0), limits, 20260929));     // new day baseline 57L
+        assert(!m.evaluate(cap + rupees_to_paise(400'000.0), limits, 20260929));     // day -6%: below 7%
+        const auto day_hit = m.evaluate(cap + rupees_to_paise(340'000.0), limits, 20260929);  // day -7.2%
+        assert(day_hit && day_hit->find("day loss") != std::string::npos);
+        assert(m.state().locked);
+        assert(!m.evaluate(cap - rupees_to_paise(4'000'000.0), limits, 20260929));   // locked: no re-report
+    }
+    {
+        PortfolioRiskMonitor reloaded(path);
+        reloaded.load();
+        assert(reloaded.state().locked);                                              // survives restart
+        assert(reloaded.state().peak_equity_paise == cap + rupees_to_paise(1'000'000.0));
+        reloaded.acknowledge(cap + rupees_to_paise(340'000.0), 20260929);
+        assert(!reloaded.state().locked);
+        assert(!reloaded.evaluate(cap + rupees_to_paise(340'000.0), limits, 20260929));
+        // 25% of capital below the re-based peak of 53.4L is 40.9L.
+        assert(!reloaded.evaluate(cap - rupees_to_paise(900'000.0), limits, 20260930));
+        const auto dd_hit = reloaded.evaluate(cap - rupees_to_paise(920'000.0), limits, 20261001);
+        assert(dd_hit && dd_hit->find("drawdown") != std::string::npos);
+    }
+    {
+        std::ofstream(path) << "{ not json";
+        PortfolioRiskMonitor corrupt(path);
+        corrupt.load();
+        assert(corrupt.state().locked);   // an unreadable state fails closed
+    }
+    std::filesystem::remove(path);
+}
+
 TEST(ProdCore, order_book) { test_order_book(); }
 TEST(ProdCore, multi_symbol_book_isolation) { test_multi_symbol_book_isolation(); }
 TEST(ProdCore, queue_overflow_detection) { test_queue_overflow_detection(); }
@@ -7050,3 +7176,6 @@ TEST(ProdCore, mft152_session_flatten_leaves_delivery_positions) { test_mft152_s
 TEST(ProdCore, mft152_execution_profiles_config) { test_mft152_execution_profiles_config(); }
 TEST(ProdCore, mft152_restart_keeps_product_and_cost) { test_mft152_restart_keeps_product_and_cost(); }
 TEST(ProdCore, mft152_live_start_admits_only_journaled_delivery) { test_mft152_live_start_admits_only_journaled_delivery(); }
+TEST(ProdCore, mft152_portfolio_lock_and_fail_closed) { test_mft152_portfolio_lock_and_fail_closed(); }
+TEST(ProdCore, mft152_delivery_pnl_split) { test_mft152_delivery_pnl_split(); }
+TEST(ProdCore, mft152_portfolio_monitor_limits) { test_mft152_portfolio_monitor_limits(); }

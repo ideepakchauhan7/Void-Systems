@@ -49,13 +49,18 @@ public:
             if (!journal_->append(record)) return false;
         }
         auto& pos = positions_[fill.symbol];
+        const Product held_product = pos.net_qty == 0 ? Product::Unset : pos.product;
         if (brokerage_per_executed_order_paise_ > 0 &&
             fee_charged_orders_.insert(fill.client_order_id).second) {
             pos.realized_pnl -= brokerage_per_executed_order_paise_;
+            if (is_delivery(fill.product)) delivery_session_realized_ -= brokerage_per_executed_order_paise_;
         }
+        const int64_t realized_before = pos.realized_pnl;
         const Quantity signed_qty = fill.side == Side::Buy ? fill.qty : -fill.qty;
         const bool was_flat = pos.net_qty == 0;
         apply_fifo_locked(pos, signed_qty, fill.price, fill.ts_ns);
+        // MFT-152 step 4: what closing a delivery position realized.
+        if (is_delivery(held_product)) delivery_session_realized_ += pos.realized_pnl - realized_before;
         pos.net_qty += signed_qty;
         if (pos.net_qty == 0) pos.product = Product::Unset;
         else if (was_flat) pos.product = fill.product;
@@ -77,8 +82,44 @@ public:
         if (mid <= 0) return;
         std::lock_guard<std::mutex> lock(mutex_);
         positions_[symbol].last_price = mid;
+        positions_[symbol].marked = true;
         recompute_rollups_locked();
         update_drawdown_locked(current_total_pnl_locked());
+    }
+
+    // MFT-152 step 4: the portfolio book's P&L for its equity and drawdown --
+    // realized on delivery positions (journal history + this session) plus
+    // unrealized on open delivery positions.
+    int64_t delivery_pnl() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return delivery_history_realized_ + delivery_session_realized_ + delivery_unrealized_locked();
+    }
+
+    // MFT-152 step 4: what the INR daily_loss_limit judges. Delivery P&L is
+    // governed by the portfolio limits instead; with no delivery position this
+    // equals total_pnl() exactly.
+    int64_t intraday_total_pnl() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return current_total_pnl_locked() - delivery_session_realized_ - delivery_unrealized_locked();
+    }
+
+    bool has_delivery_positions() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        for (const auto& [_, pos] : positions_) {
+            if (pos.net_qty != 0 && is_delivery(pos.product)) return true;
+        }
+        return false;
+    }
+
+    // True once every open delivery position has been marked by a live price
+    // this process -- restored positions sit at cost until then, and judging
+    // a drawdown on cost prices would read zero.
+    bool delivery_positions_marked() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        for (const auto& [_, pos] : positions_) {
+            if (pos.net_qty != 0 && is_delivery(pos.product) && !pos.marked) return false;
+        }
+        return true;
     }
 
     // MFT-152: the product of the open position, Unset when flat or unknown.
@@ -228,9 +269,12 @@ public:
     // loss limit after a restart. The open time stays 0 (age 0), as before:
     // the journal's timestamps are steady-clock and mean nothing after a reboot.
     void restore_positions(const std::unordered_map<std::string, Quantity>& recovered_positions,
-                           const std::unordered_map<std::string, JournalPositionState>& states = {}) {
+                           const std::unordered_map<std::string, JournalPositionState>& states = {},
+                           int64_t delivery_history_realized = 0) {
         std::lock_guard<std::mutex> lock(mutex_);
         positions_.clear();
+        delivery_history_realized_ = delivery_history_realized;
+        delivery_session_realized_ = 0;
         for (const auto& [symbol, qty] : recovered_positions) {
             if (qty == 0) continue;
             Position& pos = positions_[symbol];
@@ -289,7 +333,20 @@ private:
         // flat again. RiskGate refuses a fill of the other kind while it is
         // open (ProductMismatch), so it cannot change underneath a position.
         Product product = Product::Unset;
+        bool marked = false;  // MFT-152 step 4: a live price seen this process
     };
+
+    int64_t delivery_unrealized_locked() const {
+        int64_t total = 0;
+        for (const auto& [_, pos] : positions_) {
+            if (pos.net_qty == 0 || !is_delivery(pos.product)) continue;
+            for (const auto& lot : pos.lots) {
+                const int64_t direction = lot.qty > 0 ? 1 : -1;
+                total += (pos.last_price - lot.price) * std::llabs(lot.qty) * direction;
+            }
+        }
+        return total;
+    }
 
     int64_t unrealized_pnl_locked() const {
         int64_t total = 0;
@@ -347,6 +404,8 @@ private:
     int64_t weekly_baseline_ = 0;
     int64_t monthly_baseline_ = 0;
     int64_t peak_equity_ = 0;
+    int64_t delivery_session_realized_ = 0;  // MFT-152 step 4
+    int64_t delivery_history_realized_ = 0;  // from the journal replay
     int64_t max_drawdown_ = 0;
 };
 

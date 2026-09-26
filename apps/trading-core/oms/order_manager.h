@@ -280,6 +280,9 @@ struct JournalReplayState {
     std::unordered_map<std::string, Quantity> positions;
     // MFT-152 step 3a: only for symbols whose net position is non-zero.
     std::unordered_map<std::string, JournalPositionState> position_states;
+    // MFT-152 step 4: realized P&L (paise) on delivery positions over the whole
+    // journal, so portfolio equity is the same before and after a restart.
+    int64_t delivery_realized_paise = 0;
 
     bool empty() const { return record_count == 0; }
 };
@@ -354,6 +357,14 @@ inline JournalReplayState replay_write_ahead_journal(const std::filesystem::path
             // on the same side re-averages, a reducing fill keeps the cost, and
             // a fill that crosses zero opens the remainder at its own price.
             const PriceTicks fill_price = record.value("fill_price", PriceTicks{0});
+            if (before != 0 && (before > 0) != (signed_qty > 0)) {
+                const auto prior = state.position_states.find(order.symbol);
+                if (prior != state.position_states.end() && is_delivery(prior->second.product)) {
+                    const Quantity closed = std::min(std::llabs(signed_qty), std::llabs(before));
+                    state.delivery_realized_paise +=
+                        (fill_price - prior->second.avg_price) * closed * (before > 0 ? 1 : -1);
+                }
+            }
             if (net == 0) {
                 state.position_states.erase(order.symbol);
             } else {

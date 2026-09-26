@@ -8,6 +8,7 @@
 
 #include "apps/trading-core/engine/InternalAPIServer.h"
 #include "apps/trading-core/engine/ProcessTuning.hpp"
+#include "markets/risk/portfolio/portfolio_risk_monitor.h"
 #include "markets/connectivity/feeds/market_data_source.h"
 #include "markets/connectivity/gateway/execution_gateway.h"
 #include "markets/connectivity/gateway/UpstoxOrderGateway.hpp"
@@ -38,6 +39,7 @@
 #include <string>
 #include <string_view>
 #include <thread>
+#include <ctime>
 #include <utility>
 #include <vector>
 
@@ -353,12 +355,15 @@ public:
         // docs/mft_readiness/core_edit_authorizations/mft-027.md.
         gateway_->reevaluate_open_orders(*book);
         drain_reports(metrics);
-        if (!risk_.locked() && pnl_.total_pnl() < -cfg_.daily_loss_limit_paise) {
+        // MFT-152 step 4: the INR daily loss limit judges intraday P&L; the
+        // delivery book has its own limits, checked just below.
+        if (!risk_.locked() && pnl_.intraday_total_pnl() < -cfg_.daily_loss_limit_paise) {
             risk_.trigger_kill_switch("daily loss limit");
             gateway_->cancel_all();
             gateway_->flatten_all(books_);
             metrics.kill_switches++;
         }
+        maybe_check_portfolio_limits();
 
         const int64_t signal_start = now_ns();
         intents_buffer_.clear();
@@ -488,7 +493,8 @@ public:
             JournalReplayState state = replay_write_ahead_journal(cfg_.order_fill_journal_path);
             if (state.valid) {
                 oms_.restore_state(state.orders);
-                pnl_.restore_positions(state.positions, state.position_states);  // MFT-152 step 3a
+                pnl_.restore_positions(state.positions, state.position_states,
+                                       state.delivery_realized_paise);  // MFT-152 steps 3a, 4
                 logger_.log_fast("system", "INFO", "journal_recovery_complete",
                                  std::string("\"orders\":") + std::to_string(state.orders.size()) +
                                  ",\"positions\":" + std::to_string(state.positions.size()));
@@ -500,6 +506,14 @@ public:
             trading_paused_.store(true, std::memory_order_release);
             logger_.log_fast("system", "CRITICAL", "write_ahead_journal_open_failed",
                              std::string("\"path\":\"") + cfg_.order_fill_journal_path.string() + "\"");
+        }
+        // MFT-152 step 4: a lock survives a restart; so do the peak and baseline.
+        portfolio_monitor_ = PortfolioRiskMonitor(cfg_.portfolio_state_path);
+        portfolio_monitor_.load();
+        if (portfolio_monitor_.state().locked) {
+            risk_.set_portfolio_lock(true);
+            logger_.log_fast("risk", "CRITICAL", "portfolio_lock_restored",
+                             std::string("\"reason\":\"") + json_escape(portfolio_monitor_.state().reason) + "\"");
         }
         if (!ProcessTuning::lock_memory_and_prefault()) {
             logger_.log_fast("system", "WARN", "memory_lock_failed");
@@ -785,6 +799,19 @@ private:
             }
             force_reload_config(source, reason);
         }
+        if (api_portfolio_ack_requested_.exchange(false, std::memory_order_acq_rel)) {
+            std::string source;
+            {
+                std::lock_guard<std::mutex> lock(api_control_mutex_);
+                source = api_portfolio_ack_source_;
+            }
+            const int64_t equity = portfolio_equity_paise();
+            portfolio_monitor_.acknowledge(equity, ist_yyyymmdd());
+            risk_.set_portfolio_lock(false);
+            logger_.log_fast("risk", "WARN", "portfolio_lock_acknowledged",
+                             std::string("\"source\":\"") + json_escape(source) +
+                                 "\",\"rebased_equity_paise\":" + std::to_string(equity));
+        }
         if (api_overnight_ack_requested_.exchange(false, std::memory_order_acq_rel)) {
             risk_.acknowledge_overnight_position_guard();
             logger_.log_fast("risk", "WARN", "overnight_position_guard_acknowledged",
@@ -930,6 +957,16 @@ private:
             }
             api_resume_requested_.store(true, std::memory_order_release);
             return json_response("{\"ok\":true,\"queued\":true,\"action\":\"resume\"}\n", 202);
+        }
+        // MFT-152 step 4: the human review of a portfolio lock decided to
+        // continue. Clears the lock and re-bases peak and day baseline.
+        if (is_post && path == "/internal/portfolio/acknowledge") {
+            {
+                std::lock_guard<std::mutex> lock(api_control_mutex_);
+                api_portfolio_ack_source_ = internal_api_server_.current_client_address();
+            }
+            api_portfolio_ack_requested_.store(true, std::memory_order_release);
+            return json_response("{\"ok\":true,\"queued\":true,\"action\":\"portfolio_lock_acknowledge\"}\n", 202);
         }
         if (is_post && path == "/internal/overnight/acknowledge") {
             api_overnight_ack_requested_.store(true, std::memory_order_release);
@@ -1690,6 +1727,43 @@ private:
         return acted;
     }
 
+    // MFT-152 step 4. Book equity = configured capital + delivery P&L.
+    int64_t portfolio_equity_paise() const {
+        return static_cast<int64_t>(cfg_.portfolio_capital_inr * 100.0) + pnl_.delivery_pnl();
+    }
+
+    static int ist_yyyymmdd() {
+        const auto ist = std::chrono::system_clock::now() + std::chrono::minutes(330);
+        const std::time_t t = std::chrono::system_clock::to_time_t(ist);
+        std::tm tm{};
+        gmtime_r(&t, &tm);
+        return (tm.tm_year + 1900) * 10000 + (tm.tm_mon + 1) * 100 + tm.tm_mday;
+    }
+
+    void lock_portfolio(const std::string& reason) {
+        risk_.set_portfolio_lock(true);
+        logger_.log_fast("risk", "CRITICAL", "portfolio_lock_triggered",
+                         std::string("\"reason\":\"") + json_escape(reason) + "\"");
+    }
+
+    void maybe_check_portfolio_limits() {
+        if (!pnl_.has_delivery_positions() || risk_.portfolio_locked()) return;
+        if (!portfolio_limits_configured(cfg_)) {
+            const std::string reason = "delivery positions held but portfolio limits are not configured";
+            portfolio_monitor_.lock(reason);
+            lock_portfolio(reason);
+            return;
+        }
+        // Restored positions sit at cost until a live price arrives; judging a
+        // drawdown on cost prices would read zero, so wait for every mark.
+        if (!pnl_.delivery_positions_marked()) return;
+        const PortfolioLimits limits{static_cast<int64_t>(cfg_.portfolio_capital_inr * 100.0),
+                                     cfg_.portfolio_max_drawdown_pct, cfg_.portfolio_max_day_loss_pct};
+        if (const auto breach = portfolio_monitor_.evaluate(portfolio_equity_paise(), limits, ist_yyyymmdd())) {
+            lock_portfolio(*breach);
+        }
+    }
+
     void maybe_check_overnight_position_guard(Metrics&) {
         // MFT-152: "survived square-off" is only a fault for an intraday
         // position; a delivery position outside hours is the point of it.
@@ -1755,6 +1829,9 @@ private:
     std::atomic<bool> api_pause_requested_{false};
     std::atomic<bool> api_resume_requested_{false};
     std::atomic<bool> api_overnight_ack_requested_{false};
+    std::atomic<bool> api_portfolio_ack_requested_{false};  // MFT-152 step 4
+    std::string api_portfolio_ack_source_;
+    PortfolioRiskMonitor portfolio_monitor_;  // MFT-152 step 4
     std::atomic<bool> api_reload_requested_{false};
     std::atomic<PromotionState> promotion_state_{PromotionState::STARTUP};
     mutable std::mutex api_control_mutex_;

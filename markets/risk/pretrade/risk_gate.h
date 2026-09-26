@@ -81,6 +81,13 @@ public:
         if (pnl.net_qty(intent.symbol) != 0 && is_delivery(held_product) != is_delivery(intent.product)) {
             return {RejectReason::ProductMismatch};
         }
+        // MFT-152 step 4: the portfolio book trades only while its limits are
+        // configured and not breached. A locked book is frozen: the strategy
+        // may neither buy nor sell it; only a reduce-only flatten passes.
+        if (is_delivery(intent.product) && !(allow_reduce_only && reducing) &&
+            (!portfolio_limits_configured(cfg) || portfolio_lock_.load(std::memory_order_acquire))) {
+            return {RejectReason::PortfolioRiskLimit};
+        }
         // MFT-030: reject with OrderSlotsExhausted when OMS capacity is exhausted
         if (oms.is_exhausted() && !reducing) return {RejectReason::OrderSlotsExhausted};
         if (oms.open_order_count() >= cfg.max_open_orders && !reducing) return {RejectReason::MaxOpenOrders};
@@ -120,7 +127,8 @@ public:
                 cfg.max_gross_exposure_paise && !reducing) {
             return {RejectReason::GrossExposure};
         }
-        if (pnl.total_pnl() < -cfg.daily_loss_limit_paise && !(allow_reduce_only && reducing)) {
+        // MFT-152 step 4: intraday P&L only; delivery P&L has the portfolio limits.
+        if (pnl.intraday_total_pnl() < -cfg.daily_loss_limit_paise && !(allow_reduce_only && reducing)) {
             return {RejectReason::DailyLoss};
         }
 
@@ -177,7 +185,7 @@ public:
                 decision.soft_warning = true;
                 decision.soft_reason = RejectReason::GrossExposure;
             } else if (cfg.daily_loss_limit_paise > 0 &&
-                       pnl.total_pnl() <= -static_cast<NotionalPaise>(
+                       pnl.intraday_total_pnl() <= -static_cast<NotionalPaise>(
                            static_cast<double>(cfg.daily_loss_limit_paise) * cfg.soft_limit_ratio)) {
                 decision.soft_warning = true;
                 decision.soft_reason = RejectReason::DailyLoss;
@@ -218,6 +226,11 @@ public:
         overnight_guard_reason_.clear();
     }
 
+    // MFT-152 step 4: set by the engine's portfolio monitor, cleared only by the
+    // operator acknowledgement.
+    void set_portfolio_lock(bool locked) { portfolio_lock_.store(locked, std::memory_order_release); }
+    bool portfolio_locked() const { return portfolio_lock_.load(std::memory_order_acquire); }
+
     bool overnight_position_guard_locked() const {
         return overnight_position_guard_.load(std::memory_order_acquire);
     }
@@ -249,6 +262,7 @@ private:
     mutable std::mutex cfg_mutex_;
     std::atomic<bool> kill_switch_{false};
     std::atomic<bool> overnight_position_guard_{false};
+    std::atomic<bool> portfolio_lock_{false};  // MFT-152 step 4
     std::atomic<uint64_t> submitted_{0};
     std::atomic<uint64_t> fills_{0};
     std::atomic<int64_t> kill_time_ns_{0};

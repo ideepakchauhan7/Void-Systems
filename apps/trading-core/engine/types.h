@@ -173,7 +173,10 @@ enum class RejectReason : uint8_t {
     // MFT-152: the intent's product (delivery or not) disagrees with the open
     // position's. At the broker it would open a second, differently margined
     // position in the same name. Appended last so counter indices do not move.
-    ProductMismatch
+    ProductMismatch,
+    // MFT-152 step 4: a Delivery intent while the portfolio book is locked
+    // (drawdown or day-loss limit reached, or limits not configured).
+    PortfolioRiskLimit
 };
 
 inline const char* to_string(Side side) {
@@ -242,6 +245,7 @@ inline const char* to_string(RejectReason reason) {
         case RejectReason::OrderSlotsExhausted: return "ORDER_SLOTS_EXHAUSTED";
         case RejectReason::NotPromoted: return "NOT_PROMOTED";
         case RejectReason::ProductMismatch: return "PRODUCT_MISMATCH";
+        case RejectReason::PortfolioRiskLimit: return "PORTFOLIO_RISK_LIMIT";
     }
     return "UNKNOWN";
 }

@@ -172,6 +172,15 @@ struct ProdConfig {
     // core/oms/order_manager.h::enable_persisted_order_sequence() and
     // docs/mft_readiness/core_edit_authorizations/mft-024.md.
     std::filesystem::path order_sequence_path = "runtime/order_sequence.dat";
+    // MFT-152 step 4 (ADR 0002): limits for delivery positions under a
+    // "portfolio" execution profile. 0 = not configured, which FAILS CLOSED:
+    // every Delivery intent is rejected. Values only by MFT-046 record
+    // (docs/mft_readiness/evidence/mft-046-portfolio-limits-2026-09-26.md).
+    // Not hot-reloadable: a restart re-reads them with the persisted state.
+    double portfolio_capital_inr = 0.0;
+    double portfolio_max_drawdown_pct = 0.0;
+    double portfolio_max_day_loss_pct = 0.0;
+    std::filesystem::path portfolio_state_path = "runtime/portfolio_risk_state.json";
     // MFT-050: append-only audit trail; every AuditEvent is written here as
     // a JSONL line by OrderManager::append_audit_locked when persistence is
     // enabled at startup.
@@ -380,6 +389,10 @@ inline ProdConfig load_config(const std::filesystem::path& path) {
     cfg.kill_switch_flag_path = j.value("kill_switch_flag_path", cfg.kill_switch_flag_path.string());
     cfg.heartbeat_path = j.value("heartbeat_path", cfg.heartbeat_path.string());
     cfg.order_sequence_path = j.value("order_sequence_path", cfg.order_sequence_path.string());
+    cfg.portfolio_capital_inr = std::max(0.0, j.value("portfolio_capital_inr", cfg.portfolio_capital_inr));
+    cfg.portfolio_max_drawdown_pct = std::clamp(j.value("portfolio_max_drawdown_pct", cfg.portfolio_max_drawdown_pct), 0.0, 100.0);
+    cfg.portfolio_max_day_loss_pct = std::clamp(j.value("portfolio_max_day_loss_pct", cfg.portfolio_max_day_loss_pct), 0.0, 100.0);
+    cfg.portfolio_state_path = j.value("portfolio_state_path", cfg.portfolio_state_path.string());
     cfg.audit_trail_path = j.value("audit_trail_path", cfg.audit_trail_path.string());
     cfg.order_fill_journal_path = j.value("order_fill_journal_path", cfg.order_fill_journal_path.string());
     cfg.duration_sec = j.value("duration_sec", cfg.duration_sec);
@@ -517,6 +530,12 @@ inline void apply_environment_overrides(ProdConfig& cfg) {
 inline bool is_portfolio_profile(const ProdConfig& cfg, const std::string& strategy) {
     const auto it = cfg.execution_profiles.find(strategy);
     return it != cfg.execution_profiles.end() && it->second == "portfolio";
+}
+
+// MFT-152 step 4: all three must be set before any Delivery intent may pass.
+inline bool portfolio_limits_configured(const ProdConfig& cfg) {
+    return cfg.portfolio_capital_inr > 0.0 && cfg.portfolio_max_drawdown_pct > 0.0 &&
+           cfg.portfolio_max_day_loss_pct > 0.0;
 }
 
 inline ProdConfig apply_hot_reload_safe_fields(ProdConfig current, const ProdConfig& candidate) {
