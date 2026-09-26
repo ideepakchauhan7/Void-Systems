@@ -182,11 +182,16 @@ Agents never write C++ logs and never place alpha orders. Port standard (2026-09
   - delivery positions have portfolio limits (`portfolio_capital_inr`, `portfolio_max_drawdown_pct` from a persisted peak, `portfolio_max_day_loss_pct`). A breach, or unset limits, **locks** the book: `PORTFOLIO_RISK_LIMIT`, frozen and never auto-sold, until `POST /internal/portfolio/acknowledge` (runbook § Portfolio Lock);
   - proposed values are 25% / 7% of ₹5M, calibrated in `docs/mft_readiness/evidence/mft-046-portfolio-limits-2026-09-26.md`. **They are pending approval and not in `config.yaml`, so any delivery order fails closed today.**
 
-  **Still missing:**
-  - broker holdings reconciliation (MFT-155);
-  - kill-switch semantics (the kill switch still liquidates a delivery book) and paced rebalance (step 5).
+  **Step 5 landed 2026-09-26 (`f37c84b3`):**
+  - every kill path (DLL check, `DailyLoss` reject, operator flag, API kill) flattens intraday positions and **freezes** a delivery book with the kill reason;
+  - liquidation is the explicit `POST /internal/portfolio/flatten`;
+  - a portfolio book's delivery intents are paced by `DeliveryIntentPacer`: newest per symbol, `portfolio_orders_per_minute` (default 60), cleared on kill, lock and EOD.
 
-  **No portfolio strategy can run yet.**
+  **Still missing before a portfolio strategy can run:**
+  - approval of the limit values in the MFT-046 record, then the config write. Until then every delivery order fails closed;
+  - broker holdings reconciliation (MFT-155). Live only; paper is unaffected;
+  - the strategy itself (MFT-022 registration, MFT-143 replay path);
+  - the relative-stop monitor (MFT-153).
 - **Risk cannot be bypassed.** Every order goes `strategy → OrderIntent → IExecutionGateway → RiskGate → OMS`. `IExecutionGateway` owns the `RiskGate` call. Strategy code must never touch `OrderManager` directly.
 - **The strategy library is empty, and the factory is fail-safe.** `void-systems/markets/strategies/base/strategy_factory.h::make_strategy()` returns `ObserveOnlyStrategy` for *every* name, including stale HFT names left in old configs. `is_supported_strategy()` reports which names are genuinely runnable (only the non-trading ones today) so a stale config can be flagged rather than silently running observe-only forever. `trading_system.h` re-invokes the factory on hot reload. The registration point is the factory — README's "register in `void-systems/apps/trading-core/engine/trading_system.h`" is stale.
 - **Adding a mid-frequency strategy** means: implement `IStrategy::on_book` under `void-systems/markets/strategies/<family>/`, add an explicit branch in `strategy_factory.h`, add its name to `is_supported_strategy()`, register it in `config.yaml: strategy_registry`, and restore order-path coverage in `prod_core_tests.cpp`. Registration is blocked by MFT-022; see Working Rules.

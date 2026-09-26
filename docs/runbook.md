@@ -288,12 +288,20 @@ Trigger the operator-side kill switch flag:
 ops/scripts/kill_switch.sh
 ```
 
-The script writes `runtime/kill_switch.flag` (path configurable via `kill_switch_flag_path` in `config.yaml`). A running `trading_engine`/`trading_firm` process polls this path roughly once per second (same cadence as config hot-reload) and, on finding it, drives the same `trigger_kill_switch` / `cancel_all` / `flatten_all` path already used by the DLL auto-trigger and the `POST /internal/killswitch` endpoint — this stops a currently running live or paper session, not just the next session's pre-start gate. Remove the flag file before starting a new session; startup scripts also check for it as a pre-start gate and will refuse to start while it exists. The in-process risk kill switch is also triggered automatically by DLL breaches and is enforced by `RiskGate`.
+The script writes `runtime/kill_switch.flag` (path configurable via `kill_switch_flag_path` in `config.yaml`). A running `trading_engine`/`trading_firm` process polls this path roughly once per second (same cadence as config hot-reload) and, on finding it, drives the same kill path already used by the DLL auto-trigger and the `POST /internal/killswitch` endpoint — this stops a currently running live or paper session, not just the next session's pre-start gate. Remove the flag file before starting a new session; startup scripts also check for it as a pre-start gate and will refuse to start while it exists. The in-process risk kill switch is also triggered automatically by DLL breaches and is enforced by `RiskGate`.
+
+**What every kill path does (MFT-152 step 5, 2026-09-26):**
+- trigger the kill switch (every order blocked);
+- cancel all orders;
+- flatten **intraday** positions;
+- **freeze a delivery book, without selling it**. The portfolio lock is set with the kill's reason (see § Portfolio Lock), and paced delivery orders are dropped.
+
+To liquidate the delivery book, call `POST /internal/portfolio/flatten` with `{"reason": "..."}`. It cancels all orders, flattens everything in each position's own product, keeps the book locked, and logs the caller. Dumping a 100-name delivery book at market is itself the largest risk, which is why it is a deliberate act and not a reflex. With no delivery position, a kill behaves exactly as before.
 
 After any kill-switch event:
 
 1. Confirm open orders are cancelled in `logs/trades.log`.
-2. Confirm reduce-only flatten orders are emitted in paper mode when positions exist.
+2. Confirm reduce-only flatten orders are emitted in paper mode for **intraday** positions. Delivery positions stay, locked, unless you called `POST /internal/portfolio/flatten`.
 3. Confirm `void_systems_kill_switches_total` and `void_systems_risk_locked` from `/metrics`.
 4. Do not restart until positions, marks, and risk limits are reconciled.
 
