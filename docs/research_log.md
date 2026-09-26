@@ -2566,3 +2566,15 @@ This changes the order of a promotion step, not a gate or threshold. **Still blo
 - **Unset** falls back to the global caps; intraday is unchanged.
 
 The loosening applies to delivery orders only, and removes the last engine-side obstacle to entering the ₹5M a2mom basket in one order per leg. The replay harness (MFT-143) is next.
+
+## 90 · Paper basket-replay path built (MFT-143)
+
+*2026-09-26 · Engine & paper · A2 momentum · status: Current*
+
+The paper-only `basket_replay` diagnostic, the session builder and the MFT-142 scorer are committed (`5c1a2661`; authorization `7edec827`; evidence `docs/mft_readiness/evidence/mft-143-2026-09-26.md`).
+- **Engine dry run:** a whole basket entered as delivery, one order per leg; after a restart it was restored exactly, with zero orders.
+- **On the real 2026-08-31 decision:** 105 legs, none out of scope, 97.85% invested at reference prices.
+
+**Findings:**
+- the MFT-022 factory test had never named `recovery_drill`, and now names every diagnostic;
+- **paper charges equity-intraday costs on delivery fills** (about 4 bps against 22.7 bps a round trip), so no replay session counts until MFT-159 is fixed. The same defect would flatter any paper P&L of a held book.

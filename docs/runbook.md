@@ -395,6 +395,25 @@ If $\text{fill\_rate} < \text{min\_fill\_rate}$ (configured default: `0.05` / 5%
      ```
    - Setting `min_fill_rate: 0.0` disables only the fill-rate anomaly rejection; all other pre-trade gates (`max_position_qty`, `max_gross_exposure`, `daily_loss_limit`, `fat_finger`, `circuit_breaker`) remain strictly active.
 
+## Basket Replay Sessions (MFT-102, MFT-143)
+
+**What they are.** The five MFT-102 sessions replay the frozen a2mom forward holdout's basket through the paper engine as a held delivery book (MFT-141 route, MFT-142 basket and criteria).
+- The diagnostic `basket_replay` is paper only. It is not a strategy and never appears in `strategy_registry`.
+- A campaign lives in `runtime/basket_replay/<decision_date>/`: `basket.json`, one shared `order_fill_journal.jsonl`, `portfolio_risk_state.json`, `sessions/<stamp>/`, and a report per session in `reports/`.
+
+**Each trading morning (before 09:15 IST):**
+1. `.venv/bin/python infrastructure/ops/scripts/basket_replay.py prepare`
+   - It reads the latest hash-verified ledger row.
+   - It builds the basket file once per campaign.
+   - It writes an isolated session config. `config.yaml` is never modified.
+   - Check that `counting_ledger` is `true` in the printed manifest.
+2. Run the printed `launch` line, which calls `upstox_paper_validation.sh` for one appended session. After the session, the script scores it with `basket_replay.py report` and appends `basket_replay_clean` to the manifest record.
+3. Set `BASKET_REPLAY_FLAGS` for the two special sessions:
+   - session 3, the kill drill: `--kill-drill`. During the session, `POST /internal/killswitch`, confirm the delivery book is frozen and not sold, then `POST /internal/portfolio/acknowledge`;
+   - session 5, liquidation: `--liquidation`. Before the close, `POST /internal/portfolio/flatten`.
+
+**What counts.** Only a session with `basket_replay_clean: true` counts toward the five. Until MFT-159 lands, criterion 8 (costs) fails closed, so **no session counts yet**. Paper charges intraday statutory costs on delivery fills.
+
 ## Margin Parity: Paper vs Live Execution
 
 Pre-trade risk enforcement differs between live trading (`UpstoxOrderGateway`) and paper execution (`PaperExecutionGateway`) regarding broker margin validation (MFT-032).
