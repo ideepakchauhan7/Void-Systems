@@ -375,9 +375,9 @@ Delivery brokerage is a flat INR 20 per order, so a smaller book is a different 
 At INR 10L the costs eat nearly half the ~8.5%/yr edge. **The pilot runs the tested cell at the tested INR 5M.** The protection is the stop rules, not the size. Scaling *above* INR 5M is what the stages gate.
 
 ### Stops (checked at every rebalance and daily)
-- **Relative stop (edge gone).** Trailing-12-month excess over the equal-weighted universe below **−10%** → move to cash and demote. The backtested excess tracking error is ~7.3%/yr (8.5%/yr at t = 2.76 over 5.63 years). If the edge is what the backtest says, this fires with ~0.6% probability a year; if the edge is zero, ~8.5% a year.
-- **Absolute stop (risk appetite).** Book drawdown from peak beyond **X%** → move to cash. The backtested maximum drawdown is 31.8%, most of it market, so X is a risk-appetite number only the Head of Trading can set. **The proposal leaves X blank on purpose.**
-- **Malfunction circuit.** A single-day loss beyond 4σ of the book's daily volatility (≈ 5%) → kill switch, no auto-liquidation (ADR 0002 §6).
+- **Relative stop (edge gone).** Trailing-12-month excess over the equal-weighted universe below **−12.5%** → demote and recommend exit. *Revised 2026-09-26 from −10%:* −10% would have fired once historically (18 Mar 2021, a false alarm while the edge was real). −12.5% never fired, and it fires within 3 years in 8% of simulated paths if the edge is real versus 42% if it is zero (`mft-152-step4/`). The backtested excess tracking error is ~7.3%/yr (8.5%/yr at t = 2.76 over 5.63 years). If the edge is what the backtest says, this fires with ~0.6% probability a year; if the edge is zero, ~8.5% a year.
+- **Absolute stop (capital review).** Book drawdown from peak of **25%** of capital → **freeze and review, not sell** (proposed 2026-09-26, pending approval). Measured daily, the book's worst drawdown was −49.7% (universe −62%), and absolute stops barely separate a real edge from a zero one. Every liquidating stop below ~50% would have sold into a market drawdown. *(The earlier "31.8%" figure was the backtester's rupee drawdown on a different basis.)* Values: `docs/mft_readiness/evidence/mft-046-portfolio-limits-2026-09-26.md`.
+- **Malfunction circuit.** A single-day loss of **7%** of capital (≈ 5σ; 5 days in 10 years, all market-wide crash days) → freeze and review, no auto-liquidation.
 
 ### Stages
 Deflated P is recomputed on the backtest plus forward record (the forward months enter as a `confirms` document of the parent, pooled with it):

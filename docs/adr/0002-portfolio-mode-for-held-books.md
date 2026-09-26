@@ -2,9 +2,10 @@
 
 **Status:** ACCEPTED and IMPLEMENTED 2026-09-26 for:
 - steps 1–2 (`163efc88`);
-- step 3a, restart keeps a delivery book (`3ad0467e`).
+- step 3a, restart keeps a delivery book (`3ad0467e`);
+- step 4, portfolio risk limits (`06275218`). These freeze the book, never liquidate; the values are pending an MFT-046 record.
 
-The authorization is `docs/mft_readiness/core_edit_authorizations/mft-152.md`. Step 3b (broker holdings reconciliation, MFT-155) and steps 4–5 are still PROPOSED, and each needs its own approval.
+The authorization is `docs/mft_readiness/core_edit_authorizations/mft-152.md`. Step 3b (broker holdings reconciliation, MFT-155) and step 5 are still PROPOSED, and each needs its own approval.
 **Deciders:** Deepak Chauhan (Head of Trading / Founder)
 
 ## Context

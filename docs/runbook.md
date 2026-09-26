@@ -343,6 +343,23 @@ After any kill-switch event:
 
 5. Restart only after desk approval and a clean replay acceptance.
 
+## Portfolio Lock (delivery book, MFT-152 step 4)
+
+**What it is.** A delivery book (a strategy with `execution_profiles: portfolio`) is locked when any of these holds:
+- its equity falls `portfolio_max_drawdown_pct` of capital below its **persisted peak**;
+- it falls `portfolio_max_day_loss_pct` below the IST day's baseline;
+- delivery positions exist but the limits are unset.
+
+**What the engine does.** RiskGate rejects every delivery order with `PORTFOLIO_RISK_LIMIT`. The strategy can neither buy nor sell, and **nothing is liquidated**: the book is frozen for review. The log shows `portfolio_lock_triggered` (CRITICAL) with the reason. The lock, peak and baseline live in `portfolio_state_path` (default `runtime/portfolio_risk_state.json`) and survive a restart. An unreadable state file locks the book.
+
+**Review, then act:**
+1. **Continue:** `POST /internal/portfolio/acknowledge`. This clears the lock and re-bases peak and day baseline to the current equity; the caller's address is logged.
+2. **Exit:** liquidate deliberately. Reduce-only flatten orders still pass.
+
+**Do not** edit or delete the state file to clear a lock. That erases the peak, and the audit trail with it.
+
+**Calibration:** `docs/mft_readiness/evidence/mft-046-portfolio-limits-2026-09-26.md`. The limits deliberately freeze rather than sell: every liquidating stop tighter than ~50% would have sold into a market-wide drawdown historically.
+
 ## Fill Rate Anomaly And Passive Strategies
 
 Pre-trade risk enforcement in `RiskGate` evaluates execution quality via `RejectReason::FillRateAnomaly` (`risk/pretrade/risk_gate.h:94-98`).

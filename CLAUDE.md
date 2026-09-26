@@ -177,10 +177,14 @@ Agents never write C++ logs and never place alpha orders. Port standard (2026-09
   - restore uses them. This fixed the MFT-063 zero-cost restore that showed a restored position's whole value as profit;
   - live start admits open broker positions only if every open journal position is delivery (and MFT-064 matches exactly).
 
+  **Step 4 landed 2026-09-26 (`06275218`):**
+  - the ₹15,000 `daily_loss_limit` now judges intraday P&L only;
+  - delivery positions have portfolio limits (`portfolio_capital_inr`, `portfolio_max_drawdown_pct` from a persisted peak, `portfolio_max_day_loss_pct`). A breach, or unset limits, **locks** the book: `PORTFOLIO_RISK_LIMIT`, frozen and never auto-sold, until `POST /internal/portfolio/acknowledge` (runbook § Portfolio Lock);
+  - proposed values are 25% / 7% of ₹5M, calibrated in `docs/mft_readiness/evidence/mft-046-portfolio-limits-2026-09-26.md`. **They are pending approval and not in `config.yaml`, so any delivery order fails closed today.**
+
   **Still missing:**
-  - broker holdings reconciliation (MFT-155). Past settlement a delivery book leaves Upstox short-term positions, so live start fails closed;
-  - portfolio risk limits (step 4; the ₹15,000 daily loss limit still liquidates a delivery book);
-  - kill-switch semantics and paced rebalance (step 5).
+  - broker holdings reconciliation (MFT-155);
+  - kill-switch semantics (the kill switch still liquidates a delivery book) and paced rebalance (step 5).
 
   **No portfolio strategy can run yet.**
 - **Risk cannot be bypassed.** Every order goes `strategy → OrderIntent → IExecutionGateway → RiskGate → OMS`. `IExecutionGateway` owns the `RiskGate` call. Strategy code must never touch `OrderManager` directly.
