@@ -2602,3 +2602,23 @@ The paper-only `basket_replay` diagnostic, the session builder and the MFT-142 s
 *2026-09-26 · Engine & paper · Engine · status: Current*
 
 Every flatten used to skip a position whose symbol had no book, silently: the kill paths, EOD, square-off, the overnight guard and the portfolio liquidation. After a restart that covers most of a 105-name delivery book. The skipped symbols are now pending: each is retried alone on its first valid book, reported on `/internal/risk_metrics`, and dropped only by a portfolio acknowledgement. Code `de495d1b`; evidence `docs/mft_readiness/evidence/mft-156-2026-09-26.md`. MFT-142 session 5 (liquidation) can now be judged.
+
+## 93 · MFT-102 token requirement: measured per session, not declared (MFT-067)
+
+*2026-09-26 · Governance · Gates · status: Current*
+
+**Approved by Deepak Chauhan, Head of Trading, 2026-09-26 (option a).** This is a promotion-criterion change (the MFT-102 validator), not a gate threshold. Record: `docs/mft_readiness/evidence/mft-067-2026-09-26.md`.
+
+**Why:**
+- The validator required `token_refresh_test_passed` in every session. Since MFT-130 that field was only an operator declaration, which the pack's §7a audit forbids, so no session could pass.
+- An Upstox token lasts until 03:30 the next morning (checked from the token's own claims), so it cannot expire mid-session.
+
+**What replaced it:**
+- **Per session:** `token_valid_through_session`, measured: the token's `exp` is after the session end, and no authentication failure is found in the session.
+- **Once per campaign:** an expiry drill. It ran 2026-09-26 and passed:
+  - 5 refusals, `HTTP 401 UDAPI100050`;
+  - 0 orders;
+  - the engine exited with code 4, without crashing;
+  - no token in any file.
+
+**Found by the drill:** the feed writes the rejection reason to stdout only; `system.log` records a bare `feed_disconnect`. The measurement therefore also reads the session's engine output. Code `e6056369`.
