@@ -662,10 +662,17 @@ EOD shutdown, reconciliation, and backup:
 ops/scripts/eod_shutdown.sh
 ```
 
-Manual reconciliation and archive:
+Manual reconciliation and archive. `full_reconcile.py` is the canonical daily report
+(`intelligence/agents/reports/reconciliation_<date>.json`, MASTER_PLAN M-row "five daily
+reconciliation reports"); `upstox_paper_validation.sh` writes it after every session (MFT-051).
+For a past session pass its own date, logs and journal; a past date never queries the broker
+(`get-trades-for-day` is today-only). Blank the token for paper sessions so the real account's
+trades are not compared. `reconcile.sh` is an older duplicate that costs nothing and names its
+report by the run date; do not use it for evidence.
 
 ```bash
-ops/scripts/reconcile.sh
+UPSTOX_ACCESS_TOKEN= .venv/bin/python infrastructure/ops/reconciliation/full_reconcile.py --run-once --no-alert \
+  --date YYYYMMDD --trades-log <run_dir>/logs/trades.log --journal <order_fill_journal.jsonl>
 ops/scripts/backup_logs.sh
 ```
 

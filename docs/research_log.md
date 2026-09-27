@@ -2705,3 +2705,18 @@ The live-capture gate (`data_quality_gate.py`) has run on a real full-length ses
 - **Session ticks live in the run directory** (`<run_dir>/ticks/`), not the `config.yaml` recording dir, so pass `--tick-root`. The same applies to basket-replay sessions.
 - **The CLI no longer writes the governing signal by default.** It used to overwrite `research_data_quality.json` (read by `paper_universe_tuner`) and `data_quality_latest.json` on every run. Those writes now need `--promote-signal`, as in the historical gate. No decision was affected: the signal read `OPS_ONLY` before and after, and it was restored.
 - This does not close a2mom's live-capture row, which needs a basket-replay capture (MFT-143). Record: `docs/mft_readiness/evidence/mft-012-2026-09-27.md`.
+
+## 100 · The daily reconciliation report, per session (MFT-051)
+
+*2026-09-27 · Engine & paper · Engine · status: Current*
+
+The canonical reconciler (`full_reconcile.py`) has produced its first report for a real session: MFT-102 session 1, 2026-09-25. It reads `paper_local_only`, with net P&L −₹31.20, and that equals the engine's own realized P&L to the paisa.
+
+Three defects would each have made the report wrong for an a2mom session:
+- it read only `logs/trades.log` and named the report by the run date, but session scripts log to `<run_dir>/logs/`;
+- a past date would have been compared against today's broker trades;
+- every fill was costed as equity intraday, so a delivery book's STT (charged on both sides) was understated.
+
+All three are fixed, and `upstox_paper_validation.sh` now writes the reconciliation report and the live-tick DQ artifact after every session.
+
+**Still not evidenced: broker reconciliation.** A paper session has no broker record to compare against. Record: `docs/mft_readiness/evidence/mft-051-2026-09-27.md`.

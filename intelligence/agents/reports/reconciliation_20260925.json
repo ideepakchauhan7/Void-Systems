@@ -1,0 +1,52 @@
+{
+  "action_required": false,
+  "broker_available": false,
+  "broker_error": "broker_trades_are_today_only",
+  "broker_fills": 0,
+  "date": "2026-09-25",
+  "field_mismatches": [],
+  "fill_summary": {
+    "by_side": {
+      "BUY": 1,
+      "SELL": 1
+    },
+    "by_symbol_side": {
+      "NSE_FO|68407|BUY": {
+        "fills": 1,
+        "notional": 23157.2,
+        "qty": 1
+      },
+      "NSE_FO|68407|SELL": {
+        "fills": 1,
+        "notional": 23181.37,
+        "qty": 1
+      }
+    },
+    "fill_count": 2,
+    "turnover": 46338.57
+  },
+  "generated_at": "2026-09-27T11:47:40.260002+05:30",
+  "gross_pnl": 24.169999999998254,
+  "journal": "runtime/paper_smoke_session/20260925_085231/order_fill_journal.jsonl",
+  "matched_fills": 0,
+  "net_pnl": -31.19871953682175,
+  "paper_mode": true,
+  "path": "intelligence/agents/reports/reconciliation_20260925.json",
+  "products_from_journal": 0,
+  "reconciliation_status": "paper_local_only",
+  "total_costs": {
+    "brokerage": 40.0,
+    "buy_value": 23157.2,
+    "exchange": 1.376255529,
+    "gst": 7.45606693782,
+    "sebi": 0.046338569999999996,
+    "sell_value": 23181.37,
+    "stamp_duty": 0.694716,
+    "stt": 5.7953425,
+    "total": 55.36871953682,
+    "turnover": 46338.57
+  },
+  "total_fills": 2,
+  "trades_log": "runtime/paper_smoke_session/20260925_085231/logs/trades.log",
+  "unmatched_fills": []
+}

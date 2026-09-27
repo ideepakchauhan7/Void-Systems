@@ -150,3 +150,42 @@ def test_cost_summary_ignores_invalid_rows() -> None:
     result = cost_summary(fills)
     assert result["turnover"] == 0.0
     assert result["total"] == 0.0
+
+
+def test_cost_summary_costs_a_delivery_fill_at_the_delivery_class() -> None:
+    # MFT-051: a DELIVERY fill pays STT on both sides; it must not be costed intraday.
+    fills = [fill_with_order("7", "SIM", "BUY", 100, 100.0)]
+    intraday = cost_summary(fills)
+    delivery = cost_summary(fills, {"7": "DELIVERY"})
+    r = rates_for(InstrumentClass.EQUITY_DELIVERY)
+    assert abs(delivery["stt"] - 100 * 100.0 * r.stt_buy) < 1e-9
+    assert delivery["stt"] > intraday["stt"]
+
+
+def test_past_session_date_skips_the_broker_and_names_the_report_by_session(tmp_path, monkeypatch) -> None:
+    import json
+
+    import ops.reconciliation.full_reconcile as fr
+
+    def broker_must_not_be_called():
+        raise AssertionError("broker queried for a past session")
+
+    monkeypatch.setattr(fr, "fetch_broker_fills", broker_must_not_be_called)
+    monkeypatch.setattr(fr, "log_agent", lambda *a, **k: None)
+    trades = tmp_path / "trades.log"
+    trades.write_text(
+        json.dumps({"event": "order_accepted", "cl_ord_id": 1, "symbol": "NSE_EQ|X", "side": "BUY", "qty": 10, "price_paise": 10000}) + "\n"
+        + json.dumps({"event": "fill", "cl_ord_id": 1, "symbol": "NSE_EQ|X", "qty": 10, "price_paise": 10000}) + "\n"
+    )
+    journal = tmp_path / "journal.jsonl"
+    journal.write_text(json.dumps({"event": "fill", "client_order_id": 1, "product": "DELIVERY"}) + "\n")
+
+    report = fr.reconcile(session_date="20200101", trades_log=trades, journal=journal, reports_dir=tmp_path)
+
+    assert report["path"] == str(tmp_path / "reconciliation_20200101.json")
+    assert report["date"] == "2020-01-01"
+    assert report["broker_error"] in {"broker_trades_are_today_only", "paper_mode_no_broker_fills_expected"}
+    assert report["broker_available"] is False
+    assert report["products_from_journal"] == 1
+    assert report["total_costs"]["stt"] == cost_summary(
+        [fill_with_order("1", "NSE_EQ|X", "BUY", 10, 100.0)], {"1": "DELIVERY"})["stt"]

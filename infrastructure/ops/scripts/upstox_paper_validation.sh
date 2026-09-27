@@ -214,6 +214,19 @@ for session in $(seq 1 "${SESSIONS}"); do
                    --session-end "${ended}" --log-dir "${session_log_dir}" --also "${output_path}" \
                    2>>"${output_path}" || echo false)"
   [[ "${token_valid}" == "true" ]] || token_valid=false
+  # MFT-051 / MFT-012: the session's daily reconciliation report and live-tick DQ
+  # artifact, from this session's own logs, journal and ticks. Evidence only: neither
+  # changes the manifest record. The token is blanked so a paper session is never
+  # compared with the real account's trades.
+  session_date="$(TZ=Asia/Kolkata date -d "@${started}" +%Y%m%d)"
+  read -r session_journal session_ticks < <(.venv/bin/python -c 'import json,sys; c=json.load(open(sys.argv[1])); print(c.get("order_fill_journal_path") or "-", c.get("market_data_recording_dir") or "-")' "${CONFIG_PATH}" 2>/dev/null || echo "- -")
+  UPSTOX_ACCESS_TOKEN= .venv/bin/python infrastructure/ops/reconciliation/full_reconcile.py --run-once --no-alert \
+    --date "${session_date}" --trades-log "${session_log_dir}/trades.log" --journal "${session_journal}" \
+    >> "${output_path}" 2>&1 || echo "full_reconcile returned nonzero for ${session_id}" >&2
+  if [[ "${session_ticks}" != "-" ]]; then
+    .venv/bin/python -m data.research.data_quality_gate --date "${session_date}" \
+      --tick-root "${session_ticks}" >> "${output_path}" 2>&1 || echo "data_quality_gate failed for ${session_id}" >&2
+  fi
   # MFT-143: a basket_replay session carries its MFT-142 score. Only a clean replay
   # counts toward MFT-102's five (MFT-134). BASKET_REPLAY_FLAGS: --kill-drill for
   # session 3, --liquidation for session 5.

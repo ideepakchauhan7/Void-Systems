@@ -27,7 +27,7 @@ from agents.shared.firm_management import (  # noqa: E402
     write_report,
 )
 from agents.shared.config_manager import ConfigManager  # noqa: E402
-from data.research.india_costs import costs_for_fills  # noqa: E402
+from data.research.india_costs import InstrumentClass, costs_for_fills  # noqa: E402
 
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -126,17 +126,56 @@ def _match_key(row: dict[str, Any]) -> str:
 # drifting cost model computing net_pnl for this very report. _match_key is
 # reused as the order-grouping key so brokerage is charged once per order,
 # not once per fill, matching costs_for_fills' contract.
-def cost_summary(fills: list[dict[str, Any]]) -> dict[str, float]:
-    rows = (
-        (_match_key(row), side_value(row), qty_value(row) * price_value(row))
-        for row in fills
-    )
-    return costs_for_fills(rows)
+#
+# MFT-051: each fill is costed at its product's class -- equity delivery for a
+# DELIVERY fill, equity intraday otherwise -- the same rule execution_gateway.h
+# applies in paper (paper_pnl_reconcile.cost_class). trades.log does not carry
+# the product, so it comes from the order journal via `product_by_order`.
+def cost_summary(fills: list[dict[str, Any]], product_by_order: dict[str, str] | None = None) -> dict[str, float]:
+    products = product_by_order or {}
+    by_class: dict[InstrumentClass, list[tuple[str, str, float]]] = defaultdict(list)
+    for row in fills:
+        key = _match_key(row)
+        cls = InstrumentClass.EQUITY_DELIVERY if products.get(key) == "DELIVERY" else InstrumentClass.EQUITY_INTRADAY
+        by_class[cls].append((key, side_value(row), qty_value(row) * price_value(row)))
+    total: dict[str, float] = defaultdict(float)
+    for cls, rows in by_class.items():
+        for name, value in costs_for_fills(rows, cls).items():
+            total[name] += value
+    return dict(total) if total else costs_for_fills([])
 
 
-def reconcile() -> dict[str, Any]:
-    fills = load_internal_fills()
-    broker_available, broker_fills, broker_error = fetch_broker_fills()
+def journal_products(path: Path | None) -> dict[str, str]:
+    """client_order_id -> product from the order journal's fill rows (MFT-152)."""
+    if path is None or not path.is_file():
+        return {}
+    out: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict) and row.get("event") == "fill" and row.get("product"):
+            out[str(row.get("client_order_id"))] = str(row["product"])
+    return out
+
+
+def reconcile(
+    *,
+    session_date: str | None = None,
+    trades_log: Path = Path("logs/trades.log"),
+    journal: Path | None = None,
+    reports_dir: Path = Path("intelligence/agents/reports"),
+) -> dict[str, Any]:
+    today = datetime.now(IST).strftime("%Y%m%d")
+    date_key = session_date or today
+    fills = load_internal_fills(trades_log)
+    if date_key == today:
+        broker_available, broker_fills, broker_error = fetch_broker_fills()
+    else:
+        # get-trades-for-day returns only today's trades, so a past session
+        # cannot be compared against the broker after the fact.
+        broker_available, broker_fills, broker_error = False, [], "broker_trades_are_today_only"
     cfg = ConfigManager().read()
     paper_mode = bool(
         str(cfg.get("mode", "")).lower() == "paper"
@@ -175,7 +214,8 @@ def reconcile() -> dict[str, Any]:
                 continue
             field_mismatches.append({"order_id": key, "field": field, "internal": local, "broker": remote})
 
-    costs = cost_summary(fills)
+    products = journal_products(journal)
+    costs = cost_summary(fills, products)
     gross_pnl = gross_pnl_from_fills(fills)
     net_pnl = gross_pnl - costs["total"]
     paper_local_only = bool(paper_mode and fills and not broker_fills)
@@ -191,8 +231,11 @@ def reconcile() -> dict[str, Any]:
         status = "local_only"
 
     report = {
-        "date": datetime.now(IST).strftime("%Y-%m-%d"),
+        "date": f"{date_key[:4]}-{date_key[4:6]}-{date_key[6:]}",
         "generated_at": datetime.now(IST).isoformat(),
+        "trades_log": str(trades_log),
+        "journal": str(journal) if journal else None,
+        "products_from_journal": len(products),
         "broker_available": broker_available,
         "broker_error": broker_error,
         "paper_mode": paper_mode,
@@ -208,7 +251,8 @@ def reconcile() -> dict[str, Any]:
         "reconciliation_status": status,
         "action_required": status not in {"clean", "paper_local_only", "local_only"},
     }
-    out = Path(f"intelligence/agents/reports/reconciliation_{datetime.now(IST).strftime('%Y%m%d')}.json")
+    out = reports_dir / f"reconciliation_{date_key}.json"
+    report["path"] = str(out)
     write_report(out, report)
     log_agent(AGENT, "INFO", "full_reconcile_complete", status=status, report=str(out))
     return report
@@ -232,15 +276,19 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-once", "--once", action="store_true")
     parser.add_argument("--test", action="store_true")
+    parser.add_argument("--date", help="session date YYYYMMDD (default today); a past date skips the broker")
+    parser.add_argument("--trades-log", type=Path, default=Path("logs/trades.log"))
+    parser.add_argument("--journal", type=Path, help="order journal, for each fill's product")
+    parser.add_argument("--no-alert", action="store_true")
     args = parser.parse_args()
     if args.test:
         os.environ["AGENT_TEST_MODE"] = "true"
-    report = reconcile()
-    if not args.test:
+    report = reconcile(session_date=args.date, trades_log=args.trades_log, journal=args.journal)
+    if not (args.test or args.no_alert):
         import asyncio
 
         asyncio.run(_alert(report))
-    print(json.dumps({"ok": True, "status": report["reconciliation_status"], "path": f"intelligence/agents/reports/reconciliation_{datetime.now(IST).strftime('%Y%m%d')}.json"}))
+    print(json.dumps({"ok": True, "status": report["reconciliation_status"], "path": report["path"]}))
     return 0 if args.test or report["reconciliation_status"] in {"clean", "paper_local_only", "local_only"} else 12
 
 
