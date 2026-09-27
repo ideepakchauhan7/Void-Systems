@@ -2,7 +2,7 @@
   {
     "alpha_name": "a2mom_12m1_quintile_longonly",
     "concerns": [
-      "P(true Sharpe > selection-bias benchmark 0.161) = 0.8805, required >=0.99722 (0.95 corrected for 18 hypothesis families), across 16 trials in family 'A2 cross-sectional momentum, monthly rebalance'; Sharpe basis: per observation, measured directly on net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample (gate defects #16/#17)"
+      "P(true Sharpe > selection-bias benchmark 0.158) = 0.8850, required >=0.99722 (0.95 corrected for 18 hypothesis families), across 17 trials in family 'A2 cross-sectional momentum, monthly rebalance'; Sharpe basis: per observation, measured directly on net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample (gate defects #16/#17)"
     ],
     "data_quality": {
       "candidate_scope": {
@@ -101,17 +101,17 @@
     "deflated_sharpe": {
       "annualised_sharpe": 1.290112747752299,
       "base_probability": 0.95,
-      "benchmark_sharpe_from_selection_bias": 0.161,
+      "benchmark_sharpe_from_selection_bias": 0.1583,
       "bonferroni_required_probability": 0.997222,
-      "cross_family_rule": "Benjamini-Hochberg q=0.05 over 18 family leaders, k*=2 (MFT-150)",
-      "deflated_probability": 0.8805,
+      "cross_family_rule": "Benjamini-Hochberg q=0.05 over 18 family leaders, k*=0 (MFT-150)",
+      "deflated_probability": 0.885,
       "family": "A2 cross-sectional momentum, monthly rebalance",
       "kurtosis": 3.4977,
-      "n_documents_superseded": 31,
+      "n_documents_superseded": 45,
       "n_families_screened": 18,
       "n_observations": 70,
-      "n_trials_all_families": 117,
-      "n_trials_screened": 16,
+      "n_trials_all_families": 118,
+      "n_trials_screened": 17,
       "observed_sharpe": 0.2989,
       "required_probability": 0.997222,
       "sharpe_basis": "per observation, measured directly on net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample (gate defects #16/#17)",
@@ -127,7 +127,7 @@
         "passed": true
       },
       {
-        "detail": "P(true Sharpe > selection-bias benchmark 0.161) = 0.8805, required >=0.99722 (0.95 corrected for 18 hypothesis families), across 16 trials in family 'A2 cross-sectional momentum, monthly rebalance'; Sharpe basis: per observation, measured directly on net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample (gate defects #16/#17)",
+        "detail": "P(true Sharpe > selection-bias benchmark 0.158) = 0.8850, required >=0.99722 (0.95 corrected for 18 hypothesis families), across 17 trials in family 'A2 cross-sectional momentum, monthly rebalance'; Sharpe basis: per observation, measured directly on net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample (gate defects #16/#17)",
         "gate": "deflated_sharpe",
         "passed": false
       },

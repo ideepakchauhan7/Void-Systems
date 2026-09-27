@@ -402,3 +402,186 @@ A forward record that contradicts the backtest demotes the candidate out of the 
 
 ### What approval would change
 A new document class, `PILOT_ELIGIBLE`, computed by the ranker beside the recommendation, never replacing it. MFT-022 would accept an evidence pack against `PILOT_ELIGIBLE`, with the pilot's stops written into the pack. The Head of Trading still approves the pack by name. Registration still needs five clean sessions, and those must now hold the basket across days.
+
+---
+
+## Proposed gate: drawdown, judged on the strategy's own series (PROPOSED 2026-09-27, MFT-168, decision needed)
+
+**Status: PROPOSED 2026-09-27, MFT-168, decision needed.** Nothing is implemented. The ranker and every study module are unchanged. The only candidate this could decide is a2mom, so the session that wrote it may not apply it.
+
+**Today.** `max_drawdown` is loaded into `CandidateEvidence` and printed in `key_metrics`, but no gate reads it. What it measures (`bar_backtester.max_drawdown`):
+- rupees, not a fraction;
+- peak to trough of the **cumulative** test-period net P&L of the **whole book**;
+- additive on fixed capital, not compounded, at the panel's bar frequency (daily for every held book).
+
+For a long-only book that number is mostly the market. a2mom's is INR 1.59M, **31.8% of INR 5M**. Measured daily over 2016–2026 and compounded, it is 49.7% (MFT-046).
+
+**The consistency argument, and why it has to be split by book type.** A strategy whose backtest breaches a live limit is one the engine will act on. But the approved limits do not all mean the same thing, and MFT-046 already said which ones test the strategy:
+
+| limit (approved) | value | engine action | what MFT-046 calls it |
+|---|---|---|---|
+| `portfolio_max_drawdown_pct` | 25% from peak | freeze, review, never auto-sell | a capital-review trigger, **not a strategy test**; expected 3–4 times in 10 years on a2mom |
+| `portfolio_max_day_loss_pct` | 7% | freeze, review | a malfunction circuit; 5 days in 10 years, all market-wide |
+| relative stop (MFT-153) | −12.5% trailing-12-month excess | demote, recommend exit | **the edge test** |
+| `daily_loss_limit` (intraday) | INR 15,000 = 0.30% at INR 5M | kill **and flatten** | liquidating |
+
+A research gate is a strategy test. So it should mirror the limit that tests the strategy, measured on the series the strategy is judged on. That is the series gate 2 already deflates (defects #16/#17): the selection excess for a long-only book, and the net book return for every other book.
+
+**Rule.** Call that series S. Cumulate it additively as a fraction of the tested capital, daily, out of sample.
+- **Relative books** (`deflation_series` is a selection excess over the book's own universe): the worst trailing-252-session change in S must be **above −12.5%**. In other words, the approved relative stop would not have fired out of sample.
+- **Absolute books** (everything else, where S is the book): max drawdown of S **below 25%**, and worst single session **below 7%** (delivery) or **below INR 15,000 at the tested capital** (intraday). The intraday limit liquidates, so a backtest that breached it recorded a path the engine would not have allowed.
+- **No haircut.** The relative stop was calibrated with its own false-alarm budget: it fires within 3 years in 8% of paths if the edge is real. A margin on top would charge that twice. The backtest's selection bias is charged by `deflated_sharpe`. Halving each threshold is option D below.
+
+**Why not the obvious test, book drawdown ≤ 25% for every book.** It fails **every long-only A2 cell, a2mom included** (31.8%; its confirmation 35.2%), for exactly the reason MFT-046 approved: a market drawdown, which the book freezes through rather than sells into. Adopting it would reverse that decision without saying so. It is option D, and the effects are measured below.
+
+**Considered and not proposed as gates** (report them, do not gate on them):
+- **Calmar** (annual net return / max drawdown). Expected max drawdown grows with the span, so this is a function of Sharpe and sample length. It duplicates `deflated_sharpe`, and it penalises the long backtests that `sample_size` asks for.
+- **CVaR / expected shortfall of the deflation series.** Gate 2's Mertens/Lo error already widens for negative skew and fat tails of that same series, so a CVaR bar would charge the tail twice.
+- **Drawdown duration.** No approved limit maps to it. The 12-month window already catches a slow bleed.
+
+**Document fields.** A new `risk` block from `build_evidence_document`:
+
+| field | meaning | gated |
+|---|---|---|
+| `risk.series_basis` | must equal `deflation_series.basis` | — |
+| `risk.book_class` | `relative` or `absolute` | selects the rule |
+| `risk.capital_inr`, `risk.product` | tested capital; `delivery` or `intraday` | selects the limit |
+| `risk.worst_trailing_252_frac` | of S | relative books |
+| `risk.max_drawdown_frac` | of S | absolute books |
+| `risk.worst_session_frac` | of the book | absolute books |
+| `risk.longest_underwater_sessions`, `risk.cvar_5pct`, `risk.book_lock_events` | S's time under water; tail of the deflation series; count of 25% / 7% breaches of the whole book | report only |
+
+`book_lock_events` is how often the approver should expect to be asked for a review. That is information, not a verdict.
+
+**Silence: fails, for documents written after adoption.** The ranker's contract is that a missing field fails its gate. Gate defect #12 was scored only when reported because `build_evidence_document` derives `min_position_inr` for every cash study, so silence never happened in practice. Here only the study knows S (the long-only excess needs its universe path), so a study that forgot would pass silently.
+
+**Documents keep the rule they were judged under.** A document written before adoption is not scored, with one exception, which needs nothing new measured. For an absolute book the recorded `max_drawdown` / `gross_notional` is S's daily drawdown, so that part can apply retroactively, as #1 did. Recommended. It demotes nothing; see below.
+
+**How a re-run populates it.**
+- Absolute books: `build_evidence_document` computes everything from `outcome.test_net_pnl`.
+- Relative books: the study passes the daily excess path, the daily analogue of `deflation_series`. For A2 that is the MFT-152 step-4 drift construction.
+- The A2 re-run is pinned (`--end-date`). Its test period reproduces to 1e-9 (log 101), and a re-run supersedes its document, so it spends no trial.
+
+**Simulation on the current corpus.** 149 documents, 118 newest per `alpha_name`, re-read 2026-09-27 after a parallel session added `a2res_12m1_quintile_longonly` (14:15). Scratch only: `.../scratchpad/mft168/simulate.py`, not committed.
+- **Absolute books, 100:**
+  - 83 scorable from recorded fields: 55 pass, 28 fail. **All 28 are already `REJECT`.**
+  - 18 cannot be scored (the pre-`study` A1/A1b documents carry no capital).
+  - The worst session is absent everywhere, so the 7% / INR 15,000 half is unscored until re-run.
+- **Relative books, 18:** no document carries S's drawdown, so none can be scored until re-run. **a2mom was measured** by rebuilding the MFT-152 step-4 daily excess path in scratch; the book leg of that rebuild reproduces the document's 31.8% as 32.7%.
+
+| a2mom selection excess | out of sample (2021-01-18 → 2026-09-04) | 2016-08 → 2026-09 |
+|---|---|---|
+| worst trailing-12-month (**the gated number**) | **−6.9%** (2025-07) | −10.8% (2021-04) |
+| max drawdown | −10.1% | −14.1% |
+| longest under water | 377 sessions | 377 sessions |
+| book max drawdown / worst session (report only) | −32.7% / −11.4% | −63.0% additive, −49.7% compounded / −12.7% |
+
+**a2mom passes, with 5.6 points of margin.** On the whole history the margin is 1.7 points. A rule on the excess's peak-to-trough drawdown at 12.5% would fail it on the full history (14.1%) and pass it out of sample.
+
+| `MORE_RESEARCH` document | class | reading | proposed | option D (half, or book ≤ 25%) |
+|---|---|---|---|---|
+| a2mom_12m1_quintile_longonly (20260927) | relative | worst 12-month excess −6.9% | pass | **fails both**: book ≤ 25% (31.8%), and −6.25% halved |
+| a2conf_a2mom_12m1_quintile_longonly (20260927) | relative | not recorded | not scored | **fails** (35.2%) |
+| other long-only A2 cells, a2rav, a2ens (20260927) | relative | not recorded | not scored | **all fail** (27.4–35.6%) |
+| a2mom_12m1_quintile_neutral (20260927) | absolute | book drawdown 8.0% | pass | pass |
+| a8pead_h5_graded_neutral (20260907) | absolute | book drawdown 6.7% | pass | pass |
+
+**Effect on the ranking.**
+- **Proposed rule: none.** No `MORE_RESEARCH` document fails it.
+- **Option D (book ≤ 25% on every book):**
+  - `a2ens_longonly_equal` goes `REJECT` (a third failure);
+  - a2mom stays `MORE_RESEARCH` at two failures, but the pilot route (every gate except `deflated_sharpe`) closes to it for good, whatever its deflated P becomes.
+
+---
+
+## Proposed gate: cost-assumption stress (PROPOSED 2026-09-27, MFT-168, decision needed)
+
+**Status: PROPOSED 2026-09-27, MFT-168, decision needed.** Not implemented. It is subject to the same rule as the drawdown gate.
+
+**Today.** Studies charge two kinds of cost:
+- statutory costs, from `strategies/costs/india_transaction_costs.h` through `data/research/india_costs.py`;
+- a flat `DEFAULT_SLIPPAGE_BPS` = 2.0 per side on every fill (`bar_backtester.py` L580: `cost + notional * slippage_bps / 10000`).
+
+**2.0 is an assumption.** Candles carry no bid/ask, and the only valid spread bound is the tick floor. A half-tick is 0.40 bps at the median and 1.06 mean across A8's 550 names, and 12% of names sit above 2.0 (log, A8 spread entry). Gate 1 (`net_edge_bps`) and the net deflation series both depend on it, and both are judged at 2.0 only.
+
+**The stress needs no re-run.** Slippage is linear per fill, and positions do not depend on costs, so net P&L is exactly linear in slippage. MFT-132 confirms it: a2mom's `net_edge_bps` fell a constant 1.669 bps per bp per side from 2 to 20 bps. So two ratios on the document let the ranker price any stress itself:
+
+| field | definition | use |
+|---|---|---|
+| `cost_sensitivity.slippage_bps_per_side` | s₀, what the run charged | base point |
+| `cost_sensitivity.fill_per_entry_notional` | F = Σ fill notional / Σ round-trip entry notional | `net_edge_bps` falls F bps per bp |
+| `cost_sensitivity.fill_turnover_per_observation` | T = Σ fill notional / capital / `deflation_series.n` | the deflation series' mean falls T bps per bp |
+| `cost_sensitivity.statutory_bps_per_round_trip`, `.slippage_bps_per_round_trip`, `.instrument_class` | the split of the cost stack | report only |
+
+**Statutory rates are not stressed.** They come from the header, and they are known rather than assumed; changing one is a header edit. The exception is commodity and currency brokerage, which is still unverified (CLAUDE.md). No current study in those classes is near a pass; verify it before one is.
+
+**Threshold: s\* = 10 bps per side (5× the assumption), two tests.**
+- **(a)** `net_edge_bps − (s* − s₀)·F` must beat the same holding-period hurdle as gate 1. Equivalently, breakeven slippage `s₀ + (net_edge − hurdle)/F ≥ 10`.
+- **(b) No cost-bearing verdict may flip.** If `deflated_sharpe` passes at s₀, it must also pass at s\*. The candidate's per-observation Sharpe is shifted by `(s* − s₀)·T/σ`; the family benchmark is held, because stressing every trial moves the trials' means but not their dispersion. The pilot floor (P ≥ 0.90) is read at s\* too.
+
+**Why 10.**
+- **It is a stress, not an estimate.** It is 5× the assumption and ~9× the mean tick floor.
+- **The execution path cannot be passive.** The broker round trip is 45 ms and the order budget is 500 a minute. The delivery pacer is 60 a minute, so a 106-leg rebalance takes about two minutes, and every leg crosses the spread.
+- **2× (4 bps) is too weak.** It adds 4 bps a round trip, which moves nothing held longer than a few sessions.
+- **20 bps is the top of the only measured sweep (MFT-132).** At 20, two `MORE_RESEARCH` cells fail, so the choice matters there. That is shown below rather than chosen.
+
+**Why not "net t ≥ 2.0 at the stress"** (MFT-132's statistic)? Several long-only A2 cells are below t = 2 on the net out-of-sample excess before any stress; `a2mom_12m1_zscore_longonly` reads 1.64. That rule would fail them on significance, which gate 2 already charges. The no-flip rule charges only what the assumption changes.
+
+**Silence: fails, for documents written after adoption.** Four of today's 20260927 documents (`a2rav`, its confirmation, `a2ens`, `a2res`) do not even record `study.slippage_bps`, so a reader cannot tell what they were charged.
+
+**Documents keep the rule they were judged under.** No retroactive scoring. The F = 2 approximation below is not exact (a2mom's F is 1.669), and an estimate must not decide a verdict.
+
+**How a re-run populates it.** `build_evidence_document` computes F and T from the backtester's cost arrays. That needs slippage kept apart from statutory cost: today both are one expression at L580, so the change is a one-line split. On re-run, the A2 documents' `net_edge_bps` must reproduce exactly.
+
+**Simulation on the current corpus** (118 newest documents; scratch as above):
+- **F:** 2 (estimated) everywhere except a2mom, whose 1.669 is measured.
+- **T:** estimated as F × (`total_pnl` / `net_edge_bps`) / capital / n. For a2mom that gives 5.8× capital a year, against 5.3× measured by MFT-132.
+- **s₀:** `study.slippage_bps`, or 2.0 where it is unrecorded.
+
+| stress per side | (a) passes | pass at s₀ but fail at the stress |
+|---|---|---|
+| s₀ (today's gate 1) | 31 | — |
+| 5 bps | 30 | 1 (A4, already `REJECT`) |
+| **10 bps (proposed)** | **29** | **2 (both A4, already `REJECT`)** |
+| 20 bps | 22 | 9, including **a2mom_12m1_quintile_neutral** (breakeven 15.1) and **a8pead_h5_graded_neutral** (breakeven 13.5), both `MORE_RESEARCH` 8/10 |
+
+**(b) is inert today:** nothing passes `deflated_sharpe` at s₀.
+
+| document | breakeven s (bps/side) | deflation-series t at 2 / 10 / 20 | deflated P at 2 / 10 / 20 | (a) at 10 | proposed gate |
+|---|---|---|---|---|---|
+| a2mom_12m1_quintile_longonly (20260927) | 389 | 2.50 / 2.35 / 2.16 | 0.885 / 0.852 / 0.802 | pass | pass |
+| a2conf_a2mom_12m1_quintile_longonly (20260927) | 302 | 2.49 / 2.31 / 2.08 | 0.849 / 0.810 / 0.753 | pass | pass |
+| a2mom_12m1_quintile_neutral (20260927) | 15.1 | 2.67 / 2.46 / 2.20 | 0.908 / 0.869 / 0.806 | pass | pass (fails at 20) |
+| a8pead_h5_graded_neutral (20260907) | 13.5 | no series (pre-#16) | 0.790 at s₀ | pass | pass (fails at 20) |
+| other `MORE_RESEARCH` A2 long-only cells (20260927) | 149–593 | ≤ 2.01 at s₀ | ≤ 0.734 | pass | pass |
+
+**Effect on the ranking.**
+- **At 10 bps: none.**
+- **At 20:** the two 8/10 cells above go to `REJECT`.
+- **a2mom:** its slippage risk is in significance, not in net edge. Each 8 bps per side costs ~0.03 of deflated P. It already sits below the 0.90 pilot floor at s₀. Note: its P reads 0.885 today against 0.8805 in log 101, because the parallel `a2res` document joined the A2 pool (17 trials; benchmark 0.1610 → 0.1583).
+
+---
+
+## MFT-168 decision: what each option does
+
+**Both gates only remove passes.**
+- `recommend()` gives `PAPER_TRADE` only when every gate passes, and `MORE_RESEARCH` when at most two fail. A gate a document passes changes neither its failure count nor its verdict. The display does change: 9/10 becomes 11/12.
+- The ranking order is by deflated P, which neither gate touches.
+- A new failure can remove pilot eligibility, which needs every gate except `deflated_sharpe`.
+- Through gate 11, a confirmation that fails a new gate its parent passes demotes the parent.
+
+**None of this can promote anything.**
+
+| option | what it does | effect today |
+|---|---|---|
+| **A** | Adopt both as proposed: drawdown split by book type at the approved limits, and the cost stress at 10 bps per side with no-flip. Silence fails for new documents. The absolute-book drawdown part applies retroactively. | No verdict moves. The 28 retroactive failures are all `REJECT` already. |
+| **B** | Drawdown gate only. | None. |
+| **C** | Cost stress only. | None. |
+| **D** | Stricter variants, any of: book drawdown ≤ 25% on every book; thresholds halved; s\* = 20 bps. | Book ≤ 25%: a2ens → `REJECT`, and the pilot route closes to a2mom. s\* = 20: a2mom_12m1_quintile_neutral and a8pead_h5_graded_neutral → `REJECT`. Halving: a2mom fails the relative test (−6.9% against −6.25%), so it stays `MORE_RESEARCH` but loses the pilot route. |
+| **E** | Neither. | — |
+
+**Recommendation: A.** Both gates are stricter, and neither changes a verdict today. They close two ways a future candidate could pass for the wrong reason:
+- a strategy that would trip its own approved stop on arrival;
+- an edge that exists only at an unmeasured 2 bps.
+
+Decide it now, while no candidate sits on either line. If approved, the approval goes in the research log first. A separate session implements it, then re-runs the A2 cells so the relative-book half is scored on recorded fields rather than on this scratch rebuild.

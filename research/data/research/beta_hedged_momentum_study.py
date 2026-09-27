@@ -312,6 +312,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--target-size", type=int, default=500)
     parser.add_argument("--panel-cache", type=Path, default=Path("research/data/universe/notional_panel.npz"))
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--end-date", default=None,
+                        help="last session read (default: everything in the lake). Pins a "
+                             "re-run to a recorded window once the lake grows (MFT-167)")
     args = parser.parse_args(argv)
 
     print(f"A2b declared grid: {len(GRID)} cells; cash leg equity_delivery, "
@@ -331,10 +334,17 @@ def main(argv: list[str] | None = None) -> int:
     if not args.panel_cache.exists():
         save_panel(notional, args.panel_cache)
 
+    end = pd.Timestamp(args.end_date) if args.end_date else None
+    if end is not None:
+        notional = notional[notional.index <= end]
     membership = select_universe(notional, UniverseParams(target_size=args.target_size))
     rebalances = pd.DatetimeIndex([d for d in rebalance_dates(membership.index)
                                    if bool(membership.loc[d].any())])
     closes, frames = load_closes(args.lake_root)
+    if end is not None:
+        closes = closes[closes.index <= end]
+        frames = {name: frame[frame.index.tz_localize(None) <= end] if frame.index.tz is not None
+                  else frame[frame.index <= end] for name, frame in frames.items()}
     membership = membership.reindex(index=closes.index, columns=closes.columns).fillna(False)
 
     index_frame = load_bars([HEDGE_INDEX_KEY], lake_root=args.lake_root, unit="days", interval=1)[HEDGE_INDEX_KEY]
@@ -387,6 +397,8 @@ def main(argv: list[str] | None = None) -> int:
         alpha = document["study"]["annualized_net_alpha_bps"]
         print(f"  ran {document['alpha_name']:<36} net alpha {alpha:+8.1f} bps/yr  "
               f"test SR {document['walk_forward']['test_sharpe']:+.2f}")
+        if end is not None:
+            document["study"]["panel_end"] = args.end_date
         write_evidence_document(document, out_dir=args.out_dir)
         documents.append(document)
 

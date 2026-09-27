@@ -110,6 +110,7 @@ from data.research.bar_backtester import (  # noqa: E402
     TRADING_DAYS_PER_YEAR,
     build_evidence_document,
     capacity_inr,
+    period_returns,
     run_purged_walk_forward,
     write_evidence_document,
 )
@@ -423,6 +424,12 @@ def run_cell(
             net_fraction=net_fraction,
         ),
         era_stability=era_stability(events, closes, params.holding_sessions),
+        # Gate defect #16: the deflated Sharpe counts distinct decision dates
+        # (`independent_observations`), so its Sharpe and moments are measured on
+        # the net book return per decision-date period, not per pooled round trip.
+        deflation_series=period_returns(outcome.test_net_pnl, capital,
+                                        outcome.test_rebalance_dates)["ret"],
+        deflation_basis="net book return per decision-date period, out of sample",
     )
 
     # The drift horizon IS the holding period, by construction: the study varies

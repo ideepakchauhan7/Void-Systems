@@ -2752,3 +2752,55 @@ Approved by Deepak Chauhan (Head of Trading) in session chat, 2026-09-27, after 
 - **The prediction held:** P landed in the stated 0.80–0.90 range, the pilot status flipped, and nothing outside A2 moved.
 
 Record: `docs/mft_readiness/evidence/mft-165-2026-09-27.md`. Entry 96 (pilot tier implemented) still stands as a rule; its a2mom `PILOT_ELIGIBLE` reading does not.
+
+## 102 · A2h: residual momentum rejected, 6/10 (MFT-166)
+
+*2026-09-27 · Study · A2 Momentum · status: Current*
+
+One cell inside A2, approved by Deepak Chauhan (Head of Trading) 2026-09-27: long-only, quintile, 12-1, residuals from a 36-month regression on the own-universe equal-weighted return (Blitz, Huij & Martens), ₹5M, PIT prices pinned to 2026-09-04. The design, the prediction and the rule-A2g cost table were in the module before any data was read.
+
+**6/10 REJECT, P = 0.5434.**
+- Selection excess +4.51 %/yr, t = 1.33.
+- The IC at lag 0 has t = 1.92, so there is no half-life.
+- Era halves: t 0.84 and 1.13 (pooled 1.33).
+- It fails `deflated_sharpe`, `signal_half_life`, `universe_benchmark` and `era_stability`.
+- Name overlap with a2mom: 38%.
+
+Three of the five predictions failed, one held and one partly held.
+
+**Removing the universe component took away more than half the selection edge:** a2mom's edge is not the idiosyncratic part.
+
+As the 17th A2 trial, it lowered the family benchmark (0.1610 → 0.1583), so **a2mom reads P = 0.8850**. That is still `NOT_ELIGIBLE` against the 0.90 floor, 9/10.
+
+Record: `docs/mft_readiness/evidence/mft-166-2026-09-27.md`.
+
+## 103 · Stale BH leaders re-scored: k* 2 → 0 (MFT-167)
+
+*2026-09-27 · Measurement · Gates · status: Current*
+
+MFT-150's k* = 2 rested on two documents still on the pre-#15 annualised basis at P = 1.0: `a2bhedge_12m1_quintile_unit` and `a8b_era_late_h21_graded_neutral`.
+- Both families were first reproduced **exactly** (relative error 0). Every difference is explained by two dated changes: the 2026-09-06 brokerage correction (entry 44), and one NIFTY bar (2026-09-01) added by the 2026-09-26 backfill.
+- They were then re-run under the current cost model: A2b with `--end-date 2026-09-01`, 12 cells; A8b-h21, 2 cells. `earnings_study` now emits a per-decision-date `deflation_series` (gate defect #16).
+
+**Leader p:** A2b 0 → 0.0506, A8b-h21 0 → 0.1590. The smallest leader is now turn-of-month at 0.0206, above the k = 1 line of 0.00278. **k* = 0**, so the required probability is Bonferroni's 0.997222, the same number but now honestly reached.
+
+- All 12 A2b cells stay REJECT.
+- a8b_era_late_h21 moves 6/9 → MORE_RESEARCH 8/10 (P 0.841). This comes from gate and measurement changes since 2026-09-04, not from new evidence. It still fails `deflated_sharpe` and `point_in_time`.
+
+Record: `docs/mft_readiness/evidence/mft-167-2026-09-27.md`.
+
+## 104 · Drawdown and cost-stress gates proposed (MFT-168)
+
+*2026-09-27 · Gate change · Gates · status: Current*
+
+**Proposed, not adopted:** decision needed from the Head of Trading. Full text: `docs/gate_proposal.md`.
+
+- **Drawdown gate.**
+  - Relative books: worst trailing-12-month excess above −12.5% (the MFT-153 stop).
+  - Absolute books: drawdown below 25% and worst session below 7% / ₹15,000 (the MFT-046 limits).
+- **Cost-stress gate:** the edge must survive 10 bps a side of slippage without any verdict flipping. Documents report fill and turnover ratios, so any stress can be priced without a re-run.
+- **Simulated on the corpus:** no current verdict moves and nothing can be promoted.
+
+**The finding the decision turns on:** a2mom's whole-book drawdown (31.8%) and worst day (−11.4%) breach the 25% / 7% book limits. A registered a2mom would trip the portfolio lock in exactly the market-driven drawdown MFT-046 called freeze-and-review. The proposal judges relative books on their excess instead: −6.9% out of sample, −10.8% over 2016–26.
+
+Recommended: option A, adopt both. Record: `docs/mft_readiness/evidence/mft-168-2026-09-27.md`.

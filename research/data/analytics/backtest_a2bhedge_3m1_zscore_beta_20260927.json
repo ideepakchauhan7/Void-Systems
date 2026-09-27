@@ -1,0 +1,131 @@
+{
+  "alpha_name": "a2bhedge_3m1_zscore_beta",
+  "capacity_execution_days": 10,
+  "capacity_inr": 72420.8,
+  "capacity_legs_measured": 566,
+  "capacity_trimmed_inr": 3751440.0,
+  "capacity_untradable_fraction": 0.1,
+  "deflation_series": {
+    "basis": "net book return per rebalance period, out of sample",
+    "kurtosis": 3.690113708737967,
+    "mean_bps": 66.953,
+    "n": 71,
+    "sharpe_per_observation": 0.1460048867585203,
+    "skewness": -0.26240392523782213
+  },
+  "engine": "data.research.bar_backtester",
+  "era_stability": null,
+  "generated_at": "2026-09-27T14:36:32.535403+05:30",
+  "gross_notional": 50000000.0,
+  "holding_period_minutes": 19493.73852062114,
+  "independent_observations": 72,
+  "instruments_held": null,
+  "max_drawdown": 15775545.609317461,
+  "min_position_basis": "one share at the median close across the book's legs",
+  "min_position_inr": 335.07500000000005,
+  "n_observations": 72,
+  "net_edge_bps": 51.23762698122113,
+  "observation_basis": "rebalances",
+  "point_in_time_data": false,
+  "profit_factor": 1.180938555965936,
+  "rebalances": 72,
+  "return_kurtosis": 3.690113708737967,
+  "return_moments_basis": "net book return per rebalance period, out of sample",
+  "return_skewness": -0.26240392523782213,
+  "round_trips": 5989,
+  "sharpe_ratio": 0.5521053491096344,
+  "split_test_sharpes": [
+    0.7799,
+    -0.0599,
+    2.2922,
+    -1.0502,
+    0.7922
+  ],
+  "study": {
+    "annualized_net_alpha_bps": 906.8774414529967,
+    "beta_default_when_unestimable": 1.0,
+    "beta_min_sessions": 100,
+    "beta_window_sessions": 126,
+    "cash_instrument_class": "equity_delivery",
+    "construction": "zscore",
+    "control_cells": "A2's longonly cells, same lake and splits, unhedged",
+    "first_session": "2015-09-01",
+    "formation_months": 3,
+    "grid_cells_declared": 12,
+    "gross_notional": 50000000.0,
+    "half_life_basis": "decay of the signal-to-forward-return rank correlation",
+    "half_life_is_lower_bound": false,
+    "half_life_sessions": null,
+    "hedge_index": "NSE_INDEX|Nifty 50",
+    "hedge_instrument_class": "equity_futures",
+    "hedge_mode": "beta",
+    "hedge_proxy": "index level, licensed by A1b's matched-window proxy-vs-real difference of -0.46 bps with no systematic sign",
+    "hedge_rolls_charged": true,
+    "ic_forward_sessions": 21,
+    "information_coefficients": {
+      "0": {
+        "ic": 0.02015,
+        "n_dates": 124,
+        "t_stat": 1.839
+      },
+      "10": {
+        "ic": 0.0183,
+        "n_dates": 124,
+        "t_stat": 1.727
+      },
+      "126": {
+        "ic": 0.03263,
+        "n_dates": 118,
+        "t_stat": 3.087
+      },
+      "21": {
+        "ic": 0.0227,
+        "n_dates": 124,
+        "t_stat": 2.18
+      },
+      "42": {
+        "ic": 0.02152,
+        "n_dates": 123,
+        "t_stat": 2.139
+      },
+      "5": {
+        "ic": 0.02177,
+        "n_dates": 122,
+        "t_stat": 1.833
+      },
+      "63": {
+        "ic": 0.03955,
+        "n_dates": 122,
+        "t_stat": 3.5
+      },
+      "89": {
+        "ic": 0.03173,
+        "n_dates": 120,
+        "t_stat": 2.714
+      }
+    },
+    "last_session": "2026-09-01",
+    "leg": "longonly_hedged",
+    "panel_end": "2026-09-01",
+    "prior_trials_this_programme": 67,
+    "sessions": 2725,
+    "short_leg_requires_slb": false,
+    "skip_months": 1,
+    "slippage_bps": 2.0,
+    "study": "A2b beta-hedged cross-sectional momentum, monthly rebalance",
+    "universe_fingerprint": "452e0f6e61e0",
+    "universe_members_ever": 1162,
+    "universe_source": "data.research.liquid_universe (point-in-time)"
+  },
+  "test_span_years": 5.49,
+  "total_pnl": 24525276.839294337,
+  "universe_benchmark": null,
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 5,
+    "overfit": false,
+    "purged": true,
+    "test_sharpe": 0.5521053491096344,
+    "train_sharpe": 0.0489856785857684
+  }
+}
