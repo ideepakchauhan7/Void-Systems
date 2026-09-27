@@ -2849,3 +2849,20 @@ The fix-and-re-validate run chosen by the Head of Trading.
 - park.
 
 a2mom has not been run on any pre-2015 data. Record: `docs/mft_readiness/evidence/mft-169-2026-09-27.md` (run 3 section).
+
+## 107 · Drawdown and cost-stress gates approved (MFT-168, option A); portfolio-of-candidates gate approved as a framework (MFT-151)
+
+*2026-09-27 · Decision · Gates · status: Current*
+
+Deepak Chauhan (Head of Trading), in session chat, 2026-09-27.
+
+- **MFT-168, option A: both gates**, as written in `docs/gate_proposal.md`.
+  - Drawdown: relative books need their worst trailing-12-month selection excess above −12.5% (the MFT-153 stop); absolute books need drawdown below 25% and worst session below 7% (delivery) or ₹15,000 (intraday).
+  - Cost stress: the net edge must clear its hurdle at 10 bps a side, with no verdict flip.
+  - New documents fail if silent; the absolute-book drawdown applies retroactively.
+  - Simulated effect: no current verdict moves; nothing can be promoted.
+- **MFT-151: approved as a framework.**
+  - Components must pass the honesty gates alone; the combined series carries the statistical gates, pooled over the union of the component families.
+  - A pass can come only from forward data. No portfolio is declared.
+- **Neither is implemented.** Implementation is MFT-170 (MFT-168) and MFT-171 (MFT-151), each for a separate session, per the proposals.
+- After MFT-170 lands, the A2 cells are re-run so the relative-book half is scored on recorded fields.

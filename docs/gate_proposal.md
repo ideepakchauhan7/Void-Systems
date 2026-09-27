@@ -322,7 +322,7 @@ The switch only matters once several families have moderate evidence. That is th
 
 ---
 
-## New gate: a declared portfolio of candidates (PROPOSED 2026-09-26, MFT-151; not approved, not implemented)
+## New gate: a declared portfolio of candidates (MFT-151: APPROVED as a framework 2026-09-27, Head of Trading, in session chat; not implemented; no portfolio declared)
 
 **The gap.** Every gate judges one document. Two strategies that are each too weak alone can make a significant book if they are uncorrelated: Sharpe grows roughly with √N. And some failures are properties of a single-strategy INR 5M book, not of the signal. Turn-of-month's 2.9 NIFTY lots per leg is one of these. The gate set has no way to ask either question.
 
@@ -405,7 +405,7 @@ A new document class, `PILOT_ELIGIBLE`, computed by the ranker beside the recomm
 
 ---
 
-## Proposed gate: drawdown, judged on the strategy's own series (PROPOSED 2026-09-27, MFT-168, decision needed)
+## Proposed gate: drawdown, judged on the strategy's own series (MFT-168: APPROVED, option A, 2026-09-27, Head of Trading, in session chat; not implemented)
 
 **Status: PROPOSED 2026-09-27, MFT-168, decision needed.** Nothing is implemented. The ranker and every study module are unchanged. The only candidate this could decide is a2mom, so the session that wrote it may not apply it.
 
@@ -494,7 +494,7 @@ A research gate is a strategy test. So it should mirror the limit that tests the
 
 ---
 
-## Proposed gate: cost-assumption stress (PROPOSED 2026-09-27, MFT-168, decision needed)
+## Proposed gate: cost-assumption stress (MFT-168: APPROVED, option A, 2026-09-27, Head of Trading, in session chat; not implemented)
 
 **Status: PROPOSED 2026-09-27, MFT-168, decision needed.** Not implemented. It is subject to the same rule as the drawdown gate.
 
