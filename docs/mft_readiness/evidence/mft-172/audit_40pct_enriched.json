@@ -1,0 +1,7544 @@
+[
+ {
+  "entity": "RMCL:INE172H01014",
+  "date": "2014-06-30",
+  "prev": "2013-06-20",
+  "gap": 375,
+  "adj_ret": 7.463,
+  "next": 0.046,
+  "raw_prev_close": 3.35,
+  "raw_close": 28.35,
+  "raw_PREVCLOSE": 27.0,
+  "isin_prev": "INE172H01014",
+  "isin_now": "INE172H01014",
+  "vol": 118833.0,
+  "turnover": 3368515.55,
+  "entity_span": "2011-07-01..2021-02-19",
+  "isins": [
+   "INE172H01014"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "MINDACORP:INE842C01013",
+  "date": "2013-03-01",
+  "prev": "2012-06-13",
+  "gap": 261,
+  "adj_ret": 5.86,
+  "next": -0.05,
+  "raw_prev_close": 45.0,
+  "raw_close": 308.7,
+  "raw_PREVCLOSE": 324.9,
+  "isin_prev": "INE842C01013",
+  "isin_now": "INE842C01013",
+  "vol": 3.0,
+  "turnover": 926.1,
+  "entity_span": "2012-06-13..2013-11-21",
+  "isins": [
+   "INE842C01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TRANSWORLD:INE757B01015",
+  "date": "2015-04-09",
+  "prev": "2014-10-09",
+  "gap": 182,
+  "adj_ret": 5.024,
+  "next": 0.05,
+  "raw_prev_close": 85.25,
+  "raw_close": 513.55,
+  "raw_PREVCLOSE": 489.1,
+  "isin_prev": "INE757B01015",
+  "isin_now": "INE757B01015",
+  "vol": 1865.0,
+  "turnover": 957770.75,
+  "entity_span": "2011-07-01..2026-06-18",
+  "isins": [
+   "INE757B01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "V2RETAIL:INE945H01013",
+  "date": "2015-02-23",
+  "prev": "2013-09-26",
+  "gap": 515,
+  "adj_ret": 4.336,
+  "next": 0.046,
+  "raw_prev_close": 7.6,
+  "raw_close": 40.55,
+  "raw_PREVCLOSE": 39.1,
+  "isin_prev": "INE945H01013",
+  "isin_now": "INE945H01013",
+  "vol": 16017.0,
+  "turnover": 637646.8,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE945H01013",
+   "INE945H01021"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "KIRIINDUS:INE415I01015",
+  "date": "2014-03-03",
+  "prev": "2013-08-29",
+  "gap": 186,
+  "adj_ret": 3.71,
+  "next": -0.049,
+  "raw_prev_close": 10.5,
+  "raw_close": 49.45,
+  "raw_PREVCLOSE": 50.4,
+  "isin_prev": "INE415I01015",
+  "isin_now": "INE415I01015",
+  "vol": 27707.0,
+  "turnover": 1366203.8,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE415I01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "RKFORGE:INE399G01015",
+  "date": "2014-11-24",
+  "prev": "2013-11-26",
+  "gap": 363,
+  "adj_ret": 3.484,
+  "next": 0.013,
+  "raw_prev_close": 66.0,
+  "raw_close": 295.95,
+  "raw_PREVCLOSE": 296.5,
+  "isin_prev": "INE399G01015",
+  "isin_now": "INE399G01015",
+  "vol": 37005.0,
+  "turnover": 10987728.2,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE399G01015",
+   "INE399G01023"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ALPHAGEO:INE137C01018",
+  "date": "2014-06-30",
+  "prev": "2014-01-02",
+  "gap": 179,
+  "adj_ret": 2.889,
+  "next": 0.033,
+  "raw_prev_close": 66.95,
+  "raw_close": 260.4,
+  "raw_PREVCLOSE": 263.0,
+  "isin_prev": "INE137C01018",
+  "isin_now": "INE137C01018",
+  "vol": 3634.0,
+  "turnover": 966009.15,
+  "entity_span": "2011-07-01..2026-08-19",
+  "isins": [
+   "INE137C01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "MANGALAM:INE584F01014",
+  "date": "2014-09-09",
+  "prev": "2014-04-11",
+  "gap": 151,
+  "adj_ret": 2.738,
+  "next": 0.05,
+  "raw_prev_close": 5.35,
+  "raw_close": 20.0,
+  "raw_PREVCLOSE": 19.15,
+  "isin_prev": "INE584F01014",
+  "isin_now": "INE584F01014",
+  "vol": 16435.0,
+  "turnover": 329447.75,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE584F01014"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "EUROMULTI:INE063J01011",
+  "date": "2014-09-09",
+  "prev": "2014-04-11",
+  "gap": 151,
+  "adj_ret": 2.562,
+  "next": -0.018,
+  "raw_prev_close": 0.8,
+  "raw_close": 2.85,
+  "raw_PREVCLOSE": 2.95,
+  "isin_prev": "INE063J01011",
+  "isin_now": "INE063J01011",
+  "vol": 3.0,
+  "turnover": 8.55,
+  "entity_span": "2011-07-01..2020-12-24",
+  "isins": [
+   "INE063J01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "INDOSOLAR:INE866K01015",
+  "date": "2014-09-09",
+  "prev": "2014-04-11",
+  "gap": 151,
+  "adj_ret": 2.475,
+  "next": 0.0,
+  "raw_prev_close": 2.0,
+  "raw_close": 6.95,
+  "raw_PREVCLOSE": 6.95,
+  "isin_prev": "INE866K01015",
+  "isin_now": "INE866K01015",
+  "vol": 163203.0,
+  "turnover": 1134828.5,
+  "entity_span": "2011-07-01..2019-05-21",
+  "isins": [
+   "INE866K01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "KSERASERA:INE216D01018",
+  "date": "2013-03-01",
+  "prev": "2012-08-17",
+  "gap": 196,
+  "adj_ret": 2.242,
+  "next": 0.03,
+  "raw_prev_close": 3.1,
+  "raw_close": 10.05,
+  "raw_PREVCLOSE": 10.5,
+  "isin_prev": "INE216D01018",
+  "isin_now": "INE216D01018",
+  "vol": 339769.0,
+  "turnover": 3478167.2,
+  "entity_span": "2011-07-01..2020-08-21",
+  "isins": [
+   "INE216D01018",
+   "INE216D01026"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "FARMAXIND:INE890I01035",
+  "date": "2014-08-06",
+  "prev": "2013-08-16",
+  "gap": 355,
+  "adj_ret": 2.0,
+  "next": 0.048,
+  "raw_prev_close": 0.35,
+  "raw_close": 1.05,
+  "raw_PREVCLOSE": 1.0,
+  "isin_prev": "INE890I01035",
+  "isin_now": "INE890I01035",
+  "vol": 480423.0,
+  "turnover": 503977.3,
+  "entity_span": "2011-07-01..2017-03-06",
+  "isins": [
+   "INE890I01035"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ASIL:INE988A01026",
+  "date": "2014-09-10",
+  "prev": "2014-04-17",
+  "gap": 146,
+  "adj_ret": 1.875,
+  "next": -0.043,
+  "raw_prev_close": 0.4,
+  "raw_close": 1.15,
+  "raw_PREVCLOSE": 1.1,
+  "isin_prev": "INE988A01026",
+  "isin_now": "INE988A01026",
+  "vol": 201.0,
+  "turnover": 231.15,
+  "entity_span": "2011-07-01..2017-08-02",
+  "isins": [
+   "INE988A01026"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "UNIVAFOODS:INE275F01019",
+  "date": "2012-08-31",
+  "prev": "2012-04-12",
+  "gap": 141,
+  "adj_ret": 1.824,
+  "next": 0.049,
+  "raw_prev_close": 8.25,
+  "raw_close": 23.3,
+  "raw_PREVCLOSE": 22.2,
+  "isin_prev": "INE275F01019",
+  "isin_now": "INE275F01019",
+  "vol": 159703.0,
+  "turnover": 3717535.0,
+  "entity_span": "2011-07-04..2023-12-18",
+  "isins": [
+   "INE275F01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TARMAT:INE924H01018",
+  "date": "2014-09-09",
+  "prev": "2014-02-26",
+  "gap": 195,
+  "adj_ret": 1.815,
+  "next": 0.045,
+  "raw_prev_close": 7.85,
+  "raw_close": 22.1,
+  "raw_PREVCLOSE": 21.05,
+  "isin_prev": "INE924H01018",
+  "isin_now": "INE924H01018",
+  "vol": 390.0,
+  "turnover": 8619.0,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE924H01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "JMTAUTOLTD:INE988E01010",
+  "date": "2014-06-13",
+  "prev": "2014-03-27",
+  "gap": 78,
+  "adj_ret": 1.661,
+  "next": 0.05,
+  "raw_prev_close": 167.0,
+  "raw_close": 444.35,
+  "raw_PREVCLOSE": 423.2,
+  "isin_prev": "INE988E01010",
+  "isin_now": "INE988E01010",
+  "vol": 171.0,
+  "turnover": 75983.85,
+  "entity_span": "2011-07-01..2021-10-22",
+  "isins": [
+   "INE988E01010",
+   "INE988E01028",
+   "INE988E01036"
+  ],
+  "actions_pm60d": [
+   "2014-07-30 bonus f=0.2857142857142857 [Bonus 5:2]"
+  ]
+ },
+ {
+  "entity": "BVCL:INE139I01011",
+  "date": "2014-08-06",
+  "prev": "2014-01-08",
+  "gap": 210,
+  "adj_ret": 1.647,
+  "next": -0.033,
+  "raw_prev_close": 5.1,
+  "raw_close": 13.5,
+  "raw_PREVCLOSE": 13.0,
+  "isin_prev": "INE139I01011",
+  "isin_now": "INE139I01011",
+  "vol": 4099.0,
+  "turnover": 55321.05,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE139I01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "HYDROS&S:INE473D01015",
+  "date": "2013-08-30",
+  "prev": "2013-04-05",
+  "gap": 147,
+  "adj_ret": 1.618,
+  "next": 0.0,
+  "raw_prev_close": 16.1,
+  "raw_close": 42.15,
+  "raw_PREVCLOSE": 42.15,
+  "isin_prev": "INE473D01015",
+  "isin_now": "INE473D01015",
+  "vol": 97205.0,
+  "turnover": 4096683.4,
+  "entity_span": "2011-07-01..2015-01-29",
+  "isins": [
+   "INE473D01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "WEBELSOLAR:INE855C01015",
+  "date": "2014-08-06",
+  "prev": "2014-05-08",
+  "gap": 90,
+  "adj_ret": 1.594,
+  "next": 0.002,
+  "raw_prev_close": 9.0,
+  "raw_close": 23.35,
+  "raw_PREVCLOSE": 22.25,
+  "isin_prev": "INE855C01015",
+  "isin_now": "INE855C01015",
+  "vol": 1660.0,
+  "turnover": 38566.1,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE855C01015",
+   "INE855C01023"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VIPULLTD:INE946H01037",
+  "date": "2014-09-09",
+  "prev": "2014-06-12",
+  "gap": 89,
+  "adj_ret": 1.521,
+  "next": 0.049,
+  "raw_prev_close": 9.4,
+  "raw_close": 23.7,
+  "raw_PREVCLOSE": 22.6,
+  "isin_prev": "INE946H01037",
+  "isin_now": "INE946H01037",
+  "vol": 12402.0,
+  "turnover": 293927.4,
+  "entity_span": "2011-07-01..2026-07-07",
+  "isins": [
+   "INE946H01037"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SANGHVIMOV:INE989A01024",
+  "date": "2014-08-06",
+  "prev": "2014-03-27",
+  "gap": 132,
+  "adj_ret": 1.504,
+  "next": -0.018,
+  "raw_prev_close": 64.7,
+  "raw_close": 162.0,
+  "raw_PREVCLOSE": 164.8,
+  "isin_prev": "INE989A01024",
+  "isin_now": "INE989A01024",
+  "vol": 10068.0,
+  "turnover": 1633895.7,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE989A01024",
+   "INE989A01032"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SPECTACLE:INE409H01028",
+  "date": "2014-08-06",
+  "prev": "2013-07-31",
+  "gap": 371,
+  "adj_ret": 1.5,
+  "next": -0.033,
+  "raw_prev_close": 0.6,
+  "raw_close": 1.5,
+  "raw_PREVCLOSE": 1.45,
+  "isin_prev": "INE409H01028",
+  "isin_now": "INE409H01028",
+  "vol": 10.0,
+  "turnover": 15.0,
+  "entity_span": "2011-07-01..2016-03-22",
+  "isins": [
+   "INE409H01028"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ATNINTER:INE803A01027",
+  "date": "2014-06-13",
+  "prev": "2014-03-27",
+  "gap": 78,
+  "adj_ret": 1.5,
+  "next": -0.1,
+  "raw_prev_close": 0.2,
+  "raw_close": 0.5,
+  "raw_PREVCLOSE": 0.5,
+  "isin_prev": "INE803A01027",
+  "isin_now": "INE803A01027",
+  "vol": 49460.0,
+  "turnover": 27097.5,
+  "entity_span": "2011-07-01..2017-02-01",
+  "isins": [
+   "INE803A01027"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ALLDIGI:INE835G01018",
+  "date": "2012-08-31",
+  "prev": "2012-05-24",
+  "gap": 99,
+  "adj_ret": 1.493,
+  "next": 0.024,
+  "raw_prev_close": 13.4,
+  "raw_close": 33.4,
+  "raw_PREVCLOSE": 33.85,
+  "isin_prev": "INE835G01018",
+  "isin_now": "INE835G01018",
+  "vol": 322.0,
+  "turnover": 10689.65,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE835G01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PRESSMN:INE980A01023",
+  "date": "2013-06-14",
+  "prev": "2012-12-20",
+  "gap": 176,
+  "adj_ret": 1.467,
+  "next": -0.04,
+  "raw_prev_close": 6.1,
+  "raw_close": 15.05,
+  "raw_PREVCLOSE": 15.35,
+  "isin_prev": "INE980A01023",
+  "isin_now": "INE980A01023",
+  "vol": 67121.0,
+  "turnover": 1078370.25,
+  "entity_span": "2011-07-01..2023-06-06",
+  "isins": [
+   "INE980A01023"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SANGHVIFOR:INE263L01013",
+  "date": "2014-08-06",
+  "prev": "2014-02-28",
+  "gap": 159,
+  "adj_ret": 1.443,
+  "next": 0.05,
+  "raw_prev_close": 18.5,
+  "raw_close": 45.2,
+  "raw_PREVCLOSE": 43.05,
+  "isin_prev": "INE263L01013",
+  "isin_now": "INE263L01013",
+  "vol": 16356.0,
+  "turnover": 739291.2,
+  "entity_span": "2011-07-01..2021-04-30",
+  "isins": [
+   "INE263L01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SURANASOL:INE272L01014",
+  "date": "2014-09-09",
+  "prev": "2014-06-27",
+  "gap": 74,
+  "adj_ret": 1.42,
+  "next": 0.042,
+  "raw_prev_close": 34.05,
+  "raw_close": 82.4,
+  "raw_PREVCLOSE": 78.5,
+  "isin_prev": "INE272L01014",
+  "isin_now": "INE272L01014",
+  "vol": 30714.0,
+  "turnover": 2507648.35,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE272L01014",
+   "INE272L01022"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "EXCELCROP:INE223G01017",
+  "date": "2014-03-03",
+  "prev": "2013-08-29",
+  "gap": 186,
+  "adj_ret": 1.391,
+  "next": 0.035,
+  "raw_prev_close": 227.2,
+  "raw_close": 543.3,
+  "raw_PREVCLOSE": 536.1,
+  "isin_prev": "INE223G01017",
+  "isin_now": "INE223G01017",
+  "vol": 9209.0,
+  "turnover": 5109477.4,
+  "entity_span": "2011-07-01..2019-08-28",
+  "isins": [
+   "INE223G01017"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SHAHALLOYS:INE640C01011",
+  "date": "2014-08-06",
+  "prev": "2014-02-28",
+  "gap": 159,
+  "adj_ret": 1.365,
+  "next": -0.01,
+  "raw_prev_close": 4.25,
+  "raw_close": 10.05,
+  "raw_PREVCLOSE": 10.3,
+  "isin_prev": "INE640C01011",
+  "isin_now": "INE640C01011",
+  "vol": 11.0,
+  "turnover": 110.5,
+  "entity_span": "2011-07-01..2026-09-02",
+  "isins": [
+   "INE640C01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "JAIBALAJI:INE091G01018",
+  "date": "2014-08-06",
+  "prev": "2014-02-28",
+  "gap": 159,
+  "adj_ret": 1.358,
+  "next": 0.049,
+  "raw_prev_close": 10.9,
+  "raw_close": 25.7,
+  "raw_PREVCLOSE": 24.5,
+  "isin_prev": "INE091G01018",
+  "isin_now": "INE091G01018",
+  "vol": 11897.0,
+  "turnover": 301439.15,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE091G01018",
+   "INE091G01026"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BODALCHEM:INE338D01028",
+  "date": "2014-03-03",
+  "prev": "2013-08-01",
+  "gap": 214,
+  "adj_ret": 1.309,
+  "next": -0.016,
+  "raw_prev_close": 6.95,
+  "raw_close": 16.05,
+  "raw_PREVCLOSE": 16.85,
+  "isin_prev": "INE338D01028",
+  "isin_now": "INE338D01028",
+  "vol": 7797.0,
+  "turnover": 128264.1,
+  "entity_span": "2011-08-22..2026-09-25",
+  "isins": [
+   "INE338D01028"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ASHIMASYN:INE440A01010",
+  "date": "2014-08-06",
+  "prev": "2014-04-25",
+  "gap": 103,
+  "adj_ret": 1.308,
+  "next": -0.05,
+  "raw_prev_close": 3.9,
+  "raw_close": 9.0,
+  "raw_PREVCLOSE": 9.05,
+  "isin_prev": "INE440A01010",
+  "isin_now": "INE440A01010",
+  "vol": 13995.0,
+  "turnover": 123669.8,
+  "entity_span": "2011-09-06..2026-09-25",
+  "isins": [
+   "INE440A01010"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "DENSO:INE502A01017",
+  "date": "2013-08-30",
+  "prev": "2013-03-14",
+  "gap": 169,
+  "adj_ret": 1.305,
+  "next": 0.0,
+  "raw_prev_close": 47.1,
+  "raw_close": 108.55,
+  "raw_PREVCLOSE": 109.0,
+  "isin_prev": "INE502A01017",
+  "isin_now": "INE502A01017",
+  "vol": 9664.0,
+  "turnover": 1053922.9,
+  "entity_span": "2011-07-01..2013-10-28",
+  "isins": [
+   "INE502A01017"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PANASONIC:INE841C01015",
+  "date": "2014-08-06",
+  "prev": "2014-03-27",
+  "gap": 132,
+  "adj_ret": 1.295,
+  "next": -0.024,
+  "raw_prev_close": 62.4,
+  "raw_close": 143.2,
+  "raw_PREVCLOSE": 136.4,
+  "isin_prev": "INE841C01015",
+  "isin_now": "INE841C01015",
+  "vol": 9527.0,
+  "turnover": 1350669.35,
+  "entity_span": "2011-07-01..2015-01-29",
+  "isins": [
+   "INE841C01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "CELEBRITY:INE185H01016",
+  "date": "2013-09-06",
+  "prev": "2013-04-01",
+  "gap": 158,
+  "adj_ret": 1.292,
+  "next": -0.1,
+  "raw_prev_close": 2.4,
+  "raw_close": 5.5,
+  "raw_PREVCLOSE": 6.1,
+  "isin_prev": "INE185H01016",
+  "isin_now": "INE185H01016",
+  "vol": 50.0,
+  "turnover": 275.0,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE185H01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "LGBFORGE:INE201J01017",
+  "date": "2014-06-13",
+  "prev": "2014-01-16",
+  "gap": 148,
+  "adj_ret": 1.28,
+  "next": 0.035,
+  "raw_prev_close": 1.25,
+  "raw_close": 2.85,
+  "raw_PREVCLOSE": 2.75,
+  "isin_prev": "INE201J01017",
+  "isin_now": "INE201J01017",
+  "vol": 50500.0,
+  "turnover": 143925.0,
+  "entity_span": "2011-07-01..2024-06-25",
+  "isins": [
+   "INE201J01017"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BLUECHIP:INE657B01025",
+  "date": "2014-08-06",
+  "prev": "2013-12-24",
+  "gap": 225,
+  "adj_ret": 1.25,
+  "next": 0.0,
+  "raw_prev_close": 0.2,
+  "raw_close": 0.45,
+  "raw_PREVCLOSE": 0.5,
+  "isin_prev": "INE657B01025",
+  "isin_now": "INE657B01025",
+  "vol": 10858.0,
+  "turnover": 5086.1,
+  "entity_span": "2011-07-01..2026-08-31",
+  "isins": [
+   "INE657B01025"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PILITA:INE600A01027",
+  "date": "2014-06-13",
+  "prev": "2013-11-28",
+  "gap": 197,
+  "adj_ret": 1.235,
+  "next": -0.039,
+  "raw_prev_close": 3.4,
+  "raw_close": 7.6,
+  "raw_PREVCLOSE": 7.95,
+  "isin_prev": "INE600A01027",
+  "isin_now": "INE600A01027",
+  "vol": 11510.0,
+  "turnover": 91147.75,
+  "entity_span": "2013-10-31..2026-09-25",
+  "isins": [
+   "INE600A01027",
+   "INE600A01035"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SAMTEL:INE381A01016",
+  "date": "2014-08-06",
+  "prev": "2014-01-02",
+  "gap": 216,
+  "adj_ret": 1.227,
+  "next": 0.0,
+  "raw_prev_close": 1.1,
+  "raw_close": 2.45,
+  "raw_PREVCLOSE": 2.5,
+  "isin_prev": "INE381A01016",
+  "isin_now": "INE381A01016",
+  "vol": 21005.0,
+  "turnover": 53062.2,
+  "entity_span": "2012-06-18..2017-11-21",
+  "isins": [
+   "INE381A01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SANGHIIND:INE999B01013",
+  "date": "2015-02-23",
+  "prev": "2014-05-22",
+  "gap": 277,
+  "adj_ret": 1.216,
+  "next": -0.013,
+  "raw_prev_close": 27.1,
+  "raw_close": 60.05,
+  "raw_PREVCLOSE": 62.55,
+  "isin_prev": "INE999B01013",
+  "isin_now": "INE999B01013",
+  "vol": 38598.0,
+  "turnover": 2342995.65,
+  "entity_span": "2011-07-01..2026-04-02",
+  "isins": [
+   "INE999B01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SMPL:INE215G01021",
+  "date": "2014-08-06",
+  "prev": "2014-04-11",
+  "gap": 117,
+  "adj_ret": 1.194,
+  "next": 0.0,
+  "raw_prev_close": 1.8,
+  "raw_close": 3.95,
+  "raw_PREVCLOSE": 3.95,
+  "isin_prev": "INE215G01021",
+  "isin_now": "INE215G01021",
+  "vol": 155228.0,
+  "turnover": 619744.25,
+  "entity_span": "2011-07-01..2019-08-30",
+  "isins": [
+   "INE215G01021"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "CELEBRITY:INE185H01016",
+  "date": "2014-06-13",
+  "prev": "2014-02-28",
+  "gap": 105,
+  "adj_ret": 1.165,
+  "next": 0.049,
+  "raw_prev_close": 5.15,
+  "raw_close": 11.15,
+  "raw_PREVCLOSE": 10.65,
+  "isin_prev": "INE185H01016",
+  "isin_now": "INE185H01016",
+  "vol": 13299.0,
+  "turnover": 148283.85,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE185H01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "HINDSYNTEX:INE155B01012",
+  "date": "2013-06-14",
+  "prev": "2012-10-25",
+  "gap": 232,
+  "adj_ret": 1.14,
+  "next": -0.041,
+  "raw_prev_close": 2.85,
+  "raw_close": 6.1,
+  "raw_PREVCLOSE": 6.4,
+  "isin_prev": "INE155B01012",
+  "isin_now": "INE155B01012",
+  "vol": 250.0,
+  "turnover": 1525.0,
+  "entity_span": "2011-09-07..2019-09-09",
+  "isins": [
+   "INE155B01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TRF:INE391D01019",
+  "date": "2014-06-30",
+  "prev": "2014-03-27",
+  "gap": 95,
+  "adj_ret": 1.07,
+  "next": -0.014,
+  "raw_prev_close": 147.45,
+  "raw_close": 305.25,
+  "raw_PREVCLOSE": 304.95,
+  "isin_prev": "INE391D01019",
+  "isin_now": "INE391D01019",
+  "vol": 58865.0,
+  "turnover": 18261174.0,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE391D01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "DUCON:INE741L01018",
+  "date": "2014-12-09",
+  "prev": "2014-09-08",
+  "gap": 92,
+  "adj_ret": 1.069,
+  "next": -0.033,
+  "raw_prev_close": 1.45,
+  "raw_close": 3.0,
+  "raw_PREVCLOSE": 3.15,
+  "isin_prev": "INE741L01018",
+  "isin_now": "INE741L01018",
+  "vol": 8256.0,
+  "turnover": 24768.0,
+  "entity_span": "2012-10-23..2026-09-25",
+  "isins": [
+   "INE741L01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ARSSINFRA:INE267I01010",
+  "date": "2014-08-06",
+  "prev": "2014-04-25",
+  "gap": 103,
+  "adj_ret": 1.039,
+  "next": -0.013,
+  "raw_prev_close": 29.55,
+  "raw_close": 60.25,
+  "raw_PREVCLOSE": 57.6,
+  "isin_prev": "INE267I01010",
+  "isin_now": "INE267I01010",
+  "vol": 354167.0,
+  "turnover": 21268390.0,
+  "entity_span": "2011-07-01..2022-05-24",
+  "isins": [
+   "INE267I01010"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ANGIND:INE017D01010",
+  "date": "2014-08-25",
+  "prev": "2013-06-12",
+  "gap": 439,
+  "adj_ret": 1.014,
+  "next": 0.05,
+  "raw_prev_close": 7.0,
+  "raw_close": 14.1,
+  "raw_PREVCLOSE": 14.55,
+  "isin_prev": "INE017D01010",
+  "isin_now": "INE017D01010",
+  "vol": 2531.0,
+  "turnover": 37940.7,
+  "entity_span": "2011-07-01..2018-03-16",
+  "isins": [
+   "INE017D01010"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PUNJABCHEM:INE277B01014",
+  "date": "2014-03-03",
+  "prev": "2013-08-27",
+  "gap": 188,
+  "adj_ret": 1.003,
+  "next": 0.028,
+  "raw_prev_close": 31.9,
+  "raw_close": 63.9,
+  "raw_PREVCLOSE": 62.6,
+  "isin_prev": "INE277B01014",
+  "isin_now": "INE277B01014",
+  "vol": 2323.0,
+  "turnover": 146879.05,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE277B01014"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-09-05",
+  "prev": "2013-09-04",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": -0.5,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 490702.0,
+  "turnover": 38812.8,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-02-19",
+  "prev": "2015-02-18",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1387512.0,
+  "turnover": 127458.45,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-02-24",
+  "prev": "2015-02-23",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1126439.0,
+  "turnover": 100611.7,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-02-11",
+  "prev": "2015-02-10",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 785782.0,
+  "turnover": 75152.9,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-03-27",
+  "prev": "2014-03-26",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": -0.5,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 410323.0,
+  "turnover": 34186.9,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-09-10",
+  "prev": "2013-09-06",
+  "gap": 4,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 457487.0,
+  "turnover": 42435.95,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-09-13",
+  "prev": "2013-09-12",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1303984.0,
+  "turnover": 121959.05,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-08-20",
+  "prev": "2013-08-19",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 801621.0,
+  "turnover": 74653.95,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-03-12",
+  "prev": "2014-03-11",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": -0.5,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1337072.0,
+  "turnover": 120820.7,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-03-18",
+  "prev": "2014-03-14",
+  "gap": 4,
+  "adj_ret": 1.0,
+  "next": -0.5,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 668815.0,
+  "turnover": 64813.95,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-03-20",
+  "prev": "2014-03-19",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1634105.0,
+  "turnover": 137588.6,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "QUINTEGRA:INE033B01011",
+  "date": "2014-06-13",
+  "prev": "2014-03-27",
+  "gap": 78,
+  "adj_ret": 1.0,
+  "next": 0.05,
+  "raw_prev_close": 0.5,
+  "raw_close": 1.0,
+  "raw_PREVCLOSE": 0.95,
+  "isin_prev": "INE033B01011",
+  "isin_now": "INE033B01011",
+  "vol": 51304.0,
+  "turnover": 51304.0,
+  "entity_span": "2011-07-01..2019-05-31",
+  "isins": [
+   "INE033B01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-03-31",
+  "prev": "2014-03-28",
+  "gap": 3,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 781255.0,
+  "turnover": 57929.15,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-07-10",
+  "prev": "2013-07-09",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1117942.0,
+  "turnover": 98813.45,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-07-05",
+  "prev": "2013-07-04",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 698314.0,
+  "turnover": 61319.05,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "NEXTMEDIA:INE747B01016",
+  "date": "2014-08-06",
+  "prev": "2014-04-11",
+  "gap": 117,
+  "adj_ret": 1.0,
+  "next": 0.043,
+  "raw_prev_close": 3.5,
+  "raw_close": 7.0,
+  "raw_PREVCLOSE": 6.95,
+  "isin_prev": "INE747B01016",
+  "isin_now": "INE747B01016",
+  "vol": 4002.0,
+  "turnover": 27490.8,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE747B01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-03-31",
+  "prev": "2015-03-30",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 2062595.0,
+  "turnover": 205676.95,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-04",
+  "prev": "2015-03-03",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1698499.0,
+  "turnover": 140701.8,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-30",
+  "prev": "2015-03-27",
+  "gap": 3,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1744712.0,
+  "turnover": 145803.95,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-16",
+  "prev": "2015-03-13",
+  "gap": 3,
+  "adj_ret": 1.0,
+  "next": 0.0,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 831450.0,
+  "turnover": 77756.75,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-20",
+  "prev": "2015-03-19",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": -0.5,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 927311.0,
+  "turnover": 87022.65,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-12",
+  "prev": "2015-03-11",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": -0.5,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1689754.0,
+  "turnover": 132753.45,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-24",
+  "prev": "2015-03-23",
+  "gap": 1,
+  "adj_ret": 1.0,
+  "next": -0.5,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 516775.0,
+  "turnover": 47968.95,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-02",
+  "prev": "2015-02-27",
+  "gap": 3,
+  "adj_ret": 1.0,
+  "next": -0.5,
+  "raw_prev_close": 0.05,
+  "raw_close": 0.1,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1999427.0,
+  "turnover": 173936.35,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "CCCL:INE429I01024",
+  "date": "2014-08-06",
+  "prev": "2014-03-27",
+  "gap": 132,
+  "adj_ret": 0.985,
+  "next": 0.045,
+  "raw_prev_close": 3.35,
+  "raw_close": 6.65,
+  "raw_PREVCLOSE": 6.35,
+  "isin_prev": "INE429I01024",
+  "isin_now": "INE429I01024",
+  "vol": 79095.0,
+  "turnover": 523912.6,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE429I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SALSTEEL:INE658G01014",
+  "date": "2014-08-06",
+  "prev": "2014-03-27",
+  "gap": 132,
+  "adj_ret": 0.968,
+  "next": -0.016,
+  "raw_prev_close": 1.55,
+  "raw_close": 3.05,
+  "raw_PREVCLOSE": 3.0,
+  "isin_prev": "INE658G01014",
+  "isin_now": "INE658G01014",
+  "vol": 69.0,
+  "turnover": 208.4,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE658G01014"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ACCELYA:INE793A01012",
+  "date": "2013-03-01",
+  "prev": "2012-08-30",
+  "gap": 183,
+  "adj_ret": 0.952,
+  "next": 0.001,
+  "raw_prev_close": 158.85,
+  "raw_close": 310.05,
+  "raw_PREVCLOSE": 312.0,
+  "isin_prev": "INE793A01012",
+  "isin_now": "INE793A01012",
+  "vol": 8106.0,
+  "turnover": 2528937.4,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE793A01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SETUINFRA:INE023M01027",
+  "date": "2013-06-14",
+  "prev": "2013-02-14",
+  "gap": 120,
+  "adj_ret": -0.948,
+  "next": -0.053,
+  "raw_prev_close": 18.35,
+  "raw_close": 0.95,
+  "raw_PREVCLOSE": 1.0,
+  "isin_prev": "INE023M01027",
+  "isin_now": "INE023M01027",
+  "vol": 70200.0,
+  "turnover": 66875.0,
+  "entity_span": "2011-10-04..2022-11-16",
+  "isins": [
+   "INE023M01027",
+   "INE023M01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SALORAINTL:INE924A01013",
+  "date": "2014-08-06",
+  "prev": "2014-04-11",
+  "gap": 117,
+  "adj_ret": 0.922,
+  "next": -0.005,
+  "raw_prev_close": 20.5,
+  "raw_close": 39.4,
+  "raw_PREVCLOSE": 37.55,
+  "isin_prev": "INE924A01013",
+  "isin_now": "INE924A01013",
+  "vol": 350.0,
+  "turnover": 13790.0,
+  "entity_span": "2011-07-01..2019-04-16",
+  "isins": [
+   "INE924A01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PIRPHYTO:INE122J01015",
+  "date": "2012-01-06",
+  "prev": "2011-12-22",
+  "gap": 15,
+  "adj_ret": -0.921,
+  "next": 0.316,
+  "raw_prev_close": 99.95,
+  "raw_close": 7.9,
+  "raw_PREVCLOSE": 6.6,
+  "isin_prev": "INE122J01015",
+  "isin_now": "INE122J01015",
+  "vol": 342641.0,
+  "turnover": 2581860.1,
+  "entity_span": "2011-07-01..2017-04-06",
+  "isins": [
+   "INE122J01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ARCHIDPLY:INE877I01016",
+  "date": "2014-06-13",
+  "prev": "2014-01-10",
+  "gap": 154,
+  "adj_ret": 0.917,
+  "next": 0.0,
+  "raw_prev_close": 8.45,
+  "raw_close": 16.2,
+  "raw_PREVCLOSE": 16.95,
+  "isin_prev": "INE877I01016",
+  "isin_now": "INE877I01016",
+  "vol": 3170.0,
+  "turnover": 51672.5,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE877I01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "RBN:INE445K01018",
+  "date": "2013-11-29",
+  "prev": "2013-07-04",
+  "gap": 148,
+  "adj_ret": 0.908,
+  "next": -0.001,
+  "raw_prev_close": 35.7,
+  "raw_close": 68.1,
+  "raw_PREVCLOSE": 67.95,
+  "isin_prev": "INE445K01018",
+  "isin_now": "INE445K01018",
+  "vol": 143802.0,
+  "turnover": 10034936.15,
+  "entity_span": "2011-07-01..2014-03-20",
+  "isins": [
+   "INE445K01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "NIBL:INE047O01014",
+  "date": "2014-06-13",
+  "prev": "2014-04-11",
+  "gap": 63,
+  "adj_ret": 0.897,
+  "next": 0.05,
+  "raw_prev_close": 5.85,
+  "raw_close": 11.1,
+  "raw_PREVCLOSE": 10.6,
+  "isin_prev": "INE047O01014",
+  "isin_now": "INE047O01014",
+  "vol": 1704.0,
+  "turnover": 18914.4,
+  "entity_span": "2013-05-02..2026-09-25",
+  "isins": [
+   "INE047O01014"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GOLD1:INF174KA1HJ8",
+  "date": "2015-04-13",
+  "prev": "2015-04-10",
+  "gap": 3,
+  "adj_ret": -0.895,
+  "next": -0.021,
+  "raw_prev_close": 2432.45,
+  "raw_close": 254.9,
+  "raw_PREVCLOSE": 2432.45,
+  "isin_prev": "INF373I01015",
+  "isin_now": "INF373I01015",
+  "vol": 39111.0,
+  "turnover": 10316110.45,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INF174KA1HJ8",
+   "INF373I01015",
+   "INF373I01049"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GLFL:INE540A01017",
+  "date": "2014-09-09",
+  "prev": "2014-05-08",
+  "gap": 124,
+  "adj_ret": 0.893,
+  "next": 0.038,
+  "raw_prev_close": 1.4,
+  "raw_close": 2.65,
+  "raw_PREVCLOSE": 2.75,
+  "isin_prev": "INE540A01017",
+  "isin_now": "INE540A01017",
+  "vol": 511.0,
+  "turnover": 1354.15,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE540A01017"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "DPSCLTD:INE360C01016",
+  "date": "2011-12-15",
+  "prev": "2011-12-14",
+  "gap": 1,
+  "adj_ret": -0.89,
+  "next": 0.1,
+  "raw_prev_close": 2623.55,
+  "raw_close": 12.5,
+  "raw_PREVCLOSE": 2623.55,
+  "isin_prev": "INE360C01016",
+  "isin_now": "INE360C01016",
+  "vol": 268.0,
+  "turnover": 3350.0,
+  "entity_span": "2011-07-01..2026-05-19",
+  "isins": [
+   "INE360C01016",
+   "INE360C01024"
+  ],
+  "actions_pm60d": [
+   "2011-12-15 bonus f=0.043478260869565216 [Bonus 22:1 And Face Value Split From Rs.10/- To Re.1/-]"
+  ]
+ },
+ {
+  "entity": "ORIENTPPR:INE592A01026",
+  "date": "2013-03-21",
+  "prev": "2013-03-06",
+  "gap": 15,
+  "adj_ret": -0.886,
+  "next": -0.097,
+  "raw_prev_close": 72.6,
+  "raw_close": 8.25,
+  "raw_PREVCLOSE": 9.15,
+  "isin_prev": "INE592A01026",
+  "isin_now": "INE592A01026",
+  "vol": 69489.0,
+  "turnover": 573284.25,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE592A01026"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VAKRANGEE:INE051B01021",
+  "date": "2012-04-12",
+  "prev": "2012-04-11",
+  "gap": 1,
+  "adj_ret": -0.886,
+  "next": -0.009,
+  "raw_prev_close": 597.5,
+  "raw_close": 34.2,
+  "raw_PREVCLOSE": 597.5,
+  "isin_prev": "INE051B01013",
+  "isin_now": "INE051B01013",
+  "vol": 1893366.0,
+  "turnover": 62999724.2,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE051B01021",
+   "INE051B01013"
+  ],
+  "actions_pm60d": [
+   "2012-04-12 bonus f=0.5 [Bonus 1:1 And Face Value Split From Rs.10/- To Re.1/-]"
+  ]
+ },
+ {
+  "entity": "PEARLPOLY:INE844A01013",
+  "date": "2014-06-13",
+  "prev": "2014-02-28",
+  "gap": 105,
+  "adj_ret": 0.854,
+  "next": -0.047,
+  "raw_prev_close": 6.85,
+  "raw_close": 12.7,
+  "raw_PREVCLOSE": 13.15,
+  "isin_prev": "INE844A01013",
+  "isin_now": "INE844A01013",
+  "vol": 260.0,
+  "turnover": 3305.0,
+  "entity_span": "2011-09-06..2026-09-25",
+  "isins": [
+   "INE844A01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "RMMIL:INE774I01031",
+  "date": "2014-08-06",
+  "prev": "2014-04-11",
+  "gap": 117,
+  "adj_ret": 0.85,
+  "next": -0.027,
+  "raw_prev_close": 1.0,
+  "raw_close": 1.85,
+  "raw_PREVCLOSE": 1.8,
+  "isin_prev": "INE774I01031",
+  "isin_now": "INE774I01031",
+  "vol": 109574.0,
+  "turnover": 196505.0,
+  "entity_span": "2012-06-27..2016-05-20",
+  "isins": [
+   "INE774I01031"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VKSPL:INE213M01024",
+  "date": "2013-06-14",
+  "prev": "2013-04-01",
+  "gap": 74,
+  "adj_ret": -0.844,
+  "next": 0.037,
+  "raw_prev_close": 17.35,
+  "raw_close": 2.7,
+  "raw_PREVCLOSE": 2.6,
+  "isin_prev": "INE213M01024",
+  "isin_now": "INE213M01024",
+  "vol": 6096.0,
+  "turnover": 16459.2,
+  "entity_span": "2013-03-01..2016-12-21",
+  "isins": [
+   "INE213M01024"
+  ],
+  "actions_pm60d": [
+   "2013-05-03 bonus f=0.2857142857142857 [Bonus 5:2]"
+  ]
+ },
+ {
+  "entity": "COROENGG:INE312J01012",
+  "date": "2014-01-14",
+  "prev": "2014-01-10",
+  "gap": 4,
+  "adj_ret": -0.84,
+  "next": 0.049,
+  "raw_prev_close": 334.8,
+  "raw_close": 53.7,
+  "raw_PREVCLOSE": 334.8,
+  "isin_prev": "INE312J01012",
+  "isin_now": "INE312J01012",
+  "vol": 50.0,
+  "turnover": 2685.0,
+  "entity_span": "2011-07-05..2015-01-29",
+  "isins": [
+   "INE312J01012"
+  ],
+  "actions_pm60d": [
+   "2014-01-13 rights f=None [Rights 91:10 @ Premium Rs.10/- Per Share]"
+  ]
+ },
+ {
+  "entity": "EMKAY:INE296H01011",
+  "date": "2014-09-09",
+  "prev": "2014-06-05",
+  "gap": 96,
+  "adj_ret": 0.83,
+  "next": -0.001,
+  "raw_prev_close": 22.95,
+  "raw_close": 42.0,
+  "raw_PREVCLOSE": 43.8,
+  "isin_prev": "INE296H01011",
+  "isin_now": "INE296H01011",
+  "vol": 3301.0,
+  "turnover": 140335.0,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE296H01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SORILINFRA:INE034H01016",
+  "date": "2012-06-15",
+  "prev": "2012-01-19",
+  "gap": 148,
+  "adj_ret": 0.826,
+  "next": 0.002,
+  "raw_prev_close": 14.9,
+  "raw_close": 27.2,
+  "raw_PREVCLOSE": 27.4,
+  "isin_prev": "INE034H01016",
+  "isin_now": "INE034H01016",
+  "vol": 2986.0,
+  "turnover": 80915.85,
+  "entity_span": "2011-09-06..2022-08-17",
+  "isins": [
+   "INE034H01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SAMBHAAV:INE699B01027",
+  "date": "2014-06-30",
+  "prev": "2014-02-28",
+  "gap": 122,
+  "adj_ret": 0.821,
+  "next": 0.02,
+  "raw_prev_close": 1.4,
+  "raw_close": 2.55,
+  "raw_PREVCLOSE": 2.45,
+  "isin_prev": "INE699B01027",
+  "isin_now": "INE699B01027",
+  "vol": 500.0,
+  "turnover": 1275.0,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE699B01027"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SUMMITSEC:INE519C01017",
+  "date": "2014-06-30",
+  "prev": "2014-04-11",
+  "gap": 80,
+  "adj_ret": 0.811,
+  "next": 0.041,
+  "raw_prev_close": 144.55,
+  "raw_close": 261.8,
+  "raw_PREVCLOSE": 249.35,
+  "isin_prev": "INE519C01017",
+  "isin_now": "INE519C01017",
+  "vol": 14611.0,
+  "turnover": 3815073.55,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE519C01017"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SUDARSCHEM:INE659A01015",
+  "date": "2014-09-30",
+  "prev": "2014-09-29",
+  "gap": 1,
+  "adj_ret": -0.806,
+  "next": 0.0,
+  "raw_prev_close": 1127.6,
+  "raw_close": 109.6,
+  "raw_PREVCLOSE": 1127.6,
+  "isin_prev": "INE659A01015",
+  "isin_now": "INE659A01015",
+  "vol": 132194.0,
+  "turnover": 15069422.25,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE659A01015",
+   "INE659A01023"
+  ],
+  "actions_pm60d": [
+   "2014-09-30 bonus f=0.5 [Bonus 1 : 1 / Face Value Split From Rs 10/- To Rs 2/- Per Sh]"
+  ]
+ },
+ {
+  "entity": "INDOCO:INE873D01016",
+  "date": "2012-05-17",
+  "prev": "2012-05-16",
+  "gap": 1,
+  "adj_ret": -0.8,
+  "next": 0.006,
+  "raw_prev_close": 441.85,
+  "raw_close": 59.05,
+  "raw_PREVCLOSE": 441.85,
+  "isin_prev": "INE873D01016",
+  "isin_now": "INE873D01016",
+  "vol": 104426.0,
+  "turnover": 6488168.55,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE873D01016",
+   "INE873D01024"
+  ],
+  "actions_pm60d": [
+   "2012-05-17 bonus f=0.6666666666666666 [Bonus 1:2 And Face Value Split From Rs.10 To Rs.2]"
+  ]
+ },
+ {
+  "entity": "CCL:INE421D01014",
+  "date": "2013-08-19",
+  "prev": "2013-08-16",
+  "gap": 3,
+  "adj_ret": -0.797,
+  "next": -0.024,
+  "raw_prev_close": 293.0,
+  "raw_close": 29.7,
+  "raw_PREVCLOSE": 293.0,
+  "isin_prev": "INE421D01014",
+  "isin_now": "INE421D01014",
+  "vol": 41532.0,
+  "turnover": 1253134.6,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE421D01014",
+   "INE421D01022"
+  ],
+  "actions_pm60d": [
+   "2013-08-19 bonus f=0.5 [Bonus 1:1 And Face Value Split From Rs.10/- To Rs.2/-]"
+  ]
+ },
+ {
+  "entity": "PRESSMN:INE980A01023",
+  "date": "2012-12-04",
+  "prev": "2012-06-14",
+  "gap": 173,
+  "adj_ret": 0.792,
+  "next": 0.047,
+  "raw_prev_close": 2.4,
+  "raw_close": 4.3,
+  "raw_PREVCLOSE": 4.1,
+  "isin_prev": "INE980A01023",
+  "isin_now": "INE980A01023",
+  "vol": 98.0,
+  "turnover": 421.4,
+  "entity_span": "2011-07-01..2023-06-06",
+  "isins": [
+   "INE980A01023"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "DEEPAKNTR:INE288B01011",
+  "date": "2014-06-20",
+  "prev": "2014-06-19",
+  "gap": 1,
+  "adj_ret": -0.787,
+  "next": 0.042,
+  "raw_prev_close": 904.75,
+  "raw_close": 96.25,
+  "raw_PREVCLOSE": 904.75,
+  "isin_prev": "INE288B01011",
+  "isin_now": "INE288B01011",
+  "vol": 225990.0,
+  "turnover": 21853615.7,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE288B01011",
+   "INE288B01029"
+  ],
+  "actions_pm60d": [
+   "2014-06-20 bonus f=0.5 [Bonus 1 : 1 / Face Value Split From Rs 10/- Each To Rs 2/- E]"
+  ]
+ },
+ {
+  "entity": "RASOYPR:INE904G01020",
+  "date": "2013-03-21",
+  "prev": "2013-03-20",
+  "gap": 1,
+  "adj_ret": -0.781,
+  "next": 0.095,
+  "raw_prev_close": 115.7,
+  "raw_close": 8.45,
+  "raw_PREVCLOSE": 115.7,
+  "isin_prev": "INE904G01020",
+  "isin_now": "INE904G01020",
+  "vol": 1766017.0,
+  "turnover": 14815300.85,
+  "entity_span": "2011-12-12..2017-08-07",
+  "isins": [
+   "INE904G01020",
+   "INE904G01038"
+  ],
+  "actions_pm60d": [
+   "2013-03-21 bonus f=0.3333333333333333 [Bonus 2:1 / Face Value Split From Rs. 5/- To Re. 1/-]"
+  ]
+ },
+ {
+  "entity": "MMWL:INE200D01020",
+  "date": "2014-10-10",
+  "prev": "2014-06-26",
+  "gap": 106,
+  "adj_ret": 0.778,
+  "next": 0.023,
+  "raw_prev_close": 3.6,
+  "raw_close": 6.4,
+  "raw_PREVCLOSE": 6.35,
+  "isin_prev": "INE200D01020",
+  "isin_now": "INE200D01020",
+  "vol": 20922.0,
+  "turnover": 132425.95,
+  "entity_span": "2014-03-26..2026-09-25",
+  "isins": [
+   "INE200D01020"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SHARONBIO:INE028B01011",
+  "date": "2014-02-20",
+  "prev": "2014-02-19",
+  "gap": 1,
+  "adj_ret": -0.76,
+  "next": 0.019,
+  "raw_prev_close": 411.85,
+  "raw_close": 49.4,
+  "raw_PREVCLOSE": 411.85,
+  "isin_prev": "INE028B01011",
+  "isin_now": "INE028B01011",
+  "vol": 326378.0,
+  "turnover": 15659232.65,
+  "entity_span": "2011-12-07..2017-09-13",
+  "isins": [
+   "INE028B01011",
+   "INE028B01029"
+  ],
+  "actions_pm60d": [
+   "2014-02-20 bonus f=0.5 [Bonus 1:1 / Face Value Split From 10/- To Face Value 2/-]"
+  ]
+ },
+ {
+  "entity": "RANEENGINE:INE222J01013",
+  "date": "2014-08-06",
+  "prev": "2014-04-11",
+  "gap": 117,
+  "adj_ret": 0.754,
+  "next": 0.0,
+  "raw_prev_close": 199.5,
+  "raw_close": 350.0,
+  "raw_PREVCLOSE": 350.0,
+  "isin_prev": "INE222J01013",
+  "isin_now": "INE222J01013",
+  "vol": 1633.0,
+  "turnover": 571550.0,
+  "entity_span": "2011-07-01..2025-04-21",
+  "isins": [
+   "INE222J01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PRITHVI:INE700C01013",
+  "date": "2014-11-24",
+  "prev": "2012-11-22",
+  "gap": 732,
+  "adj_ret": -0.754,
+  "next": -0.026,
+  "raw_prev_close": 15.65,
+  "raw_close": 3.85,
+  "raw_PREVCLOSE": 3.8,
+  "isin_prev": "INE700C01013",
+  "isin_now": "INE700C01013",
+  "vol": 1926.0,
+  "turnover": 7566.15,
+  "entity_span": "2011-07-01..2014-12-24",
+  "isins": [
+   "INE700C01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BODALCHEM:INE338D01028",
+  "date": "2014-06-30",
+  "prev": "2014-04-11",
+  "gap": 80,
+  "adj_ret": 0.754,
+  "next": 0.05,
+  "raw_prev_close": 25.2,
+  "raw_close": 44.2,
+  "raw_PREVCLOSE": 42.1,
+  "isin_prev": "INE338D01028",
+  "isin_now": "INE338D01028",
+  "vol": 213219.0,
+  "turnover": 9424279.8,
+  "entity_span": "2011-08-22..2026-09-25",
+  "isins": [
+   "INE338D01028"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "AUSOMENT:INE218C01016",
+  "date": "2015-02-10",
+  "prev": "2014-12-08",
+  "gap": 64,
+  "adj_ret": 0.75,
+  "next": -0.049,
+  "raw_prev_close": 17.6,
+  "raw_close": 30.8,
+  "raw_PREVCLOSE": 32.4,
+  "isin_prev": "INE218C01016",
+  "isin_now": "INE218C01016",
+  "vol": 201.0,
+  "turnover": 6190.8,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE218C01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2014-09-09",
+  "prev": "2014-06-12",
+  "gap": 89,
+  "adj_ret": 0.75,
+  "next": -0.143,
+  "raw_prev_close": 0.2,
+  "raw_close": 0.35,
+  "raw_PREVCLOSE": 0.35,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 2958048.0,
+  "turnover": 1043297.15,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "KSERASERA:INE216D01018",
+  "date": "2011-12-02",
+  "prev": "2011-08-19",
+  "gap": 105,
+  "adj_ret": -0.741,
+  "next": 0.0,
+  "raw_prev_close": 11.4,
+  "raw_close": 2.95,
+  "raw_PREVCLOSE": 2.85,
+  "isin_prev": "INE216D01018",
+  "isin_now": "INE216D01018",
+  "vol": 84066.0,
+  "turnover": 246381.9,
+  "entity_span": "2011-07-01..2020-08-21",
+  "isins": [
+   "INE216D01018",
+   "INE216D01026"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GSLNOVA:INE787A01022",
+  "date": "2014-09-10",
+  "prev": "2014-01-01",
+  "gap": 252,
+  "adj_ret": 0.737,
+  "next": -0.03,
+  "raw_prev_close": 0.95,
+  "raw_close": 1.65,
+  "raw_PREVCLOSE": 1.6,
+  "isin_prev": "INE787A01022",
+  "isin_now": "INE787A01022",
+  "vol": 1.0,
+  "turnover": 1.65,
+  "entity_span": "2011-07-01..2015-04-13",
+  "isins": [
+   "INE787A01022"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GTLINFRA:INE221H01019",
+  "date": "2014-06-13",
+  "prev": "2014-04-25",
+  "gap": 49,
+  "adj_ret": 0.727,
+  "next": -0.039,
+  "raw_prev_close": 2.2,
+  "raw_close": 3.8,
+  "raw_PREVCLOSE": 4.0,
+  "isin_prev": "INE221H01019",
+  "isin_now": "INE221H01019",
+  "vol": 1137617.0,
+  "turnover": 4365263.95,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE221H01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ORIENTCER:INE569C01020",
+  "date": "2011-11-25",
+  "prev": "2011-11-09",
+  "gap": 16,
+  "adj_ret": -0.709,
+  "next": 0.022,
+  "raw_prev_close": 39.2,
+  "raw_close": 11.4,
+  "raw_PREVCLOSE": 11.25,
+  "isin_prev": "INE569C01020",
+  "isin_now": "INE569C01020",
+  "vol": 44071.0,
+  "turnover": 513660.65,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE569C01020"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "UJAAS:INE899L01022",
+  "date": "2012-12-03",
+  "prev": "2012-06-14",
+  "gap": 172,
+  "adj_ret": 0.707,
+  "next": -0.005,
+  "raw_prev_close": 128.4,
+  "raw_close": 219.2,
+  "raw_PREVCLOSE": 211.0,
+  "isin_prev": "INE899L01014",
+  "isin_now": "INE899L01014",
+  "vol": 85095.0,
+  "turnover": 18581037.3,
+  "entity_span": "2011-10-20..2023-11-02",
+  "isins": [
+   "INE899L01022",
+   "INE899L01014"
+  ],
+  "actions_pm60d": [
+   "2012-12-21 split f=0.1 [Face Value Split From Rs 10 To Re 1]"
+  ]
+ },
+ {
+  "entity": "RAMCOSYS:INE246B01019",
+  "date": "2014-03-03",
+  "prev": "2013-11-21",
+  "gap": 102,
+  "adj_ret": 0.705,
+  "next": 0.05,
+  "raw_prev_close": 122.25,
+  "raw_close": 208.45,
+  "raw_PREVCLOSE": 199.05,
+  "isin_prev": "INE246B01019",
+  "isin_now": "INE246B01019",
+  "vol": 15338.0,
+  "turnover": 3161363.9,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE246B01019"
+  ],
+  "actions_pm60d": [
+   "2014-04-22 rights f=None [Rights 1:2 @ Premium Rs.145/- Per Equity Share]"
+  ]
+ },
+ {
+  "entity": "MELSTAR:INE817A01019",
+  "date": "2014-06-13",
+  "prev": "2014-03-25",
+  "gap": 80,
+  "adj_ret": 0.705,
+  "next": 0.04,
+  "raw_prev_close": 2.2,
+  "raw_close": 3.75,
+  "raw_PREVCLOSE": 3.6,
+  "isin_prev": "INE817A01019",
+  "isin_now": "INE817A01019",
+  "vol": 12466.0,
+  "turnover": 46747.5,
+  "entity_span": "2011-07-01..2017-05-05",
+  "isins": [
+   "INE817A01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "LAKSHMIEFL:INE992B01026",
+  "date": "2013-06-14",
+  "prev": "2013-03-14",
+  "gap": 92,
+  "adj_ret": 0.681,
+  "next": 0.05,
+  "raw_prev_close": 24.0,
+  "raw_close": 40.35,
+  "raw_PREVCLOSE": 38.5,
+  "isin_prev": "INE992B01026",
+  "isin_now": "INE992B01026",
+  "vol": 247275.0,
+  "turnover": 9893438.1,
+  "entity_span": "2011-07-01..2018-08-16",
+  "isins": [
+   "INE992B01026"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "JINDALPHOT:INE796G01012",
+  "date": "2014-08-06",
+  "prev": "2014-04-11",
+  "gap": 117,
+  "adj_ret": 0.679,
+  "next": -0.016,
+  "raw_prev_close": 134.6,
+  "raw_close": 226.05,
+  "raw_PREVCLOSE": 225.5,
+  "isin_prev": "INE796G01012",
+  "isin_now": "INE796G01012",
+  "vol": 21847.0,
+  "turnover": 5071794.05,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE796G01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2013-08-30",
+  "prev": "2013-06-06",
+  "gap": 85,
+  "adj_ret": -0.677,
+  "next": 0.0,
+  "raw_prev_close": 1.55,
+  "raw_close": 0.5,
+  "raw_PREVCLOSE": 0.55,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 52791.0,
+  "turnover": 28405.0,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ZUARIIND:INE217A01012",
+  "date": "2012-04-23",
+  "prev": "2012-04-04",
+  "gap": 19,
+  "adj_ret": -0.674,
+  "next": -0.029,
+  "raw_prev_close": 520.5,
+  "raw_close": 169.85,
+  "raw_PREVCLOSE": 174.55,
+  "isin_prev": "INE217A01012",
+  "isin_now": "INE217A01012",
+  "vol": 11602.0,
+  "turnover": 1997613.85,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE217A01012"
+  ],
+  "actions_pm60d": [
+   "2012-04-09 demerger f=None [Scheme Of Arrangement And Demerger]"
+  ]
+ },
+ {
+  "entity": "DALMIASUG:INE495A01022",
+  "date": "2014-06-30",
+  "prev": "2014-03-27",
+  "gap": 95,
+  "adj_ret": 0.669,
+  "next": 0.013,
+  "raw_prev_close": 15.55,
+  "raw_close": 25.95,
+  "raw_PREVCLOSE": 25.75,
+  "isin_prev": "INE495A01022",
+  "isin_now": "INE495A01022",
+  "vol": 42654.0,
+  "turnover": 1095997.5,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE495A01022"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "CIMMCO:INE184C01028",
+  "date": "2014-08-06",
+  "prev": "2014-04-25",
+  "gap": 103,
+  "adj_ret": 0.667,
+  "next": 0.0,
+  "raw_prev_close": 22.25,
+  "raw_close": 37.1,
+  "raw_PREVCLOSE": 35.85,
+  "isin_prev": "INE184C01028",
+  "isin_now": "INE184C01028",
+  "vol": 3869.0,
+  "turnover": 143248.55,
+  "entity_span": "2011-09-08..2020-10-21",
+  "isins": [
+   "INE184C01028"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "RADAAN:INE874F01027",
+  "date": "2014-08-06",
+  "prev": "2014-02-28",
+  "gap": 159,
+  "adj_ret": 0.667,
+  "next": 0.0,
+  "raw_prev_close": 0.75,
+  "raw_close": 1.25,
+  "raw_PREVCLOSE": 1.3,
+  "isin_prev": "INE874F01027",
+  "isin_now": "INE874F01027",
+  "vol": 121.0,
+  "turnover": 151.3,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE874F01027"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-02-10",
+  "prev": "2015-01-05",
+  "gap": 36,
+  "adj_ret": -0.667,
+  "next": 1.0,
+  "raw_prev_close": 0.15,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.05,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 525158.0,
+  "turnover": 41843.5,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ORIENTALTL:INE998H01012",
+  "date": "2014-08-06",
+  "prev": "2014-02-13",
+  "gap": 174,
+  "adj_ret": 0.658,
+  "next": -0.048,
+  "raw_prev_close": 1.9,
+  "raw_close": 3.15,
+  "raw_PREVCLOSE": 3.3,
+  "isin_prev": "INE998H01012",
+  "isin_now": "INE998H01012",
+  "vol": 70.0,
+  "turnover": 220.5,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE998H01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BILENERGY:INE607L01011",
+  "date": "2011-12-02",
+  "prev": "2011-07-21",
+  "gap": 134,
+  "adj_ret": 0.655,
+  "next": 0.049,
+  "raw_prev_close": 34.35,
+  "raw_close": 56.85,
+  "raw_PREVCLOSE": 55.0,
+  "isin_prev": "INE607L01011",
+  "isin_now": "INE607L01011",
+  "vol": 862.0,
+  "turnover": 48276.5,
+  "entity_span": "2011-07-01..2020-11-27",
+  "isins": [
+   "INE607L01011",
+   "INE607L01029"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BFUTILITIE:INE243D01012",
+  "date": "2014-03-03",
+  "prev": "2013-11-28",
+  "gap": 95,
+  "adj_ret": 0.652,
+  "next": 0.009,
+  "raw_prev_close": 325.0,
+  "raw_close": 537.05,
+  "raw_PREVCLOSE": 556.65,
+  "isin_prev": "INE243D01012",
+  "isin_now": "INE243D01012",
+  "vol": 67211.0,
+  "turnover": 36903564.25,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE243D01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "CEMPRO:INE686A01026",
+  "date": "2014-10-10",
+  "prev": "2014-06-05",
+  "gap": 127,
+  "adj_ret": 0.646,
+  "next": 0.044,
+  "raw_prev_close": 277.55,
+  "raw_close": 456.95,
+  "raw_PREVCLOSE": 468.55,
+  "isin_prev": "INE686A01018",
+  "isin_now": "INE686A01018",
+  "vol": 10395.0,
+  "turnover": 4905312.4,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE686A01026",
+   "INE686A01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "63MOONS:INE111B01023",
+  "date": "2013-08-01",
+  "prev": "2013-07-31",
+  "gap": 1,
+  "adj_ret": -0.645,
+  "next": -0.23,
+  "raw_prev_close": 539.85,
+  "raw_close": 191.65,
+  "raw_PREVCLOSE": 539.85,
+  "isin_prev": "INE111B01023",
+  "isin_now": "INE111B01023",
+  "vol": 26679527.0,
+  "turnover": 6723290487.95,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE111B01023"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ANTGRAPHIC:INE414B01021",
+  "date": "2013-03-01",
+  "prev": "2012-12-06",
+  "gap": 85,
+  "adj_ret": -0.643,
+  "next": -0.2,
+  "raw_prev_close": 0.7,
+  "raw_close": 0.25,
+  "raw_PREVCLOSE": 0.25,
+  "isin_prev": "INE414B01021",
+  "isin_now": "INE414B01021",
+  "vol": 138600.0,
+  "turnover": 33220.0,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE414B01021"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TODAYS:INE944B01019",
+  "date": "2013-12-16",
+  "prev": "2013-06-06",
+  "gap": 193,
+  "adj_ret": 0.63,
+  "next": 0.0,
+  "raw_prev_close": 1.35,
+  "raw_close": 2.2,
+  "raw_PREVCLOSE": 2.3,
+  "isin_prev": "INE944B01019",
+  "isin_now": "INE944B01019",
+  "vol": 50.0,
+  "turnover": 110.0,
+  "entity_span": "2011-07-01..2018-02-06",
+  "isins": [
+   "INE944B01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "INDORAMA:INE156A01020",
+  "date": "2014-06-30",
+  "prev": "2014-02-28",
+  "gap": 122,
+  "adj_ret": 0.628,
+  "next": 0.049,
+  "raw_prev_close": 15.6,
+  "raw_close": 25.4,
+  "raw_PREVCLOSE": 24.5,
+  "isin_prev": "INE156A01020",
+  "isin_now": "INE156A01020",
+  "vol": 96705.0,
+  "turnover": 2453262.7,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE156A01020"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ATNINTER:INE803A01027",
+  "date": "2014-03-04",
+  "prev": "2013-10-23",
+  "gap": 132,
+  "adj_ret": -0.625,
+  "next": 0.0,
+  "raw_prev_close": 0.4,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.15,
+  "isin_prev": "INE803A01027",
+  "isin_now": "INE803A01027",
+  "vol": 1203.0,
+  "turnover": 150.45,
+  "entity_span": "2011-07-01..2017-02-01",
+  "isins": [
+   "INE803A01027"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "COREEDUTEC:INE247G01024",
+  "date": "2013-02-25",
+  "prev": "2013-02-22",
+  "gap": 3,
+  "adj_ret": -0.624,
+  "next": 0.01,
+  "raw_prev_close": 293.85,
+  "raw_close": 110.5,
+  "raw_PREVCLOSE": 293.85,
+  "isin_prev": "INE247G01024",
+  "isin_now": "INE247G01024",
+  "vol": 19654433.0,
+  "turnover": 2296018446.7,
+  "entity_span": "2011-07-01..2015-09-24",
+  "isins": [
+   "INE247G01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PARACABLES:INE074B01023",
+  "date": "2014-08-06",
+  "prev": "2014-04-25",
+  "gap": 103,
+  "adj_ret": 0.615,
+  "next": 0.0,
+  "raw_prev_close": 1.95,
+  "raw_close": 3.15,
+  "raw_PREVCLOSE": 3.15,
+  "isin_prev": "INE074B01023",
+  "isin_now": "INE074B01023",
+  "vol": 30238.0,
+  "turnover": 97629.45,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE074B01023"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SHAH:INE482J01021",
+  "date": "2013-06-14",
+  "prev": "2012-11-30",
+  "gap": 196,
+  "adj_ret": 0.608,
+  "next": 0.0,
+  "raw_prev_close": 16.85,
+  "raw_close": 27.1,
+  "raw_PREVCLOSE": 26.15,
+  "isin_prev": "INE482J01013",
+  "isin_now": "INE482J01013",
+  "vol": 35129.0,
+  "turnover": 943075.35,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE482J01021",
+   "INE482J01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "INTEGRA:INE418N01027",
+  "date": "2014-08-08",
+  "prev": "2014-06-05",
+  "gap": 64,
+  "adj_ret": 0.607,
+  "next": -0.044,
+  "raw_prev_close": 1.4,
+  "raw_close": 2.25,
+  "raw_PREVCLOSE": 2.25,
+  "isin_prev": "INE418N01027",
+  "isin_now": "INE418N01027",
+  "vol": 100.0,
+  "turnover": 225.0,
+  "entity_span": "2013-10-01..2021-02-24",
+  "isins": [
+   "INE418N01027"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SUPREMEINF:INE550H01011",
+  "date": "2014-05-23",
+  "prev": "2013-11-28",
+  "gap": 176,
+  "adj_ret": 0.6,
+  "next": -0.012,
+  "raw_prev_close": 211.7,
+  "raw_close": 338.8,
+  "raw_PREVCLOSE": 324.25,
+  "isin_prev": "INE550H01011",
+  "isin_now": "INE550H01011",
+  "vol": 91961.0,
+  "turnover": 30925850.25,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE550H01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "DUCON:INE741L01018",
+  "date": "2014-02-25",
+  "prev": "2013-04-01",
+  "gap": 330,
+  "adj_ret": -0.6,
+  "next": -0.167,
+  "raw_prev_close": 0.75,
+  "raw_close": 0.3,
+  "raw_PREVCLOSE": 0.3,
+  "isin_prev": "INE741L01018",
+  "isin_now": "INE741L01018",
+  "vol": 2000.0,
+  "turnover": 600.0,
+  "entity_span": "2012-10-23..2026-09-25",
+  "isins": [
+   "INE741L01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "FARMAXIND:INE890I01035",
+  "date": "2013-06-14",
+  "prev": "2013-02-14",
+  "gap": 120,
+  "adj_ret": -0.6,
+  "next": 0.0,
+  "raw_prev_close": 1.0,
+  "raw_close": 0.4,
+  "raw_PREVCLOSE": 0.35,
+  "isin_prev": "INE890I01035",
+  "isin_now": "INE890I01035",
+  "vol": 50526.0,
+  "turnover": 19223.9,
+  "entity_span": "2011-07-01..2017-03-06",
+  "isins": [
+   "INE890I01035"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "REISIXTEN:INE849J01021",
+  "date": "2014-08-06",
+  "prev": "2014-04-11",
+  "gap": 117,
+  "adj_ret": -0.588,
+  "next": 0.143,
+  "raw_prev_close": 0.85,
+  "raw_close": 0.35,
+  "raw_PREVCLOSE": 0.4,
+  "isin_prev": "INE849J01021",
+  "isin_now": "INE849J01021",
+  "vol": 392997.0,
+  "turnover": 157189.35,
+  "entity_span": "2011-07-01..2016-11-07",
+  "isins": [
+   "INE849J01021"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ISFT:INE566K01011",
+  "date": "2015-04-09",
+  "prev": "2015-02-09",
+  "gap": 59,
+  "adj_ret": 0.587,
+  "next": 0.05,
+  "raw_prev_close": 173.4,
+  "raw_close": 275.2,
+  "raw_PREVCLOSE": 281.5,
+  "isin_prev": "INE566K01011",
+  "isin_now": "INE566K01011",
+  "vol": 69801.0,
+  "turnover": 19864339.2,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE566K01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "KIRIINDUS:INE415I01015",
+  "date": "2013-06-14",
+  "prev": "2013-03-14",
+  "gap": 92,
+  "adj_ret": -0.586,
+  "next": 0.0,
+  "raw_prev_close": 14.25,
+  "raw_close": 5.9,
+  "raw_PREVCLOSE": 5.9,
+  "isin_prev": "INE415I01015",
+  "isin_now": "INE415I01015",
+  "vol": 10658.0,
+  "turnover": 62836.15,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE415I01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "AVANTIFEED:INE871C01012",
+  "date": "2013-08-30",
+  "prev": "2013-06-13",
+  "gap": 78,
+  "adj_ret": 0.586,
+  "next": 0.05,
+  "raw_prev_close": 129.3,
+  "raw_close": 205.05,
+  "raw_PREVCLOSE": 197.0,
+  "isin_prev": "INE871C01012",
+  "isin_now": "INE871C01012",
+  "vol": 5799.0,
+  "turnover": 1184384.15,
+  "entity_span": "2011-07-05..2026-09-25",
+  "isins": [
+   "INE871C01012",
+   "INE871C01020",
+   "INE871C01038"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GREENFIRE:INE217G01027",
+  "date": "2013-03-01",
+  "prev": "2012-12-06",
+  "gap": 85,
+  "adj_ret": -0.585,
+  "next": -0.045,
+  "raw_prev_close": 2.65,
+  "raw_close": 1.1,
+  "raw_PREVCLOSE": 1.15,
+  "isin_prev": "INE217G01027",
+  "isin_now": "INE217G01027",
+  "vol": 29075.0,
+  "turnover": 32329.3,
+  "entity_span": "2012-10-31..2017-03-22",
+  "isins": [
+   "INE217G01027"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GOKEX:INE887G01027",
+  "date": "2013-11-29",
+  "prev": "2013-09-13",
+  "gap": 77,
+  "adj_ret": 0.582,
+  "next": 0.045,
+  "raw_prev_close": 39.0,
+  "raw_close": 61.7,
+  "raw_PREVCLOSE": 58.8,
+  "isin_prev": "INE887G01027",
+  "isin_now": "INE887G01027",
+  "vol": 12401.0,
+  "turnover": 762820.85,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE887G01027"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ESTER:INE778B01029",
+  "date": "2014-06-13",
+  "prev": "2014-04-11",
+  "gap": 63,
+  "adj_ret": 0.581,
+  "next": -0.038,
+  "raw_prev_close": 13.25,
+  "raw_close": 20.95,
+  "raw_PREVCLOSE": 22.05,
+  "isin_prev": "INE778B01029",
+  "isin_now": "INE778B01029",
+  "vol": 49218.0,
+  "turnover": 1046604.45,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE778B01029"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "AVANTIFEED:INE871C01012",
+  "date": "2012-03-02",
+  "prev": "2011-09-05",
+  "gap": 179,
+  "adj_ret": 0.581,
+  "next": -0.027,
+  "raw_prev_close": 68.55,
+  "raw_close": 108.35,
+  "raw_PREVCLOSE": 104.65,
+  "isin_prev": "INE871C01012",
+  "isin_now": "INE871C01012",
+  "vol": 4128.0,
+  "turnover": 442594.1,
+  "entity_span": "2011-07-05..2026-09-25",
+  "isins": [
+   "INE871C01012",
+   "INE871C01020",
+   "INE871C01038"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "STAR:INE939A01011",
+  "date": "2013-12-19",
+  "prev": "2013-12-18",
+  "gap": 1,
+  "adj_ret": -0.576,
+  "next": 0.022,
+  "raw_prev_close": 882.3,
+  "raw_close": 373.75,
+  "raw_PREVCLOSE": 882.3,
+  "isin_prev": "INE939A01011",
+  "isin_now": "INE939A01011",
+  "vol": 1486544.0,
+  "turnover": 553797136.55,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE939A01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "WOCKPHARMA:INE049B01025",
+  "date": "2013-03-01",
+  "prev": "2012-08-30",
+  "gap": 183,
+  "adj_ret": 0.572,
+  "next": -0.031,
+  "raw_prev_close": 1227.6,
+  "raw_close": 1929.9,
+  "raw_PREVCLOSE": 1944.5,
+  "isin_prev": "INE049B01025",
+  "isin_now": "INE049B01025",
+  "vol": 116159.0,
+  "turnover": 223918955.85,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE049B01025"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BLUECHIP:INE657B01025",
+  "date": "2013-12-05",
+  "prev": "2013-08-29",
+  "gap": 98,
+  "adj_ret": -0.571,
+  "next": 0.0,
+  "raw_prev_close": 0.35,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.15,
+  "isin_prev": "INE657B01025",
+  "isin_now": "INE657B01025",
+  "vol": 800.0,
+  "turnover": 120.0,
+  "entity_span": "2011-07-01..2026-08-31",
+  "isins": [
+   "INE657B01025"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SOUISPAT:INE943B01029",
+  "date": "2015-01-06",
+  "prev": "2014-12-08",
+  "gap": 29,
+  "adj_ret": -0.571,
+  "next": 0.0,
+  "raw_prev_close": 0.35,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.15,
+  "isin_prev": "INE943B01029",
+  "isin_now": "INE943B01029",
+  "vol": 4011546.0,
+  "turnover": 621067.75,
+  "entity_span": "2014-10-10..2015-01-29",
+  "isins": [
+   "INE943B01029"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SUJANATOW:INE333I01028",
+  "date": "2013-03-01",
+  "prev": "2012-11-30",
+  "gap": 91,
+  "adj_ret": -0.566,
+  "next": -0.045,
+  "raw_prev_close": 7.6,
+  "raw_close": 3.3,
+  "raw_PREVCLOSE": 3.45,
+  "isin_prev": "INE333I01028",
+  "isin_now": "INE333I01028",
+  "vol": 229338.0,
+  "turnover": 759356.7,
+  "entity_span": "2011-07-01..2013-08-06",
+  "isins": [
+   "INE333I01028"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VASWANI:INE590L01019",
+  "date": "2014-03-04",
+  "prev": "2013-08-01",
+  "gap": 215,
+  "adj_ret": -0.562,
+  "next": 0.031,
+  "raw_prev_close": 3.65,
+  "raw_close": 1.6,
+  "raw_PREVCLOSE": 1.6,
+  "isin_prev": "INE590L01019",
+  "isin_now": "INE590L01019",
+  "vol": 439.0,
+  "turnover": 702.4,
+  "entity_span": "2011-10-24..2026-09-25",
+  "isins": [
+   "INE590L01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "DYNAMATECH:INE221B01012",
+  "date": "2014-06-13",
+  "prev": "2014-03-27",
+  "gap": 78,
+  "adj_ret": 0.561,
+  "next": 0.05,
+  "raw_prev_close": 915.4,
+  "raw_close": 1428.55,
+  "raw_PREVCLOSE": 1360.55,
+  "isin_prev": "INE221B01012",
+  "isin_now": "INE221B01012",
+  "vol": 13383.0,
+  "turnover": 19086577.85,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE221B01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PARRYSUGAR:INE353B01021",
+  "date": "2013-04-15",
+  "prev": "2013-03-20",
+  "gap": 26,
+  "adj_ret": -0.558,
+  "next": -0.134,
+  "raw_prev_close": 52.5,
+  "raw_close": 23.2,
+  "raw_PREVCLOSE": 27.3,
+  "isin_prev": "INE353B01021",
+  "isin_now": "INE353B01021",
+  "vol": 25.0,
+  "turnover": 580.0,
+  "entity_span": "2011-07-01..2017-05-24",
+  "isins": [
+   "INE353B01021"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "NEHAINT:INE874D01022",
+  "date": "2011-12-02",
+  "prev": "2011-09-15",
+  "gap": 78,
+  "adj_ret": -0.558,
+  "next": -0.049,
+  "raw_prev_close": 114.45,
+  "raw_close": 50.6,
+  "raw_PREVCLOSE": 53.25,
+  "isin_prev": "INE874D01022",
+  "isin_now": "INE874D01022",
+  "vol": 2150.0,
+  "turnover": 108790.0,
+  "entity_span": "2011-07-01..2015-01-29",
+  "isins": [
+   "INE874D01022"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GEMINI:INE878C01033",
+  "date": "2013-06-14",
+  "prev": "2013-05-09",
+  "gap": 36,
+  "adj_ret": -0.556,
+  "next": -0.031,
+  "raw_prev_close": 3.6,
+  "raw_close": 1.6,
+  "raw_PREVCLOSE": 1.65,
+  "isin_prev": "INE878C01033",
+  "isin_now": "INE878C01033",
+  "vol": 18876.0,
+  "turnover": 30201.6,
+  "entity_span": "2011-07-01..2018-02-06",
+  "isins": [
+   "INE878C01033"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "IOLCP:INE485C01011",
+  "date": "2014-08-06",
+  "prev": "2014-05-22",
+  "gap": 76,
+  "adj_ret": 0.554,
+  "next": 0.03,
+  "raw_prev_close": 32.2,
+  "raw_close": 50.05,
+  "raw_PREVCLOSE": 47.7,
+  "isin_prev": "INE485C01011",
+  "isin_now": "INE485C01011",
+  "vol": 259215.0,
+  "turnover": 12774103.7,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE485C01011",
+   "INE485C01029"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "KESARENT:INE133B01019",
+  "date": "2014-08-06",
+  "prev": "2014-01-10",
+  "gap": 208,
+  "adj_ret": 0.546,
+  "next": -0.049,
+  "raw_prev_close": 19.7,
+  "raw_close": 30.45,
+  "raw_PREVCLOSE": 31.85,
+  "isin_prev": "INE133B01019",
+  "isin_now": "INE133B01019",
+  "vol": 300.0,
+  "turnover": 9140.4,
+  "entity_span": "2011-07-01..2019-12-30",
+  "isins": [
+   "INE133B01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ICSA:INE306B01029",
+  "date": "2014-08-06",
+  "prev": "2014-03-13",
+  "gap": 146,
+  "adj_ret": 0.543,
+  "next": -0.019,
+  "raw_prev_close": 3.5,
+  "raw_close": 5.4,
+  "raw_PREVCLOSE": 5.25,
+  "isin_prev": "INE306B01029",
+  "isin_now": "INE306B01029",
+  "vol": 38709.0,
+  "turnover": 210467.8,
+  "entity_span": "2011-07-01..2018-01-03",
+  "isins": [
+   "INE306B01029"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "DECOLIGHT:INE172I01012",
+  "date": "2012-12-03",
+  "prev": "2012-07-19",
+  "gap": 137,
+  "adj_ret": 0.543,
+  "next": -0.012,
+  "raw_prev_close": 5.25,
+  "raw_close": 8.1,
+  "raw_PREVCLOSE": 8.3,
+  "isin_prev": "INE172I01012",
+  "isin_now": "INE172I01012",
+  "vol": 187458.0,
+  "turnover": 1554000.9,
+  "entity_span": "2011-07-01..2015-04-23",
+  "isins": [
+   "INE172I01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VIKASGLOB:INE806A01012",
+  "date": "2012-03-02",
+  "prev": "2011-12-22",
+  "gap": 71,
+  "adj_ret": -0.542,
+  "next": -0.074,
+  "raw_prev_close": 157.5,
+  "raw_close": 72.1,
+  "raw_PREVCLOSE": 68.8,
+  "isin_prev": "INE806A01012",
+  "isin_now": "INE806A01012",
+  "vol": 181.0,
+  "turnover": 12972.05,
+  "entity_span": "2011-12-12..2014-02-28",
+  "isins": [
+   "INE806A01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TITAGARH:INE615H01020",
+  "date": "2014-06-13",
+  "prev": "2014-05-08",
+  "gap": 36,
+  "adj_ret": 0.54,
+  "next": 0.003,
+  "raw_prev_close": 182.8,
+  "raw_close": 281.45,
+  "raw_PREVCLOSE": 296.25,
+  "isin_prev": "INE615H01012",
+  "isin_now": "INE615H01012",
+  "vol": 30057.0,
+  "turnover": 8709253.8,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE615H01020",
+   "INE615H01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "INFODRIVE:INE804D01011",
+  "date": "2013-03-01",
+  "prev": "2012-12-06",
+  "gap": 85,
+  "adj_ret": -0.537,
+  "next": 0.045,
+  "raw_prev_close": 9.5,
+  "raw_close": 4.4,
+  "raw_PREVCLOSE": 4.6,
+  "isin_prev": "INE804D01011",
+  "isin_now": "INE804D01011",
+  "vol": 22813.0,
+  "turnover": 100914.1,
+  "entity_span": "2011-07-01..2015-01-29",
+  "isins": [
+   "INE804D01011",
+   "INE804D01029"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VARUN:INE032G01012",
+  "date": "2012-08-31",
+  "prev": "2012-06-21",
+  "gap": 71,
+  "adj_ret": -0.533,
+  "next": 0.048,
+  "raw_prev_close": 40.25,
+  "raw_close": 18.8,
+  "raw_PREVCLOSE": 17.95,
+  "isin_prev": "INE032G01012",
+  "isin_now": "INE032G01012",
+  "vol": 128247.0,
+  "turnover": 2408145.15,
+  "entity_span": "2011-07-01..2014-09-23",
+  "isins": [
+   "INE032G01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SURYAPHARM:INE249G01020",
+  "date": "2013-06-14",
+  "prev": "2013-02-28",
+  "gap": 106,
+  "adj_ret": -0.529,
+  "next": -0.062,
+  "raw_prev_close": 1.7,
+  "raw_close": 0.8,
+  "raw_PREVCLOSE": 0.8,
+  "isin_prev": "INE249G01020",
+  "isin_now": "INE249G01020",
+  "vol": 70222.0,
+  "turnover": 54305.9,
+  "entity_span": "2011-07-01..2014-09-23",
+  "isins": [
+   "INE249G01020"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ALMONDZ:INE326B01027",
+  "date": "2014-06-13",
+  "prev": "2014-04-11",
+  "gap": 63,
+  "adj_ret": 0.529,
+  "next": 0.047,
+  "raw_prev_close": 7.0,
+  "raw_close": 10.7,
+  "raw_PREVCLOSE": 10.2,
+  "isin_prev": "INE326B01027",
+  "isin_now": "INE326B01027",
+  "vol": 652.0,
+  "turnover": 6976.4,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE326B01027",
+   "INE326B01035"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BSELINFRA:INE395A01016",
+  "date": "2014-08-06",
+  "prev": "2014-04-11",
+  "gap": 117,
+  "adj_ret": 0.528,
+  "next": 0.036,
+  "raw_prev_close": 1.8,
+  "raw_close": 2.75,
+  "raw_PREVCLOSE": 2.65,
+  "isin_prev": "INE395A01016",
+  "isin_now": "INE395A01016",
+  "vol": 29613.0,
+  "turnover": 80525.9,
+  "entity_span": "2011-07-01..2021-07-12",
+  "isins": [
+   "INE395A01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "RTNINDIA:INE834M01019",
+  "date": "2014-06-13",
+  "prev": "2014-04-11",
+  "gap": 63,
+  "adj_ret": 0.526,
+  "next": -0.017,
+  "raw_prev_close": 3.8,
+  "raw_close": 5.8,
+  "raw_PREVCLOSE": 6.1,
+  "isin_prev": "INE834M01019",
+  "isin_now": "INE834M01019",
+  "vol": 997832.0,
+  "turnover": 5944495.65,
+  "entity_span": "2012-08-13..2026-09-25",
+  "isins": [
+   "INE834M01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GLORY:INE408H01012",
+  "date": "2014-03-03",
+  "prev": "2013-11-21",
+  "gap": 102,
+  "adj_ret": -0.522,
+  "next": 0.091,
+  "raw_prev_close": 1.15,
+  "raw_close": 0.55,
+  "raw_PREVCLOSE": 0.55,
+  "isin_prev": "INE408H01012",
+  "isin_now": "INE408H01012",
+  "vol": 411.0,
+  "turnover": 226.05,
+  "entity_span": "2011-09-06..2014-05-16",
+  "isins": [
+   "INE408H01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "KEMROCK:INE990B01012",
+  "date": "2013-03-01",
+  "prev": "2012-12-20",
+  "gap": 71,
+  "adj_ret": -0.519,
+  "next": -0.013,
+  "raw_prev_close": 105.5,
+  "raw_close": 50.7,
+  "raw_PREVCLOSE": 52.35,
+  "isin_prev": "INE990B01012",
+  "isin_now": "INE990B01012",
+  "vol": 15687.0,
+  "turnover": 814751.05,
+  "entity_span": "2011-07-01..2016-05-20",
+  "isins": [
+   "INE990B01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ELECTHERM:INE822G01016",
+  "date": "2013-03-01",
+  "prev": "2012-11-22",
+  "gap": 99,
+  "adj_ret": -0.518,
+  "next": -0.05,
+  "raw_prev_close": 51.9,
+  "raw_close": 25.0,
+  "raw_PREVCLOSE": 23.95,
+  "isin_prev": "INE822G01016",
+  "isin_now": "INE822G01016",
+  "vol": 337.0,
+  "turnover": 8398.85,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE822G01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "MOHOTAIND:INE313D01013",
+  "date": "2013-01-28",
+  "prev": "2012-12-18",
+  "gap": 41,
+  "adj_ret": -0.517,
+  "next": 0.036,
+  "raw_prev_close": 169.5,
+  "raw_close": 81.95,
+  "raw_PREVCLOSE": 169.5,
+  "isin_prev": "INE313D01013",
+  "isin_now": "INE313D01013",
+  "vol": 135.0,
+  "turnover": 10127.0,
+  "entity_span": "2012-12-04..2021-11-18",
+  "isins": [
+   "INE313D01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SHRIASTER:INE900K01012",
+  "date": "2013-06-17",
+  "prev": "2012-08-17",
+  "gap": 304,
+  "adj_ret": 0.514,
+  "next": 0.05,
+  "raw_prev_close": 8.65,
+  "raw_close": 13.1,
+  "raw_PREVCLOSE": 5.4,
+  "isin_prev": "INE900K01012",
+  "isin_now": "INE900K01012",
+  "vol": 5388.0,
+  "turnover": 67870.85,
+  "entity_span": "2011-07-01..2016-05-19",
+  "isins": [
+   "INE900K01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GANGOTRI:INE670B01028",
+  "date": "2014-03-05",
+  "prev": "2013-07-17",
+  "gap": 231,
+  "adj_ret": -0.514,
+  "next": 0.0,
+  "raw_prev_close": 1.75,
+  "raw_close": 0.85,
+  "raw_PREVCLOSE": 0.85,
+  "isin_prev": "INE670B01028",
+  "isin_now": "INE670B01028",
+  "vol": 646.0,
+  "turnover": 549.1,
+  "entity_span": "2011-07-01..2017-05-22",
+  "isins": [
+   "INE670B01028"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ELFORGE:INE158F01017",
+  "date": "2014-08-06",
+  "prev": "2013-07-22",
+  "gap": 380,
+  "adj_ret": 0.514,
+  "next": -0.028,
+  "raw_prev_close": 3.6,
+  "raw_close": 5.45,
+  "raw_PREVCLOSE": 5.2,
+  "isin_prev": "INE158F01017",
+  "isin_now": "INE158F01017",
+  "vol": 250.0,
+  "turnover": 1362.5,
+  "entity_span": "2011-07-01..2014-11-21",
+  "isins": [
+   "INE158F01017"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PRIMESECU:INE032B01021",
+  "date": "2014-08-06",
+  "prev": "2014-03-13",
+  "gap": 146,
+  "adj_ret": 0.512,
+  "next": -0.008,
+  "raw_prev_close": 4.3,
+  "raw_close": 6.5,
+  "raw_PREVCLOSE": 6.2,
+  "isin_prev": "INE032B01021",
+  "isin_now": "INE032B01021",
+  "vol": 935.0,
+  "turnover": 5902.25,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE032B01021"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SPLIL:INE978G01016",
+  "date": "2013-11-29",
+  "prev": "2013-10-10",
+  "gap": 50,
+  "adj_ret": 0.51,
+  "next": 0.006,
+  "raw_prev_close": 5.1,
+  "raw_close": 7.7,
+  "raw_PREVCLOSE": 8.0,
+  "isin_prev": "INE978G01016",
+  "isin_now": "INE978G01016",
+  "vol": 1830.0,
+  "turnover": 14118.0,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE978G01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TECHM:INE669C01028",
+  "date": "2015-03-19",
+  "prev": "2015-03-18",
+  "gap": 1,
+  "adj_ret": -0.509,
+  "next": -0.013,
+  "raw_prev_close": 2800.5,
+  "raw_close": 687.15,
+  "raw_PREVCLOSE": 2800.5,
+  "isin_prev": "INE669C01028",
+  "isin_now": "INE669C01028",
+  "vol": 5621879.0,
+  "turnover": 3883763060.05,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE669C01028",
+   "INE669C01036"
+  ],
+  "actions_pm60d": [
+   "2015-03-19 bonus f=0.5 [Bonus 1:1 / Face Value Split - From Rs 10/- Per Share To Rs ]"
+  ]
+ },
+ {
+  "entity": "COROENGG:INE312J01012",
+  "date": "2014-06-30",
+  "prev": "2014-03-27",
+  "gap": 95,
+  "adj_ret": 0.505,
+  "next": -0.007,
+  "raw_prev_close": 38.5,
+  "raw_close": 57.95,
+  "raw_PREVCLOSE": 57.9,
+  "isin_prev": "INE312J01012",
+  "isin_now": "INE312J01012",
+  "vol": 12875.0,
+  "turnover": 739763.25,
+  "entity_span": "2011-07-05..2015-01-29",
+  "isins": [
+   "INE312J01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ASIANELEC:INE441A01026",
+  "date": "2013-06-17",
+  "prev": "2012-06-07",
+  "gap": 375,
+  "adj_ret": -0.504,
+  "next": -0.046,
+  "raw_prev_close": 6.55,
+  "raw_close": 3.25,
+  "raw_PREVCLOSE": 4.3,
+  "isin_prev": "INE441A01026",
+  "isin_now": "INE441A01026",
+  "vol": 1045.0,
+  "turnover": 3554.0,
+  "entity_span": "2011-07-01..2013-10-24",
+  "isins": [
+   "INE441A01026"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "COROENGG:INE312J01012",
+  "date": "2014-03-03",
+  "prev": "2014-01-16",
+  "gap": 46,
+  "adj_ret": -0.504,
+  "next": -0.009,
+  "raw_prev_close": 56.9,
+  "raw_close": 28.25,
+  "raw_PREVCLOSE": 29.2,
+  "isin_prev": "INE312J01012",
+  "isin_now": "INE312J01012",
+  "vol": 15836.0,
+  "turnover": 452056.55,
+  "entity_span": "2011-07-05..2015-01-29",
+  "isins": [
+   "INE312J01012"
+  ],
+  "actions_pm60d": [
+   "2014-01-13 rights f=None [Rights 91:10 @ Premium Rs.10/- Per Share]"
+  ]
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-07-04",
+  "prev": "2013-07-03",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 417793.0,
+  "turnover": 38233.65,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-09-12",
+  "prev": "2013-09-11",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 3341144.0,
+  "turnover": 335834.9,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-09-06",
+  "prev": "2013-09-05",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 523428.0,
+  "turnover": 36569.6,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "QUINTEGRA:INE033B01011",
+  "date": "2013-11-29",
+  "prev": "2013-09-24",
+  "gap": 66,
+  "adj_ret": -0.5,
+  "next": -0.125,
+  "raw_prev_close": 0.8,
+  "raw_close": 0.4,
+  "raw_PREVCLOSE": 0.45,
+  "isin_prev": "INE033B01011",
+  "isin_now": "INE033B01011",
+  "vol": 500.0,
+  "turnover": 200.0,
+  "entity_span": "2011-07-01..2019-05-31",
+  "isins": [
+   "INE033B01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-03-19",
+  "prev": "2014-03-18",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 802109.0,
+  "turnover": 68847.1,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-03-13",
+  "prev": "2014-03-12",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1538012.0,
+  "turnover": 146296.95,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-03-26",
+  "prev": "2014-03-25",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 222965.0,
+  "turnover": 17410.75,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-03-11",
+  "prev": "2014-03-10",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1095841.0,
+  "turnover": 91079.3,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-03-28",
+  "prev": "2014-03-27",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 2150292.0,
+  "turnover": 203565.7,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-08-19",
+  "prev": "2013-08-16",
+  "gap": 3,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 588575.0,
+  "turnover": 48015.0,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-23",
+  "prev": "2015-03-20",
+  "gap": 3,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 916742.0,
+  "turnover": 70884.7,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-19",
+  "prev": "2015-03-18",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 531207.0,
+  "turnover": 50178.35,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-25",
+  "prev": "2015-03-24",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 2683808.0,
+  "turnover": 209692.2,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-02-18",
+  "prev": "2015-02-16",
+  "gap": 2,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 907510.0,
+  "turnover": 81265.2,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-02-23",
+  "prev": "2015-02-20",
+  "gap": 3,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1414916.0,
+  "turnover": 122044.4,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-02-27",
+  "prev": "2015-02-26",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 584725.0,
+  "turnover": 50860.6,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-03",
+  "prev": "2015-03-02",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 466996.0,
+  "turnover": 40527.3,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-11",
+  "prev": "2015-03-10",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1157344.0,
+  "turnover": 79900.85,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-03-13",
+  "prev": "2015-03-12",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1782950.0,
+  "turnover": 160989.5,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ASHCONIUL:INE714F01033",
+  "date": "2013-06-14",
+  "prev": "2013-02-21",
+  "gap": 113,
+  "adj_ret": -0.5,
+  "next": 0.2,
+  "raw_prev_close": 0.5,
+  "raw_close": 0.25,
+  "raw_PREVCLOSE": 0.25,
+  "isin_prev": "INE714F01033",
+  "isin_now": "INE714F01033",
+  "vol": 108064.0,
+  "turnover": 27066.0,
+  "entity_span": "2011-07-01..2013-07-18",
+  "isins": [
+   "INE714F01033"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-03-30",
+  "prev": "2015-03-27",
+  "gap": 3,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 1992724.0,
+  "turnover": 197318.6,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-07-09",
+  "prev": "2013-07-08",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 696433.0,
+  "turnover": 64870.85,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-09-04",
+  "prev": "2013-09-03",
+  "gap": 1,
+  "adj_ret": -0.5,
+  "next": 1.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.05,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 285310.0,
+  "turnover": 26493.75,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "AUSTRAL:INE455J01027",
+  "date": "2014-08-06",
+  "prev": "2014-04-25",
+  "gap": 103,
+  "adj_ret": 0.5,
+  "next": -0.056,
+  "raw_prev_close": 0.6,
+  "raw_close": 0.9,
+  "raw_PREVCLOSE": 0.9,
+  "isin_prev": "INE455J01027",
+  "isin_now": "INE455J01027",
+  "vol": 33483.0,
+  "turnover": 30473.6,
+  "entity_span": "2011-07-01..2017-05-19",
+  "isins": [
+   "INE455J01027"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-03-05",
+  "prev": "2014-03-04",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 363724.0,
+  "turnover": 39871.75,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-02-21",
+  "prev": "2013-02-20",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 453213.0,
+  "turnover": 53636.95,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-08-26",
+  "prev": "2013-08-23",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 536135.0,
+  "turnover": 53889.4,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-07-19",
+  "prev": "2013-07-18",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 481308.0,
+  "turnover": 50865.55,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-03-06",
+  "prev": "2013-03-05",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 581959.0,
+  "turnover": 72473.4,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-10-20",
+  "prev": "2014-10-17",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 519976.0,
+  "turnover": 55323.45,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-10-23",
+  "prev": "2014-10-22",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 178755.0,
+  "turnover": 23957.4,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-02-25",
+  "prev": "2013-02-22",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1968847.0,
+  "turnover": 289009.3,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-11-14",
+  "prev": "2014-11-13",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 522986.0,
+  "turnover": 67925.55,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-11-12",
+  "prev": "2014-11-11",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1021533.0,
+  "turnover": 115813.15,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-11-05",
+  "prev": "2014-11-03",
+  "gap": 2,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 395923.0,
+  "turnover": 50977.85,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-10-30",
+  "prev": "2014-10-29",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 584399.0,
+  "turnover": 72893.15,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-05-25",
+  "prev": "2015-05-22",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 459303.0,
+  "turnover": 55946.2,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-04-15",
+  "prev": "2015-04-13",
+  "gap": 2,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 359665.0,
+  "turnover": 50964.55,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-04-17",
+  "prev": "2015-04-16",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 1219640.0,
+  "turnover": 179425.35,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-04-06",
+  "prev": "2015-04-01",
+  "gap": 5,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 2850256.0,
+  "turnover": 322234.2,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-04-10",
+  "prev": "2015-04-09",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 479144.0,
+  "turnover": 52747.9,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-04-07",
+  "prev": "2015-04-06",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 962454.0,
+  "turnover": 107559.75,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-04-22",
+  "prev": "2015-04-21",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 556259.0,
+  "turnover": 59830.85,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-05-04",
+  "prev": "2015-04-30",
+  "gap": 4,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 780048.0,
+  "turnover": 96361.8,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-11-24",
+  "prev": "2014-11-21",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 512386.0,
+  "turnover": 54351.15,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-12-24",
+  "prev": "2014-12-23",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1275727.0,
+  "turnover": 148191.25,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-12-01",
+  "prev": "2014-11-28",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 486877.0,
+  "turnover": 67647.85,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-12-17",
+  "prev": "2014-12-16",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 789414.0,
+  "turnover": 94706.55,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-05-27",
+  "prev": "2015-05-26",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 2332652.0,
+  "turnover": 325085.35,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2014-12-10",
+  "prev": "2014-12-09",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 949300.0,
+  "turnover": 139319.7,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2014-12-19",
+  "prev": "2014-12-18",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 599230.0,
+  "turnover": 86434.25,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-02-27",
+  "prev": "2013-02-26",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 582617.0,
+  "turnover": 71895.15,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-09-23",
+  "prev": "2013-09-20",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1120686.0,
+  "turnover": 145508.85,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-05-06",
+  "prev": "2015-05-05",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 666182.0,
+  "turnover": 86251.8,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-04-27",
+  "prev": "2015-04-24",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 510626.0,
+  "turnover": 67410.25,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-05-22",
+  "prev": "2015-05-21",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 295070.0,
+  "turnover": 29942.6,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2015-05-29",
+  "prev": "2015-05-28",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 210154.0,
+  "turnover": 22606.25,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "DHANUS:INE406H01016",
+  "date": "2013-07-08",
+  "prev": "2013-07-05",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE406H01016",
+  "isin_now": "INE406H01016",
+  "vol": 2426988.0,
+  "turnover": 240415.2,
+  "entity_span": "2012-08-21..2013-07-18",
+  "isins": [
+   "INE406H01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BLUECHIP:INE657B01025",
+  "date": "2013-12-17",
+  "prev": "2013-12-16",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE657B01025",
+  "isin_now": "INE657B01025",
+  "vol": 1020.0,
+  "turnover": 152.1,
+  "entity_span": "2011-07-01..2026-08-31",
+  "isins": [
+   "INE657B01025"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-04-10",
+  "prev": "2015-04-09",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 905323.0,
+  "turnover": 116249.2,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-04-08",
+  "prev": "2015-04-07",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 1161530.0,
+  "turnover": 171025.65,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-05-04",
+  "prev": "2015-04-30",
+  "gap": 4,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 246032.0,
+  "turnover": 30649.05,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-04-29",
+  "prev": "2015-04-28",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 355669.0,
+  "turnover": 53034.0,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-05-18",
+  "prev": "2015-05-15",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 816415.0,
+  "turnover": 92952.0,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-03-16",
+  "prev": "2015-03-13",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 295485.0,
+  "turnover": 34915.7,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-03-25",
+  "prev": "2015-03-24",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 248675.0,
+  "turnover": 31035.05,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-02-11",
+  "prev": "2013-02-08",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 668346.0,
+  "turnover": 86044.5,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2014-12-24",
+  "prev": "2014-12-23",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 1454171.0,
+  "turnover": 160240.0,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2014-12-29",
+  "prev": "2014-12-26",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 791055.0,
+  "turnover": 97545.35,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2014-12-31",
+  "prev": "2014-12-30",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 954422.0,
+  "turnover": 126095.25,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-01-06",
+  "prev": "2015-01-05",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 1482644.0,
+  "turnover": 169030.8,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-01-08",
+  "prev": "2015-01-07",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 1294901.0,
+  "turnover": 158924.15,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-02-18",
+  "prev": "2013-02-15",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 751999.0,
+  "turnover": 97284.45,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2014-11-18",
+  "prev": "2014-11-17",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 1608099.0,
+  "turnover": 239339.15,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-01-16",
+  "prev": "2015-01-15",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 848234.0,
+  "turnover": 123074.3,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TELEDATAIT:INE391I01018",
+  "date": "2012-02-28",
+  "prev": "2011-11-22",
+  "gap": 98,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.2,
+  "raw_close": 0.3,
+  "raw_PREVCLOSE": 0.25,
+  "isin_prev": "INE391I01018",
+  "isin_now": "INE391I01018",
+  "vol": 395665.0,
+  "turnover": 117513.8,
+  "entity_span": "2011-07-01..2012-05-24",
+  "isins": [
+   "INE391I01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-01-27",
+  "prev": "2015-01-23",
+  "gap": 4,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 190690.0,
+  "turnover": 23312.45,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-01-20",
+  "prev": "2015-01-19",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 1269212.0,
+  "turnover": 134360.85,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2015-01-13",
+  "prev": "2015-01-12",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 217086.0,
+  "turnover": 27004.4,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VISESHINFO:INE861A01058",
+  "date": "2014-11-21",
+  "prev": "2014-11-20",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE861A01058",
+  "isin_now": "INE861A01058",
+  "vol": 5449336.0,
+  "turnover": 765366.95,
+  "entity_span": "2013-03-01..2023-09-14",
+  "isins": [
+   "INE861A01058"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-07-15",
+  "prev": "2013-07-12",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 426835.0,
+  "turnover": 51522.35,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-03-13",
+  "prev": "2013-03-12",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 533715.0,
+  "turnover": 74281.6,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-03-08",
+  "prev": "2013-03-07",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 903963.0,
+  "turnover": 116846.85,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-09-26",
+  "prev": "2014-09-25",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 697901.0,
+  "turnover": 85310.4,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2013-09-26",
+  "prev": "2013-09-25",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1216770.0,
+  "turnover": 153102.65,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-10-13",
+  "prev": "2014-10-10",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 397338.0,
+  "turnover": 49822.95,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-09-30",
+  "prev": "2014-09-29",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 367375.0,
+  "turnover": 48766.0,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-04-04",
+  "prev": "2014-04-03",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 264978.0,
+  "turnover": 32629.4,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-09-17",
+  "prev": "2014-09-16",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1051781.0,
+  "turnover": 137693.7,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-09-23",
+  "prev": "2014-09-22",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 685846.0,
+  "turnover": 94057.2,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-09-02",
+  "prev": "2014-09-01",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 805953.0,
+  "turnover": 111748.5,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-09-10",
+  "prev": "2014-09-09",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1164762.0,
+  "turnover": 152951.35,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-04-09",
+  "prev": "2014-04-07",
+  "gap": 2,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 733600.0,
+  "turnover": 95129.85,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-04-11",
+  "prev": "2014-04-10",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 567968.0,
+  "turnover": 72141.4,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-08-27",
+  "prev": "2014-08-26",
+  "gap": 1,
+  "adj_ret": 0.5,
+  "next": 0.0,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 344109.0,
+  "turnover": 47147.8,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BIRLACOT:INE655I01024",
+  "date": "2014-08-25",
+  "prev": "2014-08-22",
+  "gap": 3,
+  "adj_ret": 0.5,
+  "next": -0.333,
+  "raw_prev_close": 0.1,
+  "raw_close": 0.15,
+  "raw_PREVCLOSE": 0.1,
+  "isin_prev": "INE655I01024",
+  "isin_now": "INE655I01024",
+  "vol": 1989595.0,
+  "turnover": 226682.2,
+  "entity_span": "2011-07-01..2017-03-08",
+  "isins": [
+   "INE655I01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "MAANALU:INE215I01019",
+  "date": "2014-03-03",
+  "prev": "2013-11-28",
+  "gap": 95,
+  "adj_ret": -0.497,
+  "next": -0.035,
+  "raw_prev_close": 36.8,
+  "raw_close": 18.5,
+  "raw_PREVCLOSE": 19.45,
+  "isin_prev": "INE215I01019",
+  "isin_now": "INE215I01019",
+  "vol": 111.0,
+  "turnover": 2053.5,
+  "entity_span": "2011-07-01..2023-06-08",
+  "isins": [
+   "INE215I01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ASHOKA:INE442H01011",
+  "date": "2013-07-03",
+  "prev": "2013-07-02",
+  "gap": 1,
+  "adj_ret": -0.497,
+  "next": 0.002,
+  "raw_prev_close": 187.8,
+  "raw_close": 63.0,
+  "raw_PREVCLOSE": 187.8,
+  "isin_prev": "INE442H01011",
+  "isin_now": "INE442H01011",
+  "vol": 9496.0,
+  "turnover": 605481.85,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE442H01011",
+   "INE442H01029"
+  ],
+  "actions_pm60d": [
+   "2013-07-03 bonus f=0.6666666666666666 [Bonus 1:2 And Face Value Split Rs.10/- To Rs.5/-]"
+  ]
+ },
+ {
+  "entity": "VIJSHAN:INE806F01011",
+  "date": "2012-06-15",
+  "prev": "2012-03-01",
+  "gap": 106,
+  "adj_ret": -0.496,
+  "next": -0.046,
+  "raw_prev_close": 34.7,
+  "raw_close": 17.5,
+  "raw_PREVCLOSE": 17.4,
+  "isin_prev": "INE806F01011",
+  "isin_now": "INE806F01011",
+  "vol": 25172.0,
+  "turnover": 443094.75,
+  "entity_span": "2011-07-01..2018-12-21",
+  "isins": [
+   "INE806F01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "CINELINE:INE704H01022",
+  "date": "2013-03-01",
+  "prev": "2012-11-30",
+  "gap": 91,
+  "adj_ret": -0.495,
+  "next": -0.046,
+  "raw_prev_close": 21.5,
+  "raw_close": 10.85,
+  "raw_PREVCLOSE": 11.1,
+  "isin_prev": "INE704H01022",
+  "isin_now": "INE704H01022",
+  "vol": 10559.0,
+  "turnover": 115606.3,
+  "entity_span": "2012-06-27..2026-09-25",
+  "isins": [
+   "INE704H01022"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VINYLINDIA:INE250B01029",
+  "date": "2014-06-13",
+  "prev": "2014-02-28",
+  "gap": 105,
+  "adj_ret": 0.495,
+  "next": 0.004,
+  "raw_prev_close": 16.05,
+  "raw_close": 24.0,
+  "raw_PREVCLOSE": 24.0,
+  "isin_prev": "INE250B01029",
+  "isin_now": "INE250B01029",
+  "vol": 42429.0,
+  "turnover": 1043818.4,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE250B01029"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ASIANTILES:INE022I01019",
+  "date": "2014-08-06",
+  "prev": "2014-06-12",
+  "gap": 55,
+  "adj_ret": 0.494,
+  "next": -0.031,
+  "raw_prev_close": 51.0,
+  "raw_close": 76.2,
+  "raw_PREVCLOSE": 74.9,
+  "isin_prev": "INE022I01019",
+  "isin_now": "INE022I01019",
+  "vol": 135750.0,
+  "turnover": 10546990.5,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE022I01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "DECOLIGHT:INE172I01012",
+  "date": "2013-06-14",
+  "prev": "2013-02-28",
+  "gap": 106,
+  "adj_ret": -0.492,
+  "next": 0.048,
+  "raw_prev_close": 12.2,
+  "raw_close": 6.2,
+  "raw_PREVCLOSE": 6.5,
+  "isin_prev": "INE172I01012",
+  "isin_now": "INE172I01012",
+  "vol": 820.0,
+  "turnover": 5089.45,
+  "entity_span": "2011-07-01..2015-04-23",
+  "isins": [
+   "INE172I01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SHLAKSHMI:INE851B01016",
+  "date": "2013-06-14",
+  "prev": "2013-04-11",
+  "gap": 64,
+  "adj_ret": -0.491,
+  "next": 0.048,
+  "raw_prev_close": 37.1,
+  "raw_close": 18.9,
+  "raw_PREVCLOSE": 18.0,
+  "isin_prev": "INE851B01016",
+  "isin_now": "INE851B01016",
+  "vol": 5402.0,
+  "turnover": 99300.6,
+  "entity_span": "2011-07-01..2015-07-10",
+  "isins": [
+   "INE851B01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SHLAKSHMI:INE851B01016",
+  "date": "2013-11-29",
+  "prev": "2013-09-26",
+  "gap": 64,
+  "adj_ret": -0.49,
+  "next": -0.049,
+  "raw_prev_close": 25.8,
+  "raw_close": 13.15,
+  "raw_PREVCLOSE": 13.8,
+  "isin_prev": "INE851B01016",
+  "isin_now": "INE851B01016",
+  "vol": 3008.0,
+  "turnover": 39555.2,
+  "entity_span": "2011-07-01..2015-07-10",
+  "isins": [
+   "INE851B01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SHLAKSHMI:INE851B01016",
+  "date": "2015-03-11",
+  "prev": "2015-02-09",
+  "gap": 30,
+  "adj_ret": 0.485,
+  "next": 0.041,
+  "raw_prev_close": 3.3,
+  "raw_close": 4.9,
+  "raw_PREVCLOSE": 4.7,
+  "isin_prev": "INE851B01016",
+  "isin_now": "INE851B01016",
+  "vol": 50.0,
+  "turnover": 245.0,
+  "entity_span": "2011-07-01..2015-07-10",
+  "isins": [
+   "INE851B01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ELECTHERM:INE822G01016",
+  "date": "2014-03-03",
+  "prev": "2013-11-20",
+  "gap": 103,
+  "adj_ret": 0.484,
+  "next": -0.046,
+  "raw_prev_close": 16.0,
+  "raw_close": 23.75,
+  "raw_PREVCLOSE": 23.75,
+  "isin_prev": "INE822G01016",
+  "isin_now": "INE822G01016",
+  "vol": 506.0,
+  "turnover": 11495.85,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE822G01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GTNIND:INE537A01013",
+  "date": "2014-08-06",
+  "prev": "2014-04-25",
+  "gap": 103,
+  "adj_ret": 0.483,
+  "next": -0.03,
+  "raw_prev_close": 8.9,
+  "raw_close": 13.2,
+  "raw_PREVCLOSE": 13.2,
+  "isin_prev": "INE537A01013",
+  "isin_now": "INE537A01013",
+  "vol": 6873.0,
+  "turnover": 93594.95,
+  "entity_span": "2011-07-01..2021-03-12",
+  "isins": [
+   "INE537A01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VIKASHMET:INE158H01013",
+  "date": "2012-06-15",
+  "prev": "2012-02-16",
+  "gap": 120,
+  "adj_ret": -0.483,
+  "next": -0.038,
+  "raw_prev_close": 10.15,
+  "raw_close": 5.25,
+  "raw_PREVCLOSE": 5.4,
+  "isin_prev": "INE158H01013",
+  "isin_now": "INE158H01013",
+  "vol": 5885.0,
+  "turnover": 31427.3,
+  "entity_span": "2011-07-01..2012-07-13",
+  "isins": [
+   "INE158H01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ASHCONIUL:INE714F01033",
+  "date": "2012-11-23",
+  "prev": "2012-06-21",
+  "gap": 155,
+  "adj_ret": -0.483,
+  "next": -0.067,
+  "raw_prev_close": 1.45,
+  "raw_close": 0.75,
+  "raw_PREVCLOSE": 0.75,
+  "isin_prev": "INE714F01033",
+  "isin_now": "INE714F01033",
+  "vol": 558691.0,
+  "turnover": 400360.65,
+  "entity_span": "2011-07-01..2013-07-18",
+  "isins": [
+   "INE714F01033"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "HANUNG:INE648H01013",
+  "date": "2014-11-24",
+  "prev": "2014-06-05",
+  "gap": 172,
+  "adj_ret": -0.481,
+  "next": -0.021,
+  "raw_prev_close": 40.85,
+  "raw_close": 21.2,
+  "raw_PREVCLOSE": 20.2,
+  "isin_prev": "INE648H01013",
+  "isin_now": "INE648H01013",
+  "vol": 45178.0,
+  "turnover": 948287.0,
+  "entity_span": "2011-07-01..2017-08-02",
+  "isins": [
+   "INE648H01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SWELECTES:INE409B01013",
+  "date": "2012-07-17",
+  "prev": "2012-07-16",
+  "gap": 1,
+  "adj_ret": -0.48,
+  "next": -0.034,
+  "raw_prev_close": 282.55,
+  "raw_close": 147.05,
+  "raw_PREVCLOSE": 282.55,
+  "isin_prev": "INE409B01013",
+  "isin_now": "INE409B01013",
+  "vol": 130890.0,
+  "turnover": 19425551.95,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE409B01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SURYALAXMI:INE713B01026",
+  "date": "2014-08-06",
+  "prev": "2014-06-27",
+  "gap": 40,
+  "adj_ret": 0.479,
+  "next": -0.037,
+  "raw_prev_close": 73.85,
+  "raw_close": 109.25,
+  "raw_PREVCLOSE": 104.25,
+  "isin_prev": "INE713B01026",
+  "isin_now": "INE713B01026",
+  "vol": 193697.0,
+  "turnover": 21066641.9,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE713B01026"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BHARATFIN:INE180K01011",
+  "date": "2012-12-03",
+  "prev": "2012-08-30",
+  "gap": 95,
+  "adj_ret": 0.476,
+  "next": -0.004,
+  "raw_prev_close": 106.45,
+  "raw_close": 157.1,
+  "raw_PREVCLOSE": 165.35,
+  "isin_prev": "INE180K01011",
+  "isin_now": "INE180K01011",
+  "vol": 1493280.0,
+  "turnover": 240444242.05,
+  "entity_span": "2011-07-01..2019-07-02",
+  "isins": [
+   "INE180K01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ALPSINDUS:INE093B01015",
+  "date": "2014-03-03",
+  "prev": "2014-01-02",
+  "gap": 60,
+  "adj_ret": -0.475,
+  "next": -0.032,
+  "raw_prev_close": 2.95,
+  "raw_close": 1.55,
+  "raw_PREVCLOSE": 1.55,
+  "isin_prev": "INE093B01015",
+  "isin_now": "INE093B01015",
+  "vol": 464.0,
+  "turnover": 719.0,
+  "entity_span": "2011-07-01..2025-12-15",
+  "isins": [
+   "INE093B01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "HGM:INE596H01014",
+  "date": "2014-03-03",
+  "prev": "2013-11-08",
+  "gap": 115,
+  "adj_ret": 0.473,
+  "next": -0.012,
+  "raw_prev_close": 59.8,
+  "raw_close": 88.1,
+  "raw_PREVCLOSE": 91.45,
+  "isin_prev": "INE596H01014",
+  "isin_now": "INE596H01014",
+  "vol": 21010.0,
+  "turnover": 1883999.7,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE596H01014"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "RAJTV:INE952H01019",
+  "date": "2014-03-25",
+  "prev": "2014-03-24",
+  "gap": 1,
+  "adj_ret": -0.472,
+  "next": -0.013,
+  "raw_prev_close": 577.7,
+  "raw_close": 152.45,
+  "raw_PREVCLOSE": 577.7,
+  "isin_prev": "INE952H01019",
+  "isin_now": "INE952H01019",
+  "vol": 324300.0,
+  "turnover": 50437162.45,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE952H01019",
+   "INE952H01027"
+  ],
+  "actions_pm60d": [
+   "2014-03-25 bonus f=0.5 [Bonus 1:1 / Face Value Split From Rs.10/- To Rs.5/-]"
+  ]
+ },
+ {
+  "entity": "GLORY:INE408H01012",
+  "date": "2013-08-30",
+  "prev": "2013-05-23",
+  "gap": 99,
+  "adj_ret": -0.471,
+  "next": 0.0,
+  "raw_prev_close": 1.7,
+  "raw_close": 0.9,
+  "raw_PREVCLOSE": 0.95,
+  "isin_prev": "INE408H01012",
+  "isin_now": "INE408H01012",
+  "vol": 6945.0,
+  "turnover": 6597.4,
+  "entity_span": "2011-09-06..2014-05-16",
+  "isins": [
+   "INE408H01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PRADIP:INE495J01015",
+  "date": "2013-12-02",
+  "prev": "2013-09-26",
+  "gap": 67,
+  "adj_ret": -0.47,
+  "next": -0.038,
+  "raw_prev_close": 7.45,
+  "raw_close": 3.95,
+  "raw_PREVCLOSE": 3.8,
+  "isin_prev": "INE495J01015",
+  "isin_now": "INE495J01015",
+  "vol": 7251.0,
+  "turnover": 28293.95,
+  "entity_span": "2011-07-01..2021-10-14",
+  "isins": [
+   "INE495J01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "AVANTIFEED:INE871C01012",
+  "date": "2014-06-13",
+  "prev": "2014-02-28",
+  "gap": 105,
+  "adj_ret": 0.47,
+  "next": -0.048,
+  "raw_prev_close": 456.45,
+  "raw_close": 670.8,
+  "raw_PREVCLOSE": 704.95,
+  "isin_prev": "INE871C01012",
+  "isin_now": "INE871C01012",
+  "vol": 13739.0,
+  "turnover": 9438562.65,
+  "entity_span": "2011-07-05..2026-09-25",
+  "isins": [
+   "INE871C01012",
+   "INE871C01020",
+   "INE871C01038"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "STERLINBIO:INE324C01038",
+  "date": "2014-06-30",
+  "prev": "2014-05-22",
+  "gap": 39,
+  "adj_ret": 0.469,
+  "next": 0.048,
+  "raw_prev_close": 11.95,
+  "raw_close": 17.55,
+  "raw_PREVCLOSE": 16.75,
+  "isin_prev": "INE324C01038",
+  "isin_now": "INE324C01038",
+  "vol": 204763.0,
+  "turnover": 3583540.55,
+  "entity_span": "2011-07-01..2018-02-21",
+  "isins": [
+   "INE324C01038"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SEZAL:INE955I01036",
+  "date": "2012-06-15",
+  "prev": "2012-03-01",
+  "gap": 106,
+  "adj_ret": -0.468,
+  "next": -0.038,
+  "raw_prev_close": 19.75,
+  "raw_close": 10.5,
+  "raw_PREVCLOSE": 10.5,
+  "isin_prev": "INE955I01036",
+  "isin_now": "INE955I01036",
+  "vol": 11.0,
+  "turnover": 116.0,
+  "entity_span": "2011-11-22..2017-12-01",
+  "isins": [
+   "INE955I01036"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PIRPHYTO:INE122J01015",
+  "date": "2012-12-03",
+  "prev": "2012-06-07",
+  "gap": 179,
+  "adj_ret": 0.468,
+  "next": 0.049,
+  "raw_prev_close": 18.05,
+  "raw_close": 26.5,
+  "raw_PREVCLOSE": 27.85,
+  "isin_prev": "INE122J01015",
+  "isin_now": "INE122J01015",
+  "vol": 28976.0,
+  "turnover": 772129.9,
+  "entity_span": "2011-07-01..2017-04-06",
+  "isins": [
+   "INE122J01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "LGBFORGE:INE201J01017",
+  "date": "2014-09-09",
+  "prev": "2014-06-27",
+  "gap": 74,
+  "adj_ret": 0.468,
+  "next": 0.044,
+  "raw_prev_close": 3.1,
+  "raw_close": 4.55,
+  "raw_PREVCLOSE": 4.35,
+  "isin_prev": "INE201J01017",
+  "isin_now": "INE201J01017",
+  "vol": 43538.0,
+  "turnover": 198097.9,
+  "entity_span": "2011-07-01..2024-06-25",
+  "isins": [
+   "INE201J01017"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "KAVVERITEL:INE641C01019",
+  "date": "2013-08-30",
+  "prev": "2013-06-06",
+  "gap": 85,
+  "adj_ret": -0.466,
+  "next": 0.029,
+  "raw_prev_close": 45.15,
+  "raw_close": 24.1,
+  "raw_PREVCLOSE": 24.75,
+  "isin_prev": "INE641C01019",
+  "isin_now": "INE641C01019",
+  "vol": 207.0,
+  "turnover": 5082.05,
+  "entity_span": "2011-07-01..2024-05-29",
+  "isins": [
+   "INE641C01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PIONDIST:INE889E01010",
+  "date": "2014-11-24",
+  "prev": "2013-11-06",
+  "gap": 383,
+  "adj_ret": -0.464,
+  "next": -0.001,
+  "raw_prev_close": 69.0,
+  "raw_close": 37.0,
+  "raw_PREVCLOSE": 38.8,
+  "isin_prev": "INE889E01010",
+  "isin_now": "INE889E01010",
+  "vol": 291.0,
+  "turnover": 10969.0,
+  "entity_span": "2011-07-01..2023-01-05",
+  "isins": [
+   "INE889E01010"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "THOMASCOTT:INE480M01011",
+  "date": "2013-03-01",
+  "prev": "2013-01-03",
+  "gap": 57,
+  "adj_ret": -0.463,
+  "next": -0.019,
+  "raw_prev_close": 14.35,
+  "raw_close": 7.7,
+  "raw_PREVCLOSE": 8.1,
+  "isin_prev": "INE480M01011",
+  "isin_now": "INE480M01011",
+  "vol": 200.0,
+  "turnover": 1542.25,
+  "entity_span": "2012-02-13..2026-09-25",
+  "isins": [
+   "INE480M01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SPMLINFRA:INE937A01023",
+  "date": "2014-08-06",
+  "prev": "2014-04-25",
+  "gap": 103,
+  "adj_ret": 0.462,
+  "next": -0.038,
+  "raw_prev_close": 47.25,
+  "raw_close": 69.1,
+  "raw_PREVCLOSE": 68.1,
+  "isin_prev": "INE937A01023",
+  "isin_now": "INE937A01023",
+  "vol": 100.0,
+  "turnover": 6910.0,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE937A01023"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "RMCL:INE172H01014",
+  "date": "2013-03-01",
+  "prev": "2012-12-20",
+  "gap": 71,
+  "adj_ret": -0.459,
+  "next": 0.0,
+  "raw_prev_close": 4.9,
+  "raw_close": 2.65,
+  "raw_PREVCLOSE": 2.6,
+  "isin_prev": "INE172H01014",
+  "isin_now": "INE172H01014",
+  "vol": 2888.0,
+  "turnover": 7678.2,
+  "entity_span": "2011-07-01..2021-02-19",
+  "isins": [
+   "INE172H01014"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SPENTEX:INE376C01020",
+  "date": "2014-03-03",
+  "prev": "2013-11-27",
+  "gap": 96,
+  "adj_ret": -0.458,
+  "next": 0.015,
+  "raw_prev_close": 6.0,
+  "raw_close": 3.25,
+  "raw_PREVCLOSE": 3.4,
+  "isin_prev": "INE376C01020",
+  "isin_now": "INE376C01020",
+  "vol": 7632.0,
+  "turnover": 25583.2,
+  "entity_span": "2011-07-01..2018-09-26",
+  "isins": [
+   "INE376C01020"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SHREEASHTA:INE538H01024",
+  "date": "2013-03-01",
+  "prev": "2012-12-06",
+  "gap": 85,
+  "adj_ret": -0.458,
+  "next": -0.026,
+  "raw_prev_close": 3.6,
+  "raw_close": 1.95,
+  "raw_PREVCLOSE": 1.95,
+  "isin_prev": "INE538H01024",
+  "isin_now": "INE538H01024",
+  "vol": 1466721.0,
+  "turnover": 2826293.8,
+  "entity_span": "2011-07-01..2014-06-19",
+  "isins": [
+   "INE538H01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "COREEDUTEC:INE247G01024",
+  "date": "2013-02-27",
+  "prev": "2013-02-26",
+  "gap": 1,
+  "adj_ret": -0.458,
+  "next": -0.088,
+  "raw_prev_close": 111.65,
+  "raw_close": 60.5,
+  "raw_PREVCLOSE": 111.65,
+  "isin_prev": "INE247G01024",
+  "isin_now": "INE247G01024",
+  "vol": 27155444.0,
+  "turnover": 1909686640.8,
+  "entity_span": "2011-07-01..2015-09-24",
+  "isins": [
+   "INE247G01024"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "CENTURYPLY:INE348B01021",
+  "date": "2013-08-01",
+  "prev": "2013-07-17",
+  "gap": 15,
+  "adj_ret": -0.457,
+  "next": -0.035,
+  "raw_prev_close": 58.15,
+  "raw_close": 31.55,
+  "raw_PREVCLOSE": 31.85,
+  "isin_prev": "INE348B01021",
+  "isin_now": "INE348B01021",
+  "vol": 5911.0,
+  "turnover": 176257.8,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE348B01021"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ZENITHINFO:INE899A01017",
+  "date": "2013-11-29",
+  "prev": "2013-08-20",
+  "gap": 101,
+  "adj_ret": -0.456,
+  "next": -0.047,
+  "raw_prev_close": 9.75,
+  "raw_close": 5.3,
+  "raw_PREVCLOSE": 5.5,
+  "isin_prev": "INE899A01017",
+  "isin_now": "INE899A01017",
+  "vol": 2303.0,
+  "turnover": 12115.75,
+  "entity_span": "2011-07-04..2014-11-20",
+  "isins": [
+   "INE899A01017"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "QUINTEGRA:INE033B01011",
+  "date": "2014-03-07",
+  "prev": "2014-01-16",
+  "gap": 50,
+  "adj_ret": -0.455,
+  "next": 0.167,
+  "raw_prev_close": 0.55,
+  "raw_close": 0.3,
+  "raw_PREVCLOSE": 0.35,
+  "isin_prev": "INE033B01011",
+  "isin_now": "INE033B01011",
+  "vol": 343.0,
+  "turnover": 102.9,
+  "entity_span": "2011-07-01..2019-05-31",
+  "isins": [
+   "INE033B01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "RAMCOSYS:INE246B01019",
+  "date": "2012-03-02",
+  "prev": "2011-12-22",
+  "gap": 71,
+  "adj_ret": 0.453,
+  "next": 0.052,
+  "raw_prev_close": 62.3,
+  "raw_close": 90.55,
+  "raw_PREVCLOSE": 91.85,
+  "isin_prev": "INE246B01019",
+  "isin_now": "INE246B01019",
+  "vol": 1742.0,
+  "turnover": 159042.75,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE246B01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TANLA:INE483C01032",
+  "date": "2014-08-06",
+  "prev": "2014-06-19",
+  "gap": 48,
+  "adj_ret": 0.452,
+  "next": 0.016,
+  "raw_prev_close": 8.85,
+  "raw_close": 12.85,
+  "raw_PREVCLOSE": 12.8,
+  "isin_prev": "INE483C01032",
+  "isin_now": "INE483C01032",
+  "vol": 428774.0,
+  "turnover": 5566575.85,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE483C01032"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "DCM:INE498A01018",
+  "date": "2012-06-15",
+  "prev": "2012-02-16",
+  "gap": 120,
+  "adj_ret": 0.451,
+  "next": 0.006,
+  "raw_prev_close": 80.65,
+  "raw_close": 117.0,
+  "raw_PREVCLOSE": 116.3,
+  "isin_prev": "INE498A01018",
+  "isin_now": "INE498A01018",
+  "vol": 66030.0,
+  "turnover": 7752161.3,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE498A01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "COUNCODOS:INE695B01025",
+  "date": "2014-06-13",
+  "prev": "2014-02-28",
+  "gap": 105,
+  "adj_ret": -0.451,
+  "next": 0.026,
+  "raw_prev_close": 3.55,
+  "raw_close": 1.95,
+  "raw_PREVCLOSE": 1.9,
+  "isin_prev": "INE695B01025",
+  "isin_now": "INE695B01025",
+  "vol": 30.0,
+  "turnover": 58.5,
+  "entity_span": "2011-07-01..2026-08-10",
+  "isins": [
+   "INE695B01025"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "UNIPLY:INE950G01015",
+  "date": "2013-09-02",
+  "prev": "2013-06-06",
+  "gap": 88,
+  "adj_ret": -0.45,
+  "next": -0.083,
+  "raw_prev_close": 6.55,
+  "raw_close": 3.6,
+  "raw_PREVCLOSE": 3.45,
+  "isin_prev": "INE950G01015",
+  "isin_now": "INE950G01015",
+  "vol": 200.0,
+  "turnover": 720.0,
+  "entity_span": "2011-07-01..2020-09-11",
+  "isins": [
+   "INE950G01015",
+   "INE950G01023"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GLOBOFFS:INE446C01013",
+  "date": "2014-06-13",
+  "prev": "2014-02-28",
+  "gap": 105,
+  "adj_ret": 0.448,
+  "next": -0.015,
+  "raw_prev_close": 230.85,
+  "raw_close": 334.25,
+  "raw_PREVCLOSE": 335.7,
+  "isin_prev": "INE446C01013",
+  "isin_now": "INE446C01013",
+  "vol": 16601.0,
+  "turnover": 5636914.1,
+  "entity_span": "2011-07-01..2021-03-12",
+  "isins": [
+   "INE446C01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SURYAJYOTI:INE411C01017",
+  "date": "2012-06-15",
+  "prev": "2012-04-12",
+  "gap": 64,
+  "adj_ret": -0.447,
+  "next": 0.004,
+  "raw_prev_close": 24.95,
+  "raw_close": 13.8,
+  "raw_PREVCLOSE": 13.6,
+  "isin_prev": "INE411C01017",
+  "isin_now": "INE411C01017",
+  "vol": 102316.0,
+  "turnover": 1417915.8,
+  "entity_span": "2011-07-01..2016-05-20",
+  "isins": [
+   "INE411C01017"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "UBENGG:INE328C01013",
+  "date": "2013-06-14",
+  "prev": "2013-03-14",
+  "gap": 92,
+  "adj_ret": -0.447,
+  "next": -0.047,
+  "raw_prev_close": 24.95,
+  "raw_close": 13.8,
+  "raw_PREVCLOSE": 13.85,
+  "isin_prev": "INE328C01013",
+  "isin_now": "INE328C01013",
+  "vol": 14929.0,
+  "turnover": 208094.35,
+  "entity_span": "2011-07-01..2014-09-23",
+  "isins": [
+   "INE328C01013"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "DSSL:INE417B01040",
+  "date": "2014-11-13",
+  "prev": "2014-10-09",
+  "gap": 35,
+  "adj_ret": 0.447,
+  "next": 0.049,
+  "raw_prev_close": 7.05,
+  "raw_close": 10.2,
+  "raw_PREVCLOSE": 9.75,
+  "isin_prev": "INE417B01040",
+  "isin_now": "INE417B01040",
+  "vol": 1540.0,
+  "turnover": 15640.0,
+  "entity_span": "2011-12-01..2026-09-25",
+  "isins": [
+   "INE417B01040"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GINNIFILA:INE424C01010",
+  "date": "2014-03-03",
+  "prev": "2013-08-28",
+  "gap": 187,
+  "adj_ret": 0.445,
+  "next": -0.015,
+  "raw_prev_close": 6.85,
+  "raw_close": 9.9,
+  "raw_PREVCLOSE": 10.4,
+  "isin_prev": "INE424C01010",
+  "isin_now": "INE424C01010",
+  "vol": 3622.0,
+  "turnover": 36082.3,
+  "entity_span": "2011-07-01..2026-07-08",
+  "isins": [
+   "INE424C01010"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "INDOTECH:INE332H01014",
+  "date": "2014-06-13",
+  "prev": "2014-05-08",
+  "gap": 36,
+  "adj_ret": 0.443,
+  "next": 0.028,
+  "raw_prev_close": 81.65,
+  "raw_close": 117.8,
+  "raw_PREVCLOSE": 123.85,
+  "isin_prev": "INE332H01014",
+  "isin_now": "INE332H01014",
+  "vol": 2879.0,
+  "turnover": 351630.05,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE332H01014"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TIMBOR:INE346L01016",
+  "date": "2015-02-23",
+  "prev": "2014-11-21",
+  "gap": 94,
+  "adj_ret": -0.441,
+  "next": 0.013,
+  "raw_prev_close": 6.8,
+  "raw_close": 3.8,
+  "raw_PREVCLOSE": 3.65,
+  "isin_prev": "INE346L01016",
+  "isin_now": "INE346L01016",
+  "vol": 9582.0,
+  "turnover": 36411.6,
+  "entity_span": "2011-07-01..2015-09-24",
+  "isins": [
+   "INE346L01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BILPOWER:INE952D01018",
+  "date": "2012-06-15",
+  "prev": "2012-03-01",
+  "gap": 106,
+  "adj_ret": -0.441,
+  "next": 0.032,
+  "raw_prev_close": 82.1,
+  "raw_close": 45.9,
+  "raw_PREVCLOSE": 43.95,
+  "isin_prev": "INE952D01018",
+  "isin_now": "INE952D01018",
+  "vol": 864.0,
+  "turnover": 39257.8,
+  "entity_span": "2011-07-01..2018-05-17",
+  "isins": [
+   "INE952D01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "MANAKSIA:INE015D01022",
+  "date": "2014-12-18",
+  "prev": "2014-12-03",
+  "gap": 15,
+  "adj_ret": -0.44,
+  "next": -0.001,
+  "raw_prev_close": 125.25,
+  "raw_close": 70.1,
+  "raw_PREVCLOSE": 65.2,
+  "isin_prev": "INE015D01022",
+  "isin_now": "INE015D01022",
+  "vol": 100457.0,
+  "turnover": 6958873.6,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE015D01022"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "KRISHNAENG:INE409C01011",
+  "date": "2014-11-17",
+  "prev": "2014-10-09",
+  "gap": 39,
+  "adj_ret": -0.44,
+  "next": -0.071,
+  "raw_prev_close": 1.25,
+  "raw_close": 0.7,
+  "raw_PREVCLOSE": 0.65,
+  "isin_prev": "INE409C01011",
+  "isin_now": "INE409C01011",
+  "vol": 150.0,
+  "turnover": 105.0,
+  "entity_span": "2011-07-01..2015-02-09",
+  "isins": [
+   "INE409C01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "MVL:INE744I01034",
+  "date": "2012-12-03",
+  "prev": "2012-08-30",
+  "gap": 95,
+  "adj_ret": -0.44,
+  "next": 0.039,
+  "raw_prev_close": 4.55,
+  "raw_close": 2.55,
+  "raw_PREVCLOSE": 2.45,
+  "isin_prev": "INE744I01034",
+  "isin_now": "INE744I01034",
+  "vol": 77686.0,
+  "turnover": 189733.15,
+  "entity_span": "2011-07-01..2019-08-16",
+  "isins": [
+   "INE744I01034"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TECPRO:INE904H01010",
+  "date": "2014-08-06",
+  "prev": "2014-05-08",
+  "gap": 90,
+  "adj_ret": 0.44,
+  "next": 0.0,
+  "raw_prev_close": 13.65,
+  "raw_close": 19.65,
+  "raw_PREVCLOSE": 18.75,
+  "isin_prev": "INE904H01010",
+  "isin_now": "INE904H01010",
+  "vol": 2509.0,
+  "turnover": 49301.85,
+  "entity_span": "2011-07-01..2015-02-20",
+  "isins": [
+   "INE904H01010"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PTL:INE034D01031",
+  "date": "2013-11-05",
+  "prev": "2013-11-01",
+  "gap": 4,
+  "adj_ret": 0.439,
+  "next": -0.087,
+  "raw_prev_close": 21.05,
+  "raw_close": 30.3,
+  "raw_PREVCLOSE": 25.25,
+  "isin_prev": "INE034D01031",
+  "isin_now": "INE034D01031",
+  "vol": 270151.0,
+  "turnover": 8029557.3,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE034D01031",
+   "INE034D01049"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "STINDIA:INE090C01019",
+  "date": "2013-03-01",
+  "prev": "2012-12-06",
+  "gap": 85,
+  "adj_ret": -0.436,
+  "next": 0.0,
+  "raw_prev_close": 26.75,
+  "raw_close": 15.1,
+  "raw_PREVCLOSE": 14.5,
+  "isin_prev": "INE090C01019",
+  "isin_now": "INE090C01019",
+  "vol": 301.0,
+  "turnover": 4543.8,
+  "entity_span": "2011-11-23..2020-08-21",
+  "isins": [
+   "INE090C01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TATAMETALI:INE056C01010",
+  "date": "2013-11-29",
+  "prev": "2013-08-29",
+  "gap": 92,
+  "adj_ret": 0.435,
+  "next": 0.01,
+  "raw_prev_close": 37.05,
+  "raw_close": 53.15,
+  "raw_PREVCLOSE": 52.4,
+  "isin_prev": "INE056C01010",
+  "isin_now": "INE056C01010",
+  "vol": 37219.0,
+  "turnover": 1999404.3,
+  "entity_span": "2011-07-01..2024-02-05",
+  "isins": [
+   "INE056C01010"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "RAMCOSYS:INE246B01019",
+  "date": "2014-10-10",
+  "prev": "2014-08-05",
+  "gap": 66,
+  "adj_ret": 0.432,
+  "next": 0.021,
+  "raw_prev_close": 322.85,
+  "raw_close": 462.45,
+  "raw_PREVCLOSE": 458.1,
+  "isin_prev": "INE246B01019",
+  "isin_now": "INE246B01019",
+  "vol": 21751.0,
+  "turnover": 10289803.35,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE246B01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GEINDSYS:INE599B01011",
+  "date": "2013-03-01",
+  "prev": "2012-12-06",
+  "gap": 85,
+  "adj_ret": -0.432,
+  "next": 0.05,
+  "raw_prev_close": 81.2,
+  "raw_close": 46.1,
+  "raw_PREVCLOSE": 43.95,
+  "isin_prev": "INE599B01011",
+  "isin_now": "INE599B01011",
+  "vol": 3688.0,
+  "turnover": 165199.35,
+  "entity_span": "2011-07-01..2016-02-19",
+  "isins": [
+   "INE599B01011"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TCIFINANCE:INE911B01018",
+  "date": "2011-09-06",
+  "prev": "2011-08-04",
+  "gap": 33,
+  "adj_ret": -0.432,
+  "next": 0.048,
+  "raw_prev_close": 57.1,
+  "raw_close": 32.45,
+  "raw_PREVCLOSE": 33.95,
+  "isin_prev": "INE911B01018",
+  "isin_now": "INE911B01018",
+  "vol": 15446.0,
+  "turnover": 504606.55,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE911B01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "KSOILS:INE727D01022",
+  "date": "2013-06-14",
+  "prev": "2013-04-11",
+  "gap": 64,
+  "adj_ret": -0.431,
+  "next": -0.03,
+  "raw_prev_close": 2.9,
+  "raw_close": 1.65,
+  "raw_PREVCLOSE": 1.7,
+  "isin_prev": "INE727D01022",
+  "isin_now": "INE727D01022",
+  "vol": 237717.0,
+  "turnover": 392233.05,
+  "entity_span": "2011-07-01..2013-06-20",
+  "isins": [
+   "INE727D01022"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "VARUN:INE032G01012",
+  "date": "2013-03-01",
+  "prev": "2012-11-22",
+  "gap": 99,
+  "adj_ret": -0.431,
+  "next": -0.008,
+  "raw_prev_close": 21.25,
+  "raw_close": 12.1,
+  "raw_PREVCLOSE": 12.25,
+  "isin_prev": "INE032G01012",
+  "isin_now": "INE032G01012",
+  "vol": 55351.0,
+  "turnover": 678919.95,
+  "entity_span": "2011-07-01..2014-09-23",
+  "isins": [
+   "INE032G01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PANCHSHEEL:INE316G01019",
+  "date": "2012-11-09",
+  "prev": "2012-10-03",
+  "gap": 37,
+  "adj_ret": 0.429,
+  "next": -0.033,
+  "raw_prev_close": 17.0,
+  "raw_close": 24.3,
+  "raw_PREVCLOSE": 17.0,
+  "isin_prev": "INE316G01019",
+  "isin_now": "INE316G01019",
+  "vol": 200.0,
+  "turnover": 4745.0,
+  "entity_span": "2011-10-25..2015-01-29",
+  "isins": [
+   "INE316G01019"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "JCTEL:INE264B01020",
+  "date": "2013-11-29",
+  "prev": "2013-07-18",
+  "gap": 134,
+  "adj_ret": 0.429,
+  "next": -0.1,
+  "raw_prev_close": 0.35,
+  "raw_close": 0.5,
+  "raw_PREVCLOSE": 0.45,
+  "isin_prev": "INE264B01020",
+  "isin_now": "INE264B01020",
+  "vol": 18566.0,
+  "turnover": 8367.2,
+  "entity_span": "2011-07-01..2016-05-19",
+  "isins": [
+   "INE264B01020"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ATNINTER:INE803A01027",
+  "date": "2013-09-26",
+  "prev": "2013-04-10",
+  "gap": 169,
+  "adj_ret": -0.429,
+  "next": 0.25,
+  "raw_prev_close": 0.35,
+  "raw_close": 0.2,
+  "raw_PREVCLOSE": 0.25,
+  "isin_prev": "INE803A01027",
+  "isin_now": "INE803A01027",
+  "vol": 100.0,
+  "turnover": 20.0,
+  "entity_span": "2011-07-01..2017-02-01",
+  "isins": [
+   "INE803A01027"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ZODJRDMKJ:INE077B01018",
+  "date": "2014-06-13",
+  "prev": "2014-02-28",
+  "gap": 105,
+  "adj_ret": 0.428,
+  "next": 0.033,
+  "raw_prev_close": 22.1,
+  "raw_close": 31.55,
+  "raw_PREVCLOSE": 30.9,
+  "isin_prev": "INE077B01018",
+  "isin_now": "INE077B01018",
+  "vol": 4854.0,
+  "turnover": 153402.05,
+  "entity_span": "2011-07-01..2021-09-20",
+  "isins": [
+   "INE077B01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ORIENTPPR:INE592A01026",
+  "date": "2014-06-13",
+  "prev": "2014-05-08",
+  "gap": 36,
+  "adj_ret": 0.427,
+  "next": -0.049,
+  "raw_prev_close": 23.55,
+  "raw_close": 33.6,
+  "raw_PREVCLOSE": 35.05,
+  "isin_prev": "INE592A01026",
+  "isin_now": "INE592A01026",
+  "vol": 368992.0,
+  "turnover": 12406917.35,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE592A01026"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TCIFINANCE:INE911B01018",
+  "date": "2012-06-15",
+  "prev": "2012-01-19",
+  "gap": 148,
+  "adj_ret": 0.426,
+  "next": -0.028,
+  "raw_prev_close": 26.4,
+  "raw_close": 37.65,
+  "raw_PREVCLOSE": 36.1,
+  "isin_prev": "INE911B01018",
+  "isin_now": "INE911B01018",
+  "vol": 5123.0,
+  "turnover": 189659.45,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE911B01018"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "JHS:INE544H01014",
+  "date": "2014-06-13",
+  "prev": "2014-01-02",
+  "gap": 162,
+  "adj_ret": 0.426,
+  "next": -0.05,
+  "raw_prev_close": 7.05,
+  "raw_close": 10.05,
+  "raw_PREVCLOSE": 9.85,
+  "isin_prev": "INE544H01014",
+  "isin_now": "INE544H01014",
+  "vol": 119140.0,
+  "turnover": 1195074.25,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE544H01014"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PALRED:INE218G01017",
+  "date": "2012-12-03",
+  "prev": "2012-08-30",
+  "gap": 95,
+  "adj_ret": 0.425,
+  "next": -0.024,
+  "raw_prev_close": 8.7,
+  "raw_close": 12.4,
+  "raw_PREVCLOSE": 12.3,
+  "isin_prev": "INE218G01017",
+  "isin_now": "INE218G01017",
+  "vol": 24295.0,
+  "turnover": 299806.2,
+  "entity_span": "2011-07-01..2015-07-07",
+  "isins": [
+   "INE218G01017"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "BBL:INE464A01028",
+  "date": "2014-06-13",
+  "prev": "2014-03-27",
+  "gap": 78,
+  "adj_ret": 0.422,
+  "next": -0.016,
+  "raw_prev_close": 483.15,
+  "raw_close": 686.95,
+  "raw_PREVCLOSE": 709.85,
+  "isin_prev": "INE464A01028",
+  "isin_now": "INE464A01028",
+  "vol": 2027.0,
+  "turnover": 1418392.8,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE464A01028",
+   "INE464A01036"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "KEMROCK:INE990B01012",
+  "date": "2014-08-06",
+  "prev": "2014-06-27",
+  "gap": 40,
+  "adj_ret": -0.421,
+  "next": 0.049,
+  "raw_prev_close": 42.25,
+  "raw_close": 24.45,
+  "raw_PREVCLOSE": 23.5,
+  "isin_prev": "INE990B01012",
+  "isin_now": "INE990B01012",
+  "vol": 16500.0,
+  "turnover": 401130.05,
+  "entity_span": "2011-07-01..2016-05-20",
+  "isins": [
+   "INE990B01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "GANGOTRI:INE670B01028",
+  "date": "2014-08-07",
+  "prev": "2014-05-05",
+  "gap": 94,
+  "adj_ret": 0.421,
+  "next": -0.037,
+  "raw_prev_close": 0.95,
+  "raw_close": 1.35,
+  "raw_PREVCLOSE": 1.3,
+  "isin_prev": "INE670B01028",
+  "isin_now": "INE670B01028",
+  "vol": 270.0,
+  "turnover": 364.5,
+  "entity_span": "2011-07-01..2017-05-22",
+  "isins": [
+   "INE670B01028"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "SMPL:INE215G01021",
+  "date": "2013-11-29",
+  "prev": "2013-09-26",
+  "gap": 64,
+  "adj_ret": 0.421,
+  "next": -0.037,
+  "raw_prev_close": 0.95,
+  "raw_close": 1.35,
+  "raw_PREVCLOSE": 1.35,
+  "isin_prev": "INE215G01021",
+  "isin_now": "INE215G01021",
+  "vol": 53755.0,
+  "turnover": 73185.3,
+  "entity_span": "2011-07-01..2019-08-30",
+  "isins": [
+   "INE215G01021"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PPAP:INE095I01015",
+  "date": "2013-09-02",
+  "prev": "2013-06-13",
+  "gap": 81,
+  "adj_ret": -0.421,
+  "next": -0.029,
+  "raw_prev_close": 44.9,
+  "raw_close": 26.0,
+  "raw_PREVCLOSE": 27.3,
+  "isin_prev": "INE095I01015",
+  "isin_now": "INE095I01015",
+  "vol": 89.0,
+  "turnover": 2314.0,
+  "entity_span": "2011-07-01..2026-07-14",
+  "isins": [
+   "INE095I01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "KEMROCK:INE990B01012",
+  "date": "2014-10-10",
+  "prev": "2014-09-08",
+  "gap": 32,
+  "adj_ret": -0.417,
+  "next": -0.05,
+  "raw_prev_close": 67.25,
+  "raw_close": 39.2,
+  "raw_PREVCLOSE": 39.7,
+  "isin_prev": "INE990B01012",
+  "isin_now": "INE990B01012",
+  "vol": 75208.0,
+  "turnover": 3070902.6,
+  "entity_span": "2011-07-01..2016-05-20",
+  "isins": [
+   "INE990B01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "CONSOFINVT:INE025A01027",
+  "date": "2014-08-06",
+  "prev": "2014-04-11",
+  "gap": 117,
+  "adj_ret": 0.416,
+  "next": 0.011,
+  "raw_prev_close": 36.15,
+  "raw_close": 51.2,
+  "raw_PREVCLOSE": 48.8,
+  "isin_prev": "INE025A01027",
+  "isin_now": "INE025A01027",
+  "vol": 6687.0,
+  "turnover": 341704.4,
+  "entity_span": "2011-07-01..2026-07-22",
+  "isins": [
+   "INE025A01027"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "LLOYDFIN:INE174A01015",
+  "date": "2013-03-01",
+  "prev": "2013-01-17",
+  "gap": 43,
+  "adj_ret": -0.414,
+  "next": -0.059,
+  "raw_prev_close": 1.45,
+  "raw_close": 0.85,
+  "raw_PREVCLOSE": 0.8,
+  "isin_prev": "INE174A01015",
+  "isin_now": "INE174A01015",
+  "vol": 4801.0,
+  "turnover": 3889.0,
+  "entity_span": "2011-07-01..2014-03-27",
+  "isins": [
+   "INE174A01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ANKURDRUGS:INE238D01012",
+  "date": "2011-12-02",
+  "prev": "2011-09-15",
+  "gap": 78,
+  "adj_ret": -0.413,
+  "next": 0.049,
+  "raw_prev_close": 32.8,
+  "raw_close": 19.25,
+  "raw_PREVCLOSE": 18.35,
+  "isin_prev": "INE238D01012",
+  "isin_now": "INE238D01012",
+  "vol": 13938.0,
+  "turnover": 263986.4,
+  "entity_span": "2011-07-01..2013-08-22",
+  "isins": [
+   "INE238D01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "MARKSANS:INE750C01026",
+  "date": "2012-12-03",
+  "prev": "2012-10-11",
+  "gap": 53,
+  "adj_ret": 0.412,
+  "next": 0.042,
+  "raw_prev_close": 1.7,
+  "raw_close": 2.4,
+  "raw_PREVCLOSE": 2.3,
+  "isin_prev": "INE750C01026",
+  "isin_now": "INE750C01026",
+  "vol": 44851.0,
+  "turnover": 107642.4,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE750C01026"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "REISIXTEN:INE849J01021",
+  "date": "2014-03-03",
+  "prev": "2013-12-19",
+  "gap": 74,
+  "adj_ret": -0.412,
+  "next": -0.1,
+  "raw_prev_close": 0.85,
+  "raw_close": 0.5,
+  "raw_PREVCLOSE": 0.55,
+  "isin_prev": "INE849J01021",
+  "isin_now": "INE849J01021",
+  "vol": 381058.0,
+  "turnover": 190769.05,
+  "entity_span": "2011-07-01..2016-11-07",
+  "isins": [
+   "INE849J01021"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "CHROMATIC:INE662C01015",
+  "date": "2014-03-03",
+  "prev": "2013-12-19",
+  "gap": 74,
+  "adj_ret": -0.41,
+  "next": 0.042,
+  "raw_prev_close": 6.1,
+  "raw_close": 3.6,
+  "raw_PREVCLOSE": 3.75,
+  "isin_prev": "INE662C01015",
+  "isin_now": "INE662C01015",
+  "vol": 47067.0,
+  "turnover": 170039.55,
+  "entity_span": "2012-05-29..2020-12-16",
+  "isins": [
+   "INE662C01015"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "PARABDRUGS:INE618H01016",
+  "date": "2013-06-14",
+  "prev": "2013-04-11",
+  "gap": 64,
+  "adj_ret": -0.409,
+  "next": 0.045,
+  "raw_prev_close": 7.45,
+  "raw_close": 4.4,
+  "raw_PREVCLOSE": 4.6,
+  "isin_prev": "INE618H01016",
+  "isin_now": "INE618H01016",
+  "vol": 82312.0,
+  "turnover": 368700.45,
+  "entity_span": "2011-07-01..2018-09-21",
+  "isins": [
+   "INE618H01016"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TIJARIA:INE440L01017",
+  "date": "2014-03-03",
+  "prev": "2013-11-28",
+  "gap": 95,
+  "adj_ret": -0.409,
+  "next": -0.015,
+  "raw_prev_close": 5.5,
+  "raw_close": 3.25,
+  "raw_PREVCLOSE": 3.2,
+  "isin_prev": "INE440L01017",
+  "isin_now": "INE440L01017",
+  "vol": 500.0,
+  "turnover": 1625.0,
+  "entity_span": "2011-10-14..2026-09-03",
+  "isins": [
+   "INE440L01017"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "POLARIND:INE057B01010",
+  "date": "2012-06-15",
+  "prev": "2012-02-16",
+  "gap": 120,
+  "adj_ret": -0.409,
+  "next": -0.036,
+  "raw_prev_close": 4.65,
+  "raw_close": 2.75,
+  "raw_PREVCLOSE": 2.7,
+  "isin_prev": "INE057B01010",
+  "isin_now": "INE057B01010",
+  "vol": 701.0,
+  "turnover": 1954.8,
+  "entity_span": "2011-07-01..2013-08-20",
+  "isins": [
+   "INE057B01010"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "AHLUCONT:INE758C01029",
+  "date": "2013-08-30",
+  "prev": "2013-04-11",
+  "gap": 141,
+  "adj_ret": -0.408,
+  "next": 0.006,
+  "raw_prev_close": 30.6,
+  "raw_close": 18.1,
+  "raw_PREVCLOSE": 18.55,
+  "isin_prev": "INE758C01029",
+  "isin_now": "INE758C01029",
+  "vol": 4426.0,
+  "turnover": 80477.45,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE758C01029"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "DLINKINDIA:INE250K01012",
+  "date": "2014-08-06",
+  "prev": "2014-06-27",
+  "gap": 40,
+  "adj_ret": 0.408,
+  "next": -0.001,
+  "raw_prev_close": 54.95,
+  "raw_close": 77.35,
+  "raw_PREVCLOSE": 73.7,
+  "isin_prev": "INE250K01012",
+  "isin_now": "INE250K01012",
+  "vol": 91194.0,
+  "turnover": 7019415.9,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE250K01012"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "MARKSANS:INE750C01026",
+  "date": "2013-06-14",
+  "prev": "2012-12-20",
+  "gap": 176,
+  "adj_ret": 0.407,
+  "next": 0.044,
+  "raw_prev_close": 4.05,
+  "raw_close": 5.7,
+  "raw_PREVCLOSE": 5.45,
+  "isin_prev": "INE750C01026",
+  "isin_now": "INE750C01026",
+  "vol": 774189.0,
+  "turnover": 4146889.55,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE750C01026"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "REFEX:INE056I01017",
+  "date": "2014-03-03",
+  "prev": "2013-09-06",
+  "gap": 178,
+  "adj_ret": 0.406,
+  "next": 0.044,
+  "raw_prev_close": 3.2,
+  "raw_close": 4.5,
+  "raw_PREVCLOSE": 4.3,
+  "isin_prev": "INE056I01017",
+  "isin_now": "INE056I01017",
+  "vol": 11418.0,
+  "turnover": 51103.95,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE056I01017",
+   "INE056I01025"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "IGPL:INE204A01010",
+  "date": "2014-08-06",
+  "prev": "2014-06-05",
+  "gap": 62,
+  "adj_ret": 0.406,
+  "next": 0.01,
+  "raw_prev_close": 44.6,
+  "raw_close": 62.7,
+  "raw_PREVCLOSE": 59.9,
+  "isin_prev": "INE204A01010",
+  "isin_now": "INE204A01010",
+  "vol": 22902.0,
+  "turnover": 1433386.25,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE204A01010"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "KESORAMIND:INE087A01019",
+  "date": "2013-06-14",
+  "prev": "2013-05-09",
+  "gap": 36,
+  "adj_ret": -0.403,
+  "next": -0.015,
+  "raw_prev_close": 116.15,
+  "raw_close": 69.3,
+  "raw_PREVCLOSE": 68.05,
+  "isin_prev": "INE087A01019",
+  "isin_now": "INE087A01019",
+  "vol": 122045.0,
+  "turnover": 8347970.6,
+  "entity_span": "2011-07-01..2026-05-15",
+  "isins": [
+   "INE087A01019"
+  ],
+  "actions_pm60d": [
+   "2013-05-15 rights f=None [Rights 7:5@Premium Rs.55 Per Share/Annual General Meeting / ]"
+  ]
+ },
+ {
+  "entity": "BAGFILMS:INE116D01028",
+  "date": "2013-03-01",
+  "prev": "2012-12-06",
+  "gap": 85,
+  "adj_ret": -0.402,
+  "next": -0.041,
+  "raw_prev_close": 6.1,
+  "raw_close": 3.65,
+  "raw_PREVCLOSE": 3.7,
+  "isin_prev": "INE116D01028",
+  "isin_now": "INE116D01028",
+  "vol": 55053.0,
+  "turnover": 199254.75,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE116D01028"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "ICIL:INE483B01018",
+  "date": "2013-11-29",
+  "prev": "2013-08-29",
+  "gap": 92,
+  "adj_ret": 0.401,
+  "next": 0.036,
+  "raw_prev_close": 28.05,
+  "raw_close": 39.3,
+  "raw_PREVCLOSE": 40.2,
+  "isin_prev": "INE483B01018",
+  "isin_now": "INE483B01018",
+  "vol": 5143.0,
+  "turnover": 202657.6,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE483B01018",
+   "INE483B01026"
+  ],
+  "actions_pm60d": []
+ },
+ {
+  "entity": "TNPETRO:INE148A01019",
+  "date": "2014-06-13",
+  "prev": "2014-02-28",
+  "gap": 105,
+  "adj_ret": 0.401,
+  "next": -0.044,
+  "raw_prev_close": 10.6,
+  "raw_close": 14.85,
+  "raw_PREVCLOSE": 15.6,
+  "isin_prev": "INE148A01019",
+  "isin_now": "INE148A01019",
+  "vol": 22532.0,
+  "turnover": 339410.6,
+  "entity_span": "2011-07-01..2026-09-25",
+  "isins": [
+   "INE148A01019"
+  ],
+  "actions_pm60d": []
+ }
+]

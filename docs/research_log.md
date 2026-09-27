@@ -2866,3 +2866,23 @@ Deepak Chauhan (Head of Trading), in session chat, 2026-09-27.
   - A pass can come only from forward data. No portfolio is declared.
 - **Neither is implemented.** Implementation is MFT-170 (MFT-168) and MFT-171 (MFT-151), each for a separate session, per the proposals.
 - After MFT-170 lands, the A2 cells are re-run so the relative-book half is scored on recorded fields.
+
+## 108 · The production pit_panel carries false −50% to −90% days: combined bonus+split and span-blind ISIN matching (MFT-172, MFT-173)
+
+*2026-09-28 · Data & infrastructure · Data lake · status: Current*
+
+Found while extending `pit_panel` back to 2011-07 (MFT-172, route chosen by the Head of Trading).
+
+**The extension itself.**
+- The parser now reads the old share-count formats. The 2015–26 parse output is proven identical (27,298 rows, empty diff), and it is committed.
+- The extended panel, built in `runtime/mft172/`, **fails its post-2015 identity proof** on JBMA and KANANIIND. It is not promoted.
+
+**Two defects already in production, independently verified:**
+1. A subject carrying both a bonus and a split gets only the bonus factor. **BAJFINANCE shows −79.6% on 2016-09-08**; there are 9 such cases in 2015–26.
+2. Actions are matched to an ISIN without checking the entity's trading span, so a live successor misses its adjustment: **SSWL −79.5% on 2022-11-10, CUPID −77.2% on 2026-03-09**, DRCSYSTEMS, GEEKAYWIRE, PGIL, SBC.
+
+`validate_against_lake` could not see either class, because it skips re-ISINed names.
+
+**a2mom reads this panel.** The effect on its evidence is unmeasured: a false −80% day both books a loss and removes a winner from the 12-1 ranking for a year. **The fix changes a2mom's inputs and holdout hashes, so it needs Head of Trading approval** (MFT-173).
+
+Record: `docs/mft_readiness/evidence/mft-172-2026-09-28.md`.

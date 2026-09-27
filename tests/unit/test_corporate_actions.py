@@ -82,6 +82,42 @@ def test_the_older_subject_format_parses() -> None:
         "Face Value Split From Rs 10 To Re 1 (Record Date Revised)") == pytest.approx(0.1)
 
 
+@pytest.mark.parametrize("subject, factor", [
+    # every share-count format NSE's 2011-15 feed used that the parser missed
+    # (MFT-172); each is a real equity action in that window
+    ("Bonus Issue 1 : 1", 0.5),                                            # GRUH 2014
+    ("Bonus Shares In The Ratio Of 1:1", 0.5),                             # MANAPPURAM 2011
+    ("Face Value Split Rs.10/- To Rs.2/-", 0.2),                           # SYMPHONY 2012
+    ("Face Value Split Rs 10 To Rs 5", 0.5),                               # 20MICRONS 2013
+    ("Face Value Split Rs 10 To Rs 2", 0.2),                               # M&MFIN 2013
+    ("Face Value Split Rs 10 To Re 1", 0.1),                               # ASIANPAINT 2013
+    ("Face Value Split Rs.10/- To Re.1/- Per Share", 0.1),                 # SBIN 2014
+    ("Face Valus Split (Sub-Division) - From Rs 10/- Per To Rs 2/- Per Share", 0.2),  # CORPBANK 2015
+    ("Face Value Split Rs 10 To Rs 1", 0.1),                               # GRANULES 2015
+])
+def test_the_2011_2015_subject_formats_parse(subject: str, factor: float) -> None:
+    assert adjustment_factor(subject) == pytest.approx(factor)
+
+
+@pytest.mark.parametrize("subject", [
+    "Scheme Of Arrangement - Bonus Debentures 6:1",
+    "Annual General Meeting/Dividend Rs.3/- Per Share/Scheme Of Arrangement - "
+    "Bonus Debentures 1:1 (Purpose Revised)",
+    "Bonus Preference Shares 21:1",
+    "Scheme Of Arrangement - Issue Of Bonus Debentures",
+    "Scheme Of Arrangement - Bonus Ncrps 1:10",
+    # a capital reduction is not a share-count change, even when it reads like a split
+    "Capital Reduction Rs 10 To Rs 3.30 / Consolidation Rs 3.30 To Rs.10",
+    "Capital Reduction -  From Rs 10/- To Rs 4/- Per Share",
+    # a bonus of DVR shares issues a different security; the equity count is unchanged
+    "Bon 1 Dvr : 20 Eq Shares",
+])
+def test_the_looser_patterns_still_refuse_non_equity_and_reductions(subject: str) -> None:
+    """Loosening the ratio and face-value patterns for the old formats must not
+    reach bonus debentures, NCRPS, preference shares or capital reductions."""
+    assert adjustment_factor(subject) is None
+
+
 def test_a_bonus_buried_in_a_combined_subject_parses() -> None:
     """One subject line can carry several actions at once."""
     assert adjustment_factor(

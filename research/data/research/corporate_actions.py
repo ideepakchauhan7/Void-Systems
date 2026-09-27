@@ -99,11 +99,27 @@ class CorporateAction:
 # The separator before a bonus ratio is optional, and so is the "Per Share"
 # suffix. Requiring either left 22 share-count actions unparsed on the first
 # backfill -- and an unparsed split is a -80% return left sitting in the panel.
-_BONUS = re.compile(r"bonus\s*[-:]?\s*(\d+)\s*:\s*(\d+)", re.I)
+#
+# The 2011-15 feed (MFT-172) is terser still, and every one of these is real:
+#
+#     "Bonus Issue 1 : 1"                                    GRUH 2014
+#     "Bonus Shares In The Ratio Of 1:1"                     MANAPPURAM 2011
+#     "Face Value Split Rs 10 To Rs 2"                       M&MFIN 2013
+#     "Face Value Split Rs.10/- To Re.1/- Per Share"         SBIN 2014
+#     "Face Valus Split (Sub-Division) - From Rs 10/- Per To Rs 2/- Per Share"
+#
+# So words may sit between "bonus" and its ratio (but no digits: the FIRST
+# number after "bonus" must be the ratio), "from" may be absent directly after
+# "split", and "Per" may stand alone before "To".
+_BONUS = re.compile(r"bonus\D{0,40}?(\d+)\s*:\s*(\d+)", re.I)
 # "Re" for one rupee, "Rs" otherwise, and paise appear in both formats.
-_SPLIT = re.compile(
-    r"from\s+r[se]\.?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:/-)?\s*(?:per\s+share\s+)?"
-    r"to\s+r[se]\.?\s*([0-9]+(?:\.[0-9]+)?)", re.I)
+_FACE = r"r[se]\.?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:/-)?\s*(?:per\s+(?:share\s+)?)?to\s+r[se]\.?\s*([0-9]+(?:\.[0-9]+)?)"
+_SPLIT = re.compile(r"from\s+" + _FACE, re.I)
+# Without "from", only straight after the word "split": a bare "Rs X To Rs Y"
+# elsewhere is a capital reduction ("Capital Reduction Rs 10 To Rs 3.30 /
+# Consolidation Rs 3.30 To Rs.10", MONNETISPA 2018), which is not a share-count
+# change and must stay unparsed.
+_SPLIT_TERSE = re.compile(r"split\s*[-:]?\s*" + _FACE, re.I)
 
 
 # A "bonus" can be an issue of something that is NOT an equity share -- NSE's
@@ -166,7 +182,7 @@ def adjustment_factor(subject: str) -> float | None:
         # less.
         return held / (held + new)
     if kind == "split":
-        match = _SPLIT.search(subject)
+        match = _SPLIT.search(subject) or _SPLIT_TERSE.search(subject)
         if not match:
             return None
         old_face, new_face = float(match.group(1)), float(match.group(2))
