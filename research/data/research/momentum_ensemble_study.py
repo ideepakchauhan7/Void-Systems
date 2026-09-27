@@ -82,7 +82,11 @@ from data.research.momentum_study import (  # noqa: E402
     PIT_PANEL_ROOT,
     TRADING_DAYS_PER_YEAR,
     WARMUP_SESSIONS,
+    EXCESS_BASIS,
+    add_end_date_argument,
+    pit_panel_sha256,
     load_closes_pit,
+    oos_selection_excess,
     pit_notional_panel,
     rebalance_dates,
 )
@@ -246,6 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--capital", type=float, default=CAPITAL)
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    add_end_date_argument(parser)
     args = parser.parse_args(argv)
     if args.demo:
         demo()
@@ -258,9 +263,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         return 0
 
-    notional = pit_notional_panel(args.pit_root)
+    notional = pit_notional_panel(args.pit_root, end=args.end_date)
     membership = select_universe(notional, UniverseParams(target_size=PARENT_TARGET))
-    closes, frames = load_closes_pit(args.pit_root)
+    closes, frames = load_closes_pit(args.pit_root, end=args.end_date)
     membership = membership.reindex(index=closes.index, columns=closes.columns).fillna(False)
     rebalances = pd.DatetimeIndex([d for d in rebalance_dates(membership.index)
                                    if bool(membership.loc[d].any())])
@@ -284,6 +289,8 @@ def main(argv: list[str] | None = None) -> int:
         interval_minutes=375.0, point_in_time_data=True, bars_per_year=TRADING_DAYS_PER_YEAR,
         observation_basis="rebalances", instruments_held=diag["instruments_held"],
         universe_benchmark=diag["universe_benchmark"], era_stability=diag["era_stability"],
+        deflation_series=oos_selection_excess(outcome, args.capital, closes, membership),
+        deflation_basis=EXCESS_BASIS,
     )
     document["study"] = {
         "study": "A2 cross-sectional momentum, monthly rebalance",
@@ -292,6 +299,7 @@ def main(argv: list[str] | None = None) -> int:
         "universe_members_ever": int(membership.any(axis=0).sum()),
         "gross_notional": args.capital,
     }
+    document["study"].update(pit_panel_sha256=pit_panel_sha256(args.pit_root), panel_end=args.end_date)
     write_evidence_document(document, out_dir=args.out_dir)
 
     ub, er = diag["universe_benchmark"], diag["era_stability"]

@@ -991,3 +991,28 @@ def test_a_skipped_instrument_is_skipped_identically_on_both_paths(tmp_path) -> 
         names, minutes=5, lake_root=tmp_path, workers=3, min_bars=15)
     assert list(serial_c.columns) == list(parallel_c.columns)
     pd.testing.assert_frame_equal(serial_c, parallel_c, check_exact=True)
+
+
+def test_period_returns_assign_each_bar_to_the_rebalance_strictly_before_it() -> None:
+    from data.research.bar_backtester import period_returns
+
+    bars = pd.date_range("2026-01-01", periods=6, freq="D")
+    pnl = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], index=bars)
+    periods = period_returns(pnl, 100.0, [bars[1], bars[3]])
+    # Bars 0-1 predate/are the first rebalance's decision bar: bar 0 is dropped,
+    # bar 1's P&L was earned by the book held before it and is dropped with it.
+    assert list(periods["start"]) == [bars[1], bars[3]]
+    assert list(periods["end"]) == [bars[3], bars[5]]
+    assert list(periods["ret"]) == [pytest.approx(0.07), pytest.approx(0.11)]
+
+
+def test_the_deflation_block_measures_sharpe_and_moments_on_one_series() -> None:
+    from data.research.bar_backtester import deflation_block, sample_kurtosis, sample_skewness
+
+    series = np.array([0.02, -0.05, 0.03, 0.01, 0.04, -0.01, 0.02])
+    block = deflation_block(series, "test")
+    assert block["n"] == 7
+    assert block["sharpe_per_observation"] == pytest.approx(series.mean() / series.std(ddof=1))
+    assert block["skewness"] == sample_skewness(series)
+    assert block["kurtosis"] == sample_kurtosis(series)
+    assert deflation_block(np.array([0.01, 0.01, 0.01, 0.01]), "flat") is None

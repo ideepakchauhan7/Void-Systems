@@ -72,6 +72,8 @@ from data.research.momentum_study import (  # noqa: E402
     book_diagnostics,
     information_coefficients,
     load_closes_pit,
+    add_end_date_argument,
+    pit_panel_sha256,
     pit_notional_panel,
     rebalance_dates,
     run_cell,
@@ -204,6 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--parent-t", type=float, default=3.243)
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    add_end_date_argument(parser)
     args = parser.parse_args(argv)
     if args.demo:
         demo()
@@ -215,9 +218,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         return 0
 
-    notional = pit_notional_panel(args.pit_root)
+    notional = pit_notional_panel(args.pit_root, end=args.end_date)
     membership, parent = disjoint_membership(notional)
-    closes, frames = load_closes_pit(args.pit_root)
+    closes, frames = load_closes_pit(args.pit_root, end=args.end_date)
     membership = membership.reindex(index=closes.index, columns=closes.columns).fillna(False)
     parent = parent.reindex(index=closes.index, columns=closes.columns).fillna(False)
     names = assert_disjoint(membership, parent)
@@ -239,6 +242,7 @@ def main(argv: list[str] | None = None) -> int:
     document["study"]["confirms"] = params.label
     document["study"]["confirmation_universe"] = (
         f"{names} names ranked beyond the top {PARENT_TARGET} at every rebalance")
+    document["study"].update(pit_panel_sha256=pit_panel_sha256(args.pit_root), panel_end=args.end_date)
     write_evidence_document(document, out_dir=args.out_dir)
     print("\n" + report(document, args.parent_excess, args.parent_t))
     return 0

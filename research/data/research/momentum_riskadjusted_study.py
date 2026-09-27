@@ -117,7 +117,11 @@ from data.research.momentum_study import (  # noqa: E402
     PIT_PANEL_ROOT,
     TRADING_DAYS_PER_YEAR,
     WARMUP_SESSIONS,
+    EXCESS_BASIS,
+    add_end_date_argument,
+    pit_panel_sha256,
     load_closes_pit,
+    oos_selection_excess,
     pit_notional_panel,
     rebalance_dates,
 )
@@ -293,11 +297,14 @@ def make_signal(membership: pd.DataFrame, rebalances: pd.DatetimeIndex, gross: f
 
 def diagnostics(
     closes: pd.DataFrame, membership: pd.DataFrame, rebalances: pd.DatetimeIndex, gross: float,
+    positions: pd.DataFrame | None = None,
 ) -> dict[str, Any]:
     """`instruments_held`, `universe_benchmark`, `era_stability` -- the same
     three fields `momentum_study.book_diagnostics` computes for a declared cell,
-    built from precomputed positions rather than a `MomentumParams`."""
-    positions = risk_adjusted_positions(closes, membership, rebalances, gross)
+    built from precomputed positions rather than a `MomentumParams`.
+    `positions` lets another transformed-signal cell (A2h) reuse this unchanged."""
+    if positions is None:
+        positions = risk_adjusted_positions(closes, membership, rebalances, gross)
     dates = [d for d in rebalances if d in positions.index and d in closes.index]
     weights = {d: positions.loc[d][positions.loc[d] != 0.0] for d in dates}
     weights = {d: w for d, w in weights.items() if not w.empty}
@@ -417,6 +424,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--capital", type=float, default=CAPITAL)
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    add_end_date_argument(parser)
     parser.add_argument(
         "--confirm", action="store_true",
         help="run the SAME declared cell on names never in the top "
@@ -452,8 +460,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         return 0
 
-    notional = pit_notional_panel(args.pit_root)
-    closes, frames = load_closes_pit(args.pit_root)
+    notional = pit_notional_panel(args.pit_root, end=args.end_date)
+    closes, frames = load_closes_pit(args.pit_root, end=args.end_date)
     if args.confirm:
         membership, parent = disjoint_membership(notional)
         membership = membership.reindex(index=closes.index, columns=closes.columns).fillna(False)
@@ -506,6 +514,8 @@ def main(argv: list[str] | None = None) -> int:
         interval_minutes=375.0, point_in_time_data=True, bars_per_year=TRADING_DAYS_PER_YEAR,
         observation_basis="rebalances", instruments_held=diag["instruments_held"],
         universe_benchmark=diag["universe_benchmark"], era_stability=diag["era_stability"],
+        deflation_series=oos_selection_excess(outcome, args.capital, closes, membership),
+        deflation_basis=EXCESS_BASIS,
     )
     if half_life_sessions is not None:
         document["signal_half_life_minutes"] = float(half_life_sessions * 375.0)
@@ -542,6 +552,7 @@ def main(argv: list[str] | None = None) -> int:
         document["study"]["confirms"] = ALPHA_NAME
         document["study"]["confirmation_universe"] = (
             f"{n_names} names ranked beyond the top {PARENT_TARGET} at every rebalance")
+    document["study"].update(pit_panel_sha256=pit_panel_sha256(args.pit_root), panel_end=args.end_date)
     write_evidence_document(document, out_dir=args.out_dir)
 
     ub, er = diag["universe_benchmark"], diag["era_stability"]

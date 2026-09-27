@@ -1,0 +1,93 @@
+{
+  "alpha_name": "a2ens_longonly_equal",
+  "capacity_execution_days": 10,
+  "capacity_inr": 223361.52999999997,
+  "capacity_legs_measured": 561,
+  "capacity_trimmed_inr": 4212712.921,
+  "capacity_untradable_fraction": 0.1,
+  "deflation_series": {
+    "basis": "net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample",
+    "kurtosis": 4.132018285470709,
+    "mean_bps": 28.319,
+    "n": 73,
+    "sharpe_per_observation": 0.1543747874314339,
+    "skewness": -0.015512803180841993
+  },
+  "engine": "data.research.bar_backtester",
+  "era_stability": {
+    "applicable": true,
+    "boundary": "2021-04-30",
+    "early": {
+      "mean_bps": 81.9,
+      "n_periods": 65,
+      "t_stat": 2.865
+    },
+    "late": {
+      "mean_bps": 44.5,
+      "n_periods": 66,
+      "t_stat": 1.802
+    },
+    "statistic": "monthly selection excess over the equal-weighted universe"
+  },
+  "generated_at": "2026-09-27T13:44:09.335054+05:30",
+  "gross_notional": 5000000.0,
+  "holding_period_minutes": 31031.333750223333,
+  "independent_observations": 74,
+  "instruments_held": 338,
+  "max_drawdown": 1595640.3195912093,
+  "min_position_basis": "one share at the median close across the book's legs",
+  "min_position_inr": 339.86,
+  "n_observations": 74,
+  "net_edge_bps": 1252.6787134326469,
+  "observation_basis": "rebalances",
+  "point_in_time_data": true,
+  "profit_factor": 2.6147513471418318,
+  "rebalances": 74,
+  "return_kurtosis": 4.132018285470709,
+  "return_moments_basis": "net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample",
+  "return_skewness": -0.015512803180841993,
+  "round_trips": 5597,
+  "sharpe_ratio": 1.086374159002989,
+  "split_test_sharpes": [
+    1.5256,
+    0.3532,
+    2.7018,
+    0.2693,
+    0.4953
+  ],
+  "study": {
+    "gross_notional": 5000000.0,
+    "member_cells": [
+      "12-1m_zscore_longonly",
+      "12-1m_quintile_longonly",
+      "6-1m_zscore_longonly",
+      "6-1m_quintile_longonly",
+      "3-1m_zscore_longonly",
+      "3-1m_quintile_longonly"
+    ],
+    "panel_end": "2026-09-04",
+    "pit_panel_sha256": "f1499ef7c5a3522e2382dcf76df9d022bc4c6c8e1d1413f93f80400cbb6cca58",
+    "study": "A2 cross-sectional momentum, monthly rebalance",
+    "universe_members_ever": 1291,
+    "universe_source": "data.research.liquid_universe on pit_notional_panel (point-in-time)"
+  },
+  "test_span_years": 5.63,
+  "total_pnl": 6766002.147628639,
+  "universe_benchmark": {
+    "applicable": true,
+    "benchmark": "equal-weighted hold of the book's own point-in-time universe, rebalanced on the strategy's own dates",
+    "benchmark_annual_bps": 1285.0,
+    "book_annual_bps": 2133.7,
+    "excess_annual_bps": 848.7,
+    "n_periods": 131,
+    "t_stat": 3.342
+  },
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 5,
+    "overfit": false,
+    "purged": true,
+    "test_sharpe": 1.086374159002989,
+    "train_sharpe": 0.8003308168721727
+  }
+}

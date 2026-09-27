@@ -7,6 +7,15 @@
 **Date assembled:** 2026-09-21
 **Proposed factory name:** `a2mom_12m1_quintile_longonly`
 
+> **2026-09-27: P = 0.941 AND `PILOT_ELIGIBLE` ARE SUPERSEDED.** Gate defects #16/#17
+> (MFT-165, approved by Head of Trading) score `deflated_sharpe` on one series: the
+> book's net out-of-sample selection excess per rebalance period, with its own moments.
+> The superseding document is `backtest_a2mom_12m1_quintile_longonly_20260927.json`
+> (same cells and window, pinned to 2026-09-04). It reads P = **0.8805**, still
+> `MORE_RESEARCH` 9/10, and the pilot status is **`NOT_ELIGIBLE`** (floor 0.90). Do not
+> approve this pack, or a pilot, against the figures below. Research log 101;
+> `docs/mft_readiness/evidence/mft-165-2026-09-27.md`.
+
 > **2026-09-26: THE CANDIDATE NO LONGER PASSES SECTION 1.** Gate defect #15 (MFT-148),
 > approved by Head of Trading, scores `deflated_sharpe` per observation. The ranker
 > now reads this document **MORE_RESEARCH 9/10**: P = **0.941** against 0.99722

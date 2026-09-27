@@ -1228,3 +1228,50 @@ def test_stage_two_needs_probability_months_and_positive_forward_excess(tmp_path
     assert pilot_assessment(ev, _deflated(0.975), ["deflated_sharpe"], root=tmp_path, now=now)["stage_eligible"] == "pilot"
     result = pilot_assessment(ev, _deflated(0.985), ["deflated_sharpe"], root=tmp_path, now=now)
     assert "sign-off" in result["stage_change_requires"]  # eligibility only; the book changes by approval
+
+
+# ---------------------------------------------------------------------------
+# Gate defects #16/#17 (MFT-165): the deflated Sharpe is scored on the one
+# per-observation series the document declares -- Sharpe, count and moments.
+# ---------------------------------------------------------------------------
+
+def test_a_partial_deflation_block_is_ignored_rather_than_half_used() -> None:
+    full = {"basis": "b", "sharpe_per_observation": 0.3, "n": 70, "skewness": -0.4, "kurtosis": 2.9}
+    assert load_evidence({"deflation_series": full}, "x.json").deflation_series["n"] == 70
+    partial = dict(full)
+    del partial["kurtosis"]
+    assert load_evidence({"deflation_series": partial}, "x.json").deflation_series is None
+
+
+def test_the_ranker_scores_the_declared_series_not_the_annualised_sharpe(tmp_path, monkeypatch) -> None:
+    import json
+    from agents.research.alpha_candidate_ranker import rank_candidates
+    from agents.research.alpha_statistics import evaluate_deflated_sharpe
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "intelligence/agents/signals").mkdir(parents=True)
+    (tmp_path / "intelligence/agents/signals/research_historical_data_quality.json").write_text(
+        json.dumps({"classification": "RESEARCH_CLEAN", "alpha_allowed": True}))
+    analytics = tmp_path / "research/data/analytics"
+    analytics.mkdir(parents=True)
+    block = {"basis": "excess", "sharpe_per_observation": 0.34, "n": 69,
+             "skewness": 0.9, "kurtosis": 4.0}
+    docs = {
+        "fam_a": {"sharpe_ratio": 1.29, "test_span_years": 5.63, "independent_observations": 71,
+                  "n_observations": 71, "return_skewness": 1.66, "return_kurtosis": 7.98,
+                  "deflation_series": block},
+        "fam_b": {"sharpe_ratio": 0.5, "test_span_years": 5.63, "independent_observations": 71,
+                  "n_observations": 71,
+                  "deflation_series": dict(block, sharpe_per_observation=0.1)},
+    }
+    for name, body in docs.items():
+        body.update(alpha_name=name, study={"study": "one family"})
+        (analytics / f"backtest_{name}_20260927.json").write_text(json.dumps(body))
+
+    rows = {row["alpha_name"]: row for row in rank_candidates(report_path=tmp_path / "r.json", emit_log=False)}
+    deflated = rows["fam_a"]["deflated_sharpe"]
+    expected = evaluate_deflated_sharpe(0.34, [0.34, 0.1], 69, 0.9, 4.0).as_dict()
+    assert deflated["observed_sharpe"] == expected["observed_sharpe"]
+    assert deflated["deflated_probability"] == expected["deflated_probability"]
+    assert deflated["n_observations"] == 69 and deflated["skewness"] == 0.9
+    assert deflated["sharpe_basis"].startswith("per observation, measured directly on excess")

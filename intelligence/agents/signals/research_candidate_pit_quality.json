@@ -1,8 +1,9 @@
 {
   "approval": {
-    "date": "2026-09-19",
+    "date": "2026-09-27",
     "name": "Deepak Chauhan",
-    "role": "Founder"
+    "record": "docs/mft_readiness/evidence/mft-165-2026-09-27.md",
+    "role": "Head of Trading"
   },
   "candidates": {
     "a2mom_12m1_quintile_longonly": {
@@ -12,7 +13,7 @@
       "checks": [
         {
           "check": "evidence_exists",
-          "detail": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260916.json",
+          "detail": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260927.json",
           "passed": true
         },
         {
@@ -87,8 +88,8 @@
         }
       ],
       "classification": "RESEARCH_CLEAN",
-      "evidence_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260916.json",
-      "evidence_sha256": "e9fac14c0d7dcbad10bf9ae67cf188ad2359facff798a06f6cb2c01ead265ea5",
+      "evidence_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260927.json",
+      "evidence_sha256": "efdf9a1a9c0e8b16a7d26655429cbf13bbffdee25cd42f3ec32c98b07ceac057",
       "reason": "All candidate-scoped PIT checks passed.",
       "scenario": "next_close_4bps__cap025pct_extra100bps",
       "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates"
@@ -100,7 +101,7 @@
       "checks": [
         {
           "check": "evidence_exists",
-          "detail": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260916.json",
+          "detail": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260927.json",
           "passed": true
         },
         {
@@ -175,22 +176,22 @@
         }
       ],
       "classification": "PARTIAL",
-      "evidence_path": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260916.json",
-      "evidence_sha256": "cff56c2843475e1d99dbad0eb03c19076f1b5293ce2b997e248d0535b89dba6d",
+      "evidence_path": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260927.json",
+      "evidence_sha256": "716f57476c4f448c9258950d2e100d4d721326c14133ee821346a9a2a2a5e81c",
       "reason": "unresolved_held_missing_price_name_days=499; unresolved_unliquidated_mark_inr=162953.8",
       "scenario": "next_close_4bps__cap025pct_extra100bps",
       "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates"
     }
   },
-  "generated_at": "2026-09-19T13:24:39.398295+05:30",
+  "generated_at": "2026-09-27T13:46:41.238599+05:30",
   "global_platform_quality": {
     "alpha_allowed": false,
     "classification": "PARTIAL",
     "reason": "Lake is usable for exploratory research but fails clean backtest thresholds."
   },
   "global_platform_quality_remains_binding": true,
-  "protocol_path": "intelligence/agents/reports/candidate_pit_quality_20260919/protocol.json",
-  "protocol_sha256": "a8d61c04ee4119ca60f9146b0013b52bcf4d17b4fcff230d126dd3b5f692c056",
+  "protocol_path": "intelligence/agents/reports/candidate_pit_quality_20260927/protocol.json",
+  "protocol_sha256": "509ad878ea4e5c4f1d8a4f01c05cbb5adb7cc73a45a2e59189c6ac17d0c24cb5",
   "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates",
   "summary": {
     "assessed": 2,

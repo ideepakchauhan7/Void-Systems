@@ -15,6 +15,13 @@ from agents.shared.utils import read_json, write_json
 IST = ZoneInfo("Asia/Kolkata")
 DEFAULT_PROTOCOL = Path("intelligence/agents/reports/candidate_pit_quality_20260919/protocol.json")
 DEFAULT_OUT = Path("intelligence/agents/signals/research_candidate_pit_quality.json")
+# Each protocol this gate may run, by its exact approval. 2026-09-27 is the
+# MFT-165 successor: the same checks pointed at the re-run evidence documents.
+APPROVALS = (
+    {"name": "Deepak Chauhan", "role": "Founder", "date": "2026-09-19"},
+    {"name": "Deepak Chauhan", "role": "Head of Trading", "date": "2026-09-27",
+     "record": "docs/mft_readiness/evidence/mft-165-2026-09-27.md"},
+)
 
 
 def sha256(path: Path) -> str:
@@ -121,7 +128,7 @@ def evaluate_candidate(spec: dict, protocol: dict) -> dict:
 def run(protocol_path: Path = DEFAULT_PROTOCOL, out_path: Path = DEFAULT_OUT) -> dict:
     protocol = read_json(protocol_path, {})
     approval = protocol.get("approval", {})
-    if approval != {"name": "Deepak Chauhan", "role": "Founder", "date": "2026-09-19"}:
+    if approval not in APPROVALS:
         raise ValueError("Exact named approval is required")
     if protocol.get("global_platform_quality_remains_binding") is not True:
         raise ValueError("Protocol must retain the global platform-quality block")

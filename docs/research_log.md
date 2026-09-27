@@ -2720,3 +2720,35 @@ Three defects would each have made the report wrong for an a2mom session:
 All three are fixed, and `upstox_paper_validation.sh` now writes the reconciliation report and the live-tick DQ artifact after every session.
 
 **Still not evidenced: broker reconciliation.** A paper session has no broker record to compare against. Record: `docs/mft_readiness/evidence/mft-051-2026-09-27.md`.
+
+## 101 · Gate defects #16 and #17: the deflated Sharpe on one series, and on the selection excess for long-only books (MFT-165)
+
+*2026-09-27 · Gate change · Gates · status: Current*
+
+Approved by Deepak Chauhan (Head of Trading) in session chat, 2026-09-27, after a gate audit showed him the reproduction. **a2mom stays `MORE_RESEARCH` 9/10 and is no longer pilot-eligible: P = 0.8805 against the MFT-153 floor of 0.90**, down from 0.9410.
+
+- **#16. The moments came from a different series than the Sharpe.**
+  - `build_evidence_document` took the Sharpe from the book's P&L and the skew/kurtosis from pooled per-name round trips.
+  - a2mom stored skew +1.66 from 2,072 trips. Its monthly book return reads −0.41.
+  - Positive skew narrows the Mertens/Lo standard error. Reproduced exactly (Sharpe 1.290112747752299, P 0.9410), then with the book's own moments: P = 0.8695.
+- **#17. A long-only book was deflated on its total return,** which is 0.95 correlated with its own universe (beta 1.09).
+  - The multiple-testing correction lives only in gate 2, so it must judge what the selection adds.
+  - Long-only A2 cells now declare their net out-of-sample excess per rebalance period over an equal-weighted hold of their own universe. The universe is charged no cost, so the excess is conservative.
+  - Neutral cells declare their net book return per period.
+- **The mechanism.** Documents carry a `deflation_series` block: Sharpe per observation, n, skewness and kurtosis, all measured on one series.
+  - The ranker scores the candidate on it, and scores each trial in the pool on its own block, falling back to annualised / k for a trial not yet re-run.
+  - Documents without the block keep the #15 rule until re-run.
+- **Also fixed:**
+  - the four A2 studies take `--end-date`, defaulting to 2026-09-16, so an unflagged run cannot read the a2mom forward holdout (cutoff 2026-09-17). Unpinned, the panel reaches 2026-09-25 and a2mom's Sharpe reads 1.2498;
+  - documents record `pit_panel_sha256` and `panel_end`;
+  - the ranker no longer truncates the corpus to its last 200 files.
+- **Re-run:** all 16 A2 trials pinned to 2026-09-04.
+  - The test period reproduces to 1e-9.
+  - The early-era/train drift already recorded in entry 72 (PIT panel rebuilt) recurs in three documents, flipping no gate.
+  - A successor candidate-scoped PIT protocol changes only the evidence paths (a2mom `RESEARCH_CLEAN`, a2rav `PARTIAL`, as before).
+- **Readings on the new basis** (A2 benchmark 0.1610, 16 trials; required 0.997222, BH k* = 2 still from two pre-#15 documents at p = 0):
+  - a2mom 0.8805; its confirmation 0.8437; a2rav 0.7274; a2ens 0.4778;
+  - the dollar-neutral 12-1 quintile cell reads 0.9037, the family's highest. Its short leg needs SLB this market cannot supply.
+- **The prediction held:** P landed in the stated 0.80–0.90 range, the pilot status flipped, and nothing outside A2 moved.
+
+Record: `docs/mft_readiness/evidence/mft-165-2026-09-27.md`. Entry 96 (pilot tier implemented) still stands as a rule; its a2mom `PILOT_ELIGIBLE` reading does not.

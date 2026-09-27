@@ -743,17 +743,62 @@ def extract_instrument_trades(
     return trades
 
 
-def rebalance_count(target_notional: pd.DataFrame) -> int:
+def rebalance_dates(target_notional: pd.DataFrame) -> pd.DatetimeIndex:
     """Bars on which the book actually changed -- the honest proxy for how many
     independent decisions a continuously held strategy made.
 
     Per-name round trips pool across a cross-section that all moves together, so
     they overstate independence. This does not."""
     if target_notional.empty:
-        return 0
+        return pd.DatetimeIndex([])
     delta = target_notional.diff()
     delta.iloc[0] = target_notional.iloc[0]
-    return int((delta.abs().sum(axis=1) > 0.0).sum())
+    return pd.DatetimeIndex(target_notional.index[(delta.abs().sum(axis=1) > 0.0).to_numpy()])
+
+
+def rebalance_count(target_notional: pd.DataFrame) -> int:
+    return len(rebalance_dates(target_notional))
+
+
+def period_returns(net_pnl: pd.Series, capital: float, starts: Sequence[pd.Timestamp]) -> pd.DataFrame:
+    """Net book return per holding period: one row per rebalance, the observation
+    the deflated Sharpe counts on a rebalance basis (gate defect #16).
+
+    A position decided on bar t earns bar t+1, so a bar's P&L belongs to the
+    latest rebalance strictly BEFORE it. Bars before the first rebalance are
+    dropped. Columns: start, end (last P&L bar of the period), ret.
+    """
+    if net_pnl.empty or capital <= 0 or len(starts) == 0:
+        return pd.DataFrame(columns=["start", "end", "ret"])
+    starts_index = pd.DatetimeIndex(sorted(set(starts)))
+    slot = starts_index.searchsorted(pd.DatetimeIndex(net_pnl.index), side="left") - 1
+    frame = pd.DataFrame({"slot": slot, "pnl": net_pnl.to_numpy() / capital,
+                          "bar": pd.DatetimeIndex(net_pnl.index)})
+    frame = frame[frame["slot"] >= 0]
+    grouped = frame.groupby("slot").agg(end=("bar", "max"), ret=("pnl", "sum"))
+    grouped.insert(0, "start", starts_index[grouped.index.to_numpy()])
+    return grouped.reset_index(drop=True)
+
+
+def deflation_block(series: pd.Series | np.ndarray, basis: str) -> dict[str, Any] | None:
+    """The one series the deflated Sharpe is scored on: its per-observation
+    Sharpe, count and higher moments all measured on the same draws (gate
+    defects #16/#17). None when there are too few observations to measure."""
+    values = np.asarray(series, dtype=float)
+    values = values[np.isfinite(values)]
+    if values.size < 4:
+        return None
+    spread = float(values.std(ddof=1))
+    if not np.isfinite(spread) or spread <= 1e-12 * max(float(np.abs(values).max()), 1e-300):
+        return None
+    return {
+        "basis": basis,
+        "n": int(values.size),
+        "mean_bps": round(float(values.mean()) * 1e4, 3),
+        "sharpe_per_observation": float(values.mean()) / spread,
+        "skewness": sample_skewness(values),
+        "kurtosis": sample_kurtosis(values),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -979,6 +1024,9 @@ class WalkForwardOutcome:
     # Bars on which the book changed, pooled over the test windows. Unlike a
     # pooled per-name trade count this does not overstate independence.
     test_rebalances: int = 0
+    # The bars those rebalances happened on, so the book's return can be measured
+    # per decision rather than per bar (gate defect #16).
+    test_rebalance_dates: list[pd.Timestamp] = field(default_factory=list)
     # Annualised test Sharpe for each split, in chronological order. A diagnostic
     # rather than a gate: the splits only ever cover the SECOND HALF of the
     # sample, because `purged_walk_forward_splits` reserves the first half so the
@@ -1057,6 +1105,7 @@ def run_purged_walk_forward(
     test_pnls: list[pd.Series] = []
     test_trades: list[Trade] = []
     test_rebalances = 0
+    test_rebalance_dates: list[pd.Timestamp] = []
 
     for split in splits:
         train_frame = closes.iloc[split.train_start : split.train_end]
@@ -1087,7 +1136,9 @@ def run_purged_walk_forward(
             .fillna(0.0)
             .loc[test_frame.index]
         )
-        test_rebalances += rebalance_count(scored_positions)
+        changed = rebalance_dates(scored_positions)
+        test_rebalances += len(changed)
+        test_rebalance_dates.extend(changed)
         if per_instrument_trades and evaluation_result.per_instrument_net_pnl is not None:
             test_trades.extend(
                 extract_instrument_trades(
@@ -1108,6 +1159,7 @@ def run_purged_walk_forward(
         test_trades=test_trades,
         test_net_pnl=combined,
         test_rebalances=test_rebalances,
+        test_rebalance_dates=test_rebalance_dates,
         split_test_sharpes=split_sharpes,
     )
 
@@ -1251,8 +1303,16 @@ def build_evidence_document(
     independent_observations: int | None = None,
     era_stability: dict[str, Any] | None = None,
     min_position_inr: float | None = None,
+    deflation_series: pd.Series | None = None,
+    deflation_basis: str | None = None,
 ) -> dict[str, Any]:
     """Emits exactly the schema alpha_candidate_ranker.py consumes.
+
+    `deflation_series` is the per-observation series the deflated Sharpe is
+    scored on (gate defects #16/#17). A rebalance-basis book defaults to its net
+    return per rebalance period; a long-only book should pass its selection
+    excess over its own universe instead, because its total return is mostly the
+    universe it holds.
 
     Every field here is demanded by a gate that already exists. `point_in_time_data`
     is an explicit caller assertion and defaults to False: Upstox candles are
@@ -1343,6 +1403,24 @@ def build_evidence_document(
     # a larger one.
     independent = independent_observations or outcome.test_rebalances or None
 
+    # Gate defect #16: the Sharpe, its count and its higher moments must describe
+    # ONE series. Before this, a rebalance-basis book took its Sharpe from the
+    # book's P&L and its skew/kurtosis from pooled per-name round trips --
+    # a2mom stored skew +1.66 where its monthly book returns read -0.41.
+    if deflation_series is None and observation_basis == "rebalances" and outcome.test_rebalance_dates:
+        periods = period_returns(outcome.test_net_pnl, capital, outcome.test_rebalance_dates)
+        deflation_series = periods["ret"]
+        deflation_basis = "net book return per rebalance period, out of sample"
+    deflation = (deflation_block(deflation_series, deflation_basis or "declared by the study")
+                 if deflation_series is not None else None)
+    if deflation is not None:
+        skewness, kurtosis = deflation["skewness"], deflation["kurtosis"]
+        moments_basis = deflation["basis"]
+    else:
+        skewness = sample_skewness(trade_bps) if trade_bps.size else 0.0
+        kurtosis = sample_kurtosis(trade_bps) if trade_bps.size else 3.0
+        moments_basis = "per round trip"
+
     document: dict[str, Any] = {
         "alpha_name": alpha_name,
         "generated_at": datetime.now(IST).isoformat(),
@@ -1357,8 +1435,10 @@ def build_evidence_document(
         "total_pnl": float(outcome.test_net_pnl.sum()) if not outcome.test_net_pnl.empty else 0.0,
         "max_drawdown": max_drawdown(outcome.test_net_pnl),
         "profit_factor": profit_factor(trades),
-        "return_skewness": sample_skewness(trade_bps) if trade_bps.size else 0.0,
-        "return_kurtosis": sample_kurtosis(trade_bps) if trade_bps.size else 3.0,
+        "return_skewness": skewness,
+        "return_kurtosis": kurtosis,
+        "return_moments_basis": moments_basis,
+        "deflation_series": deflation,
         # Both figures, always. `capacity_inr` stays the strict minimum so every
         # recorded result remains comparable and nothing is quietly rescored;
         # `capacity_trimmed_inr` is the same measurement with the thinnest decile

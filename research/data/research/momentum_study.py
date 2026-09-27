@@ -51,6 +51,7 @@ the unit the >10 bps cost rule uses.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -68,6 +69,7 @@ from data.research.bar_backtester import (  # noqa: E402
     build_evidence_document,
     capacity_inr,
     load_bars,
+    period_returns,
     run_purged_walk_forward,
     write_evidence_document,
 )
@@ -199,7 +201,7 @@ def _relabel_entities(panel: pd.DataFrame, entity_to_column: dict[str, str]) -> 
 
 
 def load_closes_pit(
-    pit_root: Path = PIT_PANEL_ROOT, min_names_per_date: int = 20
+    pit_root: Path = PIT_PANEL_ROOT, min_names_per_date: int = 20, end: Any = None,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """The `(closes, frames)` pair `load_closes` returns, from the point-in-time
     panel instead of the lake.
@@ -219,6 +221,8 @@ def load_closes_pit(
     turnover = turnover.reindex(index=closes.index, columns=closes.columns)
 
     closes = closes[closes.notna().sum(axis=1) >= min_names_per_date]
+    if end is not None:
+        closes = closes[closes.index <= pd.Timestamp(end)]
     turnover = turnover.loc[closes.index]
 
     frames: dict[str, Any] = {}
@@ -235,7 +239,7 @@ def load_closes_pit(
 
 
 def pit_notional_panel(
-    pit_root: Path = PIT_PANEL_ROOT, min_names_per_date: int = 20
+    pit_root: Path = PIT_PANEL_ROOT, min_names_per_date: int = 20, end: Any = None,
 ) -> pd.DataFrame:
     """A drop-in for `liquid_universe.load_panel(notional_panel.npz)`: traded
     rupee notional per session per name, from the point-in-time turnover panel,
@@ -247,7 +251,55 @@ def pit_notional_panel(
         turnover = turnover.T.groupby(level=0).sum(min_count=1).T
     turnover = turnover.sort_index()
     turnover.index = pd.to_datetime(turnover.index)
+    if end is not None:
+        turnover = turnover[turnover.index <= pd.Timestamp(end)]
     return turnover[turnover.notna().sum(axis=1) >= min_names_per_date]
+
+
+# The last session a research run may read by default (MFT-165). The a2mom
+# forward holdout is frozen from 2026-09-17; a study reading past it trains and
+# tests on the only untouched data the programme has. Pass --end-date to
+# reproduce a recorded run (the 2026-09-16 A2 documents end 2026-09-04).
+RESEARCH_PANEL_END = "2026-09-16"
+
+
+def add_end_date_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--end-date", default=RESEARCH_PANEL_END,
+                        help="last session read from the PIT panel (default: the day before "
+                             "the a2mom forward-holdout cutoff)")
+
+
+def oos_selection_excess(outcome: Any, capital: float, closes: pd.DataFrame,
+                         membership: pd.DataFrame) -> pd.Series:
+    """Gate defect #17: a long-only book's NET return per out-of-sample rebalance
+    period minus an equal-weighted hold of its own universe over the same bars.
+
+    Its total return is ~0.95 correlated with that universe (a2mom, beta 1.09),
+    so deflating the total return scores the universe, not the selection. The
+    universe is charged no cost, which makes the excess conservative.
+    """
+    periods = period_returns(outcome.test_net_pnl, capital, outcome.test_rebalance_dates)
+    excess: dict[pd.Timestamp, float] = {}
+    for start, end, ret in periods.itertuples(index=False):
+        universe = equal_weight_universe_returns(closes, membership, [start, end])
+        if not universe.empty and np.isfinite(universe.iloc[0]):
+            excess[start] = float(ret) - float(universe.iloc[0])
+    return pd.Series(excess, dtype=float)
+
+
+def pit_panel_sha256(pit_root: Path = PIT_PANEL_ROOT) -> str:
+    """One hash over the PIT panel files a study read. The panel is rebuilt by
+    the weekday forward refresh and has changed history before (log, 2026-09-19:
+    a2mom's early era moved 77.0 -> 76.7 bps/mo), so a document must say which
+    panel it ran on (MFT-132 note, MFT-165)."""
+    digest = hashlib.sha256()
+    for name in ("adjusted_close.npz", "turnover.npz", "entities.jsonl"):
+        digest.update((Path(pit_root) / name).read_bytes())
+    return digest.hexdigest()
+
+
+EXCESS_BASIS = ("net selection excess over an equal-weighted hold of the book's own "
+                "universe, per rebalance period, out of sample")
 
 
 def book_diagnostics(
@@ -355,6 +407,8 @@ def run_cell(
         warmup_bars=WARMUP_SESSIONS,
         per_instrument_trades=True,
     )
+    excess = (oos_selection_excess(outcome, capital, closes, membership)
+              if params.leg == "longonly" else None)
 
     # Capacity is bounded by the THINNEST leg, so handing it every name in the
     # lake would report the thinnest microcap -- a few rupees -- for a strategy
@@ -381,6 +435,8 @@ def run_cell(
         instruments_held=(diagnostics or {}).get("instruments_held"),
         universe_benchmark=(diagnostics or {}).get("universe_benchmark"),
         era_stability=(diagnostics or {}).get("era_stability"),
+        deflation_series=excess,
+        deflation_basis=EXCESS_BASIS if excess is not None else None,
     )
     half_life_sessions, is_lower_bound = ic_half_life_sessions(coefficients)
     if half_life_sessions is not None:
@@ -458,6 +514,7 @@ def main(argv: list[str] | None = None) -> int:
                              "point_in_time_data.")
     parser.add_argument("--pit-root", type=Path, default=PIT_PANEL_ROOT)
     parser.add_argument("--dry-run", action="store_true")
+    add_end_date_argument(parser)
     args = parser.parse_args(argv)
 
     print(f"A2 declared grid: {len(GRID)} cells, all charged at equity_delivery")
@@ -471,7 +528,7 @@ def main(argv: list[str] | None = None) -> int:
         # Prices AND universe from the same survivorship-free panel. Taking the
         # universe from one source and prices from another would rank names the
         # price panel cannot hold.
-        notional = pit_notional_panel(args.pit_root)
+        notional = pit_notional_panel(args.pit_root, end=args.end_date)
     else:
         notional = (
             load_panel(args.panel_cache) if args.panel_cache.exists()
@@ -486,7 +543,7 @@ def main(argv: list[str] | None = None) -> int:
     membership = select_universe(notional, UniverseParams(target_size=args.target_size))
     rebalances = pd.DatetimeIndex([d for d in rebalance_dates(membership.index)
                                    if bool(membership.loc[d].any())])
-    closes, frames = (load_closes_pit(args.pit_root) if pit
+    closes, frames = (load_closes_pit(args.pit_root, end=args.end_date) if pit
                       else load_closes(args.lake_root))
     membership = membership.reindex(index=closes.index, columns=closes.columns).fillna(False)
 
@@ -496,6 +553,7 @@ def main(argv: list[str] | None = None) -> int:
           f"{len(rebalances)} rebalances, book INR {args.capital:,.0f}, "
           f"prices={args.price_source}")
 
+    panel_hash = pit_panel_sha256(args.pit_root) if pit else None
     documents: list[dict[str, Any]] = []
     for lookback, construction, leg in GRID:
         params = MomentumParams(
@@ -515,6 +573,8 @@ def main(argv: list[str] | None = None) -> int:
         ic0 = float(coefficients["ic"].iloc[0]); t0 = float(coefficients["t_stat"].iloc[0])
         shown = "none" if half_life is None else f"{half_life:.0f}{'+' if bound else ''}"
         print(f"  ran {params.label:<34} IC(lag 0)={ic0:+.4f} t={t0:+5.2f}  half-life={shown}")
+        if pit:
+            document["study"].update(pit_panel_sha256=panel_hash, panel_end=args.end_date)
         write_evidence_document(document, out_dir=args.out_dir)
         documents.append(document)
 

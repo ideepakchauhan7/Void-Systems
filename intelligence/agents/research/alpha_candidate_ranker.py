@@ -30,7 +30,7 @@ import json
 import math
 import os
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -332,6 +332,10 @@ class CandidateEvidence:
     point_in_time: bool = False
     # MFT-153: the study's declared leg; "longonly" is the pilot tier's bounded failure mode.
     leg: str = ""
+    # Gate defects #16/#17 (MFT-165): the one per-observation series the study
+    # declares for deflation -- Sharpe, count and moments measured together.
+    # None for documents written before it; they keep the #15 rule until re-run.
+    deflation_series: dict | None = None
     max_drawdown: float = 0.0
     profit_factor: float = 0.0
     gates: list[Gate] = field(default_factory=list)
@@ -503,7 +507,21 @@ def load_evidence(data: dict, source: str) -> CandidateEvidence:
         max_drawdown=safe_float(data.get("max_drawdown")),
         profit_factor=safe_float(data.get("profit_factor")),
         leg=str((data.get("study") or {}).get("leg") or "") if isinstance(data.get("study"), dict) else "",
+        deflation_series=_deflation_series(data.get("deflation_series")),
     )
+
+
+def _deflation_series(block) -> dict | None:
+    """A usable `deflation_series` block, or None. Every field must be present
+    and finite: a partial block is not a basis to score on."""
+    if not isinstance(block, dict):
+        return None
+    sharpe, n = _opt_float(block.get("sharpe_per_observation")), _opt_int(block.get("n"))
+    skew, kurt = _opt_float(block.get("skewness")), _opt_float(block.get("kurtosis"))
+    if None in (sharpe, n, skew, kurt) or n < 2 or not all(map(math.isfinite, (sharpe, skew, kurt))):
+        return None
+    return {"basis": str(block.get("basis") or "not named"), "sharpe": sharpe, "n": n,
+            "skewness": skew, "kurtosis": kurt}
 
 
 def deflation_observations(evidence: CandidateEvidence) -> int:
@@ -1122,7 +1140,9 @@ def load_deduped_evidence_corpus(directory: str = "research/data/analytics") -> 
 
     Returns (deduped evidence list, count of superseded/older documents dropped).
     """
-    paths = sorted(Path(directory).glob("backtest_*.json"))[-200:]
+    # Every document, never a tail: a cap would drop the alphabetically first
+    # families from the trial pools once the corpus grew past it (MFT-165).
+    paths = sorted(Path(directory).glob("backtest_*.json"))
     loaded: list[CandidateEvidence] = []
     for path in paths:
         data = read_json(path, {})
@@ -1209,8 +1229,13 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
     # any candidate. The cross-family selection is not dropped -- it is corrected
     # in the required probability below, which is the honest place for it.
     families: dict[str, list[float]] = {}
+    # The same trials on the directly measured per-observation basis (gate
+    # defects #16/#17), NaN where a document predates `deflation_series`.
+    families_direct: dict[str, list[float]] = {}
     for candidate in evidence_list:
         families.setdefault(candidate.family, []).append(candidate.sharpe)
+        families_direct.setdefault(candidate.family, []).append(
+            candidate.deflation_series["sharpe"] if candidate.deflation_series else math.nan)
     n_families = len(families)
     # Kept for the record beside the BH value (MFT-150): the pre-2026-09-26 rule.
     bonferroni_required = family_adjusted_threshold(MIN_DEFLATED_PROBABILITY, n_families)
@@ -1277,16 +1302,31 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
         # the selection benchmark linearly, exactly as the Sharpe it is compared to.
         scale = per_observation_scale(evidence)
         k = scale or 1.0
-        deflated = evaluate_deflated_sharpe(
-            observed_sharpe=evidence.sharpe / k,
-            all_trial_sharpes=[sharpe / k for sharpe in family_sharpes],
+        series = evidence.deflation_series
+        if series:
+            # Gate defects #16/#17: Sharpe, count and moments from the one series
+            # the study declares. The pool uses each trial's own direct figure,
+            # falling back to annualised / k for a trial not yet re-run.
+            direct_pool = _resolve_trial_pool(
+                replace(evidence, sharpe=series["sharpe"]), families_direct, family_of).family_sharpes
+            trial_sharpes = [direct if math.isfinite(direct) else annual / k
+                             for direct, annual in zip(direct_pool, family_sharpes)]
+            observed, n_obs = series["sharpe"], series["n"]
+            skewness, kurtosis = series["skewness"], series["kurtosis"]
+        else:
+            trial_sharpes = [sharpe / k for sharpe in family_sharpes]
             # Independent PERIODS where the study reports them, not pooled trips.
             # A8 handed this 6,975 per-name round trips clustered into a few dozen
             # reporting seasons and got P = 1.0000; the confidence was the count,
             # not the result.
-            n_observations=deflation_observations(evidence),
-            skewness=evidence.skewness,
-            kurtosis=evidence.kurtosis,
+            observed, n_obs = evidence.sharpe / k, deflation_observations(evidence)
+            skewness, kurtosis = evidence.skewness, evidence.kurtosis
+        deflated = evaluate_deflated_sharpe(
+            observed_sharpe=observed,
+            all_trial_sharpes=trial_sharpes,
+            n_observations=n_obs,
+            skewness=skewness,
+            kurtosis=kurtosis,
         ).as_dict()
         deflated.update({
             "family": evidence.family,
@@ -1295,7 +1335,9 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
             "n_documents_superseded": superseded,
             "base_probability": MIN_DEFLATED_PROBABILITY,
             "annualised_sharpe": evidence.sharpe,
-            "sharpe_basis": (f"per observation (annualised / {k:.3f}, gate defect #15)" if scale
+            "sharpe_basis": (f"per observation, measured directly on {series['basis']} "
+                             f"(gate defects #16/#17)" if series
+                             else f"per observation (annualised / {k:.3f}, gate defect #15)" if scale
                              else "annualised: test_span_years not reported, so this document "
                                   "keeps the pre-#15 rule until it is re-run"),
         })
