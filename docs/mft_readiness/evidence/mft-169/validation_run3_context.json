@@ -1,0 +1,712 @@
+{
+  "design": {
+    "run": 3,
+    "factors": [
+      0.1,
+      0.2,
+      0.25,
+      0.3333,
+      0.4,
+      0.5,
+      0.6,
+      0.6667,
+      0.75,
+      0.8,
+      0.8333,
+      0.9091,
+      2.0,
+      5.0,
+      10.0
+    ],
+    "candidate_rel_move": 0.125,
+    "big_rel_move": 0.25,
+    "open_tol_log": 0.08,
+    "close_tol_log": 0.15,
+    "deep_max_factor": 0.6667,
+    "shallow_factors_adjusted": false,
+    "min_price": 5.0,
+    "volume_x_factor_band": [
+      0.25,
+      3.0
+    ],
+    "max_gap_days": null,
+    "flag_voiding": "straddle: only when the flag could move the name across the top-quintile boundary; open-matched flags are unbounded"
+  },
+  "period": [
+    "2015-06-01",
+    "2026-09-16"
+  ],
+  "window_floor": "2015-06-01",
+  "rebalances": [
+    "2016-07-29",
+    "2016-08-31",
+    "2016-09-30",
+    "2016-10-28",
+    "2016-11-30",
+    "2016-12-30",
+    "2017-01-31",
+    "2017-02-28",
+    "2017-03-31",
+    "2017-04-28",
+    "2017-05-31",
+    "2017-06-30",
+    "2017-07-31",
+    "2017-08-31",
+    "2017-09-29",
+    "2017-10-31",
+    "2017-11-30",
+    "2017-12-29",
+    "2018-01-31",
+    "2018-02-28",
+    "2018-03-28",
+    "2018-04-30",
+    "2018-05-31",
+    "2018-06-29",
+    "2018-07-31",
+    "2018-08-31",
+    "2018-09-28",
+    "2018-10-31",
+    "2018-11-30",
+    "2018-12-31",
+    "2019-01-31",
+    "2019-02-28",
+    "2019-03-29",
+    "2019-04-30",
+    "2019-05-31",
+    "2019-06-28",
+    "2019-07-31",
+    "2019-08-30",
+    "2019-09-30",
+    "2019-10-31",
+    "2019-11-29",
+    "2019-12-31",
+    "2020-01-31",
+    "2020-02-28",
+    "2020-03-31",
+    "2020-04-30",
+    "2020-05-29",
+    "2020-06-30",
+    "2020-07-31",
+    "2020-08-31",
+    "2020-09-30",
+    "2020-10-30",
+    "2020-11-27",
+    "2020-12-31",
+    "2021-01-29",
+    "2021-02-26",
+    "2021-03-31",
+    "2021-04-30",
+    "2021-05-31",
+    "2021-06-30",
+    "2021-07-30",
+    "2021-08-31",
+    "2021-09-30",
+    "2021-10-29",
+    "2021-11-30",
+    "2021-12-31",
+    "2022-01-31",
+    "2022-02-28",
+    "2022-03-31",
+    "2022-04-29",
+    "2022-05-31",
+    "2022-06-30",
+    "2022-07-29",
+    "2022-08-30",
+    "2022-09-30",
+    "2022-10-31",
+    "2022-11-30",
+    "2022-12-30",
+    "2023-01-31",
+    "2023-02-28",
+    "2023-03-31",
+    "2023-04-28",
+    "2023-05-31",
+    "2023-06-30",
+    "2023-07-31",
+    "2023-08-31",
+    "2023-09-29",
+    "2023-10-31",
+    "2023-11-30",
+    "2023-12-29",
+    "2024-01-31",
+    "2024-02-29",
+    "2024-03-28",
+    "2024-04-30",
+    "2024-05-31",
+    "2024-06-28",
+    "2024-07-31",
+    "2024-08-30",
+    "2024-09-30",
+    "2024-10-31",
+    "2024-11-29",
+    "2024-12-31",
+    "2025-01-31",
+    "2025-02-28",
+    "2025-03-28",
+    "2025-04-30",
+    "2025-05-30",
+    "2025-06-30",
+    "2025-07-31",
+    "2025-08-29",
+    "2025-09-30",
+    "2025-10-31",
+    "2025-11-28",
+    "2025-12-31",
+    "2026-01-30",
+    "2026-02-27",
+    "2026-03-30",
+    "2026-04-30",
+    "2026-05-29",
+    "2026-06-30",
+    "2026-07-31",
+    "2026-08-31",
+    "2026-09-16"
+  ],
+  "reference_actions_in_period": {
+    "all": 25759,
+    "adjustable": 823
+  },
+  "level1_events": {
+    "true_adjustable_actions": 823,
+    "true_events_found_in_eq_data": 711,
+    "true_actions_not_in_eq_data": 90,
+    "detected_adjust": 827,
+    "precision": 0.6396614268440145,
+    "recall_adjusted": 0.7440225035161744,
+    "recall_adjusted_or_flagged": 0.9170182841068917,
+    "status_of_true_events": {
+      "adjusted": 529,
+      "flagged": 123,
+      "pass_candidate": 30,
+      "pass_below_threshold": 29
+    },
+    "misses_by_kind_and_status": {
+      "bonus|flagged": 68,
+      "bonus|pass_below_threshold": 27,
+      "bonus|pass_candidate": 30,
+      "bonus+split|flagged": 12,
+      "split|flagged": 43,
+      "split|pass_below_threshold": 2
+    },
+    "misses_true_factor_counts": {
+      "0.5": 32,
+      "0.2": 27,
+      "0.667": 21,
+      "0.75": 18,
+      "0.1": 13,
+      "0.8": 13,
+      "0.714": 11,
+      "0.909": 11,
+      "0.833": 9,
+      "0.167": 6,
+      "0.067": 4,
+      "0.25": 3,
+      "0.333": 2,
+      "0.6": 1,
+      "0.875": 1,
+      "0.125": 1,
+      "0.4": 1,
+      "0.075": 1,
+      "0.89": 1,
+      "0.963": 1,
+      "0.091": 1,
+      "0.417": 1,
+      "0.133": 1,
+      "0.818": 1,
+      "0.05": 1
+    },
+    "factor_error": {
+      "n": 529,
+      "exact_within_0.5pct": 0.9659735349716446,
+      "max_log_error": 1.6094379124341003
+    },
+    "false_positive_adjust_by_kind": {
+      "none_known": 262,
+      "rights": 14,
+      "dividend/other": 18,
+      "demerger": 4
+    },
+    "flags_total": 2300,
+    "flags_at_true_adjustable": 123,
+    "flags_elsewhere_by_kind": {
+      "none_known": 2138,
+      "demerger": 6,
+      "dividend/other": 26,
+      "rights": 7
+    },
+    "adjusts_where_reference_shows_move_beyond_40pct": 225,
+    "adjusts_beyond_40pct_in_a2mom_universe": 26
+  },
+  "level2_returns": {
+    "symbol_identity": {
+      "name_days_pit_defined": 4750482,
+      "name_days_compared": 4748200,
+      "share_diff_gt_1pct": 7.645002316667369e-05,
+      "share_diff_gt_1pct_in_universe": 3.911436974274209e-05,
+      "share_pit_defined_but_ours_missing": 0.00048037230748374584,
+      "worst": [
+        {
+          "key": "ZODIAC",
+          "date": "2024-08-26",
+          "ours": -0.1549,
+          "pit": 3.2256,
+          "outcome": "adjust"
+        },
+        {
+          "key": "SKYGOLD",
+          "date": "2025-01-27",
+          "ours": -0.4198,
+          "pit": 1.901,
+          "outcome": "adjust"
+        },
+        {
+          "key": "KRITIKA",
+          "date": "2024-06-10",
+          "ours": 0.015,
+          "pit": 2.045,
+          "outcome": ""
+        },
+        {
+          "key": "KOVAI",
+          "date": "2026-04-20",
+          "ours": -0.574,
+          "pit": 1.1299,
+          "outcome": "adjust"
+        },
+        {
+          "key": "GLOBAL",
+          "date": "2022-09-13",
+          "ours": 0.1652,
+          "pit": 1.3304,
+          "outcome": "adjust"
+        },
+        {
+          "key": "PATELENG",
+          "date": "2023-08-16",
+          "ours": 0.0527,
+          "pit": 1.1054,
+          "outcome": "adjust"
+        },
+        {
+          "key": "HNGSNGBEES",
+          "date": "2019-12-19",
+          "ours": 0.1373,
+          "pit": -0.8863,
+          "outcome": "adjust"
+        },
+        {
+          "key": "ONEPOINT",
+          "date": "2021-10-12",
+          "ours": -0.0211,
+          "pit": 0.9577,
+          "outcome": "adjust"
+        },
+        {
+          "key": "HEXATRADEX",
+          "date": "2021-05-24",
+          "ours": -0.0274,
+          "pit": 0.9452,
+          "outcome": "adjust"
+        },
+        {
+          "key": "LTFOODS",
+          "date": "2017-02-07",
+          "ours": 0.0784,
+          "pit": -0.8922,
+          "outcome": "adjust"
+        }
+      ]
+    },
+    "isin_identity_detector_only": {
+      "name_days_pit_defined": 4750482,
+      "name_days_compared": 4748220,
+      "share_diff_gt_1pct": 7.666030638849926e-05,
+      "share_diff_gt_1pct_in_universe": 3.911431698647117e-05,
+      "share_pit_defined_but_ours_missing": 0.0004761622083822231,
+      "worst": [
+        {
+          "key": "NSE_EQ_INE761Y01019",
+          "date": "2024-08-26",
+          "ours": -0.1549,
+          "pit": 3.2256,
+          "outcome": "adjust"
+        },
+        {
+          "key": "NSE_EQ_INE01IU01018",
+          "date": "2025-01-27",
+          "ours": -0.4198,
+          "pit": 1.901,
+          "outcome": "adjust"
+        },
+        {
+          "key": "NSE_EQ_INE00Z501011",
+          "date": "2024-06-10",
+          "ours": 0.015,
+          "pit": 2.045,
+          "outcome": ""
+        },
+        {
+          "key": "NSE_EQ_INE177F01017",
+          "date": "2026-04-20",
+          "ours": -0.574,
+          "pit": 1.1299,
+          "outcome": "adjust"
+        },
+        {
+          "key": "NSE_EQ_INE291W01011",
+          "date": "2022-09-13",
+          "ours": 0.1652,
+          "pit": 1.3304,
+          "outcome": "adjust"
+        },
+        {
+          "key": "NSE_EQ_INE244B01030",
+          "date": "2023-08-16",
+          "ours": 0.0527,
+          "pit": 1.1054,
+          "outcome": "adjust"
+        },
+        {
+          "key": "NSE_EQ_INF732E01227",
+          "date": "2019-12-19",
+          "ours": 0.1373,
+          "pit": -0.8863,
+          "outcome": "adjust"
+        },
+        {
+          "key": "NSE_EQ_INE840Y01011",
+          "date": "2021-10-12",
+          "ours": -0.0211,
+          "pit": 0.9577,
+          "outcome": "adjust"
+        },
+        {
+          "key": "NSE_EQ_INE750M01017",
+          "date": "2021-05-24",
+          "ours": -0.0274,
+          "pit": 0.9452,
+          "outcome": "adjust"
+        },
+        {
+          "key": "NSE_EQ_INE818H01020",
+          "date": "2017-02-07",
+          "ours": 0.0784,
+          "pit": -0.8922,
+          "outcome": "adjust"
+        }
+      ]
+    },
+    "symbol_identity_no_adjustment": {
+      "name_days_pit_defined": 4750482,
+      "name_days_compared": 4750462,
+      "share_diff_gt_1pct": 0.00015282724080310504,
+      "share_diff_gt_1pct_in_universe": 0.00018813990325967556,
+      "share_pit_defined_but_ours_missing": 4.21009910152275e-06,
+      "worst": [
+        {
+          "key": "SKYGOLD",
+          "date": "2025-01-27",
+          "ours": -0.7099,
+          "pit": 1.901,
+          "outcome": ""
+        },
+        {
+          "key": "VGL",
+          "date": "2025-12-01",
+          "ours": 3.1593,
+          "pit": 1.0796,
+          "outcome": ""
+        },
+        {
+          "key": "KRITIKA",
+          "date": "2024-06-10",
+          "ours": 0.015,
+          "pit": 2.045,
+          "outcome": ""
+        },
+        {
+          "key": "BILENERGY",
+          "date": "2018-02-07",
+          "ours": 0.4615,
+          "pit": 1.9231,
+          "outcome": ""
+        },
+        {
+          "key": "BALAXI",
+          "date": "2019-03-19",
+          "ours": 0.4104,
+          "pit": -0.7179,
+          "outcome": ""
+        },
+        {
+          "key": "PRAKASHSTL",
+          "date": "2016-03-03",
+          "ours": -0.8798,
+          "pit": 0.2018,
+          "outcome": ""
+        },
+        {
+          "key": "FCL",
+          "date": "2025-10-31",
+          "ours": -0.88,
+          "pit": 0.1999,
+          "outcome": ""
+        },
+        {
+          "key": "VSTIND",
+          "date": "2024-09-06",
+          "ours": -0.892,
+          "pit": 0.1879,
+          "outcome": ""
+        },
+        {
+          "key": "VAISHALI",
+          "date": "2024-10-15",
+          "ours": -0.8801,
+          "pit": 0.1995,
+          "outcome": ""
+        },
+        {
+          "key": "RAJMET",
+          "date": "2022-11-30",
+          "ours": -0.8801,
+          "pit": 0.1992,
+          "outcome": ""
+        }
+      ]
+    }
+  },
+  "level3_momentum": {
+    "symbol_identity": {
+      "rebalances": 123,
+      "rank_corr_mean": 0.9914109609774853,
+      "rank_corr_min": 0.9655185154840564,
+      "quintile_diff_share_mean": 0.018100462475286988,
+      "quintile_diff_share_max": 0.09345794392523366,
+      "quintile_diff_of_universe_mean": 0.0036220146566736497,
+      "ours_valid_of_pit_valid_mean": 0.9897045051369063,
+      "worst_months": [
+        {
+          "date": "2017-08-31",
+          "rank_corr": 0.9655,
+          "quintile_diff_share": 0.0367
+        },
+        {
+          "date": "2017-07-31",
+          "rank_corr": 0.9661,
+          "quintile_diff_share": 0.0278
+        },
+        {
+          "date": "2017-09-29",
+          "rank_corr": 0.9707,
+          "quintile_diff_share": 0.0364
+        }
+      ]
+    },
+    "isin_identity_detector_only": {
+      "rebalances": 123,
+      "rank_corr_mean": 0.9914122256055554,
+      "rank_corr_min": 0.9655185154840564,
+      "quintile_diff_share_mean": 0.01787108264666239,
+      "quintile_diff_share_max": 0.08411214953271029,
+      "quintile_diff_of_universe_mean": 0.0035760810165001208,
+      "ours_valid_of_pit_valid_mean": 0.9901260606380214,
+      "worst_months": [
+        {
+          "date": "2017-08-31",
+          "rank_corr": 0.9655,
+          "quintile_diff_share": 0.0367
+        },
+        {
+          "date": "2017-07-31",
+          "rank_corr": 0.9661,
+          "quintile_diff_share": 0.0278
+        },
+        {
+          "date": "2017-09-29",
+          "rank_corr": 0.9707,
+          "quintile_diff_share": 0.0364
+        }
+      ]
+    },
+    "symbol_identity_no_adjustment": {
+      "rebalances": 123,
+      "rank_corr_mean": 0.9211570941213049,
+      "rank_corr_min": 0.8433389495997079,
+      "quintile_diff_share_mean": 0.06332714040067312,
+      "quintile_diff_share_max": 0.1428571428571429,
+      "quintile_diff_of_universe_mean": 0.012665964746187471,
+      "ours_valid_of_pit_valid_mean": 0.9995936693702345,
+      "worst_months": [
+        {
+          "date": "2025-10-31",
+          "rank_corr": 0.8433,
+          "quintile_diff_share": 0.1068
+        },
+        {
+          "date": "2026-01-30",
+          "rank_corr": 0.8494,
+          "quintile_diff_share": 0.1429
+        },
+        {
+          "date": "2025-12-31",
+          "rank_corr": 0.8508,
+          "quintile_diff_share": 0.1346
+        }
+      ]
+    },
+    "symbol_identity_run2_window_voiding": {
+      "rebalances": 123,
+      "rank_corr_mean": 0.9921398026574209,
+      "rank_corr_min": 0.9651533060292117,
+      "quintile_diff_share_mean": 0.02665234652615535,
+      "quintile_diff_share_max": 0.10280373831775702,
+      "quintile_diff_of_universe_mean": 0.005333607113018097,
+      "ours_valid_of_pit_valid_mean": 0.9829861747903542,
+      "worst_months": [
+        {
+          "date": "2017-08-31",
+          "rank_corr": 0.9652,
+          "quintile_diff_share": 0.0367
+        },
+        {
+          "date": "2017-07-31",
+          "rank_corr": 0.9659,
+          "quintile_diff_share": 0.037
+        },
+        {
+          "date": "2017-09-29",
+          "rank_corr": 0.9704,
+          "quintile_diff_share": 0.0364
+        }
+      ]
+    }
+  },
+  "level3_secondary_excluding_reference_defects": {
+    "excluded_symbols": [],
+    "excluded_reference_columns": 0,
+    "symbol_identity": {
+      "rebalances": 123,
+      "rank_corr_mean": 0.9914109609774853,
+      "rank_corr_min": 0.9655185154840564,
+      "quintile_diff_share_mean": 0.018100462475286988,
+      "quintile_diff_share_max": 0.09345794392523366,
+      "quintile_diff_of_universe_mean": 0.0036220146566736497,
+      "ours_valid_of_pit_valid_mean": 0.9897045051369063,
+      "worst_months": [
+        {
+          "date": "2017-08-31",
+          "rank_corr": 0.9655,
+          "quintile_diff_share": 0.0367
+        },
+        {
+          "date": "2017-07-31",
+          "rank_corr": 0.9661,
+          "quintile_diff_share": 0.0278
+        },
+        {
+          "date": "2017-09-29",
+          "rank_corr": 0.9707,
+          "quintile_diff_share": 0.0364
+        }
+      ]
+    }
+  },
+  "level4_rights_demergers": {
+    "rights": {
+      "count": 238,
+      "per_year": {
+        "2015": 3,
+        "2016": 6,
+        "2017": 13,
+        "2018": 7,
+        "2019": 10,
+        "2020": 20,
+        "2021": 21,
+        "2022": 20,
+        "2023": 24,
+        "2024": 38,
+        "2025": 51,
+        "2026": 25
+      },
+      "in_a2mom_universe_on_ex_date": 58,
+      "ex_date_rel_ratio_quantiles": {
+        "0.1": 0.797,
+        "0.25": 0.8784,
+        "0.5": 0.9375,
+        "0.75": 0.9727,
+        "0.9": 0.9921
+      },
+      "share_move_beyond_candidate": 0.2412280701754386,
+      "detector_outcome": {
+        "pass": 209,
+        "adjust": 13,
+        "no_print": 10,
+        "flag": 6
+      }
+    },
+    "demerger": {
+      "count": 92,
+      "per_year": {
+        "2015": 2,
+        "2016": 1,
+        "2018": 4,
+        "2019": 14,
+        "2020": 11,
+        "2021": 3,
+        "2022": 10,
+        "2023": 12,
+        "2024": 10,
+        "2025": 18,
+        "2026": 7
+      },
+      "in_a2mom_universe_on_ex_date": 15,
+      "ex_date_rel_ratio_quantiles": {
+        "0.1": 0.3526,
+        "0.25": 0.4423,
+        "0.5": 0.6044,
+        "0.75": 0.9219,
+        "0.9": 0.9532
+      },
+      "share_move_beyond_candidate": 0.6470588235294118,
+      "detector_outcome": {
+        "no_print": 75,
+        "pass": 7,
+        "flag": 6,
+        "adjust": 4
+      }
+    }
+  },
+  "identity_risk": {
+    "pit_entities": 3393,
+    "symbol_keys": 3361,
+    "pit_entities_split_across_keys": 18,
+    "split_by_unlinked_rename": 18,
+    "split_by_gap_cut": 0,
+    "keys_merging_two_pit_entities": 50,
+    "a2mom_universe_names_ever": 1294,
+    "universe_names_split": 7,
+    "universe_names_split_by_unlinked_rename": 7,
+    "universe_names_in_a_merged_key": 11,
+    "share_universe_names_affected": 0.013910355486862442,
+    "merged_examples": [
+      "AARTECH",
+      "AKI",
+      "AKSHAR",
+      "ATALREAL",
+      "ATLASCYCLE",
+      "AURIGROW",
+      "AVONMORE",
+      "BEARDSELL",
+      "BURNPUR",
+      "CUPID"
+    ]
+  },
+  "bound": {
+    "quintile_diff_share_mean_max": 0.02,
+    "rank_corr_mean_min": 0.99,
+    "quintile_diff_share_mean": 0.018100462475286988,
+    "rank_corr_mean": 0.9914109609774853,
+    "pass": true
+  }
+}

@@ -2828,3 +2828,24 @@ The plan was a2mom's exact cell on 2000–2015, a decade no study has touched (2
 **To resume**, all three are needed: window-scoped flags, a shallow-bonus rule, and a fresh reference (2012–15, ISIN-era), because the held-out half has been read. Otherwise, adjusted history from a vendor (a person's decision).
 
 Record: `docs/mft_readiness/evidence/mft-169-2026-09-27.md`.
+
+## 106 · Pre-2015 adjustment, run 3 on a fresh 2012–15 reference: FAILS; the price-file-only route is closed (MFT-169)
+
+*2026-09-27 · Data & infrastructure · Data lake · status: Current*
+
+The fix-and-re-validate run chosen by the Head of Trading.
+- Calibrated on 2015–26.
+- Scored once on a fresh reference (2012-01 → 2015-05, `pit_panel` run unchanged on ISIN-era bhavcopy plus API actions, 28 rebalances).
+- **Rank correlation 0.9875 (bound 0.99), top-quintile difference 2.41% (bound 2%): FAIL.** The declared secondary reading, with the reference's defect names dropped, still fails at 2.10%.
+- In-sample 2015–26 it clears the bound (0.9914 / 1.81%), which is exactly why that could not be the verdict.
+
+**Shallow bonuses cannot be told from real −13% to −20% days by price and volume** (best precision 0.39), and a false adjustment lifts losers into a winners book.
+
+**Side finding, checked for production:** the corporate-actions parser misses 14 old subject formats in 2011–15. For 2015–26 only 13 of 849 share-count actions are unparsed, all bonus preference shares or debentures or one small-cap capital reduction. `pit_panel` and the A2 studies are unaffected.
+
+**Routes left, each a decision:**
+- extend `pit_panel` back to 2012 after teaching the parser the old formats (faithful, ~3.4 more years);
+- vendor-adjusted 2000–2011 history;
+- park.
+
+a2mom has not been run on any pre-2015 data. Record: `docs/mft_readiness/evidence/mft-169-2026-09-27.md` (run 3 section).

@@ -113,6 +113,76 @@ RUN 2 RESULT (held-out 2021-01 -> 2026-09-16, 69 rebalances): rank correlation
 0.9961 (passes >= 0.99); top-quintile difference 2.75% of the quintile (FAILS
 <= 2%; it is 0.55% of the universe). 156 of the 201 lost quintile slots are
 names voided by a flag, 45 are rank errors from unadjusted shallow bonuses.
+
+RUN 3 PROTOCOL (declared 2026-09-27, before any run-3 code change; the Head of
+Trading chose "fix and re-validate" after run 2)
+
+  - Calibration may read ALL of 2015-06-01 -> 2026-09-16: both run-2 halves
+    have been seen, so neither can judge again.
+  - The verdict is read ONLY on a FRESH reference, 2012-01-01 -> 2015-05-31:
+    ISIN-era bhavcopy from `bhavcopy_pre2015`, adjusted exactly as pit_panel
+    adjusts 2015-26 (pit_panel.build/main, pointed at scratch roots) with NSE
+    corporate actions for 2011-01 -> 2015-05 fetched into a scratch root.
+  - Only a2mom rebalances whose whole 12-1 formation window (273 sessions)
+    lies inside the reference count: month-ends 2013-02-28 -> 2015-05-29,
+    28 rebalances (from the archive's own session calendar).
+  - The bound is unchanged and read strictly: mean top-quintile difference
+    <= 2% OF THE PIT TOP QUINTILE (names in the reference's top quintile not
+    in ours, over the quintile's size), and mean formation-return rank
+    correlation >= 0.99.
+  - Parameters are frozen before the fresh reference is scored, and it is
+    scored once. 2015-26 numbers are reported for context only.
+  - Scratch lives under runtime/mft169_scratch/; no lake root is written.
+  - Added after the reference was built and BEFORE it was scored: its NSE
+    feed for 2011-15 holds 197 adjustable actions, and pit_panel's parser
+    cannot read 14 share-count subjects ("Face Value Split Rs 10 To Rs 2",
+    "Bonus Issue 1 : 1", ...). Real equity ones inside the reference window:
+    SYMPHONY 2012-02-15, 20MICRONS 2013-01-28, M&MFIN 2013-02-15, ASIANPAINT
+    2013-07-30, GRUH 2014-06-09, SBIN 2014-11-20, CORPBANK 2015-01-22,
+    GRANULES 2015-03-23. The reference therefore shows raw -50% to -90% days
+    there, which counts against the detector wherever it is right. The
+    VERDICT is still read on the reference exactly as pit_panel builds it; a
+    SECONDARY reading that drops those entities from both sides is reported
+    beside it and decides nothing.
+
+RUN 3 RULE (calibrated on 2015-06 -> 2026-09-16, frozen before the reference
+was scored)
+
+(a) Flag voiding. `formation_signal` returns the printed 12-1 return and the
+    range it could take if any subset of the flagged days in its window were
+    a share-count change. A flag whose open sits on a standard factor
+    (`open_ok`) is "action-like" and gets an unbounded range in its sign
+    (ACTION_LIKE_MOVE); any other flag keeps its own size. `void_straddlers`
+    drops a name at a rebalance only when that range crosses the top-quintile
+    boundary; otherwise the printed value stands, which is what pit_panel
+    itself shows for a real move. Evidence on 2015-26 (rebalances from
+    2016-01, same detections):
+        window voiding (run 2)            rank 0.9921  quintile diff 2.67%
+        straddle, deep flags unbounded    rank 0.9896  quintile diff 1.60%
+        straddle, open-matched unbounded  rank 0.9914  quintile diff 1.81%  <- chosen
+        also flagging every shallow open match: quintile diff 7.16% (rejected)
+    The remaining rank errors are led by names where pit_panel itself is
+    short an action (BAJFINANCE 2016, JSWSTEEL/LTFOODS 2017 splits, the
+    NIFTYBEES/BANKBEES/MON100 ETF splits) or keeps a demerger drop (STAR,
+    ABIRLANUVO), and by unflagged shallow bonuses (CONCOR).
+(b) Shallow bonuses (0.75-0.909) stay UNADJUSTED. Positive confirmation was
+    searched on 2015-26 over open/close distance to the factor, volume x f
+    band, day range (true events: median 0.041 vs 0.135) and market move,
+    with locked-circuit days (range 0) removed: the best in-sample precision
+    against the API list was 0.39 over all names (11 of 28) and 0.67 inside
+    the a2mom universe (10 of 15), with 36 true shallow events in the
+    universe. The false positives are real -13% to -20% days (HAL OFS
+    2020-08-27, ADANIENSOL 2024-11-21, HONASA 2024-11-18), special dividends
+    (HINDZINC 2016-04-06, ASTERDM 2024-04-23) and demergers (EDELWEISS
+    2023-06-16). A false shallow adjustment lifts a real loser's formation
+    return by 15-25%, the dangerous direction for a long-only winners book,
+    so no rule was adopted.
+
+RUN 3 RESULT (fresh reference 2012-01 -> 2015-05, 28 rebalances, scored once):
+FAIL. Rank correlation 0.9875 (< 0.99), top-quintile difference 2.41% of the
+reference quintile (> 2%). Secondary reading without the 8 unparsed-action
+names: 0.9966 and 2.10% -- still over the quintile bound. 2015-26 context
+(in-sample): 0.9914 and 1.81%.
 """
 
 from __future__ import annotations
@@ -134,7 +204,8 @@ import pandas as pd
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from data.research.bhavcopy_backfill import DEFAULT_ROOT, fetch, parse, raw_path, stored_days  # noqa: E402
-from data.research.momentum_signal import SESSIONS_PER_MONTH, formation_returns, longonly_weights  # noqa: E402
+from data.research.momentum_signal import (  # noqa: E402
+    SESSIONS_PER_MONTH, TAIL_FRACTION, formation_returns, longonly_weights)
 
 FACTORS = np.array([0.1, 0.2, 0.25, 1 / 3, 0.4, 0.5, 0.6, 2 / 3, 0.75, 0.8, 5 / 6, 10 / 11,
                     2.0, 5.0, 10.0])
@@ -147,8 +218,14 @@ DEEP_MAX = 2 / 3         # only factors <= 2/3 (or consolidations) are adjusted
 MIN_PRICE = 5.0          # pre-event close; below it a 0.05 tick is >= 1% of price
 VF_MIN, VF_MAX = 0.25, 3.0   # volume ratio x f outside this band vetoes an adjustment
 VOL_PRE, VOL_POST, MIN_VOL_OBS = 20, 10, 5
+ACTION_LIKE_MOVE = 20.0  # log units: "could be any size" for an action-like flag
 MAX_GAP_DAYS = None      # run 1 cut at 30 days; run 2 never cuts on a gap alone
-HALVES = {"calibration": ("2015-06-01", "2020-12-31"), "heldout": ("2021-01-01", "2026-09-16")}
+# Run 3: the verdict reference and its declared formation-window floor.
+REFERENCE_PERIOD = ("2012-01-01", "2015-05-31")
+# Equity share-count actions inside the reference that pit_panel's parser cannot
+# read (declared before scoring; secondary reading only).
+REFERENCE_UNPARSED = ("SYMPHONY", "20MICRONS", "M&MFIN", "ASIANPAINT", "GRUH", "SBIN",
+                      "CORPBANK", "GRANULES")
 SYMBOL_CHANGE_URL = "https://nsearchives.nseindia.com/content/equities/symbolchange.csv"
 
 
@@ -290,15 +367,20 @@ def detect(frame: pd.DataFrame, key: str = "key") -> pd.DataFrame:
         ends = np.append(starts[1:], len(f))
         vol = f["volume"].to_numpy(dtype=float)
         vf = np.full(idx.size, np.nan)
-        for n in np.flatnonzero(deep & opened):
+        for n in np.flatnonzero(opened):
             i = idx[n]
             vf[n] = _volume_ratio(vol, i, starts[seg[i]], ends[seg[i]]) * best[n]
         contrary = (vf < VF_MIN) | (vf > VF_MAX)          # NaN compares False: no evidence, no veto
 
         adjust = deep & opened & closed & priced & ~contrary
         flag = ~adjust & ((np.abs(lx[idx]) >= BIG_LOG) | (deep & opened))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            rng = (np.log(f["high"].to_numpy()[idx] / f["low"].to_numpy()[idx])
+                   if {"high", "low"} <= set(f.columns) else np.full(idx.size, np.nan))
         for col, val in (("best", best), ("open_ok", opened), ("close_ok", closed),
-                         ("deep", deep), ("vf", vf)):
+                         ("deep", deep), ("vf", vf), ("d_open", dist_open.min(axis=1)),
+                         ("d_close", np.abs(lx[idx] - np.log(best))), ("mkt", span[idx]),
+                         ("rng", rng), ("prev", prev.to_numpy()[idx])):
             f.loc[idx, col] = val
         f.loc[idx[adjust], "factor"] = best[adjust]
         f.loc[idx[adjust], "outcome"] = "adjust"
@@ -310,25 +392,53 @@ def detect(frame: pd.DataFrame, key: str = "key") -> pd.DataFrame:
 
 def adjusted_closes(f: pd.DataFrame, key: str = "key") -> tuple[pd.DataFrame, pd.DataFrame]:
     """Back-adjusted closes (every price strictly before an ADJUST ex-date is
-    scaled by its factor) and a 0/1 FLAG panel, both dates x keys."""
+    scaled by its factor) and a FLAG panel holding each flagged day's
+    market-relative log move (0 elsewhere), both dates x keys."""
     logg = np.log(f["factor"].fillna(1.0).to_numpy())
     grouped = pd.Series(logg).groupby(f[key].to_numpy())
     after = grouped.transform("sum").to_numpy() - grouped.cumsum().to_numpy()
-    adj = f.assign(adj=f["close"].to_numpy() * np.exp(after),
-                   flagged=(f["outcome"] == "flag").astype(float))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        move = np.nan_to_num(np.log(f["x"].to_numpy()))
+    if "open_ok" in f:
+        # A flag whose open sits on a standard factor looks like a share-count
+        # change (vetoed, or a shallow/borderline factor): it could be worth
+        # any adjustment, so it gets an unbounded move in its sign. A flag with
+        # no factor on the open is a real-looking move and keeps its size.
+        action_like = f["open_ok"] == True  # noqa: E712
+        move = np.where(action_like, np.sign(move) * ACTION_LIKE_MOVE, move)
+    move = np.where(f["outcome"] == "flag", move, 0.0)
+    adj = f.assign(adj=f["close"].to_numpy() * np.exp(after), flagged=move)
     closes = adj.pivot(index="date", columns=key, values="adj")
     flags = adj.pivot(index="date", columns=key, values="flagged")
     return closes, flags
 
 
-def formation_signal(closes: pd.DataFrame, flags: pd.DataFrame,
-                     formation_months: int = 12, skip_months: int = 1) -> pd.DataFrame:
-    """12-1 formation return, NaN wherever a FLAG sits inside the window."""
+def formation_signal(closes: pd.DataFrame, flags: pd.DataFrame, formation_months: int = 12,
+                     skip_months: int = 1) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """12-1 formation return as printed, plus the range it could take if any
+    subset of the flagged days inside the window were a share-count change
+    rather than a real move: (signal, low, high). No flag in the window means
+    low == signal == high."""
     signal = formation_returns(closes, formation_months, skip_months)
-    window = formation_months * SESSIONS_PER_MONTH
-    hit = (flags.reindex_like(closes).fillna(0.0)
-           .rolling(window, min_periods=1).sum().shift(skip_months * SESSIONS_PER_MONTH) > 0)
-    return signal.mask(hit)
+    moves = flags.reindex_like(closes).fillna(0.0)
+    window, skip = formation_months * SESSIONS_PER_MONTH, skip_months * SESSIONS_PER_MONTH
+    up = moves.clip(lower=0.0).rolling(window, min_periods=1).sum().shift(skip)
+    down = moves.clip(upper=0.0).rolling(window, min_periods=1).sum().shift(skip)
+    base = np.log1p(signal)
+    return signal, np.expm1(base - up), np.expm1(base - down)
+
+
+def void_straddlers(signal: pd.Series, low: pd.Series, high: pd.Series,
+                    tail_fraction: float = TAIL_FRACTION) -> pd.Series:
+    """Drop a name at a rebalance only when its flagged days could carry it
+    across the top-quintile boundary; otherwise keep the printed value, which
+    is what pit_panel shows for a real move."""
+    values = signal.dropna()
+    if values.empty:
+        return signal
+    take = max(1, int(round(values.size * tail_fraction)))
+    boundary = values.sort_values().iloc[-take]
+    return signal.mask((low < boundary) & (high >= boundary) & (high > low))
 
 
 # ---------------------------------------------------------------- validation
@@ -465,21 +575,30 @@ def level2(det: pd.DataFrame, pit_closes: pd.DataFrame, member: pd.DataFrame) ->
 
 
 def level3(det: pd.DataFrame, pit_closes: pd.DataFrame, member: pd.DataFrame,
-           rebalances: pd.DatetimeIndex) -> dict[str, Any]:
+           rebalances: pd.DatetimeIndex, *, void: str = "straddle",
+           exclude: frozenset[str] = frozenset()) -> dict[str, Any]:
+    """`void`: "straddle" (run 3) drops a flagged name only when it could cross
+    the quintile boundary; "window" (run 2) drops it whenever a flag sits in
+    its formation window. `exclude` drops reference columns from both sides."""
     closes, flags = adjusted_closes(det)
     closes = closes.reindex(pit_closes.index)
-    ours = formation_signal(closes, flags.reindex(pit_closes.index))
+    ours, low, high = formation_signal(closes, flags.reindex(pit_closes.index))
     theirs = formation_returns(pit_closes, 12, 1)
     at = det.dropna(subset=["pit"]).groupby("date")
     rows = []
     for d in rebalances:
-        eligible = member.loc[d] & pit_closes.loc[d].notna()
+        eligible = member.loc[d] & pit_closes.loc[d].notna() & ~pit_closes.columns.isin(list(exclude))
         cols = eligible.index[eligible.to_numpy()]
         today = at.get_group(d) if d in at.groups else det.iloc[:0]
         link = today.drop_duplicates("pit").set_index("pit")["key"].reindex(cols)
-        mine = pd.Series(np.nan, index=cols)
         have = link.notna().to_numpy() & link.isin(ours.columns).to_numpy()
-        mine[have] = ours.loc[d, link[have].to_numpy()].to_numpy()
+        mine, lo, hi = (pd.Series(np.nan, index=cols) for _ in range(3))
+        for series, panel in ((mine, ours), (lo, low), (hi, high)):
+            series[have] = panel.loc[d, link[have].to_numpy()].to_numpy()
+        if void == "straddle":
+            mine = void_straddlers(mine, lo, hi)
+        else:
+            mine = mine.mask(hi > lo)
         pit = theirs.loc[d, cols]
         both = mine.notna() & pit.notna()
         rho = mine[both].rank().corr(pit[both].rank()) if both.sum() > 2 else np.nan
@@ -555,20 +674,31 @@ def identity_risk(keyed: pd.DataFrame, member: pd.DataFrame) -> dict[str, Any]:
 
 
 def validate(frame: pd.DataFrame, changes: pd.DataFrame, *, pit_root: Path, actions_root: Path,
-             end: str) -> dict[str, Any]:
+             end: str, period: tuple[str, str], window_floor: str,
+             exclude_symbols: tuple[str, ...] = ()) -> dict[str, Any]:
+    """Levels 1-4 and identity risk against the pit_panel-style reference at
+    `pit_root`, on `period`. Rebalances count only when their whole 12-1
+    formation window starts on or after `window_floor`. `exclude_symbols`
+    gives the secondary level-3 reading with those names dropped from both
+    sides (the reference's known defects); it never sets the verdict."""
     from data.research.corporate_actions import load_actions
     from data.research.liquid_universe import UniverseParams, rebalance_dates, select_universe
     from data.research.momentum_study import _pit_entity_maps, load_closes_pit, pit_notional_panel
 
-    frame = frame[frame["date"] <= pd.Timestamp(end)]
+    lo, hi = pd.Timestamp(period[0]), min(pd.Timestamp(period[1]), pd.Timestamp(end))
+    frame = frame[frame["date"] <= hi]
     pit_closes, _ = load_closes_pit(pit_root, end=end)
     _, alias = _pit_entity_maps(pit_root)
     frame = frame.assign(pit=("NSE_EQ_" + frame["isin"]).map(alias))
     member = (select_universe(pit_notional_panel(pit_root, end=end), UniverseParams(target_size=500))
               .reindex(index=pit_closes.index, columns=pit_closes.columns).fillna(False))
-    rebalances = pd.DatetimeIndex([d for d in rebalance_dates(pit_closes.index)
-                                   if d >= pd.Timestamp("2016-01-01") and member.loc[d].any()])
-    actions = [a for a in load_actions(actions_root) if pd.Timestamp(a.ex_date) <= pd.Timestamp(end)]
+    span = (SESSIONS_PER_MONTH * 13)
+    index = pit_closes.index
+    rebalances = pd.DatetimeIndex([
+        d for d in rebalance_dates(index)
+        if lo <= d <= hi and member.loc[d].any() and index.get_loc(d) >= span
+        and index[index.get_loc(d) - span] >= pd.Timestamp(window_floor)])
+    actions = [a for a in load_actions(actions_root) if lo <= pd.Timestamp(a.ex_date) <= hi]
 
     full = detect(assign_keys(frame, changes))
     sessions = pd.DatetimeIndex(np.sort(full["date"].unique()))
@@ -578,45 +708,49 @@ def validate(frame: pd.DataFrame, changes: pd.DataFrame, *, pit_root: Path, acti
                 "symbol_identity_no_adjustment": full.assign(factor=np.nan, outcome="")}
     raw = variants["symbol_identity_no_adjustment"]
     raw["ret"] = (raw["close"] / raw["close"].shift()).where(raw["key"].eq(raw["key"].shift())) - 1.0
+    inside = lambda d: d[(d["date"] >= lo) & (d["date"] <= hi)]  # noqa: E731
 
+    l1, keyed_actions = level1(inside(full), actions, sessions)
     pit_ret = _pit_returns(pit_closes)
+    adj = inside(full)
+    adj = adj[(adj["outcome"] == "adjust") & adj["pit"].notna()]
+    di, ci = pit_ret.index.get_indexer(adj["date"]), pit_ret.columns.get_indexer(adj["pit"])
+    ok = (di >= 0) & (ci >= 0)
+    real = np.abs(pit_ret.to_numpy()[di[ok], ci[ok]]) > 0.40
+    l1["adjusts_where_reference_shows_move_beyond_40pct"] = int(np.nansum(real))
+    l1["adjusts_beyond_40pct_in_a2mom_universe"] = int(np.nansum(real & member.to_numpy()[di[ok], ci[ok]]))
+
+    level3_runs = {n: level3(v, pit_closes, member, rebalances) for n, v in variants.items()}
+    level3_runs["symbol_identity_run2_window_voiding"] = level3(full, pit_closes, member, rebalances,
+                                                                void="window")
+    excluded = frozenset(frame.loc[frame["symbol"].isin(exclude_symbols), "pit"].dropna())
+    primary = level3_runs["symbol_identity"]
     report: dict[str, Any] = {
-        "design": {"run": 2, "factors": [round(float(f), 4) for f in FACTORS],
+        "design": {"run": 3, "factors": [round(float(f), 4) for f in FACTORS],
                    "candidate_rel_move": 0.125, "big_rel_move": 0.25, "open_tol_log": OPEN_TOL,
                    "close_tol_log": CLOSE_TOL, "deep_max_factor": round(DEEP_MAX, 4),
-                   "min_price": MIN_PRICE, "volume_x_factor_band": [VF_MIN, VF_MAX],
-                   "vol_pre": VOL_PRE, "vol_post": VOL_POST, "max_gap_days": MAX_GAP_DAYS},
-        "prevclose_adjusted_in_2015_2026": "no (417/417 ISIN-matched ex-dates carry the raw close)",
-        "halves": {},
+                   "shallow_factors_adjusted": False, "min_price": MIN_PRICE,
+                   "volume_x_factor_band": [VF_MIN, VF_MAX], "max_gap_days": MAX_GAP_DAYS,
+                   "flag_voiding": "straddle: only when the flag could move the name across "
+                                   "the top-quintile boundary; open-matched flags are unbounded"},
+        "period": [str(lo.date()), str(hi.date())], "window_floor": window_floor,
+        "rebalances": [str(d.date()) for d in rebalances],
+        "reference_actions_in_period": {"all": len(actions),
+                                        "adjustable": sum(a.adjustable for a in actions)},
+        "level1_events": l1,
+        "level2_returns": {n: level2(inside(v), pit_closes, member) for n, v in variants.items()},
+        "level3_momentum": level3_runs,
+        "level3_secondary_excluding_reference_defects": {
+            "excluded_symbols": list(exclude_symbols), "excluded_reference_columns": len(excluded),
+            "symbol_identity": level3(full, pit_closes, member, rebalances, exclude=excluded)},
+        "level4_rights_demergers": level4(keyed_actions, inside(full), member),
+        "identity_risk": identity_risk(full, member),
+        "bound": {"quintile_diff_share_mean_max": 0.02, "rank_corr_mean_min": 0.99,
+                  "quintile_diff_share_mean": primary["quintile_diff_share_mean"],
+                  "rank_corr_mean": primary["rank_corr_mean"],
+                  "pass": bool(primary["quintile_diff_share_mean"] <= 0.02
+                               and primary["rank_corr_mean"] >= 0.99)},
     }
-    for name, (lo, hi) in HALVES.items():
-        hi = min(pd.Timestamp(hi), pd.Timestamp(end))
-        inside = lambda d: d[(d["date"] >= pd.Timestamp(lo)) & (d["date"] <= hi)]  # noqa: E731
-        acts = [a for a in actions if pd.Timestamp(lo) <= pd.Timestamp(a.ex_date) <= hi]
-        l1, _ = level1(inside(full), acts, sessions)
-        adj = inside(full)
-        adj = adj[(adj["outcome"] == "adjust") & adj["pit"].notna()]
-        di, ci = pit_ret.index.get_indexer(adj["date"]), pit_ret.columns.get_indexer(adj["pit"])
-        ok = (di >= 0) & (ci >= 0)
-        real = np.abs(pit_ret.to_numpy()[di[ok], ci[ok]]) > 0.40
-        l1["adjusts_where_pit_shows_real_move_beyond_40pct"] = int(np.nansum(real))
-        l1["adjusts_beyond_40pct_in_a2mom_universe"] = int(np.nansum(real & member.to_numpy()[di[ok], ci[ok]]))
-        rb = rebalances[(rebalances >= pd.Timestamp(lo)) & (rebalances <= hi)]
-        report["halves"][name] = {
-            "window": [lo, str(hi.date())], "rebalances": int(len(rb)),
-            "level1_events": l1,
-            "level2_returns": {n: level2(inside(v), pit_closes, member) for n, v in variants.items()},
-            "level3_momentum": {n: level3(v, pit_closes, member, rb) for n, v in variants.items()},
-        }
-    _, keyed_actions = level1(full, actions, sessions)
-    report["level4_rights_demergers_full_period"] = level4(keyed_actions, full, member)
-    report["identity_risk_full_period"] = identity_risk(full, member)
-    for name in HALVES:
-        primary = report["halves"][name]["level3_momentum"]["symbol_identity"]
-        report["halves"][name]["bound"] = {
-            "quintile_diff_share_mean_max": 0.02, "rank_corr_mean_min": 0.99,
-            "pass": bool(primary["quintile_diff_share_mean"] <= 0.02 and primary["rank_corr_mean"] >= 0.99)}
-    report["verdict"] = {"read_on": "heldout", "pass": report["halves"]["heldout"]["bound"]["pass"]}
     return report
 
 
@@ -632,8 +766,9 @@ def spot_check(root: Path, symbols: list[str], changes: pd.DataFrame) -> list[di
 
 def synthetic() -> pd.DataFrame:
     """40 names x 120 sessions: a 1:1 bonus, a 1:5 split, a crash that trades
-    through, a market-wide 40% fall on one day for every name, and a name that
-    stops printing for 40 sessions and resumes."""
+    through, a market-wide 40% fall on one day for every name, a name that
+    stops printing for 40 sessions and resumes, a 1:4 bonus with confirming
+    volume and a same-size real fall on crash volume."""
     rng = np.random.default_rng(7)
     days = pd.bdate_range("2003-01-01", periods=120)
     rows = []
@@ -659,6 +794,13 @@ def synthetic() -> pd.DataFrame:
                 move, open_ = 0.5, price * 0.97
                 v *= 3
             price *= move
+            if name == "S05" and i == 60:                # 1:4 bonus, confirmed volume
+                move, open_ = 0.8 * move, 0.8 * open_
+            if name == "S05" and i >= 60:
+                v *= 1.25
+            if name == "S06" and i == 60:                # same-size real fall, crash volume
+                move, open_ = 0.8 * move, 0.8 * open_
+                v *= 5
             if name == "S04" and 30 <= i < 70:           # suspended ~8 weeks, same company
                 continue
             rows.append({"date": day, "symbol": name, "isin": "", "open": open_, "close": price,
@@ -672,11 +814,11 @@ def demo() -> None:
     assert events.loc["S01", "outcome"] == "adjust" and abs(events.loc["S01", "factor"] - 0.5) < 1e-9
     assert events.loc["S02", "outcome"] == "adjust" and abs(events.loc["S02", "factor"] - 0.2) < 1e-9
     assert events.loc["S03", "outcome"] == "flag"
-    assert len(events) == 3, events            # the market-wide day triggers nothing
+    assert len(events) == 3, events            # market-wide day, shallow moves: nothing
     assert det.loc[det["symbol"] == "S04", "key"].nunique() == 1   # a gap alone never splits
     closes, _ = adjusted_closes(det)
     for name in ("S01", "S02"):
-        jump = closes[name].pct_change().iloc[60]
+        jump = closes[name].pct_change(fill_method=None).iloc[60]
         assert abs(jump) < 0.05, (name, jump)
     print("demo ok: bonus and split adjusted, crash flagged, market-wide fall ignored, gap kept")
 
@@ -688,6 +830,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--validate", action="store_true")
+    parser.add_argument("--reference", action="store_true",
+                        help="score the 2012-01 -> 2015-05 fresh reference (run-3 verdict); point "
+                             "--root, --pit-root and --actions-root at the scratch build")
     parser.add_argument("--spot-check", type=Path, help="bhavcopy root to list detected events from")
     parser.add_argument("--symbols", default="RELIANCE,INFOSYSTCH,INFY")
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
@@ -716,7 +861,13 @@ def main(argv: list[str] | None = None) -> int:
         frame = load_raw(args.root)
         if args.frame_cache:
             frame.to_pickle(args.frame_cache)
-    report = validate(frame, changes, pit_root=args.pit_root, actions_root=args.actions_root, end=args.end)
+    if args.reference:
+        report = validate(frame, changes, pit_root=args.pit_root, actions_root=args.actions_root,
+                          end=REFERENCE_PERIOD[1], period=REFERENCE_PERIOD,
+                          window_floor=REFERENCE_PERIOD[0], exclude_symbols=REFERENCE_UNPARSED)
+    else:
+        report = validate(frame, changes, pit_root=args.pit_root, actions_root=args.actions_root,
+                          end=args.end, period=("2015-06-01", args.end), window_floor="2015-06-01")
     text = json.dumps(report, indent=2, default=str)
     print(text)
     if args.out:
