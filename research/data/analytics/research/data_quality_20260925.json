@@ -1,0 +1,66 @@
+{
+  "alpha_allowed": false,
+  "classification": "OPS_ONLY",
+  "date": "2026-09-25",
+  "date_key": "20260925",
+  "generated_at": "2026-09-27T11:36:43.936337+05:30",
+  "metrics": {
+    "active_instruments": 1,
+    "active_seconds": 22499.225,
+    "coverage_ratio": 0.999966,
+    "disconnect_events": 0,
+    "event_counts": {
+      "heartbeat": 1,
+      "malformed": 20,
+      "snapshot": 78640
+    },
+    "expected_min_instruments": 500,
+    "expected_session_seconds": 22500,
+    "file_count_ratio_vs_expected_instruments": 0.002,
+    "heartbeat_events": 1,
+    "lines_read": 78661,
+    "malformed_rows": 0,
+    "max_global_gap_seconds": 9.422,
+    "meta_files": 0,
+    "parse_error_rate": 0.0,
+    "parse_errors": 0,
+    "sampled": false,
+    "snapshot_events": 78660,
+    "source_bucket_count": 1,
+    "source_buckets": {
+      "runtime/paper_smoke_session/20260925_085231/ticks/20260925": 1
+    },
+    "stale_rate": 0.0,
+    "stale_ticks": 0,
+    "tick_files": 1,
+    "top_instruments": [
+      {
+        "active_seconds": 22499.225,
+        "instrument_key": "NSE_FO|68407",
+        "max_gap_seconds": 9.422,
+        "snapshots": 78660,
+        "stale_ticks": 0,
+        "ticks": 78661
+      }
+    ],
+    "unique_instruments": 1
+  },
+  "notes": [
+    "unique_instruments=1 below research minimum 500"
+  ],
+  "reason": "Data is useful for recorder/feed operations only, not alpha research.",
+  "recommended_use": [
+    "recorder_validation",
+    "feed_stability_debug",
+    "monitoring_validation"
+  ],
+  "thresholds": {
+    "clean_disconnect_events": 0,
+    "clean_max_global_gap_seconds": 120.0,
+    "clean_max_parse_error_rate": 0.001,
+    "clean_max_stale_rate": 0.02,
+    "clean_min_coverage_ratio": 0.9,
+    "expected_min_instruments": 500,
+    "expected_session_seconds": 22500
+  }
+}

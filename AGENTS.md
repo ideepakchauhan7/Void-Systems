@@ -165,7 +165,7 @@ Do not assume a dashboard WARN means the trading core is broken. Check the relev
 Useful commands:
 
 ```bash
-.venv/bin/python void-systems/research/data/research/data_quality_gate.py --date YYYYMMDD
+PYTHONPATH=research .venv/bin/python -m data.research.data_quality_gate --date YYYYMMDD [--tick-root <run_dir>/ticks] [--promote-signal]
 .venv/bin/python void-systems/intelligence/agents/research/tick_feature_builder.py --date YYYYMMDD
 .venv/bin/python void-systems/intelligence/agents/research/alpha_candidate_ranker.py --run-once
 .venv/bin/python void-systems/intelligence/agents/research/stat_arb_capture_profile.py --date YYYYMMDD --run-once

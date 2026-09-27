@@ -2695,3 +2695,13 @@ The desk terminal gains the readings a held-book desk works from. Everything is 
 **Why it matters for a2mom:** execution quality is the first place the cost model's 2.0 bps slippage assumption is measured. In paper it measures book depth, not market impact.
 
 **N/A with a reason:** sectors (no map), broker holdings (MFT-155) and broker funds. Record: `docs/mft_readiness/evidence/mft-163-2026-09-26.md`.
+
+## 99 · Live tick data-quality gate run on a full session (MFT-012)
+
+*2026-09-27 · Data & infrastructure · Data quality · status: Current*
+
+The live-capture gate (`data_quality_gate.py`) has run on a real full-length session for the first time: MFT-102 session 1, 2026-09-25, NIFTY futures, 22,499 s. It reads **`OPS_ONLY`, on breadth alone** (1 instrument against 500). Every feed-health measure passes the clean thresholds: coverage 0.99997, 0 disconnects, max gap 9.4 s, 0 stale, 0 parse errors.
+
+- **Session ticks live in the run directory** (`<run_dir>/ticks/`), not the `config.yaml` recording dir, so pass `--tick-root`. The same applies to basket-replay sessions.
+- **The CLI no longer writes the governing signal by default.** It used to overwrite `research_data_quality.json` (read by `paper_universe_tuner`) and `data_quality_latest.json` on every run. Those writes now need `--promote-signal`, as in the historical gate. No decision was affected: the signal read `OPS_ONLY` before and after, and it was restored.
+- This does not close a2mom's live-capture row, which needs a basket-replay capture (MFT-143). Record: `docs/mft_readiness/evidence/mft-012-2026-09-27.md`.

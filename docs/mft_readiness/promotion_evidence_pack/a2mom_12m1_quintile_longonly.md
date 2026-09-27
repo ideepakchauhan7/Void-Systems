@@ -410,6 +410,8 @@ Method: I read every evidence record, core-edit record, runtime artifact and Lin
 | Clock sync (§7a evidence pack) | — | NTP offset was read **after** the MFT-101 session (+3.46 ms), not during it | `docs/mft_readiness/evidence/mft-101-2026-09-24/ntp_timesync_status.txt` | **MFT-072** |
 | Build hash in the evidence pack (§7a) | — | The manifest records `engine_commit` and `engine_tree_clean` (`ff164a46`). The per-session pack does not yet carry `build_provenance.py`'s binary hash | `runtime/upstox_paper_validation_sessions.pre-mft140.jsonl` | **MFT-114** |
 
+*Addendum 2026-09-27 (MFT-012), Data quality (live capture) row:* the live tick gate has now written `research/data/analytics/research/data_quality_20260925.json` for MFT-102 session 1 (22,499 s). It reads `OPS_ONLY` on breadth alone (1 instrument against 500). Every feed-health measure passes the clean thresholds: coverage 0.99997, 0 disconnects, max gap 9.4 s, 0 stale, 0 parse errors. That is a NIFTY-futures smoke session, not this candidate's 564-name basket, so this row closes for a2mom only on a basket-replay session's capture (MFT-143). Record: `docs/mft_readiness/evidence/mft-012-2026-09-27.md`.
+
 **Other §7a items, re-read.**
 - Dead `void-systems/` paths: the session scripts, Docker Compose and `openclaw_bridge.py` were repaired (`a654b128`, `66b9cfdb`, `c0920170`). 55 prefixed references remain in `intelligence/`, `infrastructure/`, `tests/` and `config.yaml`. They are not in the session path and were not audited one by one here.
 - The **MFT-100 / MFT-101 ID collision still stands.** `CLAUDE.md`'s Approvals list uses them for the A14/A15 family approvals, while Linear uses them for the live-activation package and the first paper session.

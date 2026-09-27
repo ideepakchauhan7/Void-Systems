@@ -341,11 +341,16 @@ def write_quality_report(
     *,
     analytics_root: Path = DEFAULT_ANALYTICS_ROOT,
     signal_path: Path = DEFAULT_SIGNAL_PATH,
+    promote: bool = True,
 ) -> dict[str, str]:
+    # `latest` and the signal are read by paper_universe_tuner and the ranker's
+    # fallback list, so only a promoted run may write them (MFT-012).
     date_key = str(payload["date_key"])
     report_path = analytics_root / f"data_quality_{date_key}.json"
-    latest_path = analytics_root / "data_quality_latest.json"
     write_atomic_json(report_path, payload)
+    if not promote:
+        return {"report": str(report_path)}
+    latest_path = analytics_root / "data_quality_latest.json"
     write_atomic_json(latest_path, payload)
     write_atomic_json(signal_path, payload)
     return {"report": str(report_path), "latest": str(latest_path), "signal": str(signal_path)}
@@ -373,7 +378,7 @@ def quality_gate_summary(report: dict[str, Any] | None) -> dict[str, Any]:
             "classification": REJECTED,
             "alpha_allowed": False,
             "reason": "No data-quality report found for the feature-store date.",
-            "notes": ["Run python3 -m data.research.data_quality_gate --date YYYYMMDD before candidate generation."],
+            "notes": ["Run .venv/bin/python -m data.research.data_quality_gate --date YYYYMMDD --promote-signal before candidate generation."],
         }
     return {
         "classification": report.get("classification", REJECTED),
@@ -412,6 +417,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--expected-min-instruments", type=int, default=500)
     parser.add_argument("--max-lines", type=int, default=0)
     parser.add_argument("--test", action="store_true")
+    parser.add_argument(
+        "--promote-signal",
+        action="store_true",
+        help="Also overwrite data_quality_latest.json and the governing research_data_quality.json. "
+        "Without it only data_quality_<date>.json is written.",
+    )
     args = parser.parse_args(argv)
     roots = tuple(args.tick_roots) if args.tick_roots else DEFAULT_TICK_ROOTS
     max_lines = args.max_lines
@@ -424,7 +435,12 @@ def main(argv: list[str] | None = None) -> int:
         expected_min_instruments=max(1, args.expected_min_instruments),
         max_lines=max(0, max_lines),
     )
-    paths = write_quality_report(payload)
+    paths = write_quality_report(
+        payload,
+        analytics_root=DEFAULT_ANALYTICS_ROOT,
+        signal_path=DEFAULT_SIGNAL_PATH,
+        promote=args.promote_signal,
+    )
     print(
         json.dumps(
             {

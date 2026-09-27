@@ -76,3 +76,23 @@ def test_quality_report_writes_report_latest_and_signal(tmp_path: Path) -> None:
     assert Path(paths["report"]).exists()
     assert Path(paths["latest"]).exists()
     assert Path(paths["signal"]).exists()
+
+
+def test_cli_writes_only_the_dated_report_without_promote_signal(tmp_path: Path, monkeypatch) -> None:
+    import data.research.data_quality_gate as gate
+
+    analytics = tmp_path / "analytics"
+    signal = tmp_path / "signals" / "research_data_quality.json"
+    monkeypatch.setattr(gate, "DEFAULT_ANALYTICS_ROOT", analytics)
+    monkeypatch.setattr(gate, "DEFAULT_SIGNAL_PATH", signal)
+    root = tmp_path / "ticks"
+    write_tick(root / "20260520" / "ticks.jsonl", "NSE_EQ|AAA", 1)
+
+    assert gate.main(["--date", "20260520", "--tick-root", str(root)]) == 0
+    assert (analytics / "data_quality_20260520.json").exists()
+    assert not (analytics / "data_quality_latest.json").exists()
+    assert not signal.exists()
+
+    assert gate.main(["--date", "20260520", "--tick-root", str(root), "--promote-signal"]) == 0
+    assert (analytics / "data_quality_latest.json").exists()
+    assert signal.exists()
