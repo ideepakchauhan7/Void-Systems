@@ -2804,3 +2804,27 @@ Record: `docs/mft_readiness/evidence/mft-167-2026-09-27.md`.
 **The finding the decision turns on:** a2mom's whole-book drawdown (31.8%) and worst day (−11.4%) breach the 25% / 7% book limits. A registered a2mom would trip the portfolio lock in exactly the market-driven drawdown MFT-046 called freeze-and-review. The proposal judges relative books on their excess instead: −6.9% out of sample, −10.8% over 2016–26.
 
 Recommended: option A, adopt both. Record: `docs/mft_readiness/evidence/mft-168-2026-09-27.md`.
+
+## 105 · Pre-2015 a2mom confirmation stopped: price-file-only adjustment fails its bound (MFT-169)
+
+*2026-09-27 · Data & infrastructure · Data lake · status: Current*
+
+The plan was a2mom's exact cell on 2000–2015, a decade no study has touched (2008 and the 2009 momentum crash), as a confirmation in time.
+
+**The data exists.**
+- NSE legacy bhavcopy was fetched for every weekday 2000 → 2015-05, **into the isolated root `research/data/lake/reference/bhavcopy_pre2015/`**. It must never go into the default root, which `pit_panel.py` and the 20:45 refresh read.
+- The files are **not corporate-action adjusted**: PREVCLOSE carries the raw close even on ex-dates, in every era. There is no ISIN before ~2011, and the actions API is thin before 2012.
+
+**The adjustment does not validate.**
+- Tool: `bhavcopy_implied_actions.py` detects splits and bonuses from the price files.
+- Bound, set before measuring: top-quintile difference ≤ 2% and formation rank correlation ≥ 0.99 against `pit_panel`.
+- Run 2 was calibrated on 2015–2020 and judged on held-out 2021–26. Rank correlation 0.9961 passes. The top-quintile difference is **2.75% of the quintile and fails**. As a share of the universe it would be 0.55%, but that reading was noticed only after the result and is not adopted.
+- Losses: 156 of 201 lost slots are names voided by flags; 45 come from unadjusted shallow bonuses.
+- Returns are near-exact where defined: 0.0085% of name-days are off by >1%.
+- Run 1's precision audit found one real −40% crash (SADBHAV) treated as a split. It is now flagged.
+
+**Stopped by its own stop rule.** No pre-2015 return was used for any strategy purpose.
+
+**To resume**, all three are needed: window-scoped flags, a shallow-bonus rule, and a fresh reference (2012–15, ISIN-era), because the held-out half has been read. Otherwise, adjusted history from a vendor (a person's decision).
+
+Record: `docs/mft_readiness/evidence/mft-169-2026-09-27.md`.
