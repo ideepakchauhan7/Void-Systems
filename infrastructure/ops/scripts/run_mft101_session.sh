@@ -197,6 +197,6 @@ log_info "fills            : ${fills}               [$(verdict ${c_fil})]"
 log_info "trades.log lines : ${trades_lines}        [$(verdict ${c_trd})]"
 log_info "messages/reconnects: ${messages} / ${reconnects}"
 log_info "artifacts        : ${RUN_DIR}/  (metrics.csv, logs/, engine.out, session_context.txt)"
-log_info "STILL TO DO      : live-tick DQ gate (MFT-012), reconcile.sh (MFT-051), then record in the pack."
+log_info "STILL TO DO      : live-tick DQ gate (MFT-012), full_reconcile.py --date (MFT-051), then record in the pack."
 [[ "${rc}" -eq 0 ]] || { log_info "engine exited non-zero; last lines of engine.out:"; tail -15 "${RUN_DIR}/engine.out" || true; }
 [[ "${c_exit}${c_len}${c_ord}${c_fil}${c_trd}" == "truetruetruetruetrue" ]]

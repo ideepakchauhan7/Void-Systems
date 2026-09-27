@@ -667,8 +667,7 @@ Manual reconciliation and archive. `full_reconcile.py` is the canonical daily re
 reconciliation reports"); `upstox_paper_validation.sh` writes it after every session (MFT-051).
 For a past session pass its own date, logs and journal; a past date never queries the broker
 (`get-trades-for-day` is today-only). Blank the token for paper sessions so the real account's
-trades are not compared. `reconcile.sh` is an older duplicate that costs nothing and names its
-report by the run date; do not use it for evidence.
+trades are not compared. (`reconcile.sh`, an older uncosted duplicate, was removed by MFT-164.)
 
 ```bash
 UPSTOX_ACCESS_TOKEN= .venv/bin/python infrastructure/ops/reconciliation/full_reconcile.py --run-once --no-alert \
