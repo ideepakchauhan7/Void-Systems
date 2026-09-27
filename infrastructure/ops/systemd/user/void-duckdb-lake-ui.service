@@ -1,0 +1,14 @@
+[Unit]
+Description=VOID SYSTEMS read-only DuckDB lake UI (localhost)
+
+[Service]
+Type=simple
+WorkingDirectory=%h/void-systems
+Environment=PYTHONPATH=%h/void-systems/research
+ExecStart=%h/void-systems/.venv/bin/python -m data.research.lake_warehouse --ui
+MemoryMax=1G
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

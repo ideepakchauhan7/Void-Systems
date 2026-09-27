@@ -1,0 +1,13 @@
+[Unit]
+Description=VOID SYSTEMS Metabase (localhost)
+
+[Service]
+Type=simple
+WorkingDirectory=%h/void-systems
+ExecStart=%h/void-systems/runtime/metabase/start.sh
+MemoryMax=1536M
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

@@ -261,11 +261,8 @@ def write_catalog(out: Path, lake: Path, master: Path) -> None:
     os.replace(partial, target)
 
 
-def build(lake: Path = LAKE, out: Path | None = None, *, force: bool = False,
-          master: Path = INSTRUMENT_MASTER, log=print) -> dict:
-    out = out or lake / "warehouse"
+def _build_into(lake: Path, out: Path, *, force: bool, log) -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    started = time.time()
     con = _connect(out)
     counts: dict[str, int] = {}
 
@@ -297,18 +294,56 @@ def build(lake: Path = LAKE, out: Path | None = None, *, force: bool = False,
     counts.update(build_options(con, lake, out))
     con.close()
 
-    log("catalog ...")
-    write_catalog(out, lake, master)
     shutil.rmtree(out / ".duckdb_tmp", ignore_errors=True)
+    return counts
 
-    manifest = {"built_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "seconds": round(time.time() - started),
-                "lake": str(lake), "rows": counts}
-    (out / "_build.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    return manifest
+
+def build(lake: Path = LAKE, out: Path | None = None, *, force: bool = False,
+          master: Path = INSTRUMENT_MASTER, log=print) -> dict:
+    """Build beside the current warehouse; restore it if any step fails."""
+    out = (out or lake / "warehouse").resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=f".{out.name}.stage-", dir=out.parent))
+    backup = stage.with_name(stage.name + ".previous")
+    started = time.time()
+    try:
+        if out.exists():
+            shutil.copytree(out, stage, dirs_exist_ok=True, copy_function=os.link)
+        counts = _build_into(lake, stage, force=force, log=log)
+        if out.exists():
+            os.replace(out, backup)
+        try:
+            os.replace(stage, out)
+            # Views contain absolute parquet paths, so build the catalog only
+            # after the directory has its final name. Roll back on any failure.
+            log("catalog ...")
+            write_catalog(out, lake, master)
+            manifest = {"built_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                        "seconds": round(time.time() - started), "lake": str(lake), "rows": counts}
+            manifest_tmp = out / "_build.json.partial"
+            manifest_tmp.write_text(json.dumps(manifest, indent=2) + "\n")
+            os.replace(manifest_tmp, out / "_build.json")
+        except Exception:
+            if out.exists():
+                os.replace(out, stage)
+            if backup.exists():
+                os.replace(backup, out)
+            raise
+        if backup.exists():
+            try:
+                shutil.rmtree(backup)
+            except OSError as exc:
+                log(f"warehouse backup cleanup failed: {exc}")
+        return manifest
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage)
 
 
 def demo() -> None:
     """Self-check on a synthetic lake: every rule the module docstring states."""
+    from unittest.mock import patch
+
     with tempfile.TemporaryDirectory() as tmp:
         lake = Path(tmp) / "lake"
         days = lake / "normalized/market_data/intraday_days_1/NSE_EQ_X"
@@ -351,14 +386,35 @@ def demo() -> None:
         assert db.execute("SELECT bars, sessions FROM coverage WHERE dataset='minute'").fetchone() == (2, 1)
         db.close()
 
-        # A bar stamped in another timezone must fail the build, not shift silently.
-        (days / "date=2/2025-09.jsonl").write_text(json.dumps(row("2020-01-02T00:00:00+00:00", 1.0)) + "\n")
+        # A later-stage failure must leave the entire previous warehouse intact.
+        before = {p.relative_to(out): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+        src = Path(tmp) / "invalid-minute.jsonl"
+        src.write_text(json.dumps(row("2020-01-02T09:16:00+00:00", 1.0)) + "\n")
+        replacement = mins / "date=2/2020-01.replacement.parquet"
+        con.execute(f"COPY (SELECT * FROM read_json({_q(src)}, columns={BAR_COLUMNS})) "
+                    f"TO {_q(replacement)} (FORMAT parquet)")
+        os.replace(replacement, mins / "date=2/2020-01.parquet")
         try:
             build(lake, out, force=True, **quiet)
         except duckdb.Error as exc:
             assert "non-IST timestamp" in str(exc), exc
         else:
             raise AssertionError("a UTC-stamped bar was accepted")
+        assert before == {p.relative_to(out): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+        assert not list(out.parent.glob(".wh.stage-*"))
+
+        src.write_text(json.dumps(row("2020-01-02T09:16:00+05:30", 30.0)) + "\n")
+        con.execute(f"COPY (SELECT * FROM read_json({_q(src)}, columns={BAR_COLUMNS})) "
+                    f"TO {_q(replacement)} (FORMAT parquet)")
+        os.replace(replacement, mins / "date=2/2020-01.parquet")
+        with patch(__name__ + ".write_catalog", side_effect=RuntimeError("catalog failed")):
+            try:
+                build(lake, out, force=True, **quiet)
+            except RuntimeError as exc:
+                assert str(exc) == "catalog failed"
+            else:
+                raise AssertionError("catalog failure was ignored")
+        assert before == {p.relative_to(out): p.read_bytes() for p in out.rglob("*") if p.is_file()}
     print("demo: ok")
 
 
