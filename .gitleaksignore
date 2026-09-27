@@ -17,3 +17,11 @@
 7086d9fa855ca13ef048d8c9aa7f0415329af83a:tests/unit/test_upstox_token_vault.py:generic-api-key:29
 7086d9fa855ca13ef048d8c9aa7f0415329af83a:tests/unit/test_upstox_token_vault.py:generic-api-key:123
 7086d9fa855ca13ef048d8c9aa7f0415329af83a:tests/unit/prod_core_tests.cpp:generic-api-key:2879
+# MFT-169 validation JSONs (reviewed 2026-09-28): a field named "key" holding an NSE instrument ID (NSE_EQ_<public ISIN>), not a credential
+11402ce4dde94e2cf1f4a2093f978fe3f2e890cc:docs/mft_readiness/evidence/mft-169/validation_run3_reference.json:generic-api-key:224
+b30de48f39b598677412e999ae03dcbaeaecacb0:docs/mft_readiness/evidence/mft-169/validation_run1.json:generic-api-key:225
+b30de48f39b598677412e999ae03dcbaeaecacb0:docs/mft_readiness/evidence/mft-169/validation_run2.json:generic-api-key:204
+b30de48f39b598677412e999ae03dcbaeaecacb0:docs/mft_readiness/evidence/mft-169/validation_run2.json:generic-api-key:211
+b30de48f39b598677412e999ae03dcbaeaecacb0:docs/mft_readiness/evidence/mft-169/validation_run2.json:generic-api-key:218
+b30de48f39b598677412e999ae03dcbaeaecacb0:docs/mft_readiness/evidence/mft-169/validation_run2.json:generic-api-key:232
+b30de48f39b598677412e999ae03dcbaeaecacb0:docs/mft_readiness/evidence/mft-169/validation_run2.json:generic-api-key:653
