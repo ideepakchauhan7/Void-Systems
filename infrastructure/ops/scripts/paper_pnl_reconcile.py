@@ -13,6 +13,9 @@ Two independent records the engine leaves behind must agree:
    (1 + GST) once per order, plus the statutory stack of the fill's product
    excluding its brokerage: equity-delivery for a DELIVERY fill, equity-intraday
    otherwise (MFT-159; until then paper charged intraday rates on every fill).
+3. Daily P&L. Remaining journal lots are marked from the final recorded market
+   snapshot and compared with the engine's shutdown realized + unrealized total.
+   Missing marks or carried positions without prior-close marks are incomplete.
 
 A campaign journal spans several sessions (MFT-143). When the session's
 system.log records its startup, only journal fills inside the session window are
@@ -27,9 +30,14 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
+import time
 from collections import deque
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "research"))
@@ -37,6 +45,7 @@ sys.path.insert(0, str(ROOT / "research"))
 from data.research.india_costs import InstrumentClass, one_side, rates_for  # noqa: E402
 
 PAPER_CLASS = InstrumentClass.EQUITY_INTRADAY  # what execution_gateway.h charges a non-delivery fill
+MARK_MAX_AGE_NS = 5 * 60 * 1_000_000_000
 
 
 def cost_class(product: str) -> InstrumentClass:
@@ -89,7 +98,8 @@ def trades_log(rows: list[dict]) -> tuple[list[dict], int | None]:
 
 
 def recompute_realized(fills: list[dict], brokerage_rupees: float,
-                       opening: dict[str, tuple[int, int]] | None = None) -> int:
+                       opening: dict[str, tuple[int, int]] | None = None,
+                       open_lots: dict[str, deque] | None = None) -> int:
     """Realized paise exactly as the paper engine books it (see module docstring).
     `opening` is symbol -> (qty, avg price paise) restored at session start."""
     lots: dict[str, deque] = {s: deque([(q, px)]) for s, (q, px) in (opening or {}).items() if q}
@@ -121,7 +131,45 @@ def recompute_realized(fills: list[dict], brokerage_rupees: float,
                 book[0] = (lot_qty, lot_price)
         if remaining:
             book.append((remaining, f["price"]))
+    if open_lots is not None:
+        open_lots.update({symbol: book for symbol, book in lots.items() if book})
     return realized
+
+
+def recorded_marks(path: Path, symbols: set[str], shutdown_ns: int) -> dict[str, int]:
+    """Last valid recorded book snapshot per open symbol, in integer paise."""
+    latest: dict[str, dict] = {}
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                return {}  # a broken recording cannot certify final marks
+            if not isinstance(row, dict):
+                return {}
+            symbol = row.get("symbol")
+            if symbol in symbols and row.get("type") in {"snapshot", "update"}:
+                latest[symbol] = row
+    marks: dict[str, int] = {}
+    for symbol in symbols:
+        row = latest.get(symbol, {})
+        try:
+            tick_ns = int(row.get("ts_ns", 0))
+        except (TypeError, ValueError):
+            continue
+        if row.get("type") != "snapshot" or not 0 <= shutdown_ns - tick_ns <= MARK_MAX_AGE_NS:
+            continue  # an update after the snapshot or a stale/missing mark is incomplete
+        try:
+            bid_price = Decimal(str(row["bids"][0][0])) * 100
+            ask_price = Decimal(str(row["asks"][0][0])) * 100
+        except (IndexError, KeyError, TypeError, ValueError, InvalidOperation):
+            continue
+        if bid_price != bid_price.to_integral_value() or ask_price != ask_price.to_integral_value():
+            continue
+        bid, ask = int(bid_price), int(ask_price)
+        if 0 < bid < ask:
+            marks[symbol] = (bid + ask) // 2
+    return marks
 
 
 def reconcile(config_path: Path) -> dict:
@@ -132,7 +180,16 @@ def reconcile(config_path: Path) -> dict:
     if missing:
         return {"pnl_reconciled": False, "error": f"missing input: {', '.join(missing)}"}
 
-    lo, hi, restored = session_window(trades.parent / "system.log")
+    system_log = trades.parent / "system.log"
+    if not system_log.is_file():
+        return {"pnl_reconciled": False, "error": f"missing input: {system_log}"}
+    system_rows = jsonl(system_log)
+    shutdowns = [r for r in system_rows if r.get("event") == "shutdown" and
+                 "realized_paise" in r and "unrealized_paise" in r and "ts_ns" in r and "ts_wall_ns" in r]
+    if not shutdowns:
+        return {"pnl_reconciled": False, "error": "missing final engine P&L in system.log"}
+    shutdown = shutdowns[-1]
+    lo, hi, restored = session_window(system_log)
     j_fills = journal_fills(jsonl(journal), lo, hi)
     t_fills, engine_realized = trades_log(jsonl(trades))
     key = lambda f: (f["id"], f["side"], f["qty"], f["price"])  # noqa: E731
@@ -140,13 +197,33 @@ def reconcile(config_path: Path) -> dict:
     only_trades = sorted(set(map(key, t_fills)) - set(map(key, j_fills)))
     fills_match = not only_journal and not only_trades and len(j_fills) == len(t_fills)
 
-    recomputed = recompute_realized(j_fills, float(cfg.get("brokerage_per_executed_order", 20.0)), restored)
+    open_lots: dict[str, deque] = {}
+    recomputed = recompute_realized(j_fills, float(cfg.get("brokerage_per_executed_order", 20.0)), restored, open_lots)
+    symbols = set(open_lots)
+    date = datetime.fromtimestamp(int(shutdown["ts_wall_ns"]) / 1e9, ZoneInfo("Asia/Kolkata")).strftime("%Y%m%d")
+    ticks = ROOT / str(cfg.get("market_data_recording_dir") or "research/data/market_data/live_ticks") / date / "ticks.jsonl"
+    marks = recorded_marks(ticks, symbols, int(shutdown["ts_ns"])) if symbols and ticks.is_file() else {}
+    missing_marks = sorted(symbols - marks.keys())
+    incomplete_reasons = (["restored_positions_need_prior_close_marks"] if restored else [])
+    if missing_marks:
+        incomplete_reasons.append("missing_or_stale_recorded_marks")
+    recomputed_unrealized = sum((marks[s] - price) * abs(qty) * (1 if qty > 0 else -1)
+                                for s, book in open_lots.items() if s in marks for qty, price in book)
+    engine_daily = int(shutdown["realized_paise"]) + int(shutdown["unrealized_paise"])
+    recomputed_daily = recomputed + recomputed_unrealized
     if engine_realized is None:
         pnl_match = not j_fills  # no fills and no pnl_update is consistent; fills without one is not
     else:
         pnl_match = abs(engine_realized - recomputed) <= 1  # 1 paisa for float noise in the stack
+    realized_match = bool(fills_match and pnl_match)
+    daily_match = not incomplete_reasons and abs(engine_daily - recomputed_daily) <= 1
+    status = ("breach" if not realized_match or (not incomplete_reasons and not daily_match)
+              else "incomplete" if incomplete_reasons else "clean")
     return {
-        "pnl_reconciled": bool(fills_match and pnl_match),
+        "pnl_reconciled": realized_match,  # existing MFT-102 fill/realized gate
+        "daily_pnl_reconciled": bool(realized_match and daily_match),
+        "status": status,
+        "incomplete_reasons": incomplete_reasons,
         "fills_match": fills_match,
         "journal_fills": len(j_fills),
         "trades_log_fills": len(t_fills),
@@ -154,6 +231,13 @@ def reconcile(config_path: Path) -> dict:
         "only_in_trades_log": only_trades,
         "engine_realized_paise": engine_realized,
         "recomputed_realized_paise": recomputed,
+        "engine_daily_paise": engine_daily,
+        "recomputed_daily_paise": recomputed_daily if not incomplete_reasons else None,
+        "recomputed_unrealized_paise": recomputed_unrealized if not incomplete_reasons else None,
+        "mark_prices_paise": marks,
+        "missing_marks": missing_marks,
+        "mark_source": show(ticks),
+        "tolerance_paise": 1,
         "fee_model": "paper gateway: brokerage x (1+GST) per order + the fill product's statutory stack "
                      "(equity_delivery for DELIVERY, equity_intraday otherwise)",
         "restored_positions": len(restored),
@@ -193,10 +277,20 @@ def main() -> int:
     if "journal" in result:  # ROOT / an absolute path is that absolute path
         (ROOT / result["journal"]).parent.joinpath("pnl_reconciliation.json").write_text(
             json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    if result.get("status") in {"breach", "incomplete"}:
+        alert = {"ts_ns": time.time_ns(), "level": "ERROR" if result["status"] == "breach" else "WARN",
+                 "component": "paper_pnl_reconcile", "event": "independent_daily_pnl_" + result["status"],
+                 "message": f"paper daily P&L {result['status']}: engine={result['engine_daily_paise']} "
+                            f"independent={result['recomputed_daily_paise']} paise; "
+                            f"reasons={result['incomplete_reasons']}"}
+        alert_path = Path(os.getenv("VOID_SYSTEMS_ALERT_LOG", "logs/alerts.log"))
+        alert_path.parent.mkdir(parents=True, exist_ok=True)
+        with alert_path.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(alert, separators=(",", ":")) + "\n")
     print(json.dumps(result, separators=(",", ":")))
     if "error" in result:
         return 2
-    return 0 if result["pnl_reconciled"] else 1
+    return 0 if result["pnl_reconciled"] and result.get("status") != "breach" else 1
 
 
 if __name__ == "__main__":

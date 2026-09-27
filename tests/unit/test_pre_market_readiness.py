@@ -1,21 +1,68 @@
 from __future__ import annotations
 
 import ast
+import json
 from collections import namedtuple
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from agents.shared.config_manager import ConfigManager
 from ops.scripts.pre_market_readiness import (
+    IST,
     REPO_ROOT,
     VENV_PYTHON,
+    check_previous_day_pnl_reconciliation,
     check_disk_headroom,
     check_instrument_expiry,
     _instrument_status,
+    set_previous_day_pnl_reconciled,
 )
 
 
 TODAY = date(2026, 9, 8)
 _DiskUsage = namedtuple("_DiskUsage", ["total", "used", "free"])
+
+
+def test_previous_day_pnl_gate_uses_only_recent_clean_broker_report(tmp_path, monkeypatch) -> None:
+    now = datetime(2026, 9, 28, 9, tzinfo=IST)  # Monday: Friday is stale.
+    config_path = tmp_path / "config.json"
+    config_path.write_text('{"previous_day_pnl_reconciled": true}')
+    monkeypatch.delenv("AGENT_TEST_MODE", raising=False)
+    monkeypatch.setattr(ConfigManager, "backup_before_write", lambda self: None)
+    assert check_previous_day_pnl_reconciliation(tmp_path, now)["status"] == "BLOCKED"
+    assert set_previous_day_pnl_reconciled(config_path, tmp_path, now)["status"] == "BLOCKED"
+    assert json.loads(config_path.read_text())["previous_day_pnl_reconciled"] is False
+
+    report = {
+        "date": "2026-09-27",
+        "generated_at": "2026-09-27T17:00:00+05:30",
+        "reconciliation_status": "clean",
+        "broker_available": True,
+        "paper_mode": False,
+        "action_required": False,
+        "unmatched_fills": [],
+        "field_mismatches": [],
+        "total_fills": 2,
+        "matched_fills": 2,
+        "broker_fills": 2,
+    }
+    prior = tmp_path / "reconciliation_20260927.json"
+    prior.write_text(json.dumps(report))
+    assert set_previous_day_pnl_reconciled(config_path, tmp_path, now)["status"] == "PASS"
+    assert json.loads(config_path.read_text())["previous_day_pnl_reconciled"] is True
+
+    today = tmp_path / "reconciliation_20260928.json"
+    today.write_text(json.dumps({**report, "date": "2026-09-28", "generated_at": now.isoformat(), "reconciliation_status": "discrepancies"}))
+    assert set_previous_day_pnl_reconciled(config_path, tmp_path, now)["status"] == "BLOCKED"
+    assert json.loads(config_path.read_text())["previous_day_pnl_reconciled"] is False
+    today.unlink()
+
+    for change in ({"paper_mode": True}, {"broker_available": False}, {"matched_fills": 1}, {"generated_at": "2026-09-27T17:00:00"}):
+        prior.write_text(json.dumps({**report, **change}))
+        assert check_previous_day_pnl_reconciliation(tmp_path, now)["status"] == "BLOCKED"
+    prior.unlink()
+    (tmp_path / "reconciliation_20260925.json").write_text(json.dumps({**report, "date": "2026-09-25"}))
+    assert check_previous_day_pnl_reconciliation(tmp_path, now)["status"] == "BLOCKED"
 
 
 def _gb(value: float) -> int:

@@ -4,71 +4,29 @@ This runbook is for operating VOID SYSTEMS in dev and paper modes. Live executio
 
 ## Pre-Market Checklist
 
-1. Confirm the executable is built from the expected source tree.
+Run from `/home/deepak/void-systems`. For a live-feed **paper** session, check the session config (the validation launcher generates an isolated copy): `mode=paper`, `paper_trade=true`, `use_live_feed=true`, `enable_live_execution=false`, `execution_reports_enabled=false`, and the intended instrument and strategy scope. Keep `config.yaml` unchanged for a diagnostic session. Confirm the Upstox access token is fresh for today; sandbox acknowledgement evidence also needs `UPSTOX_SANDBOX_ACCESS_TOKEN`.
+
+1. Build and run the core checks.
 
    ```bash
    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHFT_ENABLE_DPDK=OFF -DHFT_ENABLE_LTO=OFF
    cmake --build build -j2
-   ```
-
-2. Confirm `config.yaml` is set for the intended session.
-
-   Required paper-safe values:
-
-   - `mode` is `paper`.
-   - `use_live_feed` is `false` unless live market data is explicitly being tested.
-   - `enable_live_execution` is `false`.
-   - `execution_reports_enabled` is `false`.
-   - `upstox_sandbox` is `true` when validating Upstox order payloads against sandbox.
-   - `enforce_india_market_hours` is `true` for live-feed paper rehearsals.
-   - `auto_eod_flatten` and `auto_intraday_squareoff` are `true` for intraday products.
-   - `max_single_order_qty`, `max_position_qty`, `max_order_value`, `max_gross_exposure`, and `daily_loss_limit` match the desk limits for the session.
-
-3. Confirm no secrets are committed and local credentials come only from the process environment.
-
-   ```bash
-   test -f .env.example
-   ```
-
-4. Run the core test suite.
-
-   ```bash
    ./build/prod_core_tests
    ```
 
-5. Run deterministic replay acceptance.
+2. Run the read-only paper preflight. It checks credentials by presence only, config and approved scope, instrument expiry, recording-disk headroom, internal health, feed artifacts, and the last sandbox-probe artifact. `--test` skips an active sandbox probe; `--skip-latency` skips the latency binary. It writes `intelligence/agents/reports/pre_market_readiness_YYYYMMDD.json` with `status`, `blockers`, `warnings`, and per-check details. A warning needs review; a blocker exits nonzero.
 
    ```bash
-   ./build/trading_engine --mode=paper --config config.yaml --replay data/market_data/prod_replay.jsonl
+   .venv/bin/python infrastructure/ops/scripts/pre_market_readiness.py --test --skip-latency
    ```
 
-6. Run live-negative acceptance before any live-feed work.
+3. For a counting paper validation session, preview the launcher before market open. This checks the token and build and launches nothing. The launcher refuses uncommitted ops/shared Python code, then runs the session from a clean committed checkout; it does not use uncommitted engine edits.
 
    ```bash
-   ./build/trading_engine --mode=live --config config.yaml
+   infrastructure/ops/scripts/start_paper_validation_session.sh --dry-run
    ```
 
-   The process must refuse to start without `UPSTOX_ACCESS_TOKEN`, `enable_live_execution=true`, and `execution_reports_enabled=true`.
-
-7. Run the pre-live validator before any live start rehearsal.
-
-   ```bash
-   ops/scripts/pre_live_check.sh
-   ```
-
-8. Confirm runtime output directories are writable by the process user.
-
-   ```bash
-   mkdir -p logs runtime
-   ```
-
-9. For Upstox sessions, confirm credentials are exported by the shell or present in a local ignored `.env`:
-
-   ```bash
-   test -n "${UPSTOX_API_KEY:-}"
-   test -n "${UPSTOX_SECRET_KEY:-}"
-   test -n "${UPSTOX_REDIRECT_URI:-}"
-   ```
+`infrastructure/ops/scripts/pre_live_check.sh` is a separate live-start gate. It updates `previous_day_pnl_reconciled` from a same- or prior-day clean, broker-backed report before the C++ validator; a missing, stale, paper-only, or unclean report blocks it. Do not use this live gate as the paper preflight.
 
 ## Upstox Authentication
 
@@ -95,7 +53,7 @@ infrastructure/ops/scripts/start_paper_validation_session.sh   # before 09:15 IS
 
 It builds `trading_firm` and `prod_core_tests` from a clean git worktree of the committed `HEAD` (`~/.cache/void-systems/validation-src`, reused so rebuilds are incremental), refuses to launch while `infrastructure/ops/scripts/` or `intelligence/agents/shared/` Python has uncommitted changes, and records `engine_commit` in each manifest record — an evidence session never runs uncommitted code. `--dry-run` does all of that and launches nothing; run it the evening before. It runs `upstox_paper_validation.sh` as its own systemd user unit (`void-paper-session`), so the session survives the terminal, the app that started it, or a desktop restart (2026-09-22 and 2026-09-24 sessions died with the process group that launched them).
 
-`pnl_reconciled` is measured after each session by `infrastructure/ops/scripts/paper_pnl_reconcile.py` (journal fills vs `trades.log`, and the engine's realized P&L vs an independent recomputation); `UPSTOX_PNL_RECONCILED` is ignored. `reconnect_test_passed` is measured too (MFT-144, MFT-066): it is `true` only when a passing reconnect-drill report (below) was severed inside the session's window **and** the session's metrics show `reconnects > 0` and `malformed_messages == 0`. A session without a drill records `false` and fails the validator; `UPSTOX_RECONNECT_TEST_PASSED` is ignored. `token_valid_through_session` replaced the declared `token_refresh_test_passed` (MFT-067, approved 2026-09-26). It is measured by `infrastructure/ops/scripts/token_validity.py`, and `UPSTOX_TOKEN_REFRESH_TEST_PASSED` is ignored. It is `true` only when the token's own `exp` claim falls after the session's end and no authentication failure (HTTP 401/403, `UDAPI100050`) was logged inside the session. An Upstox token lasts until 03:30 the next morning, so **refresh the token each morning before 09:15**. A token from the day before dies at 03:30. Once per campaign, run the token expiry drill in a non-counting session: `.venv/bin/python infrastructure/ops/scripts/token_expiry_drill.py`. It starts an observe-only paper engine with a fake token and checks that the engine stays safe, places no orders, and writes no token to any log. Its report goes to `intelligence/agents/reports/token_drill/`.
+`pnl_reconciled` is measured after each session by `infrastructure/ops/scripts/paper_pnl_reconcile.py`: journal fills must match `trades.log`, and independent realized P&L after product-specific Indian costs must match the engine. Open lots also need fresh recorded marks for daily P&L; missing marks or carried positions without prior-close marks leave the result incomplete. `UPSTOX_PNL_RECONCILED` is ignored. The separate daily report from `infrastructure/ops/reconciliation/full_reconcile.py` records `total_costs`, `net_pnl`, and `reconciliation_status`; a paper-only result is evidence, not broker reconciliation. `reconnect_test_passed` is measured too (MFT-144, MFT-066): it is `true` only when a passing reconnect-drill report (below) was recorded inside the session's window **and** metrics show `reconnects > 0` and `malformed_messages == 0`. A session without a drill records `false` and fails the validator; `UPSTOX_RECONNECT_TEST_PASSED` is ignored. `token_valid_through_session` replaced the declared `token_refresh_test_passed` (MFT-067, approved 2026-09-26). It is measured by `infrastructure/ops/scripts/token_validity.py`, and `UPSTOX_TOKEN_REFRESH_TEST_PASSED` is ignored. It is `true` only when the token's own `exp` claim falls after the session's end and no authentication failure (HTTP 401/403, `UDAPI100050`) was logged inside the session. An Upstox token lasts until 03:30 the next morning, so **refresh the token each morning before 09:15**. A token from the day before dies at 03:30. Once per campaign, run the token expiry drill in a non-counting session: `.venv/bin/python infrastructure/ops/scripts/token_expiry_drill.py`. It starts an observe-only paper engine with a fake token and checks that the engine stays safe, places no orders, and writes no token to any log. Its report goes to `intelligence/agents/reports/token_drill/`.
 
 ### Reconnect drill (MFT-066), once per validation session
 
@@ -118,7 +76,7 @@ Until MFT-145 lands, Upstox `market_info` frames at 15:15–15:30 count as malfo
 Preview the planned session windows without building or connecting:
 
 ```bash
-UPSTOX_PAPER_DRY_RUN=true ops/scripts/upstox_paper_validation.sh
+UPSTOX_PAPER_DRY_RUN=true infrastructure/ops/scripts/upstox_paper_validation.sh
 ```
 
 The script writes per-session stdout and metrics under `logs/upstox_validation/`, appends validation evidence to `runtime/upstox_paper_validation_sessions.jsonl`, and then runs:
@@ -132,21 +90,25 @@ Validation acceptance checks:
 - every session ran for at least `paper_validation_min_session_seconds`
 - no session crashed
 - the session observed at least one feed reconnect with no malformed messages (`reconnect_test_passed`, from metrics; never declared)
-- token-refresh evidence is marked passed
+- `token_valid_through_session` is measured true
 - risk tests passed through `prod_core_tests`
 - kill-switch latency is below `paper_validation_kill_switch_us` — measured by `prod_core_tests` through `POST /internal/killswitch` (`runtime/kill_switch_report.json`, max of 10 runs); `UPSTOX_KILL_SWITCH_US` is ignored and a missing report fails the gate. Since MFT-135 the live feed wakes the engine after 25 ms without a message, so a live kill waits at most ~25 ms on top of `kill_switch_us`; the manifest records `idle_polls` (> 0 shows that path ran) beside `avg_inter_tick_gap_us`
-- PnL reconciliation evidence is marked passed
+- `pnl_reconciled` is measured true
 - feed-to-signal latency is within `paper_validation_feed_to_signal_us`
 - each session recorded at least one Upstox sandbox broker ack and its slowest (`broker_ack_max_us`) is within `paper_validation_broker_ack_us`; that key defaults to 0, which fails validation until the Head of Trading sets it (MFT-140). In-process signal-to-order time, averaged over every gateway call (`gateway_ops`, MFT-136), is printed as a warning above `paper_validation_signal_to_order_us`, not a failure
 
 For a dry operational rehearsal, lower `UPSTOX_PAPER_SESSIONS` and `UPSTOX_PAPER_SESSION_SECONDS` and set `UPSTOX_WAIT_FOR_MARKET=false`, but do not use that shortened manifest for live readiness.
+
+After each session, check `systemctl --user status void-paper-session`, the generated run directory's `validation.out`, the matching row in `runtime/upstox_paper_validation_sessions.jsonl`, `intelligence/agents/reports/reconciliation_YYYYMMDD.json`, and the journal-side `pnl_reconciliation.json`. The wrapper archives `runtime/evidence_packs/<session_id>/manifest.json` with metrics, logs, data quality, reconciliation, measured clock offset, and build provenance. Its `complete` field means the artifacts were captured; inspect their verdicts separately before accepting the session. The wrapper appends one manifest row per day and defers the five-session validator until enough rows exist; a successful one-day exit is not five-session acceptance.
+
+**Second-person walkthrough for this runbook:** ask a reviewer to follow the pre-market checks above, inspect `/internal/health` and `/internal/risk_metrics` against the health guidance below during an authorized paper session, then trace one manifest row to its evidence pack, metrics, P&L, and reconciliation artifacts. Record the reviewer, date, session ID, and any corrections in the session evidence. A document edit alone does not complete this operational check.
 
 ## Pre-Live Startup Gate
 
 Every live startup runs `StartupValidator` before the trading system is constructed. The standalone operator command is:
 
 ```bash
-ops/scripts/pre_live_check.sh
+infrastructure/ops/scripts/pre_live_check.sh
 ```
 
 The C++ gate can also be invoked directly:
@@ -242,13 +204,24 @@ For deterministic rehearsal of a specific session branch, set `session_time_over
 
 ## Health Checks
 
+For a script-managed full-stack paper session (port `18081`), use:
+
 ```bash
-curl -fsS http://127.0.0.1:18081/healthz
-curl -fsS http://127.0.0.1:18081/readyz
-curl -fsS http://127.0.0.1:18081/metrics
+infrastructure/ops/scripts/full_stack_paper_status.sh
 ```
 
-Healthy paper startup should produce:
+For any running paper engine, use its actual health port (`18140` for `start_paper_validation_session.sh`):
+
+```bash
+curl -fsS http://127.0.0.1:18140/healthz
+curl -fsS http://127.0.0.1:18140/internal/health | jq '{ok,mode,paper_trade,strategy,gateway,paused,risk_locked,feed_stale,last_tick_timestamp,messages,orders,fills}'
+curl -fsS http://127.0.0.1:18140/internal/risk_metrics | jq '{risk_locked,paused,intraday_pnl_paise,daily_loss_limit_paise,flatten_pending,portfolio}'
+curl -fsS http://127.0.0.1:18140/metrics
+```
+
+`/healthz` and `/readyz` return plain `ok` when the API responds; they do not prove feed freshness or trading readiness. During an active live-feed paper session, confirm `mode=paper`, `paper_trade=true`, the intended `strategy` and `gateway`, increasing `messages`, `feed_stale=false`, and no unexpected `paused` or `risk_locked` state. `last_tick_timestamp` is nanoseconds since the Unix epoch; `tick_count_per_minute` and `feed_quality.currentts_regressions` help diagnose a quiet or poor feed. Compare `intraday_pnl_paise` with the daily loss limit; `daily_pnl_paise` includes delivery positions. Check `flatten_pending` before declaring a flatten complete. A healthy HTTP response alone does not clear a failed preflight or paper-validation gate.
+
+The session should produce these logs under its run directory (or `logs/` for a direct process):
 
 - `logs/system.log`
 - `logs/trades.log`
@@ -684,13 +657,13 @@ ops/scripts/weekly_report.sh
 Starting monitoring:
 
 ```bash
-python3 ops/monitoring/monitoring_main.py --mode paper
+.venv/bin/python infrastructure/ops/monitoring/monitoring_main.py --mode paper
 ```
 
 This is the single entrypoint for the full monitoring stack: it spawns
-`ops/monitoring/prometheus_exporter.py` (port from `VOID_SYSTEMS_EXPORTER_PORT`,
-default `9108`) and `ops/monitoring/telegram_monitor.py` as child processes,
-then runs `ops/monitoring/live_dashboard.py` in the foreground. Useful flags:
+`infrastructure/ops/monitoring/prometheus_exporter.py` (port from `VOID_SYSTEMS_EXPORTER_PORT`,
+default `9108`) and `infrastructure/ops/monitoring/telegram_monitor.py` as child processes,
+then runs `infrastructure/ops/monitoring/live_dashboard.py` in the foreground. Useful flags:
 
 - `--mode live` when monitoring a live session instead of paper.
 - `--dashboard-only` skips spawning the exporter/Telegram monitor (use when
@@ -724,17 +697,66 @@ View 7 (DESK):
 - control actions from risk.log and system.log;
 - alerts. `a` acknowledges the alerts shown, recorded in `runtime/dashboard_alert_acks.json`; nothing reaches the engine.
 
-`ops/monitoring/healthcheck.sh` and `ops/monitoring/alerts/check_metrics_alerts.sh`
+`infrastructure/ops/monitoring/healthcheck.sh` and `infrastructure/ops/monitoring/alerts/check_metrics_alerts.sh`
 are independent of `monitoring_main.py` - they poll `/healthz` and `/metrics`
 respectively and are meant to be run on their own loop or cron cadence
 (alongside `monitoring_main.py`, not instead of it):
 
 ```bash
-ops/monitoring/healthcheck.sh
-ops/monitoring/alerts/check_metrics_alerts.sh
+VOID_SYSTEMS_HEALTH_PORT=18081 infrastructure/ops/monitoring/healthcheck.sh --once
+infrastructure/ops/monitoring/alerts/check_metrics_alerts.sh
 ```
 
 Set `VOID_SYSTEMS_BACKUP_S3_URI` for S3 upload, `VOID_SYSTEMS_BACKUP_GDRIVE_REMOTE` for `rclone` Google Drive upload, and Telegram or SMTP variables from `.env.example` for remote alerts.
+
+### Paper monitoring SLO draft (COD-80)
+
+These targets are provisional for paper sessions and need Trading Ops signoff before they count as a live gate. The measured baseline is the 2026-09-24 and 2026-09-25 Upstox paper session metrics in `logs/upstox_validation/`: feed-to-signal and end-to-end p99 were 250 µs in both sessions, across 39,388 and 78,640 measured messages respectively. Both sessions had zero `dropped_messages`. The 2026-09-14 capacity replay (`docs/mft_readiness/evidence/mft-058-2026-09-14.md`) measured the recorder's 8,191-message burst limit; its unpaced burst drops are excluded from the paper-session baseline.
+
+| Objective | Session target | Error budget and alert |
+|---|---|---|
+| Feed-to-signal latency | At least 99% of measured events at or below 250 µs | At most 1% above 250 µs per engine process. `latency_slo_p99_us.feed_to_signal` emits `WARN` once the cumulative histogram p99 exceeds 250 µs. |
+| End-to-end latency | At least 99% of measured events at or below 250 µs | Same 1% budget and `WARN` rule for `end_to_end`. |
+| Durable message loss | Zero dropped messages in a paced paper session | Zero budget; `max_dropped_messages_delta: 0` warns on any increase, including a nonzero first poll. Investigate recorder versus audit-log loss before counting the session. |
+
+The latency budget is `floor(0.01 × stage sample count)` events per process; use the `void_systems_latency_us_bucket{stage="...",le="250"}` and `le="+Inf"` counters to count good and total events. A missing or zero sample count is **unknown**, not a pass. The checker uses the same cumulative histogram's p99 bucket; it is an alert, not a session acceptance decision. The existing drawdown, risk-lock, reconnect, book-gap, stale-feed, and general 1,000 µs latency rules remain separate safety/diagnostic thresholds.
+
+Availability, fill rate, reject rate, and broker acknowledgement latency have **no approved SLO or error budget yet**. The two available sessions do not provide an archived minute-by-minute availability denominator; their one order per session is too small for a fill or reject baseline, and `fills / orders` can exceed 100% when an order fills in parts. The 25-order sandbox probe (`docs/mft_readiness/evidence/mft-059-2026-09-25.md`) measured acknowledgement time, not fills or production availability. Record several complete, clean paper sessions with health samples and order-level outcomes, then set those targets and regenerate alert rules from that evidence. Until then, COD-80 remains open as a live gate.
+
+### Research UIs as user services (COD-141)
+
+From `/home/deepak/void-systems`, install the tracked templates for this checkout and enable them for future logins:
+
+```bash
+install -D -m 0644 infrastructure/ops/systemd/user/void-metabase.service ~/.config/systemd/user/void-metabase.service
+install -D -m 0644 infrastructure/ops/systemd/user/void-duckdb-lake-ui.service ~/.config/systemd/user/void-duckdb-lake-ui.service
+systemctl --user daemon-reload
+systemctl --user enable --now void-metabase.service void-duckdb-lake-ui.service
+```
+
+The Metabase wrapper binds `127.0.0.1:3000`, keeps its state under `runtime/metabase/data/`, and runs Java with `-Xmx1g` and `nice 10`; its unit caps total memory at 1536 MiB. The DuckDB UI attaches `research/data/lake/warehouse/lake.duckdb` `READ_ONLY` and its unit caps memory at 1 GiB. DuckDB's UI extension [documents a localhost-only server](https://duckdb.org/docs/lts/core_extensions/ui); the unit does not set its bind address. Check the actual listener after startup and stop the service if it is not loopback-only:
+
+```bash
+systemctl --user status void-metabase.service void-duckdb-lake-ui.service
+ss -ltn '( sport = :3000 or sport = :4213 )'
+```
+
+Manage and inspect the services without changing the trading engine:
+
+```bash
+systemctl --user start void-metabase.service void-duckdb-lake-ui.service
+systemctl --user stop void-metabase.service void-duckdb-lake-ui.service
+journalctl --user -u void-duckdb-lake-ui.service -n 100 --no-pager
+tail -n 100 runtime/metabase/metabase.log
+systemctl --user show void-metabase.service void-duckdb-lake-ui.service -p MemoryCurrent -p MemoryMax
+free -h
+```
+
+After a logout/login, confirm both are active with `systemctl --user status` and repeat the listener check. During an authorized paper session, record `MemAvailable` from `free -h` and each service's `MemoryCurrent` beside the session evidence to confirm memory headroom; an enabled unit alone does not establish this acceptance check.
+
+### Warehouse refresh after market-info (COD-142)
+
+In the existing 16:15 IST weekday crontab entry, replace the market-info command with `infrastructure/ops/scripts/market_info_warehouse_refresh.sh`, keeping its schedule, environment and Friday `--fundamentals` flag. Do not add a separate warehouse timer: the wrapper starts the low-priority build only after market-info exits successfully. After the job, check `runtime/lake_warehouse_refresh.log` for the timestamped `warehouse refresh OK` or `FAILED` line and confirm `research/data/lake/warehouse/_build.json` has today's `built_at`. A failed build leaves the prior warehouse in place. Reconnect the DuckDB UI after a successful refresh to pick up the new catalog; Metabase may also need its connection refreshed.
 
 ## Disaster Recovery and Restore
 

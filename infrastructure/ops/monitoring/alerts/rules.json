@@ -1,6 +1,10 @@
 {
   "max_drawdown_paise": 1500000,
   "max_latency_p99_us": 1000,
+  "latency_slo_p99_us": {
+    "feed_to_signal": 250,
+    "end_to_end": 250
+  },
   "max_reconnect_delta": 0,
   "max_book_gap_delta": 0,
   "max_stale_feed_delta": 0,

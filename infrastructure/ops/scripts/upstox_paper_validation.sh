@@ -152,12 +152,19 @@ else
   : > "${MANIFEST}"
 fi
 
+evidence_incomplete=false
 for session in $(seq 1 "${SESSIONS}"); do
   wait_for_session_window
   session_id="$(TZ=Asia/Kolkata date +%Y%m%dT%H%M%S)_${session}"
   started="$(date +%s)"
   output_path="logs/upstox_validation/${session_id}.out"
   metrics_path="logs/upstox_validation/${session_id}_metrics.csv"
+  clock_path="logs/upstox_validation/${session_id}_clock_sync.json"
+  build_path="logs/upstox_validation/${session_id}_build_provenance.json"
+  PYTHONPATH="${PWD}/intelligence${PYTHONPATH:+:${PYTHONPATH}}" .venv/bin/python -c \
+    'import json,sys; from pathlib import Path; from agents.shared.build_provenance import get_build_provenance; Path(sys.argv[2]).write_text(json.dumps(get_build_provenance(Path(sys.argv[1]).resolve())) + "\n")' \
+    "${TEST_DIR}" "${build_path}" || echo "build provenance unavailable for ${session_id}" >&2
+  .venv/bin/python infrastructure/ops/scripts/clock_sync_evidence.py --output "${clock_path}" >/dev/null
   set +e
   VOID_SYSTEMS_USE_LIVE_FEED=true VOID_SYSTEMS_METRICS_PATH="${metrics_path}" "${BIN_DIR}/trading_firm" \
     --mode=paper \
@@ -173,6 +180,10 @@ for session in $(seq 1 "${SESSIONS}"); do
     crashed=true
   fi
   if [[ ! -s "${metrics_path}" ]]; then
+    .venv/bin/python infrastructure/ops/scripts/session_evidence_pack.py \
+      --session-id "${session_id}" --session-start "${started}" --session-end "${ended}" \
+      --metrics "${metrics_path}" --clock "${clock_path}" --build-provenance "${build_path}" \
+      --log "${output_path}" || true
     echo "missing metrics snapshot for ${session_id}: ${metrics_path}" >&2
     cat "${output_path}" >&2
     exit 3
@@ -274,14 +285,29 @@ PY
       broker_fields+=",\"${key}\":$(metric_value "${metrics_path}" "${key}")"
     done
   fi
-  cat >> "${MANIFEST}" <<JSON
+  session_manifest_path="logs/upstox_validation/${session_id}_manifest.json"
+  cat <<JSON | tee -a "${MANIFEST}" > "${session_manifest_path}"
 {"session_id":"${session_id}","duration_seconds":${duration},"crashed":${crashed},"reconnect_test_passed":${reconnect_test},"token_valid_through_session":${token_valid},"risk_tests_passed":${risk_tests_passed},"pnl_reconciled":${pnl_reconciled},"kill_switch_us":${kill_switch_us},"avg_inter_tick_gap_us":${avg_inter_tick_gap_us},"messages":${messages},"orders":${orders},"fills":${fills},"feed_to_signal_us":${feed_to_signal_us},"signal_to_order_us":${signal_to_order_us},"gateway_ops":${gateway_ops},"idle_polls":${idle_polls},"engine_commit":"${engine_commit}","engine_tree_clean":${engine_tree_clean}${broker_fields}${replay_fields}}
 JSON
+  if ! .venv/bin/python infrastructure/ops/scripts/session_evidence_pack.py \
+      --session-id "${session_id}" --session-start "${started}" --session-end "${ended}" \
+      --session-manifest "${session_manifest_path}" --metrics "${metrics_path}" \
+      --dq "research/data/analytics/research/data_quality_${session_date}.json" \
+      --reconciliation "intelligence/agents/reports/reconciliation_${session_date}.json" \
+      --clock "${clock_path}" --build-provenance "${build_path}" --log "${output_path}"; then
+    evidence_incomplete=true
+    echo "evidence pack incomplete for ${session_id}" >&2
+  fi
   if [[ "${status}" -ne 0 ]]; then
     cat "${output_path}" >&2
     exit "${status}"
   fi
 done
+
+if [[ "${evidence_incomplete}" == true ]]; then
+  echo "one or more session evidence packs are incomplete; paper validation is not cleared" >&2
+  exit 12
+fi
 
 # Validate only once the manifest can actually satisfy the requirement.
 # `validate_upstox_paper_sessions` fails with "fewer than required Upstox paper

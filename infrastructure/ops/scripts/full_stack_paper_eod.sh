@@ -75,6 +75,7 @@ eod_rc=$?
 set -e
 
 stop_pid_file "paper engine" "${EOD_PID_FILE}"
+SESSION_ENDED_EPOCH="$(date +%s)"
 
 ANALYTICS_EOD="research/data/analytics/eod/eod_${SESSION_DATE}.json"
 SESSION_EOD="${REPORT_DIR}/eod_${SESSION_DATE}.json"
@@ -214,6 +215,47 @@ report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 print(report_path)
 PY
 
+mapfile -t pack_inputs < <("${PYTHON_BIN}" - "${MANIFEST}" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+config = json.loads(Path(manifest["config"]).read_text(encoding="utf-8"))
+print(manifest.get("session_started_epoch") or manifest["ts_ns"] // 1_000_000_000)
+print(config.get("log_dir") or "logs")
+print(config.get("metrics_path") or "logs/metrics.csv")
+print(config.get("market_data_recording_dir") or "-")
+print(manifest["session_date"])
+PY
+)
+session_started="${pack_inputs[0]:-0}"
+session_log_dir="${pack_inputs[1]:-logs}"
+session_metrics="${pack_inputs[2]:-logs/metrics.csv}"
+session_ticks="${pack_inputs[3]:--}"
+pack_date="${pack_inputs[4]:-}"
+pack_rc=0
+if [[ -z "${pack_date}" || "${pack_date}" != "${SESSION_DATE}" ]]; then
+  log_info "evidence pack blocked: session manifest date '${pack_date:-unreadable}' differs from EOD date '${SESSION_DATE}'"
+  pack_rc=12
+else
+  if [[ "${session_ticks}" != "-" ]]; then
+    set +e
+    "${PYTHON_BIN}" -m data.research.data_quality_gate --date "${pack_date}" --tick-root "${session_ticks}" \
+      > "${REPORT_DIR}/data_quality.out" 2>&1
+    set -e
+  fi
+  "${PYTHON_BIN}" infrastructure/ops/scripts/session_evidence_pack.py \
+    --session-id "full_stack_${pack_date}_${session_started}" \
+    --session-start "${session_started}" --session-end "${SESSION_ENDED_EPOCH}" \
+    --session-manifest "${MANIFEST}" --metrics "${session_metrics}" \
+    --dq "research/data/analytics/research/data_quality_${pack_date}.json" \
+    --reconciliation "intelligence/agents/reports/reconciliation_${pack_date}.json" \
+    --clock "${REPORT_DIR}/clock_sync.json" --build-provenance "${REPORT_DIR}/build_provenance.json" \
+    --log "${session_log_dir}/system.log" --log "${session_log_dir}/trades.log" --scope-jsonl-logs \
+    > "${REPORT_DIR}/evidence_pack.out" 2>&1 || pack_rc=$?
+fi
+
 set +e
 VOID_SYSTEMS_FULL_STACK_REPORT_DIR="${REPORT_DIR}" \
   VOID_SYSTEMS_TODAY_TEST_RESULTS="${REPORT_DIR}/today_remaining_tests.jsonl" \
@@ -237,8 +279,8 @@ set +e
 openclaw_review_rc=$?
 set -e
 
-if [[ "${status_effective_rc}" -ne 0 || "${eod_rc}" -ne 0 || "${today_tests_rc}" -ne 0 || "${hermes_report_rc}" -ne 0 || "${openclaw_review_rc}" -ne 0 ]]; then
-  log_info "full-stack EOD completed with warnings status_rc=${status_rc} status_effective_rc=${status_effective_rc} eod_rc=${eod_rc} today_tests_rc=${today_tests_rc} hermes_report_rc=${hermes_report_rc} openclaw_review_rc=${openclaw_review_rc}"
+if [[ "${status_effective_rc}" -ne 0 || "${eod_rc}" -ne 0 || "${pack_rc}" -ne 0 || "${today_tests_rc}" -ne 0 || "${hermes_report_rc}" -ne 0 || "${openclaw_review_rc}" -ne 0 ]]; then
+  log_info "full-stack EOD completed with warnings status_rc=${status_rc} status_effective_rc=${status_effective_rc} eod_rc=${eod_rc} pack_rc=${pack_rc} today_tests_rc=${today_tests_rc} hermes_report_rc=${hermes_report_rc} openclaw_review_rc=${openclaw_review_rc}"
   exit 12
 fi
 

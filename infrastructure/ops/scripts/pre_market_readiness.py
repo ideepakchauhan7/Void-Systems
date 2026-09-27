@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -19,6 +19,7 @@ sys.path.insert(0, str(REPO_ROOT / "intelligence"))
 sys.path.insert(0, str(REPO_ROOT / "research"))
 
 from agents.shared.agent_base import load_dotenv  # noqa: E402
+from agents.shared.config_manager import ConfigManager  # noqa: E402
 from agents.shared.firm_management import latest_file, safe_float, today_ist, write_report  # noqa: E402
 from agents.shared.internal_api_client import InternalAPIClient  # noqa: E402
 from agents.shared.utils import read_json  # noqa: E402
@@ -33,6 +34,59 @@ IST = ZoneInfo("Asia/Kolkata")
 # so the orchestrator subprocess below still finds the right interpreter
 # regardless of what directory this script itself was invoked from.
 VENV_PYTHON = str(REPO_ROOT / ".venv" / "bin" / "python")
+
+
+def check_previous_day_pnl_reconciliation(
+    reports_dir: Path = REPO_ROOT / "intelligence/agents/reports",
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    now = (now or datetime.now(IST)).astimezone(IST)
+    for day in (now.date(), now.date() - timedelta(days=1)):
+        path = reports_dir / f"reconciliation_{day:%Y%m%d}.json"
+        if not path.exists():
+            continue
+        report = read_json(path, {})
+        try:
+            generated = datetime.fromisoformat(report["generated_at"])
+            if generated.tzinfo is None:
+                raise ValueError("reconciliation timestamp has no timezone")
+            generated = generated.astimezone(IST)
+            valid = (
+                report["date"] == day.isoformat()
+                and generated.date() in {day, now.date()}
+                and generated <= now
+                and report["reconciliation_status"] == "clean"
+                and report["broker_available"] is True
+                and report["paper_mode"] is False
+                and report["action_required"] is False
+                and not report["unmatched_fills"]
+                and not report["field_mismatches"]
+                and all(type(report[key]) is int for key in ("total_fills", "matched_fills", "broker_fills"))
+                and report["total_fills"] == report["matched_fills"] == report["broker_fills"]
+            )
+        except (KeyError, TypeError, ValueError, AttributeError):
+            valid = False
+        return {"status": "PASS" if valid else "BLOCKED", "path": str(path)}
+    return {"status": "BLOCKED", "reason": "same-or-prior-day reconciliation report missing"}
+
+
+def set_previous_day_pnl_reconciled(
+    config_path: Path,
+    reports_dir: Path = REPO_ROOT / "intelligence/agents/reports",
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    if os.getenv("AGENT_TEST_MODE") == "true":
+        raise RuntimeError("test mode cannot update the live reconciliation gate")
+    if not config_path.is_file():
+        raise FileNotFoundError(config_path)
+    result = check_previous_day_pnl_reconciliation(reports_dir, now)
+    value = result["status"] == "PASS"
+    config = ConfigManager(config_path)
+    if config.get("previous_day_pnl_reconciled") is not value:
+        config.write_param("root", "previous_day_pnl_reconciled", value)
+    if config.get("previous_day_pnl_reconciled") is not value:
+        raise RuntimeError("reconciliation gate update did not persist")
+    return result
 
 
 def check_credentials() -> dict[str, Any]:
@@ -380,10 +434,18 @@ async def run_readiness(args: argparse.Namespace) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="VOID SYSTEMS pre-market readiness check.")
+    parser.add_argument("--set-pnl-reconciliation-flag", action="store_true")
+    parser.add_argument("--config", type=Path, default=Path("config.yaml"))
     parser.add_argument("--run-sandbox-probe", action="store_true")
     parser.add_argument("--skip-latency", action="store_true")
     parser.add_argument("--test", action="store_true")
     args = parser.parse_args()
+    if args.set_pnl_reconciliation_flag:
+        if args.test:
+            parser.error("--test cannot update the reconciliation gate")
+        result = set_previous_day_pnl_reconciled(args.config)
+        print(json.dumps(result, separators=(",", ":")))
+        return 0 if result["status"] == "PASS" else 10
     report = asyncio.run(run_readiness(args))
     print(json.dumps({"ok": report["status"] != "BLOCKED", "status": report["status"], "blockers": report["blockers"], "warnings": report["warnings"], "path": report["path"]}, separators=(",", ":")))
     return 0 if report["status"] != "BLOCKED" else 10

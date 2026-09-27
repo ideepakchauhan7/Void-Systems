@@ -13,8 +13,8 @@ export PYTHONPATH="${REPO_ROOT}/intelligence:${REPO_ROOT}/research:${REPO_ROOT}/
 source infrastructure/ops/scripts/common.sh
 load_dotenv
 
-METRICS_URL="${VOID_SYSTEMS_METRICS_URL:-http://127.0.0.1:${VOID_SYSTEMS_HEALTH_PORT:-8080}/metrics}"
-RULES_PATH="${VOID_SYSTEMS_ALERT_RULES:-ops/monitoring/alerts/rules.json}"
+METRICS_URL="${VOID_SYSTEMS_METRICS_URL:-http://127.0.0.1:${VOID_SYSTEMS_HEALTH_PORT:-18081}/metrics}"
+RULES_PATH="${VOID_SYSTEMS_ALERT_RULES:-infrastructure/ops/monitoring/alerts/rules.json}"
 STATE_PATH="${VOID_SYSTEMS_ALERT_STATE:-runtime/metrics_alert_state.json}"
 
 require_file "${RULES_PATH}"
@@ -110,16 +110,18 @@ for name, limit_key, label in [
     ("void_systems_dropped_messages_total", "max_dropped_messages_delta", "dropped messages"),
 ]:
     current = metric(name)
-    last = float(previous.get(name, current))
+    last = float(previous.get(name, 0 if name == "void_systems_dropped_messages_total" else current))
     delta = current - last
     if delta > float(rules.get(limit_key, 0)):
         alerts.append(("WARN", f"{label} increased by {delta:.0f}"))
 
 latency_limit = float(rules.get("max_latency_p99_us", 0))
+latency_slos = rules.get("latency_slo_p99_us", {})
 for stage in ("feed_to_signal", "gateway", "end_to_end", "risk"):
     p99 = histogram_p99(stage)
-    if latency_limit > 0 and p99 > latency_limit:
-        alerts.append(("WARN", f"{stage} p99 latency bucket {p99:.0f}us exceeds {latency_limit:.0f}us"))
+    limit = float(latency_slos.get(stage, latency_limit))
+    if limit > 0 and p99 > limit:
+        alerts.append(("WARN", f"{stage} p99 latency bucket {p99:.0f}us exceeds {limit:.0f}us"))
 
 next_state = {
     "ts_ns": time.time_ns(),

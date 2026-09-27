@@ -169,12 +169,41 @@ done
 
 # ---------------------------------------------------------------- run
 started="$(date +%s)"
+"${REPO_ROOT}/.venv/bin/python" -c \
+  'import json,sys; from pathlib import Path; from agents.shared.build_provenance import get_build_provenance; Path(sys.argv[1]).write_text(json.dumps(get_build_provenance(Path(sys.argv[2]))) + "\n")' \
+  "${RUN_DIR}/build_provenance.json" "${REPO_ROOT}" || log_info "build provenance unavailable"
+"${REPO_ROOT}/.venv/bin/python" infrastructure/ops/scripts/clock_sync_evidence.py \
+  --output "${RUN_DIR}/clock_sync.json" >/dev/null
 log_info "LAUNCHING NOW ($(TZ=${MARKET_TZ} date '+%H:%M:%S IST'))"
 set +e
 bash -c "${LAUNCH_COMMAND}" > "${RUN_DIR}/engine.out" 2>&1
 rc=$?
 set -e
 ended="$(date +%s)"
+
+session_date="$(TZ=Asia/Kolkata date -d "@${started}" +%Y%m%d)"
+read -r session_journal session_ticks < <(.venv/bin/python -c \
+  'import json,sys; c=json.load(open(sys.argv[1])); print(c.get("order_fill_journal_path") or "-", c.get("market_data_recording_dir") or "-")' \
+  "${CONFIG_PATH}" 2>/dev/null || echo "- -")
+UPSTOX_ACCESS_TOKEN= .venv/bin/python infrastructure/ops/reconciliation/full_reconcile.py --run-once --no-alert \
+  --date "${session_date}" --trades-log "${RUN_DIR}/logs/trades.log" --journal "${session_journal}" \
+  > "${RUN_DIR}/reconciliation.out" 2>&1 || log_info "full_reconcile failed; pack will record missing or incomplete evidence"
+if [[ "${session_ticks}" != "-" ]]; then
+  .venv/bin/python -m data.research.data_quality_gate --date "${session_date}" \
+    --tick-root "${session_ticks}" > "${RUN_DIR}/data_quality.out" 2>&1 \
+    || log_info "data_quality_gate failed; pack will record missing or incomplete evidence"
+fi
+pack_complete=true
+if ! .venv/bin/python infrastructure/ops/scripts/session_evidence_pack.py \
+    --run-dir "${RUN_DIR}" --session-id "mft101_$(basename "${RUN_DIR}")" \
+    --session-start "${started}" --session-end "${ended}" \
+    --session-manifest "${RUN_DIR}/manifest.json" \
+    --dq "research/data/analytics/research/data_quality_${session_date}.json" \
+    --reconciliation "intelligence/agents/reports/reconciliation_${session_date}.json" \
+    --build-provenance "${RUN_DIR}/build_provenance.json"; then
+  pack_complete=false
+  log_info "session evidence pack incomplete"
+fi
 
 # ---------------------------------------------------------------- summary vs MFT-101's definition of done
 metric() { awk -F, -v k="$1" '$1 == k { print $2; found=1 } END { if (!found) print 0 }' "${RUN_DIR}/metrics.csv" 2>/dev/null || echo 0; }
@@ -197,6 +226,6 @@ log_info "fills            : ${fills}               [$(verdict ${c_fil})]"
 log_info "trades.log lines : ${trades_lines}        [$(verdict ${c_trd})]"
 log_info "messages/reconnects: ${messages} / ${reconnects}"
 log_info "artifacts        : ${RUN_DIR}/  (metrics.csv, logs/, engine.out, session_context.txt)"
-log_info "STILL TO DO      : live-tick DQ gate (MFT-012), full_reconcile.py --date (MFT-051), then record in the pack."
+log_info "evidence pack    : runtime/evidence_packs/mft101_$(basename "${RUN_DIR}")/manifest.json (complete=${pack_complete})"
 [[ "${rc}" -eq 0 ]] || { log_info "engine exited non-zero; last lines of engine.out:"; tail -15 "${RUN_DIR}/engine.out" || true; }
-[[ "${c_exit}${c_len}${c_ord}${c_fil}${c_trd}" == "truetruetruetruetrue" ]]
+[[ "${pack_complete}" == true && "${c_exit}${c_len}${c_ord}${c_fil}${c_trd}" == "truetruetruetruetrue" ]]

@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
-from ops.scripts.paper_pnl_reconcile import reconcile
+from ops.scripts.paper_pnl_reconcile import main, reconcile
 
 ACCEPTED = {"event": "order_accepted", "cl_ord_id": 1, "symbol": "NSE_FO|1", "side": "BUY", "qty": 1, "price_paise": 2321345}
 FILL = {"event": "fill", "cl_ord_id": 1, "symbol": "NSE_FO|1", "qty": 1, "price_paise": 2321345}
@@ -13,18 +14,26 @@ JOURNAL_FILL = {"event": "fill", "client_order_id": 1, "symbol": "NSE_FO|1", "si
 def _session(tmp_path: Path, trades: list[dict], journal: list[dict]) -> Path:
     (tmp_path / "logs").mkdir()
     (tmp_path / "logs" / "trades.log").write_text("".join(json.dumps(r) + "\n" for r in trades), encoding="utf-8")
+    pnl = next((r for r in reversed(trades) if r.get("event") == "pnl_update"), {})
+    (tmp_path / "logs" / "system.log").write_text(json.dumps({
+        "event": "shutdown", "ts_ns": 1_000_000_000_000, "ts_wall_ns": 1790330403504730959,
+        "realized_paise": pnl.get("realized_paise", 0), "unrealized_paise": pnl.get("unrealized_paise", 0),
+    }) + "\n", encoding="utf-8")
     (tmp_path / "journal.jsonl").write_text("".join(json.dumps(r) + "\n" for r in journal), encoding="utf-8")
     config = tmp_path / "config.json"
     config.write_text(json.dumps({"log_dir": str(tmp_path / "logs"), "order_fill_journal_path": str(tmp_path / "journal.jsonl"),
+                                  "market_data_recording_dir": str(tmp_path / "ticks"),
                                   "brokerage_per_executed_order": 20.0}), encoding="utf-8")
     return config
 
 
-def test_matching_session_reconciles_to_the_paisa(tmp_path) -> None:
+def test_matching_realized_without_a_mark_is_incomplete(tmp_path) -> None:
     # The 2026-09-24 part-2 session exactly: the engine booked -2,514 paise for one BUY.
     pnl = {"event": "pnl_update", "realized_paise": -2514, "unrealized_paise": 0}
     result = reconcile(_session(tmp_path, [ACCEPTED, FILL, pnl], [JOURNAL_FILL]))
-    assert result["pnl_reconciled"] is True and result["recomputed_realized_paise"] == -2514
+    assert result["status"] == "incomplete" and result["pnl_reconciled"] is True
+    assert result["daily_pnl_reconciled"] is False
+    assert result["recomputed_realized_paise"] == -2514
 
 
 def test_engine_pnl_that_disagrees_with_its_own_fills_fails(tmp_path) -> None:
@@ -84,6 +93,48 @@ def test_a_campaign_session_reconciles_from_its_restored_lots(tmp_path) -> None:
     (tmp_path / "logs" / "system.log").write_text("".join(json.dumps(r) + "\n" for r in [
         {"event": "startup", "ts_wall_ns": 100},
         {"event": "journal_position_restored", "symbol": "S", "qty": 10, "product": "DELIVERY", "avg_price_paise": 10000},
-        {"event": "shutdown", "ts_wall_ns": 200}]), encoding="utf-8")
+        {"event": "shutdown", "ts_ns": 10_000_000_000, "ts_wall_ns": 200,
+         "realized_paise": realized, "unrealized_paise": 0}]), encoding="utf-8")
     result = reconcile(config)
-    assert result["pnl_reconciled"] is True and result["journal_fills"] == 1 and result["restored_positions"] == 1
+    assert result["pnl_reconciled"] is True and result["daily_pnl_reconciled"] is False
+    assert result["status"] == "incomplete"
+    assert result["fills_match"] and result["recomputed_realized_paise"] == realized
+    assert result["journal_fills"] == 1 and result["restored_positions"] == 1
+
+
+def test_open_position_daily_mark_and_breach(tmp_path) -> None:
+    pnl = {"event": "pnl_update", "realized_paise": -2514, "unrealized_paise": 200}
+    config = _session(tmp_path, [ACCEPTED, FILL, pnl], [JOURNAL_FILL])
+    ticks = tmp_path / "ticks" / "20260925"
+    ticks.mkdir(parents=True)
+    tick = {"type": "snapshot", "symbol": "NSE_FO|1", "ts_ns": 999_000_000_000,
+            "bids": [[23214.45, 1]], "asks": [[23216.45, 1]]}
+    (ticks / "ticks.jsonl").write_text(json.dumps(tick) + "\n", encoding="utf-8")
+    clean = reconcile(config)
+    assert clean["pnl_reconciled"] and clean["daily_pnl_reconciled"]
+    assert clean["recomputed_daily_paise"] == -2314
+    (tmp_path / "logs" / "system.log").write_text(json.dumps({
+        "event": "shutdown", "ts_ns": 1_000_000_000_000, "ts_wall_ns": 1790330403504730959,
+        "realized_paise": -2514, "unrealized_paise": 400}) + "\n", encoding="utf-8")
+    breach = reconcile(config)
+    assert breach["status"] == "breach" and not breach["daily_pnl_reconciled"]
+    tick["ts_ns"] = 1
+    (ticks / "ticks.jsonl").write_text(json.dumps(tick) + "\n", encoding="utf-8")
+    incomplete = reconcile(config)
+    assert incomplete["status"] == "incomplete" and incomplete["daily_pnl_reconciled"] is False
+    assert incomplete["recomputed_daily_paise"] is None
+
+
+def test_daily_breach_writes_a_local_alert(tmp_path, monkeypatch) -> None:
+    pnl = {"event": "pnl_update", "realized_paise": -2514, "unrealized_paise": 0}
+    config = _session(tmp_path, [ACCEPTED, FILL, pnl], [JOURNAL_FILL])
+    ticks = tmp_path / "ticks" / "20260925"
+    ticks.mkdir(parents=True)
+    (ticks / "ticks.jsonl").write_text(json.dumps({
+        "type": "snapshot", "symbol": "NSE_FO|1", "ts_ns": 999_000_000_000,
+        "bids": [[23214.45, 1]], "asks": [[23216.45, 1]]}) + "\n", encoding="utf-8")
+    alert_path = tmp_path / "alerts.jsonl"
+    monkeypatch.setenv("VOID_SYSTEMS_ALERT_LOG", str(alert_path))
+    monkeypatch.setattr(sys, "argv", ["paper_pnl_reconcile.py", "--config", str(config)])
+    assert main() == 1
+    assert json.loads(alert_path.read_text().splitlines()[0])["event"] == "independent_daily_pnl_breach"

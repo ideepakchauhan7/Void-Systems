@@ -26,6 +26,9 @@ if [[ -z "${UPSTOX_ACCESS_TOKEN:-}" && ! -f "runtime/upstox_token.enc" ]]; then
   exit 3
 fi
 
+.venv/bin/python infrastructure/ops/scripts/pre_market_readiness.py \
+  --set-pnl-reconciliation-flag --config "${CONFIG_PATH}"
+
 cmake -S . -B "${BUILD_DIR}" -DCMAKE_BUILD_TYPE=Release -DHFT_ENABLE_DPDK=OFF -DHFT_ENABLE_LTO=OFF
 cmake --build "${BUILD_DIR}" -j2
 

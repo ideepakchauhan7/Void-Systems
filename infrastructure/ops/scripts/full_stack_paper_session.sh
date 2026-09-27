@@ -249,13 +249,13 @@ start_monitors() {
 }
 
 write_manifest() {
-  "${PYTHON_BIN}" - "${MANIFEST}" "${SESSION_DATE}" "${CONFIG_PATH}" "${HEALTH_PORT}" "${BUILD_DIR}" "${REPORT_DIR}" <<'PY'
+  "${PYTHON_BIN}" - "${MANIFEST}" "${SESSION_DATE}" "${CONFIG_PATH}" "${HEALTH_PORT}" "${BUILD_DIR}" "${REPORT_DIR}" "${SESSION_STARTED_EPOCH}" <<'PY'
 import json
 import time
 from pathlib import Path
 import sys
 
-path, session_date, config, health_port, build_dir, report_dir = sys.argv[1:7]
+path, session_date, config, health_port, build_dir, report_dir, session_started = sys.argv[1:8]
 def read_pid(p: str):
     path = Path(p)
     if not path.exists():
@@ -265,8 +265,14 @@ def read_pid(p: str):
     except Exception:
         return None
 
+try:
+    build = json.loads((Path(report_dir) / "build_provenance.json").read_text(encoding="utf-8"))
+except (OSError, ValueError):
+    build = {}
 manifest = {
     "ts_ns": time.time_ns(),
+    "session_started_epoch": int(session_started),
+    "engine_commit": build.get("git_sha"),
     "session_date": session_date,
     "mode": "paper",
     "config": config,
@@ -320,6 +326,10 @@ prepare_paper_strategy_scope
 validate_config
 ensure_secret_presence
 run_build_and_tests
+SESSION_STARTED_EPOCH="$(date +%s)"
+"${PYTHON_BIN}" -c 'import json,sys; from pathlib import Path; from agents.shared.build_provenance import get_build_provenance; Path(sys.argv[1]).write_text(json.dumps(get_build_provenance(Path(sys.argv[2]))) + "\n")' \
+  "${REPORT_DIR}/build_provenance.json" "${REPO_ROOT}"
+"${PYTHON_BIN}" infrastructure/ops/scripts/clock_sync_evidence.py --output "${REPORT_DIR}/clock_sync.json"
 start_engine
 start_monitors
 write_manifest
