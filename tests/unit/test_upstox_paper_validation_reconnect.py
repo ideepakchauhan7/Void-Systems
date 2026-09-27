@@ -68,12 +68,19 @@ def _session(
     work.mkdir(exist_ok=True)
     (work / ".venv/bin").mkdir(parents=True)
     (work / ".venv/bin/python").symlink_to(sys.executable)  # the script calls .venv/bin/python
+    # The per-session evidence helpers the script runs from the repo root. The
+    # clock reading is real; the evidence pack is stubbed because this stub
+    # session has no DQ or reconciliation artifacts (tested in its own file).
+    scripts = work / "infrastructure/ops/scripts"
+    scripts.mkdir(parents=True, exist_ok=True)
+    (scripts / "clock_sync_evidence.py").symlink_to(ROOT / "infrastructure/ops/scripts/clock_sync_evidence.py")
+    (scripts / "session_evidence_pack.py").write_text("import sys\nsys.exit(0)\n")
     if replay_exit is not None:  # MFT-143: a basket_replay session, scored by a stub report
         (work / "sessions/s1").mkdir(parents=True)
         (work / "sessions/s1/config.json").write_text(json.dumps({"active_strategy": "basket_replay"}))
         env["VOID_SYSTEMS_CONFIG"] = str(work / "sessions/s1/config.json")
         stub = work / "infrastructure/ops/scripts/basket_replay.py"
-        stub.parent.mkdir(parents=True)
+        stub.parent.mkdir(parents=True, exist_ok=True)
         stub.write_text(f"import sys\nprint(sys.argv[1:])\nsys.exit({replay_exit})\n")
     run = subprocess.run(["bash", str(SCRIPT)], cwd=work, env=env, capture_output=True, text=True)
     assert run.returncode == 0, run.stderr
