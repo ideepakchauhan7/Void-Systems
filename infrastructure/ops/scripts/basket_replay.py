@@ -101,6 +101,9 @@ def build_basket(row: dict, scope: dict, closes: dict[str, float], capital_inr: 
     }
 
 
+FULL_D30_MAX_KEYS = 50  # Upstox V3 market data feed, individual limit
+
+
 def session_config(base: dict, basket_path: Path, basket: dict, campaign: Path, run_dir: Path,
                    held: dict[str, int], duration_sec: int, health_port: int) -> dict:
     """Everything not listed is inherited from config.yaml, including the approved
@@ -112,6 +115,11 @@ def session_config(base: dict, basket_path: Path, basket: dict, campaign: Path, 
     scope = set(basket["scope_keys"])
     keys = sorted({leg["instrument_key"] for leg in basket["legs"] if leg["instrument_key"] in scope} | set(held))
     cfg = dict(base)
+    # Upstox V3 caps full_d30 (30-level depth, Upstox Plus) at 50 keys per subscription and
+    # delivers nothing above it, with no error: 2026-09-28's first rehearsal got heartbeats
+    # only for 105 names. "full" (5-level depth) allows 2,000.
+    if base.get("upstox_market_data_mode") == "full_d30" and len(keys) > FULL_D30_MAX_KEYS:
+        cfg["upstox_market_data_mode"] = "full"
     cfg.update({
         "active_strategy": TAG,
         "execution_profiles": {TAG: "portfolio"},  # this config only, never config.yaml (MFT-141)

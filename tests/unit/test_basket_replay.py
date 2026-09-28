@@ -178,3 +178,14 @@ def test_delivery_fee_model_matches_the_stack() -> None:
     notional = 3796 * 10010
     # STT 0.1% on a delivery buy dominates; brokerage is Rs 20 + GST once per order.
     assert 0.001 * notional < fee < 0.0015 * notional + 2360
+
+
+def test_a_basket_over_the_full_d30_limit_subscribes_in_full_mode(tmp_path: Path) -> None:
+    """Upstox V3 delivers nothing for a full_d30 subscription above 50 keys (2026-09-28)."""
+    many = {"scope_keys": [f"K{i}" for i in range(51)],
+            "legs": [{"instrument_key": f"K{i}"} for i in range(51)]}
+    few = {"scope_keys": ["K0"], "legs": [{"instrument_key": "K0"}]}
+    base = {"upstox_market_data_mode": "full_d30", **LIMITS}
+    args = (tmp_path / "b.json",)
+    assert session_config(base, *args, many, tmp_path, tmp_path / "s", {}, 1, 1)["upstox_market_data_mode"] == "full"
+    assert session_config(base, *args, few, tmp_path, tmp_path / "s", {}, 1, 1)["upstox_market_data_mode"] == "full_d30"
