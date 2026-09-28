@@ -2926,3 +2926,27 @@ First run, on the original lake: only 21 of 100 expiry sessions could be built. 
 - 4 sessions were skipped: ATM outside the band twice, a wing twice.
 
 **Neither cell could reach PAPER_TRADE at one lot** (`position_granularity` needs 10 units a leg), which was stated before the run.
+
+## 110 · M1: variance premium in the 09:30–11:00 morning (REJECT; the prediction held, and the A11b/A12 residual is read as noise)
+
+*2026-09-28 · Study · A11 Straddles · status: Current*
+
+**2026-09-28 — one cell inside the A11 straddle hypothesis (`morning_straddle_study.py`), declared and committed with its prediction (`a5d50996e`) before any 09:30–11:00 return was examined. Requested by the Head of Trading (Deepak Chauhan) in session chat. A measurement: no candidate document, for the same reason as log 109.**
+
+**Disclosed motivation.** This cell was proposed after H1's null (log 109). A11b's five-session hold earned ~18 bps less than A12's intraday rate implies, and H1 showed the gap is not overnight. The one part of the session no study had measured was 09:30–11:00. **The residual was never significant: 18.1 ± 11.0 bps, t = 1.65**, so the prior for finding it in any one window was weak.
+
+**The cell `m1_short_atm_straddle_0930_1100_hedged`:** A12's construction exactly, with only the window changed. `build_session_trades` now takes the window as a parameter; its defaults are A12's, and A12 reproduces exactly (gross +4.625, net −0.964). ₹5M, delta-hedged every 15 minutes in the index, 102.7 bps of premium a side.
+
+| 473 sessions, 2024-09 → 2026-08 | mean bps | sd | t |
+|---|---|---|---|
+| straddle leg alone (unhedged diagnostic) | −0.23 | 16.75 | −0.29 |
+| hedge leg | −0.68 | 8.55 | −1.74 |
+| **gross** | **−0.91** | 22.88 | −0.87 |
+| cost (median 7 rehedges) | 4.38 | | |
+| **net** | **−5.29** | 23.64 | **−4.86** |
+
+- **The prediction held on every count:** gross in −2 to +3 with |t| < 2, net in −2 to −6, and the unhedged leg has the same sign.
+- **The morning does not hold the missing ~4 bps a session.** A short loses −0.61 bps an hour here against A12's +1.03 afterwards, but that difference is inside the noise (t −0.87), so it is not a finding.
+- **The long side has no edge either.** Its gross is +0.91 (the short's mirror), against ~4.4 bps of cost.
+- Net is negative in both halves (−4.97, then −5.60) and at every spread in the sweep, down to −2.99 at the tick floor.
+- **The residual that motivated H1 and M1 is now read as noise between two differently built studies**, not as a premium sitting in one window. No further window slices of the session should be run to chase it.
