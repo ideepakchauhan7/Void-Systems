@@ -390,7 +390,7 @@ infrastructure/ops/scripts/basket_replay_session.sh --liquidation   # session 5
 ```
 
 **What the wrapper does:**
-- detaches into a `systemd --user` scope and inhibits sleep, so the session survives the shell;
+- detaches into a `systemd --user` scope in its own session (`setsid`, no controlling terminal) and inhibits sleep, so the session survives the shell and the app that launched it (a scope alone did not: 2026-09-28 15:12);
 - loads `.env`;
 - runs `basket_replay.py prepare`, which reads the latest hash-verified ledger row, builds the basket once per campaign, and writes an isolated session config. `config.yaml` is never modified;
 - runs one `upstox_paper_validation.sh` session, which waits for 09:15, scores the session with `basket_replay.py report` and appends `basket_replay_clean` to the manifest record.

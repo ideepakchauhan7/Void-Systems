@@ -25,12 +25,14 @@ for arg in "$@"; do
 done
 
 # Survive the invoking shell and keep the machine awake (the 2026-09-22 session died with its shell).
+# A --scope only moves the cgroup: the session stays on the terminal and dies of its SIGHUP
+# (2026-09-28 15:12, when the launching app quit). setsid gives it its own session, no terminal.
 if [[ "${DRY_RUN}" == "false" && -z "${BASKET_REPLAY_DETACHED:-}" ]] && command -v systemd-run >/dev/null 2>&1 \
    && systemd-run --user --scope --collect --unit="basket-replay-probe-$$" -- true >/dev/null 2>&1; then
   export BASKET_REPLAY_DETACHED=1
   inhibit=()
   command -v systemd-inhibit >/dev/null 2>&1 && inhibit=(systemd-inhibit --what=sleep:idle --who=void-systems --why="basket replay session")
-  exec systemd-run --user --scope --collect --unit="basket-replay-$(date +%Y%m%d%H%M%S)" -- "${inhibit[@]}" "${SELF}" "$@"
+  exec systemd-run --user --scope --collect --unit="basket-replay-$(date +%Y%m%d%H%M%S)" -- setsid -w "${inhibit[@]}" "${SELF}" "$@" </dev/null
 fi
 
 load_dotenv
