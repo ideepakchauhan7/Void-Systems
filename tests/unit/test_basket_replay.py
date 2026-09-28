@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from ops.scripts.basket_replay import (build_basket, expected_delivery_fees_paise, leg_remainders, score,
-                                      session_config)
+from ops.scripts.basket_replay import (action_hits, build_basket, expected_delivery_fees_paise, held_since,
+                                      leg_remainders, refuse_on_blocking, score, session_config)
 
 SCOPE = {
     "universe_fingerprint": "fp",
@@ -225,3 +225,52 @@ def test_a_leg_cut_mid_fill_is_topped_up_by_its_own_remainder_once(tmp_path: Pat
     silent = _session(tmp_path / "c2", "20261006_091500", basket, t0=10**18, orders=[],
                       restored=[{"symbol": "NSE_EQ|A", "qty": 1000, "product": "DELIVERY", "avg_price_paise": 10010}])
     assert score(silent)["criteria"]["every_leg_reaches_riskgate"]["missing"] == ["NSE_EQ|A", "NSE_EQ|B"]
+
+
+def _ist_ns(day: str) -> int:
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    return int(dt.datetime.fromisoformat(day + "T10:00").replace(tzinfo=ZoneInfo("Asia/Kolkata")).timestamp() * 1e9)
+
+
+def test_a_held_name_past_a_bonus_ex_date_refuses_the_session() -> None:
+    # MFT-176 / MFT-053: the engine keeps a held lot's pre-bonus qty and price while the feed
+    # is raw, so after a 1:1 bonus the name reads as a ~50% loss. The next session must refuse.
+    import datetime as dt
+    from data.research.corporate_actions import to_actions
+    def fill(sym, side, qty, day): return {"event": "fill", "symbol": sym, "side": side, "fill_qty": qty,
+                                           "product": "DELIVERY", "ts_wall_ns": _ist_ns(day)}
+    journal = [fill("NSE_EQ|INE002A01018", "BUY", 100, "2026-09-28"), fill("NSE_EQ|INE467B01029", "BUY", 50, "2026-09-28"),
+               fill("NSE_EQ|INE009A01021", "BUY", 10, "2026-09-01"), fill("NSE_EQ|INE009A01021", "SELL", 10, "2026-09-02")]
+    since = held_since(journal)
+    assert since == {"NSE_EQ|INE002A01018": dt.date(2026, 9, 28), "NSE_EQ|INE467B01029": dt.date(2026, 9, 28)}  # flat: gone
+
+    def row(isin, sym, ex, subject): return {"isin": isin, "symbol": sym, "exDate": ex, "subject": subject}
+    actions = to_actions([
+        row("INE002A01018", "RELIANCE", "29-Oct-2026", "Bonus 1:1"),
+        row("INE002A01018", "RELIANCE", "27-Sep-2026", "Face Value Split From Rs 10 To Re 1"),  # before entry
+        row("INE467B01029", "TCS", "15-Oct-2026", "Interim Dividend - Rs 10 Per Share"),
+        row("INE999Z01011", "TCS", "20-Oct-2026", "Face Value Split From Rs 10 To Re 1"),  # re-ISINed: matched by symbol
+        row("INE009A01021", "INFY", "10-Oct-2026", "Bonus 1:1"),  # no longer held
+    ])
+    symbols = {"NSE_EQ|INE467B01029": "TCS"}
+    before = action_hits(since, actions, dt.date(2026, 10, 1), symbols)
+    assert [(h["symbol"], h["kind"], h["blocking"]) for h in before] == [
+        ("TCS", "dividend", False), ("TCS", "split", False), ("RELIANCE", "bonus", False)]
+    refuse_on_blocking({"hits": before})  # all upcoming: the session may run
+
+    after = action_hits(since, actions, dt.date(2026, 10, 29), symbols)
+    assert [h["symbol"] for h in after if h["blocking"]] == ["TCS", "RELIANCE"]  # a dividend never blocks
+    with pytest.raises(SystemExit, match="RELIANCE: bonus ex 2026-10-29"):
+        refuse_on_blocking({"hits": after})
+    assert action_hits(since, [], dt.date(2026, 10, 29), symbols) == []  # nothing announced: runs
+
+
+def test_the_desk_terminal_re_judges_a_saved_check_against_today(tmp_path: Path) -> None:
+    from ops.monitoring import desk_book
+    path = tmp_path / "corporate_actions.json"
+    path.write_text(json.dumps({"hits": [{"kind": "bonus", "ex_date": "2026-10-29", "blocking": False},
+                                         {"kind": "dividend", "ex_date": "2026-10-01", "blocking": False}]}))
+    assert [h["blocking"] for h in desk_book.corporate_actions(path, "2026-10-28")["hits"]] == [False, False]
+    assert [h["blocking"] for h in desk_book.corporate_actions(path, "2026-10-29")["hits"]] == [True, False]
+    assert desk_book.corporate_actions(tmp_path / "missing.json", "2026-10-29") is None

@@ -397,6 +397,16 @@ infrastructure/ops/scripts/basket_replay_session.sh --liquidation   # session 5
 
 It refuses when the ledger holds no forward decision, or when the decision is not from the counting ledger.
 
+**Corporate actions (MFT-176).** The engine cannot adjust a held position for a bonus, split, rights issue or demerger (MFT-053). Its lots keep the pre-action qty and price while the feed is raw, so after a 1:1 bonus the name reads as a ~50% loss.
+- Before every session, `prepare` fetches NSE's corporate actions from the oldest open position's entry date to 45 days ahead, into `research/data/lake/reference/corporate_actions_upcoming/`. Never put them under `pit_panel`'s root: a future ex-date there would rescale the panel, and the holdout hash, now.
+- It refuses (`REFUSING (MFT-176)`) when a held name has passed such an ex-date. It also refuses when the fetch fails: an unchecked book is not a checked one.
+- It writes `<campaign>/corporate_actions.json`, which the desk terminal's BOOK view shows (upcoming in yellow, passed in red). Dividends are listed but never block; paper does not credit them.
+- `basket_replay.py actions --campaign-dir <campaign>` runs the same check alone. It reads the journal and writes only that file, so it is safe beside a running session.
+
+**There is no override, by design** (MFT-053 recommendation 4: no silent adjustment). A refusal also blocks the liquidation session, which goes through `prepare`. In paper the book exists only in the campaign journal, so the resolution is a human decision:
+- close the campaign as it stands and start a new campaign directory, recording why in the report; or
+- wait for an in-engine adjustment (not built; CORE-AUTH).
+
 **Before the first session, check `.env` has a non-empty `INTERNAL_API_SECRET`.** The engine reads it once at startup. Empty or unset, it fails closed: every control route (resume, pause, `killswitch`, `portfolio/acknowledge`, `portfolio/flatten`) returns `unauthorized` to everyone, and a restart is the only fix (found 2026-09-28). The kill-switch flag file in the session directory works either way.
 
 **Restarting mid-day.** `upstox_paper_validation.sh` starts only within 300 s of 09:15; later, it silently waits for the next trading day. For a same-day restart, set both:

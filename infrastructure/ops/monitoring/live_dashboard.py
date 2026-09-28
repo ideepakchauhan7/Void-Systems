@@ -571,6 +571,8 @@ def desk_snapshot(data: dict[str, Any], log_dir: Path) -> dict[str, Any]:
         parts["execution_today"] = lambda: desk_book.execution_quality(
             desk_book.read_jsonl(journal, int(midnight.timestamp() * 1e9)), brokerage)
         parts["execution_campaign"] = lambda: desk_book.execution_quality(desk_book.read_jsonl(journal), brokerage)
+        parts["corporate_actions"] = lambda: desk_book.corporate_actions(
+            journal.parent / "corporate_actions.json", datetime.now(IST).strftime("%Y-%m-%d"))
     for key, read in parts.items():
         try:
             out[key] = read()
@@ -1328,6 +1330,7 @@ class LiveDashboard:
         desk = as_dict(self.fetcher.data.get("desk"))
         return self.split(self.panel(self.render_rebalance(as_dict(desk.get("rebalance"))), "REBALANCE"),
                           self.panel(Group(self.render_concentration(as_dict(desk.get("concentration"))), Text(""),
+                                           self.render_corporate_actions(desk), Text(""),
                                            self.render_execution_quality(desk), Text(""),
                                            self.render_benchmark(as_dict(desk.get("benchmark")))),
                                      "BOOK · EXECUTION · BENCHMARK"))
@@ -1382,6 +1385,33 @@ class LiveDashboard:
         grid.add_row("Top weights", ", ".join(f"{short_symbol(k)} {w:.1%}" for k, w in top) or NA)
         grid.add_row("Sectors", Text(f"{NA}: no sector map in the repo", style="grey50"))
         return grid
+
+    @staticmethod
+    def render_corporate_actions(desk: dict[str, Any]) -> Any:
+        """MFT-176: the engine cannot adjust a held name for a bonus/split, so a passed
+        ex-date means that name's mark and share count are wrong until it is resolved."""
+        head = Text("CORPORATE ACTIONS · held names", style="bold grey70")
+        if "corporate_actions" not in desk:
+            return Group(head, Text("N/A: no campaign journal in this engine's config", style="grey50"))
+        ca = desk.get("corporate_actions")
+        if not ca:
+            return Group(head, Text("NOT CHECKED: run basket_replay.py actions --campaign-dir <campaign> "
+                                    "(prepare runs it before each session)", style="bold yellow"))
+        hits = ca.get("hits") or []
+        head.append(f"  checked {str(ca.get('checked_at', NA))[:16]} through {(ca.get('window') or [NA, NA])[-1]}",
+                    style="grey62")
+        if not hits:
+            return Group(head, Text(f"None announced for the {safe_int(ca.get('held'))} held names.", style="green"))
+        table = data_table("SYMBOL", {}, ("EX-DATE", "KIND"))
+        table.add_column("SUBJECT", overflow="ellipsis", no_wrap=True, ratio=1)
+        for h in hits:
+            style = "bold white on red3" if h.get("blocking") else ("grey62" if h.get("kind") == "dividend" else "yellow")
+            table.add_row(str(h.get("symbol") or short_symbol(h.get("instrument_key"))), str(h.get("ex_date")),
+                          str(h.get("kind")), str(h.get("subject")), style=style)
+        note = ("PASSED: this name's mark and qty are wrong (no engine adjustment); the next prepare refuses."
+                if any(h.get("blocking") for h in hits) else
+                "Yellow: upcoming; the next prepare after the ex-date refuses. Dividends are not credited in paper.")
+        return Group(head, table, Text(note, style="bold red" if "PASSED" in note else "grey50"))
 
     def render_execution_quality(self, desk: dict[str, Any]) -> Any:
         grid = self.kv_grid(3)

@@ -54,6 +54,13 @@ Fill one row per gate with the ranker's own `detail` string:
 | 8 | `universe_benchmark` | positive excess over an equal-weighted hold of the candidate's own universe at `t ≥ 2.0`; OR declared not applicable with a stated reason (dollar-neutral book) | | |
 | 9 | `era_stability` | effect present in both halves of the sample, weaker era `t ≥ 2.0`; OR declared not applicable with a stated reason | | |
 
+**Corporate actions on held positions (MFT-053, MFT-176):** a candidate that holds across
+sessions may not be approved unless a bonus, split, rights issue or demerger on a held name
+is caught before the next session. The engine does not adjust for any of them, so the
+position's mark and share count would otherwise be silently wrong. State the control in
+force: today, the `basket_replay.py prepare` refusal and the broker reconciliation (MFT-155,
+live). A candidate that is flat by every close needs nothing here; say so.
+
 **Reproducibility:** state the exact commit and command that reproduce
 `PAPER_TRADE` from the archived corpus plus this candidate's document.
 

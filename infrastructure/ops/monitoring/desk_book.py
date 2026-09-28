@@ -248,6 +248,19 @@ def forward_benchmark(holdout_dir: Path) -> dict[str, Any]:
             "stop_status": stop.get("status"), "generated_at": stop.get("generated_at") or status.get("generated_at")}
 
 
+def corporate_actions(path: Path, today: str) -> dict[str, Any] | None:
+    """MFT-176: what basket_replay's pre-session check found for the held names, with
+    `blocking` re-judged against today (an ex-date can arrive while the file sits)."""
+    from ops.scripts.basket_replay import BLOCKING_KINDS
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    for hit in data.get("hits") or []:
+        hit["blocking"] = hit.get("kind") in BLOCKING_KINDS and str(hit.get("ex_date")) <= today
+    return data
+
+
 # ── control actions (MFT-086) and alert acknowledgement ───────────────────────
 CONTROL_EVENTS = {  # the engine's own event names (trading_system.h)
     "api_kill_switch_triggered", "operator_kill_switch_flag_triggered", "trading_paused", "trading_resumed",
