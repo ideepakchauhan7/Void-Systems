@@ -727,3 +727,16 @@ def test_book_grid_keeps_short_values_when_a_long_one_overflows(monkeypatch) -> 
     console.print(dashboard.render_concentration(conc))
     screen = console.export_text()
     assert "105" in screen and "103" in screen and "₹490,439" in screen
+
+
+def test_trace_pings_do_not_push_events_out_of_the_log_view(tmp_path) -> None:
+    # MFT-175, 2026-09-28: 165/165 rows were upstox_ws_ping TRACE; the reload and fills were gone.
+    import json
+
+    from ops.monitoring.live_dashboard import read_engine_logs
+
+    rows = [{"event": "config_hot_reloaded", "level": "INFO", "ts_wall_ns": 1}]
+    rows += [{"event": "upstox_ws_ping", "level": "TRACE", "ts_wall_ns": 2 + i} for i in range(500)]
+    (tmp_path / "system.log").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    got = read_engine_logs(tmp_path)
+    assert [r["event"] for r in got] == ["config_hot_reloaded"]

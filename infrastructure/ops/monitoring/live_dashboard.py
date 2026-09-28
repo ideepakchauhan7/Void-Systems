@@ -336,7 +336,12 @@ def read_engine_logs(log_dir: Path, n: int = 60) -> list[dict[str, Any]]:
     push errors.log out before the level filter sees it."""
     rows = []
     for name in ENGINE_LOGS:
-        for row in _tail_jsonl(log_dir / f"{name}.log", n):
+        # MFT-175: TRACE (a websocket ping every 5 s) filled the whole tail, 165/165 rows on
+        # 2026-09-28, hiding every event. Drop it before taking the newest n; the header
+        # already shows feed liveness.
+        tail = [r for r in _tail_jsonl(log_dir / f"{name}.log", 5000)
+                if str(r.get("level") or "").upper() != "TRACE"]
+        for row in tail[-n:]:
             row["_log"] = name
             rows.append(row)
     rows.sort(key=lambda r: safe_int(r.get("ts_wall_ns")), reverse=True)
