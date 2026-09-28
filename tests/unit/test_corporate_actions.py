@@ -125,6 +125,17 @@ def test_a_bonus_buried_in_a_combined_subject_parses() -> None:
     ) == pytest.approx(2 / 3)
 
 
+@pytest.mark.parametrize("subject, factor", [
+    # MFT-173: taking the bonus alone left BAJFINANCE at -79.6% on 2016-09-08.
+    ("Bonus 1:1/Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share", 0.5 * 0.2),
+    ("Bonus 4:1/Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share", 0.2 * 0.5),
+    ("Bonus 1:25/ Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share", 25 / 26 * 0.5),
+    ("Bonus 1:2/Face Value Split (Sub-Division) From Rs 2/- Per Share To Re 1/- Per Share", 2 / 3 * 0.5),
+])
+def test_a_bonus_and_a_split_in_one_subject_both_apply(subject: str, factor: float) -> None:
+    assert adjustment_factor(subject) == pytest.approx(factor)
+
+
 def test_a_fractional_face_value_parses() -> None:
     assert adjustment_factor(
         "Face Value Split - From Rs 10/- Per Share To Rs 0.5/- Per Share"

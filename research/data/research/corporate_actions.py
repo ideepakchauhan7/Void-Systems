@@ -180,7 +180,18 @@ def adjustment_factor(subject: str) -> float | None:
         # `new` shares arrive for every `held` already owned, so a holding of
         # `held` becomes `held + new` and each share is worth proportionately
         # less.
-        return held / (held + new)
+        factor = held / (held + new)
+        # One subject can carry both: "Bonus 1:1/Face Value Split (Sub-Division) - From
+        # Rs 10/- Per Share To Rs 2/- Per Share" (BAJFINANCE 2016-09-08). Both change the
+        # share count, so both factors apply. Taking the bonus alone left a -79.6% day
+        # in the panel (MFT-173). NSE lists no separate row for either half of these.
+        split = _SPLIT.search(subject) or _SPLIT_TERSE.search(subject)
+        if split:
+            old_face, new_face = float(split.group(1)), float(split.group(2))
+            if old_face <= 0.0 or new_face <= 0.0:
+                return None
+            factor *= new_face / old_face
+        return factor
     if kind == "split":
         match = _SPLIT.search(subject) or _SPLIT_TERSE.search(subject)
         if not match:
