@@ -68,6 +68,20 @@ def open_delivery_positions(journal_rows: list[dict]) -> dict[str, int]:
     return {s: q for s, q in net.items() if q != 0}
 
 
+def leg_remainders(journal_rows: list[dict], held: dict[str, int]) -> dict[str, int]:
+    """Per held symbol, the unfilled rest of its first replay BUY order that filled at all.
+    An entry order cut mid-fill by a pause or restart leaves this; the strategy holds any
+    non-zero leg, so without it the leg stays short for the whole campaign (2026-09-28:
+    RICOAUTO held 57 of 345). Derived from fills, so it is 0 again once the rest is bought."""
+    filled = {r["client_order_id"] for r in journal_rows if r.get("event") == "fill"}
+    first: dict[str, int] = {}
+    for r in sorted(journal_rows, key=lambda r: int(r.get("ts_wall_ns") or 0)):
+        if (r.get("event") == "submit" and r.get("tag") == TAG and r.get("side") == "BUY"
+                and r["client_order_id"] in filled and r["symbol"] not in first):
+            first[r["symbol"]] = int(r["qty"])
+    return {s: first[s] - q for s, q in held.items() if q > 0 and first.get(s, 0) > q}
+
+
 # ------------------------------------------------------------------ prepare
 def pit_column_to_key(column: str) -> str:
     return "NSE_EQ|" + column[len("NSE_EQ_"):] if column.startswith("NSE_EQ_") else column
@@ -180,11 +194,20 @@ def prepare(args: argparse.Namespace) -> int:
         closes = load_decision_closes(row["decision_date"], [h["instrument"] for h in row["holdings"]])
         basket = build_basket(row, scope, closes, args.capital_inr)
         write_json(basket_path, basket)
-    held = open_delivery_positions(jsonl(campaign / "order_fill_journal.jsonl"))
+    journal = jsonl(campaign / "order_fill_journal.jsonl")
+    held = open_delivery_positions(journal)
+    top_up = leg_remainders(journal, held)
+    # The campaign basket stays fixed (MFT-142 section 1); this session's copy adds each held
+    # leg's remainder, so the report can hold the session to exactly what the strategy was told.
+    session_basket = dict(basket, legs=[dict(leg, top_up_qty=top_up.get(leg["instrument_key"], 0))
+                                        for leg in basket["legs"]])
+    session_basket_path = run_dir / "basket.json"
+    write_json(session_basket_path, session_basket)
     base = read_json(args.base_config, None)
     if not isinstance(base, dict):
         raise SystemExit(f"failed to read {args.base_config} as a JSON object")
-    cfg = session_config(base, basket_path, basket, campaign, run_dir, held, args.duration_sec, args.health_port)
+    cfg = session_config(base, session_basket_path, session_basket, campaign, run_dir, held,
+                         args.duration_sec, args.health_port)
     config_path = run_dir / "config.json"
     write_json(config_path, cfg)
     manifest = {
@@ -193,7 +216,7 @@ def prepare(args: argparse.Namespace) -> int:
         "decision_date": basket["decision_date"], "ledger_payload_sha256": basket["ledger_payload_sha256"],
         "counting_ledger": Path(args.ledger).resolve() == (HOLDOUT_DIR / "decisions.jsonl").resolve(),
         "legs": len(basket["legs"]), "out_of_scope": len(basket["out_of_scope"]),
-        "held_at_prepare": len(held), "subscribed": len(cfg["instrument_keys"]),
+        "held_at_prepare": len(held), "top_ups": top_up, "subscribed": len(cfg["instrument_keys"]),
         "launch": f"VOID_SYSTEMS_CONFIG={config_path} UPSTOX_PAPER_SESSIONS=1 UPSTOX_PAPER_APPEND=true "
                   "infrastructure/ops/scripts/upstox_paper_validation.sh",
         "safety": {"config_yaml_mutated": False, "paper_trade": True, "enable_live_execution": False},
@@ -281,7 +304,7 @@ def score(run_dir: Path, metrics_path: Path | None = None, kill_drill: bool = Fa
     c: dict[str, dict] = {}
 
     # 1. every leg the strategy had to act on reached RiskGate
-    expected = {k for k in legs if k not in held_start}
+    expected = {k for k in legs if k not in held_start or legs[k].get("top_up_qty")}
     expected |= {s for s, r in restored.items() if s not in legs and r.get("product") == "DELIVERY"}
     reached = {a["symbol"] for a in accepted} | {r["symbol"] for r in rejected}
     unaffordable = {k for k in expected - reached
@@ -301,7 +324,8 @@ def score(run_dir: Path, metrics_path: Path | None = None, kill_drill: bool = Fa
     for a in replay_orders:
         leg, q = legs.get(a["symbol"]), filled.get(a["cl_ord_id"], 0)
         if a["side"] == "BUY" and leg and q:
-            want = math.floor(leg["target_inr"] / (fill_value[a["cl_ord_id"]] / q))
+            want = leg.get("top_up_qty") if a["symbol"] in held_start else 0
+            want = want or math.floor(leg["target_inr"] / (fill_value[a["cl_ord_id"]] / q))
             if abs(q - want) > 1:
                 off.append((a["symbol"], q, want))
     target = sum(leg["target_inr"] for leg in legs.values())

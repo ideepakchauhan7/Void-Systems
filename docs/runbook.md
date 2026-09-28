@@ -405,7 +405,7 @@ It refuses when the ledger holds no forward decision, or when the decision is no
 UPSTOX_WAIT_FOR_MARKET=false UPSTOX_PAPER_SESSION_SECONDS=$(( $(date -d 15:29 +%s) - $(date +%s) )) infrastructure/ops/scripts/basket_replay_session.sh --rehearsal
 ```
 
-The engine restores the held book from the shared campaign journal.
+The engine restores the held book from the shared campaign journal. A leg whose entry order was cut mid-fill (a pause, kill or restart) is topped up by exactly that order's unfilled rest: `prepare` computes it from the journal into the session's own `basket.json` (`top_up_qty`; the manifest lists them under `top_ups`), and the report expects that order. Never a re-weight at today's price (2026-09-28: RICOAUTO held 57 of 345).
 
 **Two limits the basket must respect** (both set in `basket_replay.py`'s session config, never in `config.yaml`):
 - Upstox V3 caps `full_d30` at 50 keys and sends nothing above it, so baskets over 50 names subscribe in `full`.

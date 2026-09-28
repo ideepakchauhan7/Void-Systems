@@ -6985,6 +6985,7 @@ static void test_mft143_basket_replay_strategy() {
 
     PositionPnL pnl;
     assert(pnl.apply_fill(mft152_fill(1, "SYM_HELD", Side::Buy, 400, 100.0, now_ns(), Product::Delivery)));
+    assert(pnl.apply_fill(mft152_fill(4, "SYM_CUT", Side::Buy, 57, 100.0, now_ns(), Product::Delivery)));
     assert(pnl.apply_fill(mft152_fill(2, "SYM_GONE", Side::Buy, 300, 100.0, now_ns(), Product::Delivery)));
     assert(pnl.apply_fill(Fill(3, "SYM_MIS", Side::Buy, 7, rupees_to_paise(100.0), now_ns())));
     auto book_for = [](const std::string& symbol) {
@@ -7020,12 +7021,29 @@ static void test_mft143_basket_replay_strategy() {
     small.on_book("SYM_A", book_for("SYM_A"), pnl, out);
     assert(out.size() == 3 && small.unaffordable() == 1);
 
+    // 2026-09-28: an entry cut mid-fill by a restart. The session basket carries the first
+    // order's remainder (basket_replay.py prepare); the strategy buys exactly that, once.
+    ProdConfig cut = cfg;
+    cut.basket_replay_path = mft143_write_basket("cut", {"SYM_CUT", "SYM_HELD"}, 45'000.0);
+    {
+        auto j = nlohmann::json::parse(std::ifstream(cut.basket_replay_path));
+        j["legs"][0]["top_up_qty"] = 288;
+        std::ofstream(cut.basket_replay_path) << j.dump();
+    }
+    BasketReplayStrategy topping(cut);
+    topping.on_book("SYM_CUT", book_for("SYM_CUT"), pnl, out);
+    assert(out.size() == 4 && out[3].symbol == "SYM_CUT" && out[3].side == Side::Buy && out[3].qty == 288);
+    topping.on_book("SYM_CUT", book_for("SYM_CUT"), pnl, out);  // once per process
+    topping.on_book("SYM_HELD", book_for("SYM_HELD"), pnl, out);  // no remainder: hold
+    topping.on_book("SYM_MIS", book_for("SYM_MIS"), pnl, out);
+    assert(out.size() == 4);
+
     ProdConfig flipped = cfg;  // live config under a running strategy: silent
     flipped.paper_trade = false;
     BasketReplayStrategy reloaded(cfg);
     reloaded.update_config(flipped);
     reloaded.on_book("SYM_B", book_for("SYM_B"), pnl, out);
-    assert(out.size() == 3);
+    assert(out.size() == 4);
 
     const auto bad = std::filesystem::path("logs/test_mft143/bad_basket.json");
     std::ofstream(bad) << R"({"schema":"something-else","scope_keys":["SYM_A"],"legs":[{"instrument_key":"SYM_A","target_inr":1}]})";

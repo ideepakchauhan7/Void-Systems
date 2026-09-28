@@ -11,9 +11,16 @@
 //
 // Per symbol, at most ONE intent per process, on that symbol's first valid book:
 //   * basket leg, flat          -> buy floor(target_inr / best ask) at market
-//   * basket leg, held          -> nothing (hold)
+//   * basket leg, held          -> buy the leg's `top_up_qty` if the session basket
+//                                  gives one, else nothing (hold)
 //   * delivery position not in the basket -> sell it in full (exit)
-// Held legs emitting nothing is what makes a restart idempotent. A continuing
+// Held legs emitting nothing is what makes a restart idempotent. `top_up_qty` is
+// the unfilled rest of the leg's first order, computed from the campaign journal
+// by `basket_replay.py prepare` (2026-09-28: a pause and restart cut six entry
+// orders mid-fill, RICOAUTO at 57 of 345 shares, and nothing ever bought the
+// rest). It is the order's own remainder, never a re-weight at today's price, and
+// the next prepare recomputes it from the fills, so a restart still cannot
+// double-buy. A continuing
 // name is NOT trimmed back to weight at a rebalance (declared deviation from the
 // backtest, which trims; it matters only if a new decision lands mid-campaign).
 //
@@ -64,8 +71,13 @@ public:
             return;
         }
         acted_.insert(symbol);
-        if (held != 0) return;  // hold
-        const auto qty = static_cast<Quantity>(std::floor(leg->second * 100.0 / static_cast<double>(ask)));
+        if (held != 0) {
+            if (held > 0 && leg->second.top_up_qty > 0 && pnl.position_product(symbol) == Product::Delivery) {
+                out_intents.emplace_back(symbol, Side::Buy, OrderType::Market, leg->second.top_up_qty, ask, kTag);
+            }
+            return;  // hold
+        }
+        const auto qty = static_cast<Quantity>(std::floor(leg->second.target_inr * 100.0 / static_cast<double>(ask)));
         if (qty <= 0) {
             ++unaffordable_;
             return;
@@ -94,7 +106,7 @@ private:
                     ++refused_out_of_scope_;  // refused and counted, never sized to zero
                     continue;
                 }
-                if (target_inr > 0.0) legs_[key] = target_inr;
+                if (target_inr > 0.0) legs_[key] = {target_inr, leg.value("top_up_qty", Quantity{0})};
             }
             loaded_ = !legs_.empty();
         } catch (const std::exception&) {
@@ -103,9 +115,14 @@ private:
         }
     }
 
+    struct Leg {
+        double target_inr = 0.0;
+        Quantity top_up_qty = 0;  // the first order's unfilled rest; 0 = hold as is
+    };
+
     ProdConfig cfg_;
     bool loaded_ = false;
-    std::unordered_map<std::string, double> legs_;  // instrument key -> target INR
+    std::unordered_map<std::string, Leg> legs_;  // instrument key -> leg
     std::unordered_set<std::string> acted_;
     size_t refused_out_of_scope_ = 0;
     size_t unaffordable_ = 0;

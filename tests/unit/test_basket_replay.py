@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from ops.scripts.basket_replay import build_basket, expected_delivery_fees_paise, score, session_config
+from ops.scripts.basket_replay import (build_basket, expected_delivery_fees_paise, leg_remainders, score,
+                                      session_config)
 
 SCOPE = {
     "universe_fingerprint": "fp",
@@ -196,3 +197,31 @@ def test_the_basket_is_paced_under_the_fill_limit_and_never_faster(tmp_path: Pat
     args = (tmp_path / "b.json", basket, tmp_path, tmp_path / "s", {}, 1, 1)
     assert session_config({**LIMITS}, *args)["portfolio_orders_per_minute"] == 40
     assert session_config({"portfolio_orders_per_minute": 20, **LIMITS}, *args)["portfolio_orders_per_minute"] == 20
+
+
+def test_a_leg_cut_mid_fill_is_topped_up_by_its_own_remainder_once(tmp_path: Path) -> None:
+    # 2026-09-28: a pause and restart cut RICOAUTO's 345-share entry at 57; the replay held
+    # the 57 for good. The remainder comes from the first order that filled, not today's price.
+    def submit(i, qty, t): return {"event": "submit", "client_order_id": i, "symbol": "R", "tag": "basket_replay",
+                                   "side": "BUY", "qty": qty, "ts_wall_ns": t}
+    def fill(i, qty, t): return {"event": "fill", "client_order_id": i, "symbol": "R", "side": "BUY",
+                                 "fill_qty": qty, "product": "DELIVERY", "ts_wall_ns": t}
+    rejected_first = submit(9, 400, 0)  # never filled: not the order that sized the leg
+    cut = [rejected_first, submit(1, 345, 1), fill(1, 38, 2), fill(1, 19, 3)]
+    assert leg_remainders(cut, {"R": 57}) == {"R": 288}
+    topped = cut + [submit(1, 288, 4), fill(1, 288, 5)]  # ids restart per process
+    assert leg_remainders(topped, {"R": 345}) == {}  # bought: the next restart sends nothing
+    assert leg_remainders(cut, {}) == {}  # flat legs take the ordinary full-leg path
+
+    basket = _basket()
+    for leg in basket["legs"]:
+        leg["top_up_qty"] = 2796 if leg["instrument_key"] == "NSE_EQ|A" else 0
+    run = _session(tmp_path, "20261006_091500", basket, t0=10**18, orders=[(1, "NSE_EQ|A", "BUY", 2796, 10010)],
+                   restored=[{"symbol": "NSE_EQ|A", "qty": 1000, "product": "DELIVERY", "avg_price_paise": 10010},
+                             {"symbol": "NSE_EQ|B", "qty": 7592, "product": "DELIVERY", "avg_price_paise": 5005}])
+    c = score(run)["criteria"]
+    assert c["every_leg_reaches_riskgate"]["expected"] == 1 and c["every_leg_reaches_riskgate"]["passed"]
+    assert c["weights_reconcile"]["passed"], c["weights_reconcile"]  # 2,796 is the remainder, not 3,796
+    silent = _session(tmp_path / "c2", "20261006_091500", basket, t0=10**18, orders=[],
+                      restored=[{"symbol": "NSE_EQ|A", "qty": 1000, "product": "DELIVERY", "avg_price_paise": 10010}])
+    assert score(silent)["criteria"]["every_leg_reaches_riskgate"]["missing"] == ["NSE_EQ|A", "NSE_EQ|B"]
