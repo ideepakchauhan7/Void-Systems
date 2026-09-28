@@ -1,0 +1,138 @@
+{
+  "alpha_name": "a2rav_12m1_quintile_longonly",
+  "capacity_execution_days": 10,
+  "capacity_inr": 223361.52999999997,
+  "capacity_legs_measured": 561,
+  "capacity_trimmed_inr": 4212712.921,
+  "capacity_untradable_fraction": 0.1,
+  "deflation_series": {
+    "basis": "net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample",
+    "kurtosis": 3.680203494539539,
+    "mean_bps": 51.372,
+    "n": 70,
+    "sharpe_per_observation": 0.2526227080209463,
+    "skewness": -0.5620255173964719
+  },
+  "engine": "data.research.bar_backtester",
+  "era_stability": {
+    "applicable": true,
+    "boundary": "2021-09-30",
+    "early": {
+      "mean_bps": 85.5,
+      "n_periods": 61,
+      "t_stat": 2.271
+    },
+    "late": {
+      "mean_bps": 56.2,
+      "n_periods": 61,
+      "t_stat": 2.389
+    },
+    "statistic": "monthly selection excess over the equal-weighted universe"
+  },
+  "generated_at": "2026-09-28T16:27:47.904229+05:30",
+  "gross_notional": 5000000.0,
+  "holding_period_minutes": 24481.03803849679,
+  "independent_observations": 71,
+  "instruments_held": 106,
+  "max_drawdown": 1459905.7400142932,
+  "min_position_basis": "one share at the median close across the book's legs",
+  "min_position_inr": 339.86,
+  "n_observations": 71,
+  "net_edge_bps": 746.6893912531591,
+  "observation_basis": "rebalances",
+  "point_in_time_data": true,
+  "profit_factor": 2.6445724960914223,
+  "rebalances": 71,
+  "return_kurtosis": 3.680203494539539,
+  "return_moments_basis": "net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample",
+  "return_skewness": -0.5620255173964719,
+  "round_trips": 2182,
+  "sharpe_ratio": 1.349533498361002,
+  "signal_half_life_minutes": 46907.13973179122,
+  "split_test_sharpes": [
+    2.1227,
+    0.3912,
+    2.8221,
+    0.6909,
+    0.6741
+  ],
+  "study": {
+    "construction": "quintile, formation return / trailing volatility",
+    "formation_months": 12,
+    "gross_notional": 5000000.0,
+    "half_life_basis": "decay of the risk-adjusted signal-to-forward-return rank correlation",
+    "half_life_is_lower_bound": false,
+    "half_life_sessions": 125.08570595144326,
+    "ic_forward_sessions": 21,
+    "information_coefficients": {
+      "0": {
+        "ic": 0.04231,
+        "n_dates": 121,
+        "t_stat": 3.216
+      },
+      "10": {
+        "ic": 0.04903,
+        "n_dates": 120,
+        "t_stat": 3.633
+      },
+      "126": {
+        "ic": 0.02085,
+        "n_dates": 115,
+        "t_stat": 1.819
+      },
+      "21": {
+        "ic": 0.04683,
+        "n_dates": 120,
+        "t_stat": 3.722
+      },
+      "42": {
+        "ic": 0.04312,
+        "n_dates": 119,
+        "t_stat": 3.35
+      },
+      "5": {
+        "ic": 0.04476,
+        "n_dates": 120,
+        "t_stat": 3.275
+      },
+      "63": {
+        "ic": 0.04283,
+        "n_dates": 118,
+        "t_stat": 3.314
+      },
+      "89": {
+        "ic": 0.03319,
+        "n_dates": 116,
+        "t_stat": 2.7
+      }
+    },
+    "leg": "longonly",
+    "min_daily_vol": 0.005,
+    "name_overlap_with_raw_signal": 0.746,
+    "panel_end": "2026-09-04",
+    "pit_panel_sha256": "094b1cbc36ec97ef0a31335848c2585c66afa02c089beaa788be350eea165623",
+    "skip_months": 1,
+    "study": "A2 cross-sectional momentum, monthly rebalance",
+    "universe_members_ever": 1291,
+    "universe_source": "data.research.liquid_universe on pit_notional_panel (point-in-time)"
+  },
+  "test_span_years": 5.63,
+  "total_pnl": 7770640.434081288,
+  "universe_benchmark": {
+    "applicable": true,
+    "benchmark": "equal-weighted hold of the book's own point-in-time universe, rebalanced on the strategy's own dates",
+    "benchmark_annual_bps": 1304.8,
+    "book_annual_bps": 2349.8,
+    "excess_annual_bps": 1045.0,
+    "n_periods": 122,
+    "t_stat": 3.2
+  },
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 5,
+    "overfit": false,
+    "purged": true,
+    "test_sharpe": 1.349533498361002,
+    "train_sharpe": 0.9852328615804273
+  }
+}

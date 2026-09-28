@@ -3,13 +3,13 @@
   "alpha_name": "a2mom_12m1_quintile_longonly",
   "complete_post_cutoff_decisions": 0,
   "cutoff": "2026-09-17",
-  "generated_at": "2026-09-26T02:21:02.771647+05:30",
+  "generated_at": "2026-09-28T16:24:23.530559+05:30",
   "latest_panel_date": "2026-09-25",
   "new_decisions_recorded": 0,
   "next_action": "Refresh the official NSE PIT panel; rerun this observer after a complete post-cutoff month.",
   "orders_emitted": 0,
   "panel_sha256": {
-    "research/data/lake/reference/pit_panel/adjusted_close.npz": "a55d4312b4cf8ad32a122e1dd7d53a426817dc733ca11549ad8f7835f7ab2eaf",
+    "research/data/lake/reference/pit_panel/adjusted_close.npz": "bcfb21d8e0662d0276c15c1330c5da8f9196f10ea12c96a900af668da8a980db",
     "research/data/lake/reference/pit_panel/entities.jsonl": "d449a56be7b764c1347ec4004a700cddd6a711e819e31d68e906c72861ac8a82",
     "research/data/lake/reference/pit_panel/turnover.npz": "bba18e140516d62de13f456765805d2ef7b73904113907aeba5c4b404305480b"
   },

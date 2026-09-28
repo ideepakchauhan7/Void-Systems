@@ -167,6 +167,16 @@ def test_an_isin_shared_with_a_dead_entity_adjusts_the_one_trading_across_the_ex
     assert adjustment_factors([renamed], [live, dead]) == {"SSWL:INE_NEW": [(date(2023, 2, 1), 0.5)]}
 
 
+def test_a_named_exclusion_is_not_applied() -> None:
+    """MFT-173 option (b): NSE's GATECH 'Bonus 1:4' ex 2017-01-10 has no footprint in
+    the raw bhavcopy, so it is excluded by name. Any other action on the ISIN still applies."""
+    stampede = Entity("STAMPEDE:INE224E01028", "STAMPEDE", ["INE224E01028"], date(2015, 9, 1), date(2019, 1, 1))
+    row = CorporateAction("INE224E01028", "GATECH", date(2017, 1, 10), "bonus", 0.8, " Bonus 1:4")
+    assert adjustment_factors([row], [stampede]) == {}
+    other = CorporateAction("INE224E01028", "GATECH", date(2018, 1, 10), "bonus", 0.8, " Bonus 1:4")
+    assert adjustment_factors([other], [stampede]) == {"STAMPEDE:INE224E01028": [(date(2018, 1, 10), 0.8)]}
+
+
 def test_an_absurd_factor_is_refused_rather_than_applied() -> None:
     """A parse failure must not silently rewrite eleven years of prices."""
     days = sessions("2024-01-01", 3)

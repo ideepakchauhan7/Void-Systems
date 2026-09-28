@@ -2950,3 +2950,33 @@ First run, on the original lake: only 21 of 100 expiry sessions could be built. 
 - **The long side has no edge either.** Its gross is +0.91 (the short's mirror), against ~4.4 bps of cost.
 - Net is negative in both halves (−4.97, then −5.60) and at every spread in the sweep, down to −2.99 at the tick floor.
 - **The residual that motivated H1 and M1 is now read as noise between two differently built studies**, not as a premium sitting in one window. No further window slices of the session should be run to chase it.
+
+## 111 · pit_panel fixes promoted; a2mom P 0.8850 → 0.8981; ranking fails closed until re-validation (MFT-173, MFT-179)
+
+*2026-09-28 · Data & infrastructure · Data lake · status: Current*
+
+**2026-09-28 — MFT-173 step 3, approved by the Head of Trading (Deepak Chauhan) in session chat.** Record: `docs/mft_readiness/evidence/mft-173-2026-09-28.md`. The previous panel is backed up in `runtime/mft173_panel_backup_20260928/`.
+
+**The production panel now carries both fixes** from log 108: a combined bonus + split applies both factors, and actions apply only to entities trading across the ex-date.
+- NSE's GATECH "Bonus 1:4" ex 2017-01-10 (on STAMPEDE's ISIN) has no footprint in the raw bhavcopy, so it is excluded by name (`pit_panel.EXCLUDED_ACTIONS`).
+- Against the old panel, **13 name-days in 12 entities change return**, among them BAJFINANCE −79.6 → +2.1% and CUPID −77.2 → +13.9%. 56 entities change level only; no NaN changes.
+- New panel hash `094b1cbc…`.
+
+**Forward holdout.** The frozen-source hashes were re-recorded in a dated amendment; 0 decisions had been logged.
+- `pit_panel.py` changed by approval.
+- `momentum_study.py` had been changed by MFT-165 on 2026-09-27 without a re-hash, which would have failed tonight's 20:45 refresh. That change does not alter anything the observer calls.
+
+**The 17 A2 documents were re-run for real** (`--end-date 2026-09-04`). They match the step-2 scratch run exactly. **No verdict moves**, scored with the candidate-scoped data-quality gate bypassed:
+
+| Document | P before | P now |
+|---|---|---|
+| **a2mom_12m1_quintile_longonly** | 0.8850 | **0.8981**: `MORE_RESEARCH` 9/10, pilot `NOT_ELIGIBLE` (floor 0.90) |
+| a2conf_a2mom_12m1_quintile_longonly | 0.8485 | 0.8451 |
+| a2rav_12m1_quintile_longonly | 0.7343 | 0.7616 |
+| a2res_12m1_quintile_longonly | 0.5434 | 0.5337 (REJECT 6/10) |
+
+**The published ranking is `BLOCKED_DATA_QUALITY` (0 candidates), by decision.**
+- a2mom's candidate-scoped clearance is a four-step chain built on the pre-fix panel: net validation, reconciliation, exit replay, residual audit.
+- Five corrected name-days fall inside its replay window: SSWL, SBC ×2, GEEKAYWIRE, CUPID. Re-pointing the gate, as MFT-165 did when nothing had changed, would claim a clearance the chain never measured.
+- The Head of Trading chose to fail closed. **MFT-179** re-runs the chain on the fixed panel.
+- The ranking this replaces held a single row, a2mom at P 0.885.

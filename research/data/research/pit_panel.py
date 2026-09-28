@@ -86,6 +86,13 @@ MAX_IDENTITY_GAP_DAYS = 30
 MIN_ADJUSTMENT_FACTOR = 0.01
 MAX_ADJUSTMENT_FACTOR = 100.0
 
+# NSE rows excluded by name, each with its approval. (isin, ex_date, symbol).
+# GATECH "Bonus 1:4" ex 2017-01-10 on STAMPEDE's ISIN: the raw bhavcopy shows no
+# bonus (prev_close 27.50, close 26.10, normal volume, no ~20% step either side),
+# so applying it books a false +18.6% day. Excluded 2026-09-28 by the Head of
+# Trading (Deepak Chauhan), MFT-173 option (b).
+EXCLUDED_ACTIONS = frozenset({("INE224E01028", date(2017, 1, 10), "GATECH")})
+
 
 @dataclass
 class Entity:
@@ -227,6 +234,8 @@ def adjustment_factors(
         if not action.adjustable or action.factor is None:
             continue
         if not (MIN_ADJUSTMENT_FACTOR <= action.factor <= MAX_ADJUSTMENT_FACTOR):
+            continue
+        if (action.isin, action.ex_date, action.symbol) in EXCLUDED_ACTIONS:
             continue
         owners = [e for e in by_isin.get(action.isin, []) if trades_across(e, action.ex_date)]
         if not owners:
