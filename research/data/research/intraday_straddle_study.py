@@ -151,7 +151,8 @@ def load_spot_minutes(lake_root: Path) -> pd.Series:
     return closes[~closes.index.duplicated(keep="first")].sort_index()
 
 
-def build_session_trades(options: pd.DataFrame, spot: pd.Series) -> list[SessionTrade]:
+def build_session_trades(options: pd.DataFrame, spot: pd.Series, *,
+                         entry_time: str = ENTRY_TIME, exit_time: str = EXIT_TIME) -> list[SessionTrade]:
     """One short delta-hedged ATM straddle per session, 11:00 to 15:29.
 
     The strike is chosen from the spot at ENTRY, never from where the session
@@ -164,8 +165,8 @@ def build_session_trades(options: pd.DataFrame, spot: pd.Series) -> list[Session
     options["session"] = options["ts"].dt.normalize()
 
     for session, day in options.groupby("session", sort=True):
-        entry_ts = session + pd.Timedelta(ENTRY_TIME.replace(":", "h") + "m")
-        exit_ts = session + pd.Timedelta(EXIT_TIME.replace(":", "h") + "m")
+        entry_ts = session + pd.Timedelta(entry_time.replace(":", "h") + "m")
+        exit_ts = session + pd.Timedelta(exit_time.replace(":", "h") + "m")
         if entry_ts not in spot.index or exit_ts not in spot.index:
             continue
         spot_in = float(spot.loc[entry_ts])
