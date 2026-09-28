@@ -81,6 +81,9 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 DEFAULT_ROOT = Path("research/data/lake/reference/bhavcopy")
 DEFAULT_CALENDAR_OUT = Path("research/data/universe/nse_holidays.json")
+# The archive only knows holidays that have passed; the engine's session manager also needs the
+# coming ones (2026-09-28: the derived file ended 2026-09-04, so 2026-10-02 read as a trading day).
+ANNOUNCED_HOLIDAYS = Path("research/data/universe/nse_holidays_announced.json")
 ARCHIVE = "https://nsearchives.nseindia.com"
 USER_AGENT = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
               "Chrome/124.0.0.0 Safari/537.36")
@@ -321,6 +324,21 @@ def derive_holiday_calendar(
     }
 
 
+def merge_announced_holidays(calendar: dict[str, Any], path: Path = ANNOUNCED_HOLIDAYS) -> dict[str, Any]:
+    """Add NSE's announced holidays after the archive's end. `end_date` stays the audited
+    end; `announced_through` says how far ahead the file is known. Past dates come from the
+    archive alone, so a wrong announced entry can never overwrite what was measured."""
+    try:
+        announced = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return calendar
+    end = calendar.get("end_date") or ""
+    ahead = sorted(h for h in announced.get("holidays", []) if h > end)
+    holidays = sorted(set(calendar.get("holidays", [])) | set(ahead))
+    return {**calendar, "holidays": holidays, "total_holidays": len(holidays),
+            "announced_through": announced.get("announced_through"), "announced_source": announced.get("source")}
+
+
 def save_holiday_calendar(calendar: dict[str, Any], path: Path = DEFAULT_CALENDAR_OUT) -> Path:
     """Save the derived holiday calendar to a JSON artifact atomically."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -428,7 +446,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.export_calendar:
-        calendar = derive_holiday_calendar(args.root, start=args.start, end=args.end)
+        calendar = merge_announced_holidays(derive_holiday_calendar(args.root, start=args.start, end=args.end))
         save_holiday_calendar(calendar, args.calendar_out)
         print(f"saved holiday calendar: {calendar['total_holidays']} holidays "
               f"({calendar['start_date']} -> {calendar['end_date']}) -> {args.calendar_out}")

@@ -279,3 +279,27 @@ def test_empty_archive_returns_empty_holiday_calendar(tmp_path) -> None:
     calendar = derive_holiday_calendar(tmp_path)
     assert calendar["total_holidays"] == 0
     assert calendar["holidays"] == []
+
+
+def test_announced_holidays_extend_the_calendar_past_the_archive(tmp_path) -> None:
+    # 2026-09-28: the derived file ended 2026-09-04, so the engine's session manager read
+    # 2026-10-02 (Gandhi Jayanti) as a trading day. The archive cannot know a future holiday.
+    import json
+
+    from data.research.bhavcopy_backfill import ANNOUNCED_HOLIDAYS, DEFAULT_CALENDAR_OUT, merge_announced_holidays
+
+    derived = {"end_date": "2026-09-04", "total_holidays": 1, "holidays": ["2026-08-15"]}
+    announced = tmp_path / "announced.json"
+    announced.write_text(json.dumps({"announced_through": "2026-12-31", "source": "nse",
+                                     "holidays": ["2026-08-14", "2026-10-02", "2026-12-25"]}))
+    merged = merge_announced_holidays(derived, announced)
+    # a past announced date never overrides what the archive measured
+    assert merged["holidays"] == ["2026-08-15", "2026-10-02", "2026-12-25"]
+    assert merged["end_date"] == "2026-09-04" and merged["announced_through"] == "2026-12-31"
+    assert merge_announced_holidays(derived, tmp_path / "missing.json") == derived
+
+    real = json.loads(ANNOUNCED_HOLIDAYS.read_text())  # the tracked list: weekdays, sorted, current
+    assert real["holidays"] == sorted(real["holidays"]) and "2026-10-02" in real["holidays"]
+    assert all(date.fromisoformat(h).weekday() < 5 for h in real["holidays"])
+    engine_file = json.loads(DEFAULT_CALENDAR_OUT.read_text())
+    assert "2026-10-02" in engine_file["holidays"]  # the file the engine reads has it

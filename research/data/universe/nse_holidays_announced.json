@@ -1,0 +1,12 @@
+{
+  "source": "https://www.nseindia.com/resources/exchange-communication-holidays",
+  "segment": "Equities, trading holidays",
+  "fetched": "2026-09-28",
+  "announced_through": "2026-12-31",
+  "note": "Weekday trading holidays only. 2026-11-08 (Sunday) is Diwali Laxmi Pujan with a Muhurat session; weekends are never trading days, so it is not listed. Add next year's list when NSE publishes it (usually December).",
+  "holidays": [
+    "2026-01-15", "2026-01-26", "2026-03-03", "2026-03-26", "2026-03-31", "2026-04-03",
+    "2026-04-14", "2026-05-01", "2026-05-28", "2026-06-26", "2026-09-14", "2026-10-02",
+    "2026-10-20", "2026-11-10", "2026-11-24", "2026-12-25"
+  ]
+}

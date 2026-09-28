@@ -61,7 +61,8 @@ def load_holidays(path: Path) -> tuple[set[str], str | None]:
         data = json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return set(), None
-    return set(data.get("holidays") or []), data.get("end_date")
+    ends = [e for e in (data.get("end_date"), data.get("announced_through")) if e]
+    return set(data.get("holidays") or []), max(ends) if ends else None
 
 
 # ── access token (MFT-067): only its expiry ever leaves this function ─────────
@@ -151,8 +152,8 @@ def rebalance_progress(basket: dict[str, Any], positions: dict[str, dict[str, An
         if key in working:
             status = "WORKING"
         elif qty > 0 and mark > 0 and qty < 0.9 * (target // mark):
-            # an order cut short (e.g. by a restart) that the replay will not top up: basket_replay
-            # holds any non-zero leg as is. 90% of the whole shares the target buys, so mark drift
+            # an entry order cut short (e.g. by a restart); basket_replay buys the rest only after
+            # the next prepare and restart. 90% of the whole shares the target buys, so mark drift
             # since entry does not flag a leg that was filled in full.
             status = "PARTIAL"
         elif qty > 0:

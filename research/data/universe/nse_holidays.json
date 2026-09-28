@@ -3,7 +3,7 @@
   "start_date": "2015-06-01",
   "end_date": "2026-09-04",
   "total_trading_days": 2783,
-  "total_holidays": 157,
+  "total_holidays": 163,
   "holidays": [
     "2015-09-17",
     "2015-09-25",
@@ -161,6 +161,14 @@
     "2026-04-14",
     "2026-05-01",
     "2026-05-28",
-    "2026-06-26"
-  ]
+    "2026-06-26",
+    "2026-09-14",
+    "2026-10-02",
+    "2026-10-20",
+    "2026-11-10",
+    "2026-11-24",
+    "2026-12-25"
+  ],
+  "announced_through": "2026-12-31",
+  "announced_source": "https://www.nseindia.com/resources/exchange-communication-holidays"
 }
