@@ -102,6 +102,7 @@ def build_basket(row: dict, scope: dict, closes: dict[str, float], capital_inr: 
 
 
 FULL_D30_MAX_KEYS = 50  # Upstox V3 market data feed, individual limit
+BASKET_ORDERS_PER_MINUTE = 40  # ~2 fills/order keeps fills under max_fills_per_minute (120)
 
 
 def session_config(base: dict, basket_path: Path, basket: dict, campaign: Path, run_dir: Path,
@@ -120,6 +121,10 @@ def session_config(base: dict, basket_path: Path, basket: dict, campaign: Path, 
     # only for 105 names. "full" (5-level depth) allows 2,000.
     if base.get("upstox_market_data_mode") == "full_d30" and len(keys) > FULL_D30_MAX_KEYS:
         cfg["upstox_market_data_mode"] = "full"
+    # A 105-leg entry at the default 60 orders/min filled ~2 parts per order and tripped
+    # max_fills_per_minute (120) on 2026-09-28. Pace the basket under it; only ever slower.
+    cfg["portfolio_orders_per_minute"] = min(int(base.get("portfolio_orders_per_minute") or 60),
+                                             BASKET_ORDERS_PER_MINUTE)
     cfg.update({
         "active_strategy": TAG,
         "execution_profiles": {TAG: "portfolio"},  # this config only, never config.yaml (MFT-141)

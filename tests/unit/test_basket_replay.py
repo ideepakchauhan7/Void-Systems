@@ -189,3 +189,10 @@ def test_a_basket_over_the_full_d30_limit_subscribes_in_full_mode(tmp_path: Path
     args = (tmp_path / "b.json",)
     assert session_config(base, *args, many, tmp_path, tmp_path / "s", {}, 1, 1)["upstox_market_data_mode"] == "full"
     assert session_config(base, *args, few, tmp_path, tmp_path / "s", {}, 1, 1)["upstox_market_data_mode"] == "full_d30"
+
+
+def test_the_basket_is_paced_under_the_fill_limit_and_never_faster(tmp_path: Path) -> None:
+    basket = {"scope_keys": ["K0"], "legs": [{"instrument_key": "K0"}]}
+    args = (tmp_path / "b.json", basket, tmp_path, tmp_path / "s", {}, 1, 1)
+    assert session_config({**LIMITS}, *args)["portfolio_orders_per_minute"] == 40
+    assert session_config({"portfolio_orders_per_minute": 20, **LIMITS}, *args)["portfolio_orders_per_minute"] == 20

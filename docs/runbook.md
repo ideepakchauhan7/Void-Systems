@@ -395,7 +395,21 @@ infrastructure/ops/scripts/basket_replay_session.sh --liquidation   # session 5
 - runs `basket_replay.py prepare`, which reads the latest hash-verified ledger row, builds the basket once per campaign, and writes an isolated session config. `config.yaml` is never modified;
 - runs one `upstox_paper_validation.sh` session, which waits for 09:15, scores the session with `basket_replay.py report` and appends `basket_replay_clean` to the manifest record.
 
-It refuses when the ledger holds no forward decision, or when the decision is not from the counting ledger. `--dry-run` prepares and prints the launch without running anything. The log is `logs/basket_replay_<date>.log`.
+It refuses when the ledger holds no forward decision, or when the decision is not from the counting ledger.
+
+**Before the first session, check `.env` has a non-empty `INTERNAL_API_SECRET`.** The engine reads it once at startup. Empty or unset, it fails closed: every control route (resume, pause, `killswitch`, `portfolio/acknowledge`, `portfolio/flatten`) returns `unauthorized` to everyone, and a restart is the only fix (found 2026-09-28). The kill-switch flag file in the session directory works either way.
+
+**Restarting mid-day.** `upstox_paper_validation.sh` starts only within 300 s of 09:15; later, it silently waits for the next trading day. For a same-day restart, set both:
+
+```bash
+UPSTOX_WAIT_FOR_MARKET=false UPSTOX_PAPER_SESSION_SECONDS=$(( $(date -d 15:29 +%s) - $(date +%s) )) infrastructure/ops/scripts/basket_replay_session.sh --rehearsal
+```
+
+The engine restores the held book from the shared campaign journal.
+
+**Two limits the basket must respect** (both set in `basket_replay.py`'s session config, never in `config.yaml`):
+- Upstox V3 caps `full_d30` at 50 keys and sends nothing above it, so baskets over 50 names subscribe in `full`.
+- A 105-leg entry at 60 orders/min tripped `max_fills_per_minute` (120), which latches a pause, so baskets are paced at 40 orders/min. `--dry-run` prepares and prints the launch without running anything. The log is `logs/basket_replay_<date>.log`.
 
 **During the drill sessions:**
 - **Session 3:** `POST /internal/killswitch`, confirm the delivery book is frozen and not sold, then `POST /internal/portfolio/acknowledge`.
@@ -657,8 +671,10 @@ ops/scripts/weekly_report.sh
 Starting monitoring:
 
 ```bash
-.venv/bin/python infrastructure/ops/monitoring/monitoring_main.py --mode paper
+PYTHONPATH=intelligence:research:infrastructure .venv/bin/python infrastructure/ops/monitoring/monitoring_main.py --mode paper
 ```
+
+Without `PYTHONPATH` it fails at import (`No module named 'agents'`). `--dashboard-only` opens the read-only desk terminal without starting the Telegram monitor.
 
 This is the single entrypoint for the full monitoring stack: it spawns
 `infrastructure/ops/monitoring/prometheus_exporter.py` (port from `VOID_SYSTEMS_EXPORTER_PORT`,
