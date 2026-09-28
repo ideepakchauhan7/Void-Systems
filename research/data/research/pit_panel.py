@@ -194,23 +194,32 @@ def link_renames(entities: list[Entity], *, max_gap_days: int = 400) -> dict[str
     return canonical
 
 
+def trades_across(entity: Entity, ex_date: date) -> bool:
+    """True when the entity printed both before and on/after the ex-date, so the
+    action's price jump sits inside its column."""
+    return (entity.first_date is not None and entity.last_date is not None
+            and entity.first_date < ex_date <= entity.last_date)
+
+
 def adjustment_factors(
     actions: Iterable[CorporateAction],
     entities: list[Entity],
 ) -> dict[str, list[tuple[date, float]]]:
-    """Adjustable actions per entity, matched on ISIN first and symbol second.
+    """Adjustable actions per entity, matched on ISIN first and symbol second,
+    each constrained to entities that trade across the ex-date.
 
-    ISIN is the reliable key, but an action announced BEFORE a split carries the
-    pre-split ISIN while the panel may already have moved on -- so the symbol is
-    the fallback, constrained to the entity's own trading window so a reassigned
-    ticker cannot inherit the previous company's actions.
+    ISIN is the reliable key, but it is not unique over time: NSE keeps a
+    company's original ISIN on later actions, and a re-listed or reassigned
+    entity can share it with a dead one. Matching the ISIN alone once sent
+    SSWL's 2022 split and CUPID's 2026 split to a dead entity and left the live
+    one with a -79.5% / -77.2% day (MFT-173). The symbol is the fallback, for an
+    action announced before a split under the pre-split ISIN.
     """
-    by_isin: dict[str, str] = {}
-    for entity in entities:
-        for isin in entity.isins:
-            by_isin[isin] = entity.entity_id
+    by_isin: dict[str, list[Entity]] = defaultdict(list)
     by_symbol: dict[str, list[Entity]] = defaultdict(list)
     for entity in entities:
+        for isin in entity.isins:
+            by_isin[isin].append(entity)
         by_symbol[entity.symbol].append(entity)
 
     out: dict[str, list[tuple[date, float]]] = defaultdict(list)
@@ -219,16 +228,12 @@ def adjustment_factors(
             continue
         if not (MIN_ADJUSTMENT_FACTOR <= action.factor <= MAX_ADJUSTMENT_FACTOR):
             continue
-        entity_id = by_isin.get(action.isin)
-        if entity_id is None:
-            for candidate in by_symbol.get(action.symbol, []):
-                if candidate.first_date and candidate.last_date and \
-                        candidate.first_date <= action.ex_date <= candidate.last_date:
-                    entity_id = candidate.entity_id
-                    break
-        if entity_id is None:
-            continue
-        out[entity_id].append((action.ex_date, float(action.factor)))
+        owners = [e for e in by_isin.get(action.isin, []) if trades_across(e, action.ex_date)]
+        if not owners:
+            owners = [e for e in by_symbol.get(action.symbol, []) if trades_across(e, action.ex_date)]
+        # An action no entity trades across moves no return in any column: nothing to apply.
+        for entity in owners:
+            out[entity.entity_id].append((action.ex_date, float(action.factor)))
 
     for entity_id in out:
         out[entity_id] = sorted(set(out[entity_id]))
@@ -288,6 +293,7 @@ def validate_against_lake(
     *,
     sample: int = 40,
     tolerance: float = 0.005,
+    entities: list[Entity] | None = None,
 ) -> dict[str, Any]:
     """Compare daily returns against the Upstox lake for names in both sources.
 
@@ -305,7 +311,13 @@ def validate_against_lake(
     if not directories:
         return {"checked": 0, "note": "daily lake not found"}
 
+    # Every ISIN an entity has held, not only the one in its column id: matching on the
+    # id suffix alone skipped every re-ISINed name, BAJFINANCE included (MFT-173).
     isin_to_entity: dict[str, str] = {}
+    for entity in entities or []:
+        if entity.entity_id in closes.columns:
+            for isin in entity.isins:
+                isin_to_entity.setdefault(isin, entity.entity_id)
     for entity in closes.columns:
         isin_to_entity.setdefault(str(entity).split(":", 1)[-1], str(entity))
 
@@ -408,7 +420,7 @@ def main(argv: list[str] | None = None) -> int:
     for entity in multi_isin[:5]:
         print(f"   chained {entity.symbol:14s} {' -> '.join(entity.isins)}")
 
-    report = validate_against_lake(closes, args.lake_root)
+    report = validate_against_lake(closes, args.lake_root, entities=entities)
     print("\nvalidation against the Upstox lake (daily RETURNS, not levels):")
     print(json.dumps(report, indent=2, sort_keys=True, default=str))
 

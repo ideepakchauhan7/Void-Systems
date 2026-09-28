@@ -149,6 +149,24 @@ def test_adjustment_applies_strictly_before_the_ex_date() -> None:
     assert values[2:] == pytest.approx([100.0, 100.0])
 
 
+def test_an_isin_shared_with_a_dead_entity_adjusts_the_one_trading_across_the_ex_date() -> None:
+    """MFT-173: NSE keeps a company's original ISIN on later actions, and matching the
+    ISIN alone (last entity wins) sent SSWL's 2022 split to a dead entity, leaving the
+    live one a -79.5% day. The live one is listed first so a last-wins lookup fails."""
+    live = Entity("SSWL:INE_NEW", "SSWL", ["INE_NEW", "INE_OLD"], date(2021, 1, 1), date(2026, 9, 25))
+    dead = Entity("SSWL:INE_OLD", "SSWL", ["INE_OLD"], date(2015, 9, 1), date(2016, 3, 31))
+    split = CorporateAction("INE_OLD", "SSWL", date(2022, 11, 10), "split", 0.2, "Face Value Split")
+    assert adjustment_factors([split], [live, dead]) == {"SSWL:INE_NEW": [(date(2022, 11, 10), 0.2)]}
+    early = CorporateAction("INE_OLD", "SSWL", date(2016, 1, 5), "bonus", 0.5, "Bonus 1:1")
+    assert adjustment_factors([early], [live, dead]) == {"SSWL:INE_OLD": [(date(2016, 1, 5), 0.5)]}
+    # No entity prints on both sides: the jump is in no column, so nothing is applied.
+    gap = CorporateAction("INE_OLD", "SSWL", date(2018, 6, 1), "split", 0.5, "Face Value Split")
+    assert adjustment_factors([gap], [live, dead]) == {}
+    # The symbol fallback is held to the same span rule.
+    renamed = CorporateAction("INE_GONE", "SSWL", date(2023, 2, 1), "split", 0.5, "Face Value Split")
+    assert adjustment_factors([renamed], [live, dead]) == {"SSWL:INE_NEW": [(date(2023, 2, 1), 0.5)]}
+
+
 def test_an_absurd_factor_is_refused_rather_than_applied() -> None:
     """A parse failure must not silently rewrite eleven years of prices."""
     days = sessions("2024-01-01", 3)
