@@ -655,7 +655,11 @@ class DashboardDataFetcher:
                 errors["metrics"] = f"{type(exc).__name__}: {exc}"[:120]
         if self._every("logs", 2):
             data["engine_logs"] = read_engine_logs(log_dir)
-            data["trade_events"] = trade_events(log_dir / "trades.log")
+            events = trade_events(log_dir / "trades.log", n=2000)
+            data["trade_events"] = events[:40]
+            # from every event, not the newest 40: an order whose fills outnumber that window lost its
+            # order_accepted row and showed as PARTIAL, qty 0, price N/A, and older orders vanished
+            data["order_history"] = order_history(events)
             data["log_dir"] = str(log_dir.relative_to(ROOT) if log_dir.is_relative_to(ROOT) else log_dir)
 
         if self._every("files", 5):
@@ -998,8 +1002,7 @@ class LiveDashboard:
         else:
             parts.append(Text("None open right now (a filled order leaves this list).", style="grey50"))
 
-        events = d.get("trade_events") if isinstance(d.get("trade_events"), list) else []
-        history = order_history(events)
+        history = d.get("order_history") if isinstance(d.get("order_history"), list) else []
         parts += [Text(""), Text(f"TODAY ({len(history)}) · {d.get('log_dir', NA)}/trades.log", style="bold grey70")]
         if history:
             done = data_table("SYMBOL", {"QTY": 5, "FILLED": 6, "PRICE": 9, "FILL PX": 9, "ID": 4}, ("TIME", "SIDE", "STATUS"))
@@ -1116,9 +1119,10 @@ class LiveDashboard:
         row("Orders/Fills/Cxl/Rej", "/".join(str(safe_int(risk.get(k))) if k in risk else NA
                                             for k in ("orders", "fills", "cancels", "rejects")))
         if orders:  # the engine reports 0.0 rates when no orders exist; that is not a rate
-            row("Fill / Reject rate", f"{safe_float(risk.get('fill_rate')) * 100:.1f}% / {safe_float(risk.get('reject_rate')) * 100:.1f}%")
+            # the engine's fill_rate is fill EVENTS per order, so partial fills push it past 1 (2.38 read as 238%)
+            row("Fills per order / Reject rate", f"{safe_float(risk.get('fill_rate')):.2f} / {safe_float(risk.get('reject_rate')) * 100:.1f}%")
         else:
-            row("Fill / Reject rate", NA)
+            row("Fills per order / Reject rate", NA)
         row("Book gaps / Stale feed", f"{risk.get('book_gaps', NA)} / {risk.get('stale_feed_events', NA)}")
         row("Kill switches (count)", str(risk.get("kill_switches", NA)))
         locked = risk.get("risk_locked")
@@ -1331,7 +1335,7 @@ class LiveDashboard:
         legs = rb.get("legs") or []
         target, held = num(rb.get("target_inr")), num(rb.get("held_inr"))
         head = Text(f"Decision {rb.get('decision_date', NA)} · {len(legs)} legs: ", style="grey62")
-        for label, key, style in (("filled", "FILLED", "green"), ("working", "WORKING", "cyan"),
+        for label, key, style in (("filled", "FILLED", "green"), ("partial", "PARTIAL", "yellow"), ("working", "WORKING", "cyan"),
                                   ("rejected", "REJECTED", "bold red"), ("not started", "NOT STARTED", "white"),
                                   ("unaffordable", "UNAFFORDABLE", "grey50")):
             head.append(f"{safe_int(c.get(key))} {label}  ", style=style)
@@ -1343,12 +1347,12 @@ class LiveDashboard:
         extra = Text(f"Queued in the pacer: {safe_int(paced) if paced is not None else NA} · "
                      f"exits pending: {len(rb.get('exits_pending') or [])} · out of scope: {safe_int(rb.get('out_of_scope'))}",
                      style="grey62")
-        order = ("REJECTED", "WORKING", "NOT STARTED", "UNAFFORDABLE", "FILLED")  # what needs attention first
+        order = ("REJECTED", "PARTIAL", "WORKING", "NOT STARTED", "UNAFFORDABLE", "FILLED")  # what needs attention first
         rank = {s: i for i, s in enumerate(order)}
         kind = lambda r: next((s for s in order if str(r["status"]).startswith(s)), "")  # noqa: E731
         rows = sorted(legs, key=lambda r: (rank.get(kind(r), len(order)), safe_float(r.get("pct_of_target"))))
         table = data_table("SYMBOL", {"TARGET": 10, "QTY": 6, "VALUE": 10, "% TGT": 6}, ("STATUS",))
-        colour = {"FILLED": "green", "WORKING": "cyan", "REJECTED": "bold red", "UNAFFORDABLE": "grey50"}
+        colour = {"FILLED": "green", "PARTIAL": "yellow", "WORKING": "cyan", "REJECTED": "bold red", "UNAFFORDABLE": "grey50"}
         for i, r in enumerate(rows):
             pct = num(r.get("pct_of_target"))
             table.add_row(short_symbol(r["key"]), Text(str(r["status"]), style=colour.get(kind(r), "white")),
@@ -1428,7 +1432,9 @@ class LiveDashboard:
         grid = Table.grid(padding=(0, 2), expand=True)
         grid.add_column(style="grey62", no_wrap=True, min_width=24)  # labels never ellipsise
         for _ in range(columns - 1):
-            grid.add_column(justify="right", no_wrap=True)
+            # values wrap: with no_wrap one long value (Top weights) set the column wider than the
+            # pane, and the crop cut every short right-justified value ("105") off the screen
+            grid.add_column(justify="right")
         return grid
 
     # ── view 7: desk (MFT-163) ──

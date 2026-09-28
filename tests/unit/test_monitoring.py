@@ -365,10 +365,39 @@ def test_orders_panel_keeps_filled_orders_visible(monkeypatch) -> None:
     ]
     history = order_history(events)
     assert [(o["cl_ord_id"], o["status"]) for o in history] == [(3, "REJECTED"), (2, "FILLED"), (1, "PARTIAL")]
-    dashboard = _dashboard(monkeypatch, width=220, height=50, orders={"orders": [], "count": 0}, trade_events=events)
+    dashboard = _dashboard(monkeypatch, width=220, height=50, orders={"orders": [], "count": 0},
+                           trade_events=events, order_history=history)
     screen = _screen(dashboard)
     assert "OPEN (0)" in screen and "TODAY (3)" in screen
     assert "FILLED" in screen and "PARTIAL" in screen and "REJECTED" in screen and "23,312.60" in screen
+
+
+def test_order_history_is_built_from_the_whole_log_not_the_event_window(monkeypatch, tmp_path) -> None:
+    # 2026-09-28: history came from the newest 40 events, so an order whose 50 small fills
+    # filled that window lost its order_accepted row (PARTIAL, qty 0, price N/A) and older orders vanished.
+    import json
+
+    monkeypatch.setenv("AGENT_TEST_MODE", "true")
+    from ops.monitoring.live_dashboard import DashboardDataFetcher
+
+    rows = [{"ts_wall_ns": 1, "event": "order_accepted", "cl_ord_id": 1, "symbol": "X", "side": "BUY", "qty": 5, "price_paise": 100},
+            {"ts_wall_ns": 2, "event": "fill", "cl_ord_id": 1, "qty": 5, "price_paise": 100},
+            {"ts_wall_ns": 3, "event": "order_accepted", "cl_ord_id": 2, "symbol": "Y", "side": "BUY", "qty": 50, "price_paise": 100}]
+    rows += [{"ts_wall_ns": 4 + i, "event": "fill", "cl_ord_id": 2, "qty": 1, "price_paise": 100} for i in range(50)]
+    (tmp_path / "trades.log").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    fetcher = DashboardDataFetcher()
+    fetcher.data = {"engine_config": {"log_dir": str(tmp_path)}}
+    fetcher.refresh_sync()
+    assert len(fetcher.data["trade_events"]) == 40
+    assert [(o["cl_ord_id"], o["status"], o["qty"]) for o in fetcher.data["order_history"]] == [(2, "FILLED", 50), (1, "FILLED", 5)]
+
+
+def test_fill_rate_is_shown_as_fills_per_order(monkeypatch) -> None:
+    # the engine's fill_rate counts fill events, so 47 orders with 112 partial fills read "238.3%"
+    dashboard = _dashboard(monkeypatch, width=220, height=50, risk={"orders": 47, "fills": 112, "fill_rate": 112 / 47, "reject_rate": 0.0})
+    dashboard.view = 3
+    screen = _screen(dashboard)
+    assert "Fills per order / Reject rate" in screen and "2.38 / 0.0%" in screen and "238" not in screen
 
 
 def test_feed_is_never_ok_while_the_engine_is_stale(monkeypatch) -> None:
@@ -618,8 +647,14 @@ def test_rebalance_progress_classifies_every_leg() -> None:
     rb = rebalance_progress(basket, positions, [{"symbol": "B"}], {"C": "MAX_ORDER_VALUE"})
     status = {r["key"]: r["status"] for r in rb["legs"]}
     assert status == {"A": "FILLED", "B": "WORKING", "C": "REJECTED MAX_ORDER_VALUE", "D": "UNAFFORDABLE", "E": "NOT STARTED"}
-    assert rb["counts"] == {"FILLED": 1, "WORKING": 1, "REJECTED": 1, "NOT STARTED": 1, "UNAFFORDABLE": 1}
+    assert rb["counts"] == {"FILLED": 1, "PARTIAL": 0, "WORKING": 1, "REJECTED": 1, "NOT STARTED": 1, "UNAFFORDABLE": 1}
     assert rb["target_inr"] == 50_000.0 and rb["held_inr"] == 9_999.0 and rb["exits_pending"] == ["OLD"]
+    # 2026-09-28: RICOAUTO held 57 of a 345-share order cut by a restart and showed FILLED at 16% of target.
+    # A leg short by mark drift (99 of 100 shares) stays FILLED; one share above a costly price's floor too.
+    short = rebalance_progress({"scope_keys": ["R", "P"], "legs": [{"instrument_key": "R", "target_inr": 45_238.0},
+                                                                  {"instrument_key": "P", "target_inr": 45_238.0}]},
+                               {"R": {"qty": 57, "mark_price": 130.92}, "P": {"qty": 1, "mark_price": 30_525.0}}, [])
+    assert {r["key"]: r["status"] for r in short["legs"]} == {"R": "PARTIAL", "P": "FILLED"}
 
 
 def test_execution_quality_measures_slippage_against_the_decision_touch() -> None:
@@ -680,3 +715,15 @@ def test_book_and_desk_views_render_and_alerts_can_be_acknowledged(tmp_path, mon
     dashboard.handle_key("a")
     assert (tmp_path / "runtime/dashboard_alert_acks.json").exists()
     assert not dashboard.unacked_alerts() and "ALERTS none new" in _screen(dashboard)
+
+
+def test_book_grid_keeps_short_values_when_a_long_one_overflows(monkeypatch) -> None:
+    # 2026-09-28: in the ~78-column right pane a long "Top weights" line widened the no_wrap
+    # value column past the pane; the crop removed "105", "103" and the cash figure.
+    dashboard = _dashboard(monkeypatch)
+    conc = {"names": 105, "unmarked": 0, "invested_inr": 4_509_561.0, "cash_inr": 490_439.0, "effective_names": 102.8,
+            "top": [(f"NSE_EQ|NAME{i}", 0.0103) for i in range(5)]}
+    console = Console(width=78, file=io.StringIO(), record=True)
+    console.print(dashboard.render_concentration(conc))
+    screen = console.export_text()
+    assert "105" in screen and "103" in screen and "₹490,439" in screen

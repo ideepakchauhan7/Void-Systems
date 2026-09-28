@@ -150,6 +150,11 @@ def rebalance_progress(basket: dict[str, Any], positions: dict[str, dict[str, An
         value = qty * mark if mark > 0 else None
         if key in working:
             status = "WORKING"
+        elif qty > 0 and mark > 0 and qty < 0.9 * (target // mark):
+            # an order cut short (e.g. by a restart) that the replay will not top up: basket_replay
+            # holds any non-zero leg as is. 90% of the whole shares the target buys, so mark drift
+            # since entry does not flag a leg that was filled in full.
+            status = "PARTIAL"
         elif qty > 0:
             status = "FILLED"
         elif key in (rejected or {}):
@@ -166,7 +171,7 @@ def rebalance_progress(basket: dict[str, Any], positions: dict[str, dict[str, An
                    if k not in {leg["instrument_key"] for leg in legs} and int(p.get("qty") or 0) != 0
                    and p.get("product") == "DELIVERY")
     counts = {s: sum(1 for r in rows if r["status"].startswith(s))
-              for s in ("FILLED", "WORKING", "REJECTED", "NOT STARTED", "UNAFFORDABLE")}
+              for s in ("FILLED", "PARTIAL", "WORKING", "REJECTED", "NOT STARTED", "UNAFFORDABLE")}
     return {"decision_date": basket.get("decision_date"), "legs": rows, "counts": counts,
             "target_inr": target_total, "held_inr": held_total, "exits_pending": exits,
             "out_of_scope": len(basket.get("out_of_scope") or [])}
