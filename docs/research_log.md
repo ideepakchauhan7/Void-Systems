@@ -2887,7 +2887,7 @@ Found while extending `pit_panel` back to 2011-07 (MFT-172, route chosen by the 
 
 Record: `docs/mft_readiness/evidence/mft-172-2026-09-28.md`.
 
-## 109 · H1 overnight long straddle and H2 expiry-day iron fly: one-lot index-option cells (H1 REJECT; H2 inconclusive, data)
+## 109 · H1 overnight long straddle and H2 expiry-day iron fly: one-lot index-option cells (both REJECT)
 
 *2026-09-28 · Study · A11 Straddles · status: Current*
 
@@ -2908,10 +2908,21 @@ Both come from A12's mechanism: the short-straddle premium builds up at ~1 bps a
 - Net is negative in both halves (−5.57, t −5.40; then −2.57, t −1.53) and on weekday and weekend nights alike. It is still negative at the tick-floor spread (−1.88, t −1.87).
 - Per lot: a mean of −₹648 a night, −3.7% of premium paid.
 
-**H2 `h2_short_iron_fly_expiry_day`: on the expiry session, sell the ATM straddle with wings at ±150 points, 09:30 → 15:15. Inconclusive: a data limit, not a verdict.**
+**H2 `h2_short_iron_fly_expiry_day`: on the expiry session, sell the ATM straddle with wings at ±150 points, 09:30 → 15:15. REJECT; the prediction held.**
 
-- Only **21 of 100** expiry sessions could be built. The lake keeps 11 strikes around the spot five sessions before expiry, and by expiry day ATM had left that band 49 times and a wing 29 times. The 21 that remain are the weeks the index stayed close to where it started, a low-volatility selection.
-- On those 21: gross +1.86 bps (t 0.40), cost 2.46, net −0.61 (t −0.13). Nothing can be read from this.
-- **Testing H2 needs expiry-day strikes backfilled around the expiry-day spot** (`options_backfill.py --interval 1minute --entry-offset 1 --width 8`, into a separate `--out-dir`, since resume-by-file would otherwise skip every existing expiry). The band must be centred on the PREVIOUS session's close: `--entry-offset 0` would centre it on the expiry-day close, and keeping only the sessions whose strikes happen to be listed would then select on the outcome. The declared cell then re-runs unchanged. That pull needs a live-mode token.
+First run, on the original lake: only 21 of 100 expiry sessions could be built. That lake keeps 11 strikes around the spot five sessions before expiry, and by expiry day ATM had left the band 49 times and a wing 29 times. Net −0.61 bps (t −0.13) on a low-volatility selection; nothing could be read from it.
+
+**Re-run the same day on an expiry-day lake**: `options_backfill.py --interval 1minute --entry-offset 1 --width 8 --rps 1.0 --out-dir research/data/lake/normalized/options/1minute_expiryday`. 102 expiries, 3,467 contracts, 17 strikes centred on the PREVIOUS session's close, so strike availability cannot select on the outcome. The four expiries after the index minute lake's end (2026-08-28) were deleted: their bands were centred on a stale close, and there is no spot to enter on. The declared cell was not changed. Command: `day_night_straddle_study.py --cell h2 --lake research/data/lake/normalized/options/1minute_expiryday`.
+
+| 95 expiry sessions, 2024-10 → 2026-08 | mean bps | sd | t |
+|---|---|---|---|
+| gross | +2.65 | 20.35 | 1.27 |
+| cost (8 leg orders) | 2.40 | | |
+| **net** | **+0.25** | 20.96 | **0.11** |
+
+- Inside every predicted range: gross +2 to +6, t < 2, net within ±2. The expiry-day decay exists (credit 0.35% of spot, net +2.35% of it), but the day's direction swamps it, and costs take nearly all of it.
+- Both halves are flat (−0.22, then +0.70). The cell is positive at the tick-floor spread (+1.40, t 0.67) and negative beyond 160 bps of premium a side.
+- Per lot: mean +₹127, worst −₹6,844 against a mean capped loss of ₹4,390. The worst sessions sit in the lot-75 era, where the cap is larger.
+- 4 sessions were skipped: ATM outside the band twice, a wing twice.
 
 **Neither cell could reach PAPER_TRADE at one lot** (`position_granularity` needs 10 units a leg), which was stated before the run.

@@ -307,6 +307,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lake", type=Path, default=OPTIONS_MINUTE_LAKE)
     parser.add_argument("--lake-root", type=Path, default=LAKE_ROOT)
     parser.add_argument("--demo", action="store_true", help="synthetic self-check, touches no real returns")
+    parser.add_argument("--cell", choices=("h1", "h2", "both"), default="both",
+                        help="h2 alone on the expiry-day lake (--entry-offset 1 --width 8 backfill)")
     args = parser.parse_args(argv)
     if args.demo:
         demo()
@@ -315,6 +317,14 @@ def main(argv: list[str] | None = None) -> int:
     chain = Chain(load_option_minutes(args.lake), load_lots(args.lake))
     spot = load_spot_minutes(args.lake_root)
 
+    if args.cell != "h2":
+        run_h1(chain, spot)
+    if args.cell != "h1":
+        run_h2(chain, spot)
+    return 0
+
+
+def run_h1(chain: Chain, spot: pd.Series) -> None:
     h1 = build_h1(chain, spot)
     hedged = h1.dropna(subset=["hedge_rs"])
     weekday = h1[h1["gap_days"] == 1]
@@ -326,6 +336,8 @@ def main(argv: list[str] | None = None) -> int:
         line("diag: weekend/holiday gaps, net", net_bps(longer, DECLARED_OPTION_SLIPPAGE_BPS)),
     ])
 
+
+def run_h2(chain: Chain, spot: pd.Series) -> None:
     h2_all = build_h2(chain, spot)
     h2 = h2_all[h2_all["skipped"].isna()].reset_index(drop=True)
     skipped = h2_all["skipped"].dropna().value_counts().to_dict()
@@ -333,7 +345,6 @@ def main(argv: list[str] | None = None) -> int:
         f"  skipped expiry sessions: {skipped or 'none'}",
         f"  capped max loss per lot: mean Rs {h2['max_loss_rs'].mean():,.0f}",
     ])
-    return 0
 
 
 if __name__ == "__main__":
