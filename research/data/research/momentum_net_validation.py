@@ -28,7 +28,7 @@ from data.research.momentum_riskadjusted_study import make_signal, raw_positions
 from data.research.momentum_signal import MomentumParams, make_momentum_signal
 from data.research.momentum_study import (
     EMBARGO_BARS, HOLDING_BARS, N_SPLITS, PIT_PANEL_ROOT, WARMUP_SESSIONS,
-    load_closes_pit, pit_isin_aliases, pit_notional_panel,
+    add_end_date_argument, load_closes_pit, pit_isin_aliases, pit_notional_panel,
 )
 from data.research.pit_panel import validate_against_lake
 
@@ -40,9 +40,10 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
-def raw_panel(closes: pd.DataFrame, series: tuple[str, ...] = ("EQ",)) -> tuple[pd.DataFrame, dict]:
+def raw_panel(closes: pd.DataFrame, series: tuple[str, ...] = ("EQ",),
+              pit_root: Path = PIT_PANEL_ROOT) -> tuple[pd.DataFrame, dict]:
     """Stream raw bhavcopies; collisions are missing, never silently averaged."""
-    aliases = pit_isin_aliases()
+    aliases = pit_isin_aliases(pit_root)
     columns = {name: i for i, name in enumerate(closes.columns)}
     dates = {d.date(): i for i, d in enumerate(closes.index)}
     values = np.full(closes.shape, np.nan)
@@ -453,15 +454,21 @@ def paired_metrics(book: pd.DataFrame, benchmark: pd.DataFrame, capital: float) 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
+    # The panel now runs past the a2mom holdout cutoff (2026-09-17); an unpinned
+    # run would read it. The 20260917 run's panel ended 2026-09-04 (MFT-179).
+    add_end_date_argument(parser)
+    parser.add_argument("--pit-root", type=Path, default=PIT_PANEL_ROOT,
+                        help="PIT panel to validate (default: production)")
     args = parser.parse_args()
+    pit_root = args.pit_root
     resource.setrlimit(resource.RLIMIT_AS, (3 * 1024**3, 3 * 1024**3))
     protocol = read_json(args.out_dir / "protocol.json")
     if not protocol or protocol.get("promotion_allowed") is not False:
         raise ValueError("Review-only protocol must exist before running")
     print("Loading exact PIT inputs", flush=True)
-    closes, frames = load_closes_pit()
+    closes, frames = load_closes_pit(pit_root, end=args.end_date)
     del frames
-    turnover = pit_notional_panel().reindex(index=closes.index, columns=closes.columns)
+    turnover = pit_notional_panel(pit_root, end=args.end_date).reindex(index=closes.index, columns=closes.columns)
     membership = select_universe(turnover, UniverseParams(target_size=500))
     dates = rebalance_dates(closes.index)
     capital = float(protocol["capital_inr"])
@@ -469,8 +476,9 @@ def main() -> None:
     report = {
         "status": "BLOCKED_DIAGNOSTIC_ONLY", "promotion_allowed": False,
         "protocol_sha256": digest(args.out_dir / "protocol.json"),
+        "end_date": str(args.end_date),
         "packages": {name: importlib.metadata.version(name) for name in ("numpy", "pandas", "pyarrow", "pytest")},
-        "input_sha256": {str(p): digest(p) for p in sorted(PIT_PANEL_ROOT.iterdir()) if p.is_file()},
+        "input_sha256": {str(p): digest(p) for p in sorted(pit_root.iterdir()) if p.is_file()},
         "quality_signal": read_json("intelligence/agents/signals/research_historical_data_quality.json"),
         "panel": {"sessions": len(closes), "names": len(closes.columns), "first": str(closes.index[0].date()), "last": str(closes.index[-1].date()),
                   "duplicate_dates": int(closes.index.duplicated().sum()), "nonpositive_prices": int((closes <= 0).sum().sum())},
@@ -495,12 +503,13 @@ def main() -> None:
         result.test_net_pnl.to_csv(args.out_dir / f"legacy_{label}_daily.csv", header=["net_pnl"])
         write_json(args.out_dir / "validation.json", report)
     print("Cross-checking PIT return lineage", flush=True)
-    native = load_panel(PIT_PANEL_ROOT / "adjusted_close.npz")
+    native = load_panel(pit_root / "adjusted_close.npz")
+    native = native[native.index <= pd.Timestamp(args.end_date)]
     report["pit_vs_vendor_sample"] = validate_against_lake(native, DEFAULT_LAKE_ROOT)
     report["panel"]["native_entities"] = len(native.columns)
     report["panel"]["entities_merged_by_legacy_loader"] = len(native.columns) - len(closes.columns)
     del native
-    raw, report["raw_price_audit"] = raw_panel(closes)
+    raw, report["raw_price_audit"] = raw_panel(closes, pit_root=pit_root)
     # Exclude the terminal partial month from new decision generation.
     decision_dates = dates[dates.to_period("M") < closes.index[-1].to_period("M")]
     weights = {}
@@ -511,7 +520,7 @@ def main() -> None:
     bench = membership.loc[decision_dates].where(closes.loc[decision_dates].notna(), False).astype(float)
     weights["benchmark"] = bench.div(bench.sum(axis=1).replace(0, np.nan), axis=0).fillna(0)
     action_kinds = {}
-    aliases = pit_isin_aliases()
+    aliases = pit_isin_aliases(pit_root)
     for action in load_actions():
         date = pd.Timestamp(action.ex_date)
         name = aliases.get("NSE_EQ_" + action.isin)

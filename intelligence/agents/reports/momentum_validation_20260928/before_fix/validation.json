@@ -1,0 +1,3847 @@
+{
+  "end_date": "2026-09-04",
+  "input_sha256": {
+    "/home/deepak/void-systems/runtime/mft173_panel_backup_20260928/adjusted_close.npz": "a55d4312b4cf8ad32a122e1dd7d53a426817dc733ca11549ad8f7835f7ab2eaf",
+    "/home/deepak/void-systems/runtime/mft173_panel_backup_20260928/entities.jsonl": "d449a56be7b764c1347ec4004a700cddd6a711e819e31d68e906c72861ac8a82",
+    "/home/deepak/void-systems/runtime/mft173_panel_backup_20260928/turnover.npz": "bba18e140516d62de13f456765805d2ef7b73904113907aeba5c4b404305480b"
+  },
+  "legacy_reproduction": {
+    "raw": {
+      "split_test_sharpes": [
+        1.9654204727442046,
+        0.4107626493282306,
+        2.6691540827169784,
+        0.5814043795460107,
+        0.7918928091155503
+      ],
+      "test_net_pnl": 8109021.339496171,
+      "test_sharpe": 1.290112747752299
+    },
+    "risk_adjusted": {
+      "split_test_sharpes": [
+        2.122714214732602,
+        0.3911969345821882,
+        2.8221125834472276,
+        0.690935168232808,
+        0.5793972349052863
+      ],
+      "test_net_pnl": 7681177.40611621,
+      "test_sharpe": 1.3320822097954004
+    }
+  },
+  "limitations": [
+    "Global quality is PARTIAL; this diagnostic cannot certify it.",
+    "Previously examined dates are not an independent holdout.",
+    "Cash dividends, rights and demerger consideration are not modelled.",
+    "Stale marks and fractional corporate entitlements prevent executable-return claims.",
+    "Close prices and assumed 2/4 bps slippage are not measured bid/ask fills.",
+    "Immediate reuse of sell proceeds; broker settlement buying-power rules not validated.",
+    "Contemporary fees applied throughout: not a historical contract-note reconstruction."
+  ],
+  "packages": {
+    "numpy": "2.4.4",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1",
+    "pytest": "9.0.3"
+  },
+  "panel": {
+    "duplicate_dates": 0,
+    "entities_merged_by_legacy_loader": 7,
+    "first": "2015-06-01",
+    "last": "2026-09-04",
+    "names": 3406,
+    "native_entities": 3413,
+    "nonpositive_prices": 0,
+    "sessions": 2783
+  },
+  "peak_rss_mib": 1118.9140625,
+  "pit_vs_vendor_sample": {
+    "checked": 40,
+    "median_max_abs_diff": 0.0,
+    "names_with_any_return_off_by_more_than_tol": 3,
+    "worst": [
+      {
+        "entity": "AKG:INE00Y801016",
+        "frac_over_tol": 0.0008038585209003215,
+        "max_abs_diff": 0.40576264939714635,
+        "n": 1244
+      },
+      {
+        "entity": "RELIANCE:INE002A01018",
+        "frac_over_tol": 0.0003687315634218289,
+        "max_abs_diff": 0.045262250135076565,
+        "n": 2712
+      },
+      {
+        "entity": "GEOJITFSL:INE007B01023",
+        "frac_over_tol": 0.0014754703061600886,
+        "max_abs_diff": 0.022383247473394263,
+        "n": 2711
+      },
+      {
+        "entity": "ASTRAL:INE006I01046",
+        "frac_over_tol": 0.0,
+        "max_abs_diff": 0.0024491091969426337,
+        "n": 2711
+      },
+      {
+        "entity": "JISLDVREQS:IN9175A01010",
+        "frac_over_tol": 0.0,
+        "max_abs_diff": 0.0002580645161289752,
+        "n": 2433
+      }
+    ]
+  },
+  "promotion_allowed": false,
+  "protocol_sha256": "5041604e5ac35864de64bf73ae5259130ab6be7e776e4f5fe72a877a184d658e",
+  "quality_signal": {
+    "alpha_allowed": false,
+    "candle_interval": 1,
+    "candle_unit": "minutes",
+    "classification": "PARTIAL",
+    "generated_at": "2026-09-08T23:16:24.328194+05:30",
+    "interval": 1,
+    "metrics": {
+      "bad_timestamp_rate": 0.0,
+      "datasets": 879,
+      "day_completeness": 0.9936440074254554,
+      "day_coverage": 0.9992511268421573,
+      "duplicate_rate": 0.0032801625892810906,
+      "expected_bars_per_day": 375,
+      "files_read": 50496,
+      "full_session_dates": 1154,
+      "index_instruments": 4,
+      "instrument_days": 924125,
+      "instruments": 879,
+      "invalid_ohlc_bars": 178,
+      "invalid_ohlc_rate": 5.173611325769961e-07,
+      "out_of_session_rate": 2.5865786350862543e-06,
+      "per_instrument": [
+        {
+          "bars": 435530,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE001B01026",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 27748
+        },
+        {
+          "bars": 443255,
+          "days": 1160,
+          "duplicate_timestamps": 10125,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE002A01018",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 743
+        },
+        {
+          "bars": 435759,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE002L01015",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 1040
+        },
+        {
+          "bars": 435802,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE002S01010",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 5195
+        },
+        {
+          "bars": 435755,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE003A01024",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 1,
+          "zero_volume_bars": 1172
+        },
+        {
+          "bars": 148560,
+          "days": 390,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20250206",
+          "instrument_key": "NSE_EQ|INE004A01022",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 4414
+        },
+        {
+          "bars": 197744,
+          "days": 522,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20240731",
+          "instrument_key": "NSE_EQ|INE005B01027",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 2979
+        },
+        {
+          "bars": 435804,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE006I01046",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 627
+        },
+        {
+          "bars": 435296,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE007A01025",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 35468
+        },
+        {
+          "bars": 435792,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE008A01015",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 173
+        },
+        {
+          "bars": 443299,
+          "days": 1160,
+          "duplicate_timestamps": 10125,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE009A01021",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 739
+        },
+        {
+          "bars": 355423,
+          "days": 945,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20221116",
+          "instrument_key": "NSE_EQ|INE00E101023",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 12511
+        },
+        {
+          "bars": 409003,
+          "days": 1091,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220413",
+          "instrument_key": "NSE_EQ|INE00EV01017",
+          "invalid_ohlc": 1,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 66750
+        },
+        {
+          "bars": 435196,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE00FF01025",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 28734
+        },
+        {
+          "bars": 170662,
+          "days": 449,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20241113",
+          "instrument_key": "NSE_EQ|INE00H001014",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 475
+        },
+        {
+          "bars": 435035,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE00IN01015",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 68057
+        },
+        {
+          "bars": 434550,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE00LO01017",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 43973
+        },
+        {
+          "bars": 435591,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE00M201021",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 10756
+        },
+        {
+          "bars": 191339,
+          "days": 505,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20240826",
+          "instrument_key": "NSE_EQ|INE00M901018",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 16647
+        },
+        {
+          "bars": 435799,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE00R701025",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 7405
+        },
+        {
+          "bars": 435797,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE00WC01027",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 1852
+        },
+        {
+          "bars": 47955,
+          "days": 121,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20260311",
+          "instrument_key": "NSE_EQ|INE00XB01019",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 2135
+        },
+        {
+          "bars": 435804,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE010B01027",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 622
+        },
+        {
+          "bars": 435706,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE010J01012",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 2,
+          "zero_volume_bars": 4993
+        },
+        {
+          "bars": 435803,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE010V01017",
+          "invalid_ohlc": 1,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 2671
+        },
+        {
+          "bars": 221445,
+          "days": 586,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20240429",
+          "instrument_key": "NSE_EQ|INE011E01029",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 2,
+          "zero_volume_bars": 11602
+        },
+        {
+          "bars": 433183,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE011K01018",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 79625
+        },
+        {
+          "bars": 435804,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE012A01025",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 2025
+        },
+        {
+          "bars": 152287,
+          "days": 400,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20250124",
+          "instrument_key": "NSE_EQ|INE013P01021",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 3014
+        },
+        {
+          "bars": 435798,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE016A01026",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 517
+        },
+        {
+          "bars": 435455,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE017A01032",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 12078
+        },
+        {
+          "bars": 443303,
+          "days": 1160,
+          "duplicate_timestamps": 10125,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE018A01030",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 736
+        },
+        {
+          "bars": 435800,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE018E01016",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 505
+        },
+        {
+          "bars": 435804,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE019A01038",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 460
+        },
+        {
+          "bars": 435784,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE019C01026",
+          "invalid_ohlc": 1,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 1609
+        },
+        {
+          "bars": 162039,
+          "days": 426,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20241218",
+          "instrument_key": "NSE_EQ|INE01EA01019",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 475
+        },
+        {
+          "bars": 318537,
+          "days": 908,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20230106",
+          "instrument_key": "NSE_EQ|INE01IU01018",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 2,
+          "zero_volume_bars": 58060
+        },
+        {
+          "bars": 96015,
+          "days": 250,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20250903",
+          "instrument_key": "NSE_EQ|INE01R501028",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 1646
+        },
+        {
+          "bars": 435800,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE020B01018",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 478
+        },
+        {
+          "bars": 435804,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE021A01026",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 464
+        },
+        {
+          "bars": 435798,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE022Q01020",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 1,
+          "zero_volume_bars": 463
+        },
+        {
+          "bars": 281553,
+          "days": 748,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20230831",
+          "instrument_key": "NSE_EQ|INE024001021",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 1,
+          "zero_volume_bars": 11003
+        },
+        {
+          "bars": 432574,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE024L01027",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 1,
+          "zero_volume_bars": 20442
+        },
+        {
+          "bars": 432478,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE025B01025",
+          "invalid_ohlc": 1,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 43250
+        },
+        {
+          "bars": 435789,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE026A01025",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 6140
+        },
+        {
+          "bars": 435792,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE027A01015",
+          "invalid_ohlc": 1,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 2930
+        },
+        {
+          "bars": 435777,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE027H01010",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 1185
+        },
+        {
+          "bars": 435803,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE028A01039",
+          "invalid_ohlc": 1,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 463
+        },
+        {
+          "bars": 435801,
+          "days": 1160,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20220103",
+          "instrument_key": "NSE_EQ|INE029A01011",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 463
+        },
+        {
+          "bars": 188336,
+          "days": 497,
+          "duplicate_timestamps": 2625,
+          "first_observed": "20240905",
+          "instrument_key": "NSE_EQ|INE02ID01020",
+          "invalid_ohlc": 0,
+          "missing_full_session_days": 0,
+          "missing_sample": [],
+          "suspect_overnight_jumps": 0,
+          "zero_volume_bars": 13613
+        }
+      ],
+      "pre_listing_absent_days": 94317,
+      "short_session_dates": [
+        "20221024",
+        "20231112",
+        "20240302",
+        "20240518",
+        "20241101",
+        "20250426",
+        "20251021"
+      ],
+      "suspect_jump_rate": 0.0004278383009512091,
+      "total_bars": 344053677,
+      "trading_dates": 1161,
+      "zero_volume_rate": 0.0697913300211504
+    },
+    "notes": [
+      "duplicate_rate=3.280e-03 above 0.0",
+      "short_session_dates=7 detected (e.g. Muhurat); exclude these before computing ADV or bar counts"
+    ],
+    "reason": "Lake is usable for exploratory research but fails clean backtest thresholds.",
+    "recommended_use": [
+      "exploratory_research",
+      "feature_prototyping"
+    ],
+    "scope": "historical_intraday_candles",
+    "thresholds": {
+      "clean_max_duplicate_rate": 0.0,
+      "clean_max_invalid_ohlc_rate": 1e-05,
+      "clean_max_out_of_session_rate": 0.001,
+      "clean_max_suspect_jump_rate": 0.001,
+      "clean_max_zero_volume_rate": 0.2,
+      "clean_min_day_completeness": 0.98,
+      "clean_min_day_coverage": 0.99,
+      "expected_bars_per_day": 375
+    },
+    "unit": "minutes"
+  },
+  "raw_price_audit": {
+    "adjusted_without_raw": 0,
+    "archive_content_sha256": "94a9cbc4bccae1c207380d6f52bfc672a32cc2f663380c9310b5d8eb80fc66a0",
+    "archives": 2797,
+    "conflicting_cells": 0,
+    "series": [
+      "EQ"
+    ],
+    "unmapped_rows": 0
+  },
+  "scenarios": {
+    "next_close_2bps": {
+      "benchmark": {
+        "audit": {
+          "BE_blocked_name_days": {},
+          "BE_sales": [],
+          "blocked_sale_attempts": 1126,
+          "dividend_cash_received_inr": 0.0,
+          "dividend_entitlements": [],
+          "final_BE_receivable_inr": 0,
+          "final_dividend_receivable_inr": 0,
+          "final_unliquidated_mark_inr": 415127.8523333334,
+          "final_unliquidated_positions": [
+            {
+              "instrument": "NSE_EQ_INE089C01029",
+              "last_price_date": "2026-05-13",
+              "marked_value_inr": 24714.149999999998
+            },
+            {
+              "instrument": "NSE_EQ_INE886H01027",
+              "last_price_date": "2024-10-15",
+              "marked_value_inr": 21639.06
+            },
+            {
+              "instrument": "NSE_EQ_INE043D01016",
+              "last_price_date": "2024-10-09",
+              "marked_value_inr": 20730.239999999998
+            },
+            {
+              "instrument": "NSE_EQ_INE989C01038",
+              "last_price_date": "2026-08-03",
+              "marked_value_inr": 20016.7
+            },
+            {
+              "instrument": "NSE_EQ_IN9155A01020",
+              "last_price_date": "2024-08-29",
+              "marked_value_inr": 19984.899999999998
+            },
+            {
+              "instrument": "NSE_EQ_INE036A01016",
+              "last_price_date": "2025-06-04",
+              "marked_value_inr": 19791.2
+            },
+            {
+              "instrument": "NSE_EQ_INE416D01022",
+              "last_price_date": "2026-07-02",
+              "marked_value_inr": 19502.7
+            },
+            {
+              "instrument": "NSE_EQ_INE572A01028",
+              "last_price_date": "2026-07-16",
+              "marked_value_inr": 19271.2
+            },
+            {
+              "instrument": "NSE_EQ_INE140A01024",
+              "last_price_date": "2025-09-22",
+              "marked_value_inr": 19111.4
+            },
+            {
+              "instrument": "NSE_EQ_INE548A01028",
+              "last_price_date": "2026-09-02",
+              "marked_value_inr": 19006.68
+            },
+            {
+              "instrument": "NSE_EQ_INE334L01012",
+              "last_price_date": "2024-05-02",
+              "marked_value_inr": 18274.5
+            },
+            {
+              "instrument": "NSE_EQ_INE493A01027",
+              "last_price_date": "2024-01-12",
+              "marked_value_inr": 17584.8
+            },
+            {
+              "instrument": "NSE_EQ_INE763G01038",
+              "last_price_date": "2025-03-21",
+              "marked_value_inr": 17027.8
+            },
+            {
+              "instrument": "NSE_EQ_INE864I01014",
+              "last_price_date": "2026-06-24",
+              "marked_value_inr": 15554.0
+            },
+            {
+              "instrument": "NSE_EQ_INE455F01025",
+              "last_price_date": "2024-06-05",
+              "marked_value_inr": 15363.75
+            },
+            {
+              "instrument": "NSE_EQ_INE274G01010",
+              "last_price_date": "2025-10-27",
+              "marked_value_inr": 15318.0
+            },
+            {
+              "instrument": "NSE_EQ_INE824B01021",
+              "last_price_date": "2021-08-05",
+              "marked_value_inr": 12127.8
+            },
+            {
+              "instrument": "NSE_EQ_INE312H01016",
+              "last_price_date": "2023-02-16",
+              "marked_value_inr": 11703.550000000001
+            },
+            {
+              "instrument": "NSE_EQ_INE722A01011",
+              "last_price_date": "2022-11-28",
+              "marked_value_inr": 11530.8
+            },
+            {
+              "instrument": "NSE_EQ_INE988K01017",
+              "last_price_date": "2023-02-02",
+              "marked_value_inr": 11308.199999999999
+            },
+            {
+              "instrument": "NSE_EQ_INE285B01017",
+              "last_price_date": "2023-04-28",
+              "marked_value_inr": 11221.8
+            },
+            {
+              "instrument": "NSE_EQ_INE001A01036",
+              "last_price_date": "2023-07-12",
+              "marked_value_inr": 10897.2
+            },
+            {
+              "instrument": "NSE_EQ_INE748C01020",
+              "last_price_date": "2021-06-08",
+              "marked_value_inr": 10560.0
+            },
+            {
+              "instrument": "NSE_EQ_INE018I01017",
+              "last_price_date": "2022-11-22",
+              "marked_value_inr": 10301.55
+            },
+            {
+              "instrument": "NSE_EQ_INE752P01024",
+              "last_price_date": "2022-07-22",
+              "marked_value_inr": 9804.4
+            },
+            {
+              "instrument": "NSE_EQ_INE974H01013",
+              "last_price_date": "2021-05-17",
+              "marked_value_inr": 9262.75
+            },
+            {
+              "instrument": "NSE_EQ_INE150B01021",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 1010.45
+            },
+            {
+              "instrument": "NSE_EQ_INE463A01038",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 388.23999999999864
+            },
+            {
+              "instrument": "NSE_EQ_INE134E01011",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 266.70000000000005
+            },
+            {
+              "instrument": "NSE_EQ_INE111A01017",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 254.0
+            },
+            {
+              "instrument": "NSE_EQ_INE791I01019",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 232.0333333333251
+            },
+            {
+              "instrument": "NSE_EQ_INE025B01017",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 230.19999999998447
+            },
+            {
+              "instrument": "NSE_EQ_INE200M01013",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 203.8000000000116
+            },
+            {
+              "instrument": "NSE_EQ_INE269A01021",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 190.16666666667209
+            },
+            {
+              "instrument": "NSE_EQ_INE006I01046",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 165.8777777777772
+            },
+            {
+              "instrument": "NSE_EQ_INE491A01021",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 157.339999999981
+            },
+            {
+              "instrument": "NSE_EQ_INE775A01035",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 120.52499999999999
+            },
+            {
+              "instrument": "NSE_EQ_INE036D01010",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 69.77000000002579
+            },
+            {
+              "instrument": "NSE_EQ_INE242A01010",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 68.8
+            },
+            {
+              "instrument": "NSE_EQ_INE949H01023",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 62.4
+            },
+            {
+              "instrument": "NSE_EQ_INE095N01015",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 43.3
+            },
+            {
+              "instrument": "NSE_EQ_INE752E01010",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 29.555555555548835
+            },
+            {
+              "instrument": "NSE_EQ_INE0FS801015",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 25.564000000001663
+            }
+          ],
+          "final_zero_recovery_equity_inr": 11283242.984442392,
+          "fractional_entitlement_names": [
+            "NSE_EQ_INE006I01046",
+            "NSE_EQ_INE025B01017",
+            "NSE_EQ_INE036D01010",
+            "NSE_EQ_INE095N01015",
+            "NSE_EQ_INE0FS801015",
+            "NSE_EQ_INE111A01017",
+            "NSE_EQ_INE134E01011",
+            "NSE_EQ_INE150B01021",
+            "NSE_EQ_INE200M01013",
+            "NSE_EQ_INE242A01010",
+            "NSE_EQ_INE269A01021",
+            "NSE_EQ_INE463A01038",
+            "NSE_EQ_INE491A01021",
+            "NSE_EQ_INE738I01010",
+            "NSE_EQ_INE752E01010",
+            "NSE_EQ_INE775A01035",
+            "NSE_EQ_INE791I01019",
+            "NSE_EQ_INE949H01023"
+          ],
+          "gross_dividend_entitlement_inr": 0,
+          "held_action_records": [],
+          "held_corporate_action_counts": {
+            "bonus": 86,
+            "demerger": 30,
+            "dividend": 3143,
+            "other": 473,
+            "rights": 26,
+            "split": 59
+          },
+          "held_missing_price_name_days": 22555,
+          "max_realized_daily_turnover_participation": 0.02253427318643503,
+          "missing_price_names": [
+            "NSE_EQ_IN9155A01020",
+            "NSE_EQ_INE001A01036",
+            "NSE_EQ_INE00M201021",
+            "NSE_EQ_INE00M901018",
+            "NSE_EQ_INE00WC01019",
+            "NSE_EQ_INE010J01012",
+            "NSE_EQ_INE011E01029",
+            "NSE_EQ_INE018I01017",
+            "NSE_EQ_INE019C01026",
+            "NSE_EQ_INE024L01027",
+            "NSE_EQ_INE036A01016",
+            "NSE_EQ_INE040H01021",
+            "NSE_EQ_INE041A01016",
+            "NSE_EQ_INE043D01016",
+            "NSE_EQ_INE045601015",
+            "NSE_EQ_INE049B01025",
+            "NSE_EQ_INE051B01021",
+            "NSE_EQ_INE052I01032",
+            "NSE_EQ_INE052T01013",
+            "NSE_EQ_INE064C01014",
+            "NSE_EQ_INE067A01029",
+            "NSE_EQ_INE069I01010",
+            "NSE_EQ_INE074A01025",
+            "NSE_EQ_INE078V01014",
+            "NSE_EQ_INE07K301024",
+            "NSE_EQ_INE07O001018",
+            "NSE_EQ_INE082A01010",
+            "NSE_EQ_INE089C01029",
+            "NSE_EQ_INE093R01011",
+            "NSE_EQ_INE096B01018",
+            "NSE_EQ_INE09N301011",
+            "NSE_EQ_INE0I7C01011",
+            "NSE_EQ_INE0KL801015",
+            "NSE_EQ_INE0LXG01040",
+            "NSE_EQ_INE0Q3J01015",
+            "NSE_EQ_INE0SII01026",
+            "NSE_EQ_INE109A01011",
+            "NSE_EQ_INE121E01018",
+            "NSE_EQ_INE140A01024",
+            "NSE_EQ_INE161A01038",
+            "NSE_EQ_INE177H01013",
+            "NSE_EQ_INE193E01025",
+            "NSE_EQ_INE201A01024",
+            "NSE_EQ_INE211R01019",
+            "NSE_EQ_INE232I01014",
+            "NSE_EQ_INE243D01012",
+            "NSE_EQ_INE248A01017",
+            "NSE_EQ_INE251B01027",
+            "NSE_EQ_INE255Z01019",
+            "NSE_EQ_INE258A01016",
+            "NSE_EQ_INE260D01016",
+            "NSE_EQ_INE270A01029",
+            "NSE_EQ_INE274G01010",
+            "NSE_EQ_INE285B01017",
+            "NSE_EQ_INE301A01014",
+            "NSE_EQ_INE312H01016",
+            "NSE_EQ_INE334L01012",
+            "NSE_EQ_INE335K01011",
+            "NSE_EQ_INE351F01018",
+            "NSE_EQ_INE364U01010",
+            "NSE_EQ_INE367G01038",
+            "NSE_EQ_INE399K01017",
+            "NSE_EQ_INE399L01023",
+            "NSE_EQ_INE416D01022",
+            "NSE_EQ_INE418H01029",
+            "NSE_EQ_INE418L01021",
+            "NSE_EQ_INE419U01012",
+            "NSE_EQ_INE425B01027",
+            "NSE_EQ_INE455F01025",
+            "NSE_EQ_INE483C01032",
+            "NSE_EQ_INE483S01020",
+            "NSE_EQ_INE493A01027",
+            "NSE_EQ_INE500A01029",
+            "NSE_EQ_INE501A01019",
+            "NSE_EQ_INE510W01014",
+            "NSE_EQ_INE511C01022",
+            "NSE_EQ_INE517B01013",
+            "NSE_EQ_INE530B01024",
+            "NSE_EQ_INE532F01054",
+            "NSE_EQ_INE539A01019",
+            "NSE_EQ_INE542W01017",
+            "NSE_EQ_INE548A01028",
+            "NSE_EQ_INE549A01026",
+            "NSE_EQ_INE572A01028",
+            "NSE_EQ_INE572E01012",
+            "NSE_EQ_INE572J01011",
+            "NSE_EQ_INE614G01033",
+            "NSE_EQ_INE615H01020",
+            "NSE_EQ_INE615I01010",
+            "NSE_EQ_INE615P01015",
+            "NSE_EQ_INE615R01029",
+            "NSE_EQ_INE619B01017",
+            "NSE_EQ_INE666D01022",
+            "NSE_EQ_INE667G01015",
+            "NSE_EQ_INE672A01018",
+            "NSE_EQ_INE674A01014",
+            "NSE_EQ_INE700A01033",
+            "NSE_EQ_INE704P01017",
+            "NSE_EQ_INE722A01011",
+            "NSE_EQ_INE736A01011",
+            "NSE_EQ_INE738I01010",
+            "NSE_EQ_INE748C01020",
+            "NSE_EQ_INE752P01024",
+            "NSE_EQ_INE763G01038",
+            "NSE_EQ_INE763I01026",
+            "NSE_EQ_INE771A01026",
+            "NSE_EQ_INE790G01023",
+            "NSE_EQ_INE794A01010",
+            "NSE_EQ_INE814H01011",
+            "NSE_EQ_INE824B01021",
+            "NSE_EQ_INE836F01026",
+            "NSE_EQ_INE839M01018",
+            "NSE_EQ_INE864I01014",
+            "NSE_EQ_INE870H01013",
+            "NSE_EQ_INE877F01012",
+            "NSE_EQ_INE879I01012",
+            "NSE_EQ_INE886H01027",
+            "NSE_EQ_INE898S01029",
+            "NSE_EQ_INE927D01028",
+            "NSE_EQ_INE931S01010",
+            "NSE_EQ_INE939A01011",
+            "NSE_EQ_INE955D01029",
+            "NSE_EQ_INE974H01013",
+            "NSE_EQ_INE988K01017",
+            "NSE_EQ_INE989C01038",
+            "NSE_EQ_INE993A01026"
+          ],
+          "orders_above_1pct_realized_daily_turnover": 3,
+          "orders_without_turnover_measurement": 0,
+          "participation_is_ex_post_diagnostic_not_order_sizing": true,
+          "pending_successor_events_at_end": [],
+          "skipped_buy_attempts": 2,
+          "successor_blackout_name_days": 0,
+          "successor_entitlements": [],
+          "total_cost_inr": 1102070.135557616,
+          "turnover_inr": 77841853.96000002
+        },
+        "metrics": {
+          "annualized_mean_monthly_net_excess_pct": 0.0,
+          "benchmark_cagr_pct": 16.283208946769577,
+          "book_cagr_pct": 16.283208946769577,
+          "daily_sharpe_zero_cash_rate": 1.0042939454668711,
+          "first": "2021-01-15",
+          "last": "2026-09-04",
+          "max_drawdown_pct_peak_equity": 23.585189158013353,
+          "monthly_net_excess": {
+            "2021-01": 0.0,
+            "2021-02": 0.0,
+            "2021-03": 0.0,
+            "2021-04": 0.0,
+            "2021-05": 0.0,
+            "2021-06": 0.0,
+            "2021-07": 0.0,
+            "2021-08": 0.0,
+            "2021-09": 0.0,
+            "2021-10": 0.0,
+            "2021-11": 0.0,
+            "2021-12": 0.0,
+            "2022-01": 0.0,
+            "2022-02": 0.0,
+            "2022-03": 0.0,
+            "2022-04": 0.0,
+            "2022-05": 0.0,
+            "2022-06": 0.0,
+            "2022-07": 0.0,
+            "2022-08": 0.0,
+            "2022-09": 0.0,
+            "2022-10": 0.0,
+            "2022-11": 0.0,
+            "2022-12": 0.0,
+            "2023-01": 0.0,
+            "2023-02": 0.0,
+            "2023-03": 0.0,
+            "2023-04": 0.0,
+            "2023-05": 0.0,
+            "2023-06": 0.0,
+            "2023-07": 0.0,
+            "2023-08": 0.0,
+            "2023-09": 0.0,
+            "2023-10": 0.0,
+            "2023-11": 0.0,
+            "2023-12": 0.0,
+            "2024-01": 0.0,
+            "2024-02": 0.0,
+            "2024-03": 0.0,
+            "2024-04": 0.0,
+            "2024-05": 0.0,
+            "2024-06": 0.0,
+            "2024-07": 0.0,
+            "2024-08": 0.0,
+            "2024-09": 0.0,
+            "2024-10": 0.0,
+            "2024-11": 0.0,
+            "2024-12": 0.0,
+            "2025-01": 0.0,
+            "2025-02": 0.0,
+            "2025-03": 0.0,
+            "2025-04": 0.0,
+            "2025-05": 0.0,
+            "2025-06": 0.0,
+            "2025-07": 0.0,
+            "2025-08": 0.0,
+            "2025-09": 0.0,
+            "2025-10": 0.0,
+            "2025-11": 0.0,
+            "2025-12": 0.0,
+            "2026-01": 0.0,
+            "2026-02": 0.0,
+            "2026-03": 0.0,
+            "2026-04": 0.0,
+            "2026-05": 0.0,
+            "2026-06": 0.0,
+            "2026-07": 0.0,
+            "2026-08": 0.0,
+            "2026-09": 0.0
+          },
+          "monthly_observations_including_boundary_stubs": 69,
+          "paired_3month_block_bootstrap_95_interval_pct": [
+            0.0,
+            0.0
+          ],
+          "sessions": 1392
+        }
+      },
+      "raw": {
+        "audit": {
+          "BE_blocked_name_days": {},
+          "BE_sales": [],
+          "blocked_sale_attempts": 435,
+          "dividend_cash_received_inr": 0.0,
+          "dividend_entitlements": [],
+          "final_BE_receivable_inr": 0,
+          "final_dividend_receivable_inr": 0,
+          "final_unliquidated_mark_inr": 1346013.5019999999,
+          "final_unliquidated_positions": [
+            {
+              "instrument": "NSE_EQ_INE089C01029",
+              "last_price_date": "2026-05-13",
+              "marked_value_inr": 212298.59999999998
+            },
+            {
+              "instrument": "NSE_EQ_INE864I01014",
+              "last_price_date": "2026-06-24",
+              "marked_value_inr": 171094.0
+            },
+            {
+              "instrument": "NSE_EQ_INE989C01038",
+              "last_price_date": "2026-08-03",
+              "marked_value_inr": 169819.1
+            },
+            {
+              "instrument": "NSE_EQ_INE548A01028",
+              "last_price_date": "2026-09-02",
+              "marked_value_inr": 167892.34
+            },
+            {
+              "instrument": "NSE_EQ_INE140A01024",
+              "last_price_date": "2025-09-22",
+              "marked_value_inr": 166381.6
+            },
+            {
+              "instrument": "NSE_EQ_INE416D01022",
+              "last_price_date": "2026-07-02",
+              "marked_value_inr": 164982.30000000002
+            },
+            {
+              "instrument": "NSE_EQ_INE455F01025",
+              "last_price_date": "2024-06-05",
+              "marked_value_inr": 126320.15000000001
+            },
+            {
+              "instrument": "NSE_EQ_INE748C01020",
+              "last_price_date": "2021-06-08",
+              "marked_value_inr": 58291.200000000004
+            },
+            {
+              "instrument": "NSE_EQ_INE824B01021",
+              "last_price_date": "2021-08-05",
+              "marked_value_inr": 56497.799999999996
+            },
+            {
+              "instrument": "NSE_EQ_INE974H01013",
+              "last_price_date": "2021-05-17",
+              "marked_value_inr": 51705.5
+            },
+            {
+              "instrument": "NSE_EQ_INE063E01046",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 238.9
+            },
+            {
+              "instrument": "NSE_EQ_INE036D01010",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 209.3100000000476
+            },
+            {
+              "instrument": "NSE_EQ_INE134E01011",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 88.9
+            },
+            {
+              "instrument": "NSE_EQ_INE491A01021",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 78.67000000003577
+            },
+            {
+              "instrument": "NSE_EQ_INE266F01018",
+              "last_price_date": "2026-06-17",
+              "marked_value_inr": 71.83200000000272
+            },
+            {
+              "instrument": "NSE_EQ_INE095N01015",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 43.3
+            }
+          ],
+          "final_zero_recovery_equity_inr": 18528630.662453134,
+          "fractional_entitlement_names": [
+            "NSE_EQ_INE036D01010",
+            "NSE_EQ_INE063E01046",
+            "NSE_EQ_INE095N01015",
+            "NSE_EQ_INE134E01011",
+            "NSE_EQ_INE266F01018",
+            "NSE_EQ_INE491A01021",
+            "NSE_EQ_INE542W01017"
+          ],
+          "gross_dividend_entitlement_inr": 0,
+          "held_action_records": [],
+          "held_corporate_action_counts": {
+            "bonus": 33,
+            "demerger": 5,
+            "dividend": 644,
+            "other": 102,
+            "rights": 6,
+            "split": 23
+          },
+          "held_missing_price_name_days": 8750,
+          "max_realized_daily_turnover_participation": 0.031491732311404445,
+          "missing_price_names": [
+            "NSE_EQ_INE019C01026",
+            "NSE_EQ_INE024L01027",
+            "NSE_EQ_INE040H01021",
+            "NSE_EQ_INE041A01016",
+            "NSE_EQ_INE052I01032",
+            "NSE_EQ_INE064C01014",
+            "NSE_EQ_INE067A01029",
+            "NSE_EQ_INE074A01025",
+            "NSE_EQ_INE082A01010",
+            "NSE_EQ_INE089C01029",
+            "NSE_EQ_INE093R01011",
+            "NSE_EQ_INE096B01018",
+            "NSE_EQ_INE09N301011",
+            "NSE_EQ_INE0SII01026",
+            "NSE_EQ_INE121E01018",
+            "NSE_EQ_INE140A01024",
+            "NSE_EQ_INE177H01013",
+            "NSE_EQ_INE201A01024",
+            "NSE_EQ_INE251B01027",
+            "NSE_EQ_INE260D01016",
+            "NSE_EQ_INE266F01018",
+            "NSE_EQ_INE364U01010",
+            "NSE_EQ_INE367G01038",
+            "NSE_EQ_INE399K01017",
+            "NSE_EQ_INE399L01023",
+            "NSE_EQ_INE416D01022",
+            "NSE_EQ_INE455F01025",
+            "NSE_EQ_INE483C01032",
+            "NSE_EQ_INE500A01029",
+            "NSE_EQ_INE501A01019",
+            "NSE_EQ_INE511C01022",
+            "NSE_EQ_INE530B01024",
+            "NSE_EQ_INE542W01017",
+            "NSE_EQ_INE548A01028",
+            "NSE_EQ_INE615H01020",
+            "NSE_EQ_INE615I01010",
+            "NSE_EQ_INE619B01017",
+            "NSE_EQ_INE666D01022",
+            "NSE_EQ_INE667G01015",
+            "NSE_EQ_INE672A01018",
+            "NSE_EQ_INE674A01014",
+            "NSE_EQ_INE704P01017",
+            "NSE_EQ_INE736A01011",
+            "NSE_EQ_INE738I01010",
+            "NSE_EQ_INE748C01020",
+            "NSE_EQ_INE763I01026",
+            "NSE_EQ_INE771A01026",
+            "NSE_EQ_INE794A01010",
+            "NSE_EQ_INE814H01011",
+            "NSE_EQ_INE824B01021",
+            "NSE_EQ_INE839M01018",
+            "NSE_EQ_INE864I01014",
+            "NSE_EQ_INE927D01028",
+            "NSE_EQ_INE931S01010",
+            "NSE_EQ_INE939A01011",
+            "NSE_EQ_INE974H01013",
+            "NSE_EQ_INE989C01038",
+            "NSE_EQ_INE993A01026"
+          ],
+          "orders_above_1pct_realized_daily_turnover": 5,
+          "orders_without_turnover_measurement": 0,
+          "participation_is_ex_post_diagnostic_not_order_sizing": true,
+          "pending_successor_events_at_end": [],
+          "skipped_buy_attempts": 1,
+          "successor_blackout_name_days": 0,
+          "successor_entitlements": [],
+          "total_cost_inr": 871841.9275468695,
+          "turnover_inr": 435214711.33000004
+        },
+        "metrics": {
+          "annualized_mean_monthly_net_excess_pct": 9.978502242743941,
+          "benchmark_cagr_pct": 16.283208946769577,
+          "book_cagr_pct": 27.752043592925425,
+          "daily_sharpe_zero_cash_rate": 1.268822234033914,
+          "first": "2021-01-15",
+          "last": "2026-09-04",
+          "max_drawdown_pct_peak_equity": 28.276223376062546,
+          "monthly_net_excess": {
+            "2021-01": -0.00030716411522457854,
+            "2021-02": -0.014804213781654862,
+            "2021-03": 0.022315694932828922,
+            "2021-04": 0.06152580963899368,
+            "2021-05": 0.0014605493501858025,
+            "2021-06": 0.012757797268242,
+            "2021-07": 0.02574742350945214,
+            "2021-08": 0.006421007889752306,
+            "2021-09": -0.019282725154369018,
+            "2021-10": 0.020298229145660374,
+            "2021-11": 0.01414327996090281,
+            "2021-12": 0.0231565371136766,
+            "2022-01": 0.03391812982903719,
+            "2022-02": 0.005656766823182613,
+            "2022-03": 0.06815158862513693,
+            "2022-04": -0.002570348551957924,
+            "2022-05": -0.02621857658779503,
+            "2022-06": -0.012708214610902435,
+            "2022-07": -0.005012480195329294,
+            "2022-08": 0.0014280204494154791,
+            "2022-09": 0.007635158672071762,
+            "2022-10": 0.00910214459430625,
+            "2022-11": -0.014703878564252593,
+            "2022-12": -0.004044916821821842,
+            "2023-01": 0.0017777690613957065,
+            "2023-02": -0.012691326056425645,
+            "2023-03": 0.020369829663058336,
+            "2023-04": 0.014159908649417297,
+            "2023-05": 0.015725407312194406,
+            "2023-06": 0.024227303834052583,
+            "2023-07": 0.047069625802500514,
+            "2023-08": 0.02918063783328062,
+            "2023-09": 0.005915298347128672,
+            "2023-10": 0.014645585313463827,
+            "2023-11": 0.01508342534361673,
+            "2023-12": 0.0033137633449977777,
+            "2024-01": 0.05704750584188445,
+            "2024-02": -0.004883764137675439,
+            "2024-03": -0.007788403373765407,
+            "2024-04": 0.028030322318930434,
+            "2024-05": 0.023754407299819924,
+            "2024-06": -0.00260295577039793,
+            "2024-07": 0.015134718164075744,
+            "2024-08": -0.004296461418201836,
+            "2024-09": -0.02045393439909904,
+            "2024-10": -0.004251300250127543,
+            "2024-11": 0.00308087914039612,
+            "2024-12": 0.009370361092950308,
+            "2025-01": -0.041214733217134314,
+            "2025-02": -0.016176045983644527,
+            "2025-03": 0.034010613151682856,
+            "2025-04": -0.009749108098325632,
+            "2025-05": 0.012602574636449981,
+            "2025-06": 0.00970132082263575,
+            "2025-07": 0.016559744110165475,
+            "2025-08": 0.003491007841616378,
+            "2025-09": -0.015911858289081482,
+            "2025-10": 0.011151234638496543,
+            "2025-11": 0.019430242116668994,
+            "2025-12": 0.012654926074043726,
+            "2026-01": 0.020405109829181423,
+            "2026-02": -0.006205212044601005,
+            "2026-03": -0.007416579387331201,
+            "2026-04": -0.012694518542307742,
+            "2026-05": 0.031019497657980066,
+            "2026-06": -0.0095915269344502,
+            "2026-07": -0.009497854306935283,
+            "2026-08": 0.043043076201794817,
+            "2026-09": 0.003167746303864072
+          },
+          "monthly_observations_including_boundary_stubs": 69,
+          "paired_3month_block_bootstrap_95_interval_pct": [
+            4.273855801391605,
+            15.802592399424917
+          ],
+          "sessions": 1392
+        }
+      },
+      "risk_adjusted": {
+        "audit": {
+          "BE_blocked_name_days": {},
+          "BE_sales": [],
+          "blocked_sale_attempts": 386,
+          "dividend_cash_received_inr": 0.0,
+          "dividend_entitlements": [],
+          "final_BE_receivable_inr": 0,
+          "final_dividend_receivable_inr": 0,
+          "final_unliquidated_mark_inr": 1517268.705,
+          "final_unliquidated_positions": [
+            {
+              "instrument": "NSE_EQ_INE089C01029",
+              "last_price_date": "2026-05-13",
+              "marked_value_inr": 205005.9
+            },
+            {
+              "instrument": "NSE_EQ_INE140A01024",
+              "last_price_date": "2025-09-22",
+              "marked_value_inr": 164133.2
+            },
+            {
+              "instrument": "NSE_EQ_INE864I01014",
+              "last_price_date": "2026-06-24",
+              "marked_value_inr": 163317.0
+            },
+            {
+              "instrument": "NSE_EQ_INE572A01028",
+              "last_price_date": "2026-07-16",
+              "marked_value_inr": 161396.30000000002
+            },
+            {
+              "instrument": "NSE_EQ_IN9155A01020",
+              "last_price_date": "2024-08-29",
+              "marked_value_inr": 160647.85
+            },
+            {
+              "instrument": "NSE_EQ_INE989C01038",
+              "last_price_date": "2026-08-03",
+              "marked_value_inr": 159487.90000000002
+            },
+            {
+              "instrument": "NSE_EQ_INE548A01028",
+              "last_price_date": "2026-09-02",
+              "marked_value_inr": 156805.11000000002
+            },
+            {
+              "instrument": "NSE_EQ_INE416D01022",
+              "last_price_date": "2026-07-02",
+              "marked_value_inr": 156548.7
+            },
+            {
+              "instrument": "NSE_EQ_INE312H01016",
+              "last_price_date": "2023-02-16",
+              "marked_value_inr": 73274.40000000001
+            },
+            {
+              "instrument": "NSE_EQ_INE824B01021",
+              "last_price_date": "2021-08-05",
+              "marked_value_inr": 57779.6
+            },
+            {
+              "instrument": "NSE_EQ_INE748C01020",
+              "last_price_date": "2021-06-08",
+              "marked_value_inr": 57666.4
+            },
+            {
+              "instrument": "NSE_EQ_INE757A01017",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 459.925
+            },
+            {
+              "instrument": "NSE_EQ_INE036D01010",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 279.0799999999842
+            },
+            {
+              "instrument": "NSE_EQ_INE134E01011",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 266.70000000000005
+            },
+            {
+              "instrument": "NSE_EQ_INE491A01021",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 157.34000000001788
+            },
+            {
+              "instrument": "NSE_EQ_INE095N01015",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 43.3
+            }
+          ],
+          "final_zero_recovery_equity_inr": 16917224.879481643,
+          "fractional_entitlement_names": [
+            "NSE_EQ_INE036D01010",
+            "NSE_EQ_INE095N01015",
+            "NSE_EQ_INE134E01011",
+            "NSE_EQ_INE200M01013",
+            "NSE_EQ_INE491A01021",
+            "NSE_EQ_INE757A01017"
+          ],
+          "gross_dividend_entitlement_inr": 0,
+          "held_action_records": [],
+          "held_corporate_action_counts": {
+            "bonus": 34,
+            "demerger": 4,
+            "dividend": 677,
+            "other": 91,
+            "rights": 4,
+            "split": 23
+          },
+          "held_missing_price_name_days": 7730,
+          "max_realized_daily_turnover_participation": 0.031491732311404445,
+          "missing_price_names": [
+            "NSE_EQ_IN9155A01020",
+            "NSE_EQ_INE019C01026",
+            "NSE_EQ_INE024L01027",
+            "NSE_EQ_INE040H01021",
+            "NSE_EQ_INE041A01016",
+            "NSE_EQ_INE052I01032",
+            "NSE_EQ_INE064C01014",
+            "NSE_EQ_INE067A01029",
+            "NSE_EQ_INE074A01025",
+            "NSE_EQ_INE082A01010",
+            "NSE_EQ_INE089C01029",
+            "NSE_EQ_INE093R01011",
+            "NSE_EQ_INE096B01018",
+            "NSE_EQ_INE09N301011",
+            "NSE_EQ_INE0SII01026",
+            "NSE_EQ_INE121E01018",
+            "NSE_EQ_INE140A01024",
+            "NSE_EQ_INE177H01013",
+            "NSE_EQ_INE201A01024",
+            "NSE_EQ_INE251B01027",
+            "NSE_EQ_INE312H01016",
+            "NSE_EQ_INE364U01010",
+            "NSE_EQ_INE367G01038",
+            "NSE_EQ_INE399L01023",
+            "NSE_EQ_INE416D01022",
+            "NSE_EQ_INE455F01025",
+            "NSE_EQ_INE483C01032",
+            "NSE_EQ_INE511C01022",
+            "NSE_EQ_INE530B01024",
+            "NSE_EQ_INE542W01017",
+            "NSE_EQ_INE548A01028",
+            "NSE_EQ_INE572A01028",
+            "NSE_EQ_INE615H01020",
+            "NSE_EQ_INE615I01010",
+            "NSE_EQ_INE619B01017",
+            "NSE_EQ_INE666D01022",
+            "NSE_EQ_INE667G01015",
+            "NSE_EQ_INE674A01014",
+            "NSE_EQ_INE704P01017",
+            "NSE_EQ_INE736A01011",
+            "NSE_EQ_INE738I01010",
+            "NSE_EQ_INE748C01020",
+            "NSE_EQ_INE763I01026",
+            "NSE_EQ_INE771A01026",
+            "NSE_EQ_INE794A01010",
+            "NSE_EQ_INE814H01011",
+            "NSE_EQ_INE824B01021",
+            "NSE_EQ_INE839M01018",
+            "NSE_EQ_INE864I01014",
+            "NSE_EQ_INE927D01028",
+            "NSE_EQ_INE931S01010",
+            "NSE_EQ_INE939A01011",
+            "NSE_EQ_INE989C01038",
+            "NSE_EQ_INE993A01026"
+          ],
+          "orders_above_1pct_realized_daily_turnover": 3,
+          "orders_without_turnover_measurement": 0,
+          "participation_is_ex_post_diagnostic_not_order_sizing": true,
+          "pending_successor_events_at_end": [],
+          "skipped_buy_attempts": 1,
+          "successor_blackout_name_days": 0,
+          "successor_entitlements": [],
+          "total_cost_inr": 880872.2905183717,
+          "turnover_inr": 441891020.28999996
+        },
+        "metrics": {
+          "annualized_mean_monthly_net_excess_pct": 8.311074147999808,
+          "benchmark_cagr_pct": 16.283208946769577,
+          "book_cagr_pct": 26.057872657314984,
+          "daily_sharpe_zero_cash_rate": 1.2943834286850264,
+          "first": "2021-01-15",
+          "last": "2026-09-04",
+          "max_drawdown_pct_peak_equity": 26.34896444413264,
+          "monthly_net_excess": {
+            "2021-01": 0.0054566147640711105,
+            "2021-02": -0.03525039671956809,
+            "2021-03": 0.03555982186683182,
+            "2021-04": 0.043990671005174065,
+            "2021-05": -0.003497879691630512,
+            "2021-06": 0.01281260079478419,
+            "2021-07": 0.025617482726970175,
+            "2021-08": 0.024612423088500424,
+            "2021-09": -0.011715110655503791,
+            "2021-10": 0.020621671070699676,
+            "2021-11": 0.018518583877227934,
+            "2021-12": 0.026002269566748337,
+            "2022-01": -0.003901231150419182,
+            "2022-02": 0.015268231375032748,
+            "2022-03": 0.05060553047459915,
+            "2022-04": -0.014312419058395198,
+            "2022-05": -0.023969938423224035,
+            "2022-06": -0.010151109561641336,
+            "2022-07": -0.0020882023528796534,
+            "2022-08": 0.00487770394962328,
+            "2022-09": 0.012417817852466984,
+            "2022-10": 0.014502497652663537,
+            "2022-11": -0.016048320579583164,
+            "2022-12": -0.0056268606137175325,
+            "2023-01": 0.003793655840115151,
+            "2023-02": -0.008523642007505994,
+            "2023-03": 0.024232275143048154,
+            "2023-04": 0.0036108539745431933,
+            "2023-05": 0.01655950931859662,
+            "2023-06": 0.020275747295811053,
+            "2023-07": 0.03594530393673745,
+            "2023-08": 0.00984376585861324,
+            "2023-09": 0.012244840608524488,
+            "2023-10": 0.011167798245849458,
+            "2023-11": 0.006745950602073725,
+            "2023-12": -0.002437556360893822,
+            "2024-01": 0.0407838065965882,
+            "2024-02": 0.008896421526936482,
+            "2024-03": 0.010761242475425647,
+            "2024-04": 0.011493970631274442,
+            "2024-05": 0.03340215499716637,
+            "2024-06": -0.008707976626893155,
+            "2024-07": 0.013516543128761604,
+            "2024-08": 0.008234187008078209,
+            "2024-09": -0.007936857658840779,
+            "2024-10": -0.003643176346684429,
+            "2024-11": 0.0018482537748532035,
+            "2024-12": 0.016909198303406647,
+            "2025-01": -0.04116974887943281,
+            "2025-02": -0.0032182010081348578,
+            "2025-03": 0.03016884405088227,
+            "2025-04": -0.007138332407277792,
+            "2025-05": -0.004589252090719809,
+            "2025-06": 0.011954140065614904,
+            "2025-07": 0.022129550177968138,
+            "2025-08": 0.002010764997291914,
+            "2025-09": -0.013956627448293624,
+            "2025-10": 0.0068117643174643305,
+            "2025-11": 0.02423761749598774,
+            "2025-12": 0.012824289970425284,
+            "2026-01": 0.02596173995787565,
+            "2026-02": -0.005940450290832899,
+            "2026-03": -0.0176457334708493,
+            "2026-04": -0.036002723502554845,
+            "2026-05": 0.018595666898846286,
+            "2026-06": -0.016776089069841404,
+            "2026-07": -0.009390495471833793,
+            "2026-08": 0.03623246445742123,
+            "2026-09": -0.0005311467644337764
+          },
+          "monthly_observations_including_boundary_stubs": 69,
+          "paired_3month_block_bootstrap_95_interval_pct": [
+            3.4494245888188946,
+            13.16208579999232
+          ],
+          "sessions": 1392
+        }
+      }
+    },
+    "next_close_4bps": {
+      "benchmark": {
+        "audit": {
+          "BE_blocked_name_days": {},
+          "BE_sales": [],
+          "blocked_sale_attempts": 1126,
+          "dividend_cash_received_inr": 0.0,
+          "dividend_entitlements": [],
+          "final_BE_receivable_inr": 0,
+          "final_dividend_receivable_inr": 0,
+          "final_unliquidated_mark_inr": 414847.2723333334,
+          "final_unliquidated_positions": [
+            {
+              "instrument": "NSE_EQ_INE089C01029",
+              "last_price_date": "2026-05-13",
+              "marked_value_inr": 24714.149999999998
+            },
+            {
+              "instrument": "NSE_EQ_INE886H01027",
+              "last_price_date": "2024-10-15",
+              "marked_value_inr": 21639.06
+            },
+            {
+              "instrument": "NSE_EQ_INE043D01016",
+              "last_price_date": "2024-10-09",
+              "marked_value_inr": 20622.27
+            },
+            {
+              "instrument": "NSE_EQ_INE989C01038",
+              "last_price_date": "2026-08-03",
+              "marked_value_inr": 20016.7
+            },
+            {
+              "instrument": "NSE_EQ_IN9155A01020",
+              "last_price_date": "2024-08-29",
+              "marked_value_inr": 19984.899999999998
+            },
+            {
+              "instrument": "NSE_EQ_INE036A01016",
+              "last_price_date": "2025-06-04",
+              "marked_value_inr": 19791.2
+            },
+            {
+              "instrument": "NSE_EQ_INE416D01022",
+              "last_price_date": "2026-07-02",
+              "marked_value_inr": 19502.7
+            },
+            {
+              "instrument": "NSE_EQ_INE572A01028",
+              "last_price_date": "2026-07-16",
+              "marked_value_inr": 19271.2
+            },
+            {
+              "instrument": "NSE_EQ_INE140A01024",
+              "last_price_date": "2025-09-22",
+              "marked_value_inr": 19111.4
+            },
+            {
+              "instrument": "NSE_EQ_INE548A01028",
+              "last_price_date": "2026-09-02",
+              "marked_value_inr": 19006.68
+            },
+            {
+              "instrument": "NSE_EQ_INE334L01012",
+              "last_price_date": "2024-05-02",
+              "marked_value_inr": 18274.5
+            },
+            {
+              "instrument": "NSE_EQ_INE493A01027",
+              "last_price_date": "2024-01-12",
+              "marked_value_inr": 17584.8
+            },
+            {
+              "instrument": "NSE_EQ_INE763G01038",
+              "last_price_date": "2025-03-21",
+              "marked_value_inr": 17027.8
+            },
+            {
+              "instrument": "NSE_EQ_INE864I01014",
+              "last_price_date": "2026-06-24",
+              "marked_value_inr": 15554.0
+            },
+            {
+              "instrument": "NSE_EQ_INE455F01025",
+              "last_price_date": "2024-06-05",
+              "marked_value_inr": 15339.650000000001
+            },
+            {
+              "instrument": "NSE_EQ_INE274G01010",
+              "last_price_date": "2025-10-27",
+              "marked_value_inr": 15318.0
+            },
+            {
+              "instrument": "NSE_EQ_INE824B01021",
+              "last_price_date": "2021-08-05",
+              "marked_value_inr": 12127.8
+            },
+            {
+              "instrument": "NSE_EQ_INE312H01016",
+              "last_price_date": "2023-02-16",
+              "marked_value_inr": 11703.550000000001
+            },
+            {
+              "instrument": "NSE_EQ_INE722A01011",
+              "last_price_date": "2022-11-28",
+              "marked_value_inr": 11530.8
+            },
+            {
+              "instrument": "NSE_EQ_INE988K01017",
+              "last_price_date": "2023-02-02",
+              "marked_value_inr": 11308.199999999999
+            },
+            {
+              "instrument": "NSE_EQ_INE285B01017",
+              "last_price_date": "2023-04-28",
+              "marked_value_inr": 11221.8
+            },
+            {
+              "instrument": "NSE_EQ_INE001A01036",
+              "last_price_date": "2023-07-12",
+              "marked_value_inr": 10897.2
+            },
+            {
+              "instrument": "NSE_EQ_INE748C01020",
+              "last_price_date": "2021-06-08",
+              "marked_value_inr": 10551.2
+            },
+            {
+              "instrument": "NSE_EQ_INE018I01017",
+              "last_price_date": "2022-11-22",
+              "marked_value_inr": 10301.55
+            },
+            {
+              "instrument": "NSE_EQ_INE752P01024",
+              "last_price_date": "2022-07-22",
+              "marked_value_inr": 9798.05
+            },
+            {
+              "instrument": "NSE_EQ_INE974H01013",
+              "last_price_date": "2021-05-17",
+              "marked_value_inr": 9262.75
+            },
+            {
+              "instrument": "NSE_EQ_INE150B01021",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 1010.45
+            },
+            {
+              "instrument": "NSE_EQ_INE463A01038",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 388.23999999999864
+            },
+            {
+              "instrument": "NSE_EQ_INE134E01011",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 266.70000000000005
+            },
+            {
+              "instrument": "NSE_EQ_INE111A01017",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 254.0
+            },
+            {
+              "instrument": "NSE_EQ_INE791I01019",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 232.0333333333251
+            },
+            {
+              "instrument": "NSE_EQ_INE200M01013",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 203.8000000000116
+            },
+            {
+              "instrument": "NSE_EQ_INE269A01021",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 190.16666666667209
+            },
+            {
+              "instrument": "NSE_EQ_INE006I01046",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 165.8777777777772
+            },
+            {
+              "instrument": "NSE_EQ_INE491A01021",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 157.3399999999877
+            },
+            {
+              "instrument": "NSE_EQ_INE775A01035",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 120.52499999999999
+            },
+            {
+              "instrument": "NSE_EQ_INE025B01017",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 115.09999999998855
+            },
+            {
+              "instrument": "NSE_EQ_INE036D01010",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 69.77000000000099
+            },
+            {
+              "instrument": "NSE_EQ_INE242A01010",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 68.8
+            },
+            {
+              "instrument": "NSE_EQ_INE949H01023",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 62.4
+            },
+            {
+              "instrument": "NSE_EQ_INE095N01015",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 43.3
+            },
+            {
+              "instrument": "NSE_EQ_INE752E01010",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 29.555555555548835
+            },
+            {
+              "instrument": "NSE_EQ_INE0FS801015",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 7.304000000001661
+            }
+          ],
+          "final_zero_recovery_equity_inr": 11260282.520640954,
+          "fractional_entitlement_names": [
+            "NSE_EQ_INE006I01046",
+            "NSE_EQ_INE025B01017",
+            "NSE_EQ_INE036D01010",
+            "NSE_EQ_INE095N01015",
+            "NSE_EQ_INE0FS801015",
+            "NSE_EQ_INE111A01017",
+            "NSE_EQ_INE134E01011",
+            "NSE_EQ_INE150B01021",
+            "NSE_EQ_INE200M01013",
+            "NSE_EQ_INE242A01010",
+            "NSE_EQ_INE269A01021",
+            "NSE_EQ_INE463A01038",
+            "NSE_EQ_INE491A01021",
+            "NSE_EQ_INE738I01010",
+            "NSE_EQ_INE752E01010",
+            "NSE_EQ_INE775A01035",
+            "NSE_EQ_INE791I01019",
+            "NSE_EQ_INE949H01023"
+          ],
+          "gross_dividend_entitlement_inr": 0,
+          "held_action_records": [],
+          "held_corporate_action_counts": {
+            "bonus": 86,
+            "demerger": 30,
+            "dividend": 3143,
+            "other": 473,
+            "rights": 26,
+            "split": 59
+          },
+          "held_missing_price_name_days": 22555,
+          "max_realized_daily_turnover_participation": 0.022506521618471442,
+          "missing_price_names": [
+            "NSE_EQ_IN9155A01020",
+            "NSE_EQ_INE001A01036",
+            "NSE_EQ_INE00M201021",
+            "NSE_EQ_INE00M901018",
+            "NSE_EQ_INE00WC01019",
+            "NSE_EQ_INE010J01012",
+            "NSE_EQ_INE011E01029",
+            "NSE_EQ_INE018I01017",
+            "NSE_EQ_INE019C01026",
+            "NSE_EQ_INE024L01027",
+            "NSE_EQ_INE036A01016",
+            "NSE_EQ_INE040H01021",
+            "NSE_EQ_INE041A01016",
+            "NSE_EQ_INE043D01016",
+            "NSE_EQ_INE045601015",
+            "NSE_EQ_INE049B01025",
+            "NSE_EQ_INE051B01021",
+            "NSE_EQ_INE052I01032",
+            "NSE_EQ_INE052T01013",
+            "NSE_EQ_INE064C01014",
+            "NSE_EQ_INE067A01029",
+            "NSE_EQ_INE069I01010",
+            "NSE_EQ_INE074A01025",
+            "NSE_EQ_INE078V01014",
+            "NSE_EQ_INE07K301024",
+            "NSE_EQ_INE07O001018",
+            "NSE_EQ_INE082A01010",
+            "NSE_EQ_INE089C01029",
+            "NSE_EQ_INE093R01011",
+            "NSE_EQ_INE096B01018",
+            "NSE_EQ_INE09N301011",
+            "NSE_EQ_INE0I7C01011",
+            "NSE_EQ_INE0KL801015",
+            "NSE_EQ_INE0LXG01040",
+            "NSE_EQ_INE0Q3J01015",
+            "NSE_EQ_INE0SII01026",
+            "NSE_EQ_INE109A01011",
+            "NSE_EQ_INE121E01018",
+            "NSE_EQ_INE140A01024",
+            "NSE_EQ_INE161A01038",
+            "NSE_EQ_INE177H01013",
+            "NSE_EQ_INE193E01025",
+            "NSE_EQ_INE201A01024",
+            "NSE_EQ_INE211R01019",
+            "NSE_EQ_INE232I01014",
+            "NSE_EQ_INE243D01012",
+            "NSE_EQ_INE248A01017",
+            "NSE_EQ_INE251B01027",
+            "NSE_EQ_INE255Z01019",
+            "NSE_EQ_INE258A01016",
+            "NSE_EQ_INE260D01016",
+            "NSE_EQ_INE270A01029",
+            "NSE_EQ_INE274G01010",
+            "NSE_EQ_INE285B01017",
+            "NSE_EQ_INE301A01014",
+            "NSE_EQ_INE312H01016",
+            "NSE_EQ_INE334L01012",
+            "NSE_EQ_INE335K01011",
+            "NSE_EQ_INE351F01018",
+            "NSE_EQ_INE364U01010",
+            "NSE_EQ_INE367G01038",
+            "NSE_EQ_INE399K01017",
+            "NSE_EQ_INE399L01023",
+            "NSE_EQ_INE416D01022",
+            "NSE_EQ_INE418H01029",
+            "NSE_EQ_INE418L01021",
+            "NSE_EQ_INE419U01012",
+            "NSE_EQ_INE425B01027",
+            "NSE_EQ_INE455F01025",
+            "NSE_EQ_INE483C01032",
+            "NSE_EQ_INE483S01020",
+            "NSE_EQ_INE493A01027",
+            "NSE_EQ_INE500A01029",
+            "NSE_EQ_INE501A01019",
+            "NSE_EQ_INE510W01014",
+            "NSE_EQ_INE511C01022",
+            "NSE_EQ_INE517B01013",
+            "NSE_EQ_INE530B01024",
+            "NSE_EQ_INE532F01054",
+            "NSE_EQ_INE539A01019",
+            "NSE_EQ_INE542W01017",
+            "NSE_EQ_INE548A01028",
+            "NSE_EQ_INE549A01026",
+            "NSE_EQ_INE572A01028",
+            "NSE_EQ_INE572E01012",
+            "NSE_EQ_INE572J01011",
+            "NSE_EQ_INE614G01033",
+            "NSE_EQ_INE615H01020",
+            "NSE_EQ_INE615I01010",
+            "NSE_EQ_INE615P01015",
+            "NSE_EQ_INE615R01029",
+            "NSE_EQ_INE619B01017",
+            "NSE_EQ_INE666D01022",
+            "NSE_EQ_INE667G01015",
+            "NSE_EQ_INE672A01018",
+            "NSE_EQ_INE674A01014",
+            "NSE_EQ_INE700A01033",
+            "NSE_EQ_INE704P01017",
+            "NSE_EQ_INE722A01011",
+            "NSE_EQ_INE736A01011",
+            "NSE_EQ_INE738I01010",
+            "NSE_EQ_INE748C01020",
+            "NSE_EQ_INE752P01024",
+            "NSE_EQ_INE763G01038",
+            "NSE_EQ_INE763I01026",
+            "NSE_EQ_INE771A01026",
+            "NSE_EQ_INE790G01023",
+            "NSE_EQ_INE794A01010",
+            "NSE_EQ_INE814H01011",
+            "NSE_EQ_INE824B01021",
+            "NSE_EQ_INE836F01026",
+            "NSE_EQ_INE839M01018",
+            "NSE_EQ_INE864I01014",
+            "NSE_EQ_INE870H01013",
+            "NSE_EQ_INE877F01012",
+            "NSE_EQ_INE879I01012",
+            "NSE_EQ_INE886H01027",
+            "NSE_EQ_INE898S01029",
+            "NSE_EQ_INE927D01028",
+            "NSE_EQ_INE931S01010",
+            "NSE_EQ_INE939A01011",
+            "NSE_EQ_INE955D01029",
+            "NSE_EQ_INE974H01013",
+            "NSE_EQ_INE988K01017",
+            "NSE_EQ_INE989C01038",
+            "NSE_EQ_INE993A01026"
+          ],
+          "orders_above_1pct_realized_daily_turnover": 3,
+          "orders_without_turnover_measurement": 0,
+          "participation_is_ex_post_diagnostic_not_order_sizing": true,
+          "pending_successor_events_at_end": [],
+          "skipped_buy_attempts": 2,
+          "successor_blackout_name_days": 0,
+          "successor_entitlements": [],
+          "total_cost_inr": 1116880.4493590712,
+          "turnover_inr": 77717863.11000001
+        },
+        "metrics": {
+          "annualized_mean_monthly_net_excess_pct": 0.0,
+          "benchmark_cagr_pct": 16.242174627776016,
+          "book_cagr_pct": 16.242174627776016,
+          "daily_sharpe_zero_cash_rate": 1.0021853387300974,
+          "first": "2021-01-15",
+          "last": "2026-09-04",
+          "max_drawdown_pct_peak_equity": 23.598153767111384,
+          "monthly_net_excess": {
+            "2021-01": 0.0,
+            "2021-02": 0.0,
+            "2021-03": 0.0,
+            "2021-04": 0.0,
+            "2021-05": 0.0,
+            "2021-06": 0.0,
+            "2021-07": 0.0,
+            "2021-08": 0.0,
+            "2021-09": 0.0,
+            "2021-10": 0.0,
+            "2021-11": 0.0,
+            "2021-12": 0.0,
+            "2022-01": 0.0,
+            "2022-02": 0.0,
+            "2022-03": 0.0,
+            "2022-04": 0.0,
+            "2022-05": 0.0,
+            "2022-06": 0.0,
+            "2022-07": 0.0,
+            "2022-08": 0.0,
+            "2022-09": 0.0,
+            "2022-10": 0.0,
+            "2022-11": 0.0,
+            "2022-12": 0.0,
+            "2023-01": 0.0,
+            "2023-02": 0.0,
+            "2023-03": 0.0,
+            "2023-04": 0.0,
+            "2023-05": 0.0,
+            "2023-06": 0.0,
+            "2023-07": 0.0,
+            "2023-08": 0.0,
+            "2023-09": 0.0,
+            "2023-10": 0.0,
+            "2023-11": 0.0,
+            "2023-12": 0.0,
+            "2024-01": 0.0,
+            "2024-02": 0.0,
+            "2024-03": 0.0,
+            "2024-04": 0.0,
+            "2024-05": 0.0,
+            "2024-06": 0.0,
+            "2024-07": 0.0,
+            "2024-08": 0.0,
+            "2024-09": 0.0,
+            "2024-10": 0.0,
+            "2024-11": 0.0,
+            "2024-12": 0.0,
+            "2025-01": 0.0,
+            "2025-02": 0.0,
+            "2025-03": 0.0,
+            "2025-04": 0.0,
+            "2025-05": 0.0,
+            "2025-06": 0.0,
+            "2025-07": 0.0,
+            "2025-08": 0.0,
+            "2025-09": 0.0,
+            "2025-10": 0.0,
+            "2025-11": 0.0,
+            "2025-12": 0.0,
+            "2026-01": 0.0,
+            "2026-02": 0.0,
+            "2026-03": 0.0,
+            "2026-04": 0.0,
+            "2026-05": 0.0,
+            "2026-06": 0.0,
+            "2026-07": 0.0,
+            "2026-08": 0.0,
+            "2026-09": 0.0
+          },
+          "monthly_observations_including_boundary_stubs": 69,
+          "paired_3month_block_bootstrap_95_interval_pct": [
+            0.0,
+            0.0
+          ],
+          "sessions": 1392
+        }
+      },
+      "raw": {
+        "audit": {
+          "BE_blocked_name_days": {},
+          "BE_sales": [],
+          "blocked_sale_attempts": 435,
+          "dividend_cash_received_inr": 0.0,
+          "dividend_entitlements": [],
+          "final_BE_receivable_inr": 0,
+          "final_dividend_receivable_inr": 0,
+          "final_unliquidated_mark_inr": 1339139.9719999998,
+          "final_unliquidated_positions": [
+            {
+              "instrument": "NSE_EQ_INE089C01029",
+              "last_price_date": "2026-05-13",
+              "marked_value_inr": 211083.15
+            },
+            {
+              "instrument": "NSE_EQ_INE864I01014",
+              "last_price_date": "2026-06-24",
+              "marked_value_inr": 171094.0
+            },
+            {
+              "instrument": "NSE_EQ_INE989C01038",
+              "last_price_date": "2026-08-03",
+              "marked_value_inr": 168850.55000000002
+            },
+            {
+              "instrument": "NSE_EQ_INE548A01028",
+              "last_price_date": "2026-09-02",
+              "marked_value_inr": 166760.99000000002
+            },
+            {
+              "instrument": "NSE_EQ_INE140A01024",
+              "last_price_date": "2025-09-22",
+              "marked_value_inr": 165257.4
+            },
+            {
+              "instrument": "NSE_EQ_INE416D01022",
+              "last_price_date": "2026-07-02",
+              "marked_value_inr": 163401.0
+            },
+            {
+              "instrument": "NSE_EQ_INE455F01025",
+              "last_price_date": "2024-06-05",
+              "marked_value_inr": 125874.3
+            },
+            {
+              "instrument": "NSE_EQ_INE748C01020",
+              "last_price_date": "2021-06-08",
+              "marked_value_inr": 58256.00000000001
+            },
+            {
+              "instrument": "NSE_EQ_INE824B01021",
+              "last_price_date": "2021-08-05",
+              "marked_value_inr": 56497.799999999996
+            },
+            {
+              "instrument": "NSE_EQ_INE974H01013",
+              "last_price_date": "2021-05-17",
+              "marked_value_inr": 51705.5
+            },
+            {
+              "instrument": "NSE_EQ_INE274J01014",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 244.15
+            },
+            {
+              "instrument": "NSE_EQ_INE266F01018",
+              "last_price_date": "2026-06-17",
+              "marked_value_inr": 71.83200000000272
+            },
+            {
+              "instrument": "NSE_EQ_INE095N01015",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 43.3
+            }
+          ],
+          "final_zero_recovery_equity_inr": 18397166.769078393,
+          "fractional_entitlement_names": [
+            "NSE_EQ_INE095N01015",
+            "NSE_EQ_INE266F01018",
+            "NSE_EQ_INE274J01014",
+            "NSE_EQ_INE542W01017"
+          ],
+          "gross_dividend_entitlement_inr": 0,
+          "held_action_records": [],
+          "held_corporate_action_counts": {
+            "bonus": 33,
+            "demerger": 5,
+            "dividend": 638,
+            "other": 102,
+            "rights": 6,
+            "split": 23
+          },
+          "held_missing_price_name_days": 8750,
+          "max_realized_daily_turnover_participation": 0.031491732311404445,
+          "missing_price_names": [
+            "NSE_EQ_INE019C01026",
+            "NSE_EQ_INE024L01027",
+            "NSE_EQ_INE040H01021",
+            "NSE_EQ_INE041A01016",
+            "NSE_EQ_INE052I01032",
+            "NSE_EQ_INE064C01014",
+            "NSE_EQ_INE067A01029",
+            "NSE_EQ_INE074A01025",
+            "NSE_EQ_INE082A01010",
+            "NSE_EQ_INE089C01029",
+            "NSE_EQ_INE093R01011",
+            "NSE_EQ_INE096B01018",
+            "NSE_EQ_INE09N301011",
+            "NSE_EQ_INE0SII01026",
+            "NSE_EQ_INE121E01018",
+            "NSE_EQ_INE140A01024",
+            "NSE_EQ_INE177H01013",
+            "NSE_EQ_INE201A01024",
+            "NSE_EQ_INE251B01027",
+            "NSE_EQ_INE260D01016",
+            "NSE_EQ_INE266F01018",
+            "NSE_EQ_INE364U01010",
+            "NSE_EQ_INE367G01038",
+            "NSE_EQ_INE399K01017",
+            "NSE_EQ_INE399L01023",
+            "NSE_EQ_INE416D01022",
+            "NSE_EQ_INE455F01025",
+            "NSE_EQ_INE483C01032",
+            "NSE_EQ_INE500A01029",
+            "NSE_EQ_INE501A01019",
+            "NSE_EQ_INE511C01022",
+            "NSE_EQ_INE530B01024",
+            "NSE_EQ_INE542W01017",
+            "NSE_EQ_INE548A01028",
+            "NSE_EQ_INE615H01020",
+            "NSE_EQ_INE615I01010",
+            "NSE_EQ_INE619B01017",
+            "NSE_EQ_INE666D01022",
+            "NSE_EQ_INE667G01015",
+            "NSE_EQ_INE672A01018",
+            "NSE_EQ_INE674A01014",
+            "NSE_EQ_INE704P01017",
+            "NSE_EQ_INE736A01011",
+            "NSE_EQ_INE738I01010",
+            "NSE_EQ_INE748C01020",
+            "NSE_EQ_INE763I01026",
+            "NSE_EQ_INE771A01026",
+            "NSE_EQ_INE794A01010",
+            "NSE_EQ_INE814H01011",
+            "NSE_EQ_INE824B01021",
+            "NSE_EQ_INE839M01018",
+            "NSE_EQ_INE864I01014",
+            "NSE_EQ_INE927D01028",
+            "NSE_EQ_INE931S01010",
+            "NSE_EQ_INE939A01011",
+            "NSE_EQ_INE974H01013",
+            "NSE_EQ_INE989C01038",
+            "NSE_EQ_INE993A01026"
+          ],
+          "orders_above_1pct_realized_daily_turnover": 5,
+          "orders_without_turnover_measurement": 0,
+          "participation_is_ex_post_diagnostic_not_order_sizing": true,
+          "pending_successor_events_at_end": [],
+          "skipped_buy_attempts": 1,
+          "successor_blackout_name_days": 0,
+          "successor_entitlements": [],
+          "total_cost_inr": 956533.3209216088,
+          "turnover_inr": 433606410.4299999
+        },
+        "metrics": {
+          "annualized_mean_monthly_net_excess_pct": 9.890388234888853,
+          "benchmark_cagr_pct": 16.242174627776016,
+          "book_cagr_pct": 27.593773183517477,
+          "daily_sharpe_zero_cash_rate": 1.2628576253221857,
+          "first": "2021-01-15",
+          "last": "2026-09-04",
+          "max_drawdown_pct_peak_equity": 28.347743962778928,
+          "monthly_net_excess": {
+            "2021-01": -0.00031700579922400163,
+            "2021-02": -0.014833061844844453,
+            "2021-03": 0.022264661847410383,
+            "2021-04": 0.06143752552986936,
+            "2021-05": 0.0013708193199168939,
+            "2021-06": 0.012600257656878888,
+            "2021-07": 0.025700538010622997,
+            "2021-08": 0.0064218465553648185,
+            "2021-09": -0.019330860148045748,
+            "2021-10": 0.02019710150438292,
+            "2021-11": 0.01404527946932832,
+            "2021-12": 0.02301685879781279,
+            "2022-01": 0.03400066447606287,
+            "2022-02": 0.005640684188878642,
+            "2022-03": 0.06814293636699986,
+            "2022-04": -0.0026048545027244074,
+            "2022-05": -0.026243985225259614,
+            "2022-06": -0.012771578859789856,
+            "2022-07": -0.005058019864974561,
+            "2022-08": 0.0013043899409275195,
+            "2022-09": 0.007568045092285036,
+            "2022-10": 0.009039429070810456,
+            "2022-11": -0.014791890910762051,
+            "2022-12": -0.004137890908633923,
+            "2023-01": 0.001676984399965109,
+            "2023-02": -0.012791936750829125,
+            "2023-03": 0.020225893404151485,
+            "2023-04": 0.014137337080504686,
+            "2023-05": 0.01568048782024367,
+            "2023-06": 0.02424490720450745,
+            "2023-07": 0.04696603287255985,
+            "2023-08": 0.029074734542093195,
+            "2023-09": 0.005814841725999331,
+            "2023-10": 0.014646176641571862,
+            "2023-11": 0.015029809641804226,
+            "2023-12": 0.003287141657493997,
+            "2024-01": 0.057023065722135335,
+            "2024-02": -0.004987922507721065,
+            "2024-03": -0.007835365924585558,
+            "2024-04": 0.027963074225661355,
+            "2024-05": 0.02369836648628265,
+            "2024-06": -0.002687898486947171,
+            "2024-07": 0.015132317293749642,
+            "2024-08": -0.004467901823825948,
+            "2024-09": -0.02056158400188801,
+            "2024-10": -0.004336502068630899,
+            "2024-11": 0.0031426423560024785,
+            "2024-12": 0.009408733522684565,
+            "2025-01": -0.04138264748658538,
+            "2025-02": -0.016432053745370934,
+            "2025-03": 0.03398857550400902,
+            "2025-04": -0.009789620374904384,
+            "2025-05": 0.012594563429653594,
+            "2025-06": 0.009572484579782436,
+            "2025-07": 0.016476372602535427,
+            "2025-08": 0.003408661707372529,
+            "2025-09": -0.016021344015454186,
+            "2025-10": 0.010962656439929885,
+            "2025-11": 0.019418843214947246,
+            "2025-12": 0.012674937943528475,
+            "2026-01": 0.02026950558837559,
+            "2026-02": -0.006488721934265973,
+            "2026-03": -0.007453332397018397,
+            "2026-04": -0.012887002924271362,
+            "2026-05": 0.03089100491314789,
+            "2026-06": -0.009726013497110442,
+            "2026-07": -0.009518814804892806,
+            "2026-08": 0.04291767528968471,
+            "2026-09": 0.003076268676739824
+          },
+          "monthly_observations_including_boundary_stubs": 69,
+          "paired_3month_block_bootstrap_95_interval_pct": [
+            4.177066271605106,
+            15.732665406105543
+          ],
+          "sessions": 1392
+        }
+      },
+      "risk_adjusted": {
+        "audit": {
+          "BE_blocked_name_days": {},
+          "BE_sales": [],
+          "blocked_sale_attempts": 386,
+          "dividend_cash_received_inr": 0.0,
+          "dividend_entitlements": [],
+          "final_BE_receivable_inr": 0,
+          "final_dividend_receivable_inr": 0,
+          "final_unliquidated_mark_inr": 1510865.585,
+          "final_unliquidated_positions": [
+            {
+              "instrument": "NSE_EQ_INE089C01029",
+              "last_price_date": "2026-05-13",
+              "marked_value_inr": 203790.44999999998
+            },
+            {
+              "instrument": "NSE_EQ_INE140A01024",
+              "last_price_date": "2025-09-22",
+              "marked_value_inr": 164133.2
+            },
+            {
+              "instrument": "NSE_EQ_INE864I01014",
+              "last_price_date": "2026-06-24",
+              "marked_value_inr": 163317.0
+            },
+            {
+              "instrument": "NSE_EQ_INE572A01028",
+              "last_price_date": "2026-07-16",
+              "marked_value_inr": 161396.30000000002
+            },
+            {
+              "instrument": "NSE_EQ_IN9155A01020",
+              "last_price_date": "2024-08-29",
+              "marked_value_inr": 159879.19999999998
+            },
+            {
+              "instrument": "NSE_EQ_INE989C01038",
+              "last_price_date": "2026-08-03",
+              "marked_value_inr": 158196.5
+            },
+            {
+              "instrument": "NSE_EQ_INE548A01028",
+              "last_price_date": "2026-09-02",
+              "marked_value_inr": 155673.76
+            },
+            {
+              "instrument": "NSE_EQ_INE416D01022",
+              "last_price_date": "2026-07-02",
+              "marked_value_inr": 154967.4
+            },
+            {
+              "instrument": "NSE_EQ_INE312H01016",
+              "last_price_date": "2023-02-16",
+              "marked_value_inr": 73274.40000000001
+            },
+            {
+              "instrument": "NSE_EQ_INE824B01021",
+              "last_price_date": "2021-08-05",
+              "marked_value_inr": 57681.0
+            },
+            {
+              "instrument": "NSE_EQ_INE748C01020",
+              "last_price_date": "2021-06-08",
+              "marked_value_inr": 57631.200000000004
+            },
+            {
+              "instrument": "NSE_EQ_INE757A01017",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 459.925
+            },
+            {
+              "instrument": "NSE_EQ_INE274J01014",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 244.15
+            },
+            {
+              "instrument": "NSE_EQ_INE134E01011",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 177.8
+            },
+            {
+              "instrument": "NSE_EQ_INE095N01015",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 43.3
+            }
+          ],
+          "final_zero_recovery_equity_inr": 16785356.59679395,
+          "fractional_entitlement_names": [
+            "NSE_EQ_INE095N01015",
+            "NSE_EQ_INE134E01011",
+            "NSE_EQ_INE200M01013",
+            "NSE_EQ_INE274J01014",
+            "NSE_EQ_INE757A01017"
+          ],
+          "gross_dividend_entitlement_inr": 0,
+          "held_action_records": [],
+          "held_corporate_action_counts": {
+            "bonus": 34,
+            "demerger": 4,
+            "dividend": 680,
+            "other": 91,
+            "rights": 4,
+            "split": 23
+          },
+          "held_missing_price_name_days": 7730,
+          "max_realized_daily_turnover_participation": 0.031491732311404445,
+          "missing_price_names": [
+            "NSE_EQ_IN9155A01020",
+            "NSE_EQ_INE019C01026",
+            "NSE_EQ_INE024L01027",
+            "NSE_EQ_INE040H01021",
+            "NSE_EQ_INE041A01016",
+            "NSE_EQ_INE052I01032",
+            "NSE_EQ_INE064C01014",
+            "NSE_EQ_INE067A01029",
+            "NSE_EQ_INE074A01025",
+            "NSE_EQ_INE082A01010",
+            "NSE_EQ_INE089C01029",
+            "NSE_EQ_INE093R01011",
+            "NSE_EQ_INE096B01018",
+            "NSE_EQ_INE09N301011",
+            "NSE_EQ_INE0SII01026",
+            "NSE_EQ_INE121E01018",
+            "NSE_EQ_INE140A01024",
+            "NSE_EQ_INE177H01013",
+            "NSE_EQ_INE201A01024",
+            "NSE_EQ_INE251B01027",
+            "NSE_EQ_INE312H01016",
+            "NSE_EQ_INE364U01010",
+            "NSE_EQ_INE367G01038",
+            "NSE_EQ_INE399L01023",
+            "NSE_EQ_INE416D01022",
+            "NSE_EQ_INE455F01025",
+            "NSE_EQ_INE483C01032",
+            "NSE_EQ_INE511C01022",
+            "NSE_EQ_INE530B01024",
+            "NSE_EQ_INE542W01017",
+            "NSE_EQ_INE548A01028",
+            "NSE_EQ_INE572A01028",
+            "NSE_EQ_INE615H01020",
+            "NSE_EQ_INE615I01010",
+            "NSE_EQ_INE619B01017",
+            "NSE_EQ_INE666D01022",
+            "NSE_EQ_INE667G01015",
+            "NSE_EQ_INE674A01014",
+            "NSE_EQ_INE704P01017",
+            "NSE_EQ_INE736A01011",
+            "NSE_EQ_INE738I01010",
+            "NSE_EQ_INE748C01020",
+            "NSE_EQ_INE763I01026",
+            "NSE_EQ_INE771A01026",
+            "NSE_EQ_INE794A01010",
+            "NSE_EQ_INE814H01011",
+            "NSE_EQ_INE824B01021",
+            "NSE_EQ_INE839M01018",
+            "NSE_EQ_INE864I01014",
+            "NSE_EQ_INE927D01028",
+            "NSE_EQ_INE931S01010",
+            "NSE_EQ_INE939A01011",
+            "NSE_EQ_INE989C01038",
+            "NSE_EQ_INE993A01026"
+          ],
+          "orders_above_1pct_realized_daily_turnover": 3,
+          "orders_without_turnover_measurement": 0,
+          "participation_is_ex_post_diagnostic_not_order_sizing": true,
+          "pending_successor_events_at_end": [],
+          "skipped_buy_attempts": 1,
+          "successor_blackout_name_days": 0,
+          "successor_entitlements": [],
+          "total_cost_inr": 966608.9832060407,
+          "turnover_inr": 440095358.86
+        },
+        "metrics": {
+          "annualized_mean_monthly_net_excess_pct": 8.213779477893597,
+          "benchmark_cagr_pct": 16.242174627776016,
+          "book_cagr_pct": 25.88954335371023,
+          "daily_sharpe_zero_cash_rate": 1.287297827312513,
+          "first": "2021-01-15",
+          "last": "2026-09-04",
+          "max_drawdown_pct_peak_equity": 26.421937240453186,
+          "monthly_net_excess": {
+            "2021-01": 0.005447265924471423,
+            "2021-02": -0.03528980609356158,
+            "2021-03": 0.03548199184764955,
+            "2021-04": 0.043898951189826674,
+            "2021-05": -0.0035845760655650594,
+            "2021-06": 0.0127239916148576,
+            "2021-07": 0.02550859851340115,
+            "2021-08": 0.024541598471470527,
+            "2021-09": -0.01171086797033305,
+            "2021-10": 0.020554225983531405,
+            "2021-11": 0.018439886983774967,
+            "2021-12": 0.025974260608447874,
+            "2022-01": -0.0040284500646761146,
+            "2022-02": 0.015164542570689332,
+            "2022-03": 0.05058078296649904,
+            "2022-04": -0.014400594193262561,
+            "2022-05": -0.024029231613961866,
+            "2022-06": -0.010212494084425039,
+            "2022-07": -0.002071395678600041,
+            "2022-08": 0.004859204553513852,
+            "2022-09": 0.012360793509713863,
+            "2022-10": 0.014411871104837104,
+            "2022-11": -0.016148209427405913,
+            "2022-12": -0.005678980376704779,
+            "2023-01": 0.003686350100285507,
+            "2023-02": -0.0086177647008161,
+            "2023-03": 0.024113295791204026,
+            "2023-04": 0.003463877102682922,
+            "2023-05": 0.016522321589134803,
+            "2023-06": 0.020251605136711426,
+            "2023-07": 0.035812324124649964,
+            "2023-08": 0.009756900706524574,
+            "2023-09": 0.012255161563614392,
+            "2023-10": 0.011075436414211604,
+            "2023-11": 0.00659635288716931,
+            "2023-12": -0.0025292968925794135,
+            "2024-01": 0.040613381370478985,
+            "2024-02": 0.008827123711914742,
+            "2024-03": 0.010725872900888556,
+            "2024-04": 0.01144563176703195,
+            "2024-05": 0.0333468294428807,
+            "2024-06": -0.00880396959253793,
+            "2024-07": 0.013477709128921989,
+            "2024-08": 0.008184741047421396,
+            "2024-09": -0.008071837513150992,
+            "2024-10": -0.003665558944833114,
+            "2024-11": 0.0016837686418887943,
+            "2024-12": 0.016763348196503824,
+            "2025-01": -0.04134035959027427,
+            "2025-02": -0.0033635488708907424,
+            "2025-03": 0.030253417146349326,
+            "2025-04": -0.0072626851766504075,
+            "2025-05": -0.004535466972872548,
+            "2025-06": 0.011811300621841436,
+            "2025-07": 0.02219778379641113,
+            "2025-08": 0.0019560116508323677,
+            "2025-09": -0.013980997703156195,
+            "2025-10": 0.006659280550091795,
+            "2025-11": 0.02409827287565358,
+            "2025-12": 0.012751997127034675,
+            "2026-01": 0.025895068904094765,
+            "2026-02": -0.005953155526012388,
+            "2026-03": -0.017843977350176288,
+            "2026-04": -0.03598983622139684,
+            "2026-05": 0.01848698904721391,
+            "2026-06": -0.017353712121910725,
+            "2026-07": -0.009395714368375385,
+            "2026-08": 0.03603629665827657,
+            "2026-09": -0.0005416087515921486
+          },
+          "monthly_observations_including_boundary_stubs": 69,
+          "paired_3month_block_bootstrap_95_interval_pct": [
+            3.352633690334205,
+            13.065479285554716
+          ],
+          "sessions": 1392
+        }
+      }
+    },
+    "same_close_2bps": {
+      "benchmark": {
+        "audit": {
+          "BE_blocked_name_days": {},
+          "BE_sales": [],
+          "blocked_sale_attempts": 1133,
+          "dividend_cash_received_inr": 0.0,
+          "dividend_entitlements": [],
+          "final_BE_receivable_inr": 0,
+          "final_dividend_receivable_inr": 0,
+          "final_unliquidated_mark_inr": 415990.125777778,
+          "final_unliquidated_positions": [
+            {
+              "instrument": "NSE_EQ_INE089C01029",
+              "last_price_date": "2026-05-13",
+              "marked_value_inr": 25929.6
+            },
+            {
+              "instrument": "NSE_EQ_INE886H01027",
+              "last_price_date": "2024-10-15",
+              "marked_value_inr": 21865.41
+            },
+            {
+              "instrument": "NSE_EQ_INE036A01016",
+              "last_price_date": "2025-06-04",
+              "marked_value_inr": 21313.600000000002
+            },
+            {
+              "instrument": "NSE_EQ_INE043D01016",
+              "last_price_date": "2024-10-09",
+              "marked_value_inr": 20406.329999999998
+            },
+            {
+              "instrument": "NSE_EQ_IN9155A01020",
+              "last_price_date": "2024-08-29",
+              "marked_value_inr": 19984.899999999998
+            },
+            {
+              "instrument": "NSE_EQ_INE989C01038",
+              "last_price_date": "2026-08-03",
+              "marked_value_inr": 19693.850000000002
+            },
+            {
+              "instrument": "NSE_EQ_INE572A01028",
+              "last_price_date": "2026-07-16",
+              "marked_value_inr": 19271.2
+            },
+            {
+              "instrument": "NSE_EQ_INE416D01022",
+              "last_price_date": "2026-07-02",
+              "marked_value_inr": 18975.600000000002
+            },
+            {
+              "instrument": "NSE_EQ_INE334L01012",
+              "last_price_date": "2024-05-02",
+              "marked_value_inr": 18864.0
+            },
+            {
+              "instrument": "NSE_EQ_INE548A01028",
+              "last_price_date": "2026-09-02",
+              "marked_value_inr": 18101.600000000002
+            },
+            {
+              "instrument": "NSE_EQ_INE140A01024",
+              "last_price_date": "2025-09-22",
+              "marked_value_inr": 17987.2
+            },
+            {
+              "instrument": "NSE_EQ_INE763G01038",
+              "last_price_date": "2025-03-21",
+              "marked_value_inr": 17924.0
+            },
+            {
+              "instrument": "NSE_EQ_INE493A01027",
+              "last_price_date": "2024-01-12",
+              "marked_value_inr": 17584.8
+            },
+            {
+              "instrument": "NSE_EQ_INE274G01010",
+              "last_price_date": "2025-10-27",
+              "marked_value_inr": 15777.54
+            },
+            {
+              "instrument": "NSE_EQ_INE864I01014",
+              "last_price_date": "2026-06-24",
+              "marked_value_inr": 15554.0
+            },
+            {
+              "instrument": "NSE_EQ_INE455F01025",
+              "last_price_date": "2024-06-05",
+              "marked_value_inr": 14387.7
+            },
+            {
+              "instrument": "NSE_EQ_INE824B01021",
+              "last_price_date": "2021-08-05",
+              "marked_value_inr": 11832.0
+            },
+            {
+              "instrument": "NSE_EQ_INE285B01017",
+              "last_price_date": "2023-04-28",
+              "marked_value_inr": 11697.3
+            },
+            {
+              "instrument": "NSE_EQ_INE722A01011",
+              "last_price_date": "2022-11-28",
+              "marked_value_inr": 11530.8
+            },
+            {
+              "instrument": "NSE_EQ_INE988K01017",
+              "last_price_date": "2023-02-02",
+              "marked_value_inr": 11308.199999999999
+            },
+            {
+              "instrument": "NSE_EQ_INE312H01016",
+              "last_price_date": "2023-02-16",
+              "marked_value_inr": 11194.7
+            },
+            {
+              "instrument": "NSE_EQ_INE001A01036",
+              "last_price_date": "2023-07-12",
+              "marked_value_inr": 10897.2
+            },
+            {
+              "instrument": "NSE_EQ_INE748C01020",
+              "last_price_date": "2021-06-08",
+              "marked_value_inr": 10797.6
+            },
+            {
+              "instrument": "NSE_EQ_INE018I01017",
+              "last_price_date": "2022-11-22",
+              "marked_value_inr": 10301.55
+            },
+            {
+              "instrument": "NSE_EQ_INE752P01024",
+              "last_price_date": "2022-07-22",
+              "marked_value_inr": 9791.699999999999
+            },
+            {
+              "instrument": "NSE_EQ_INE974H01013",
+              "last_price_date": "2021-05-17",
+              "marked_value_inr": 9677.5
+            },
+            {
+              "instrument": "NSE_EQ_INE150B01021",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 1010.45
+            },
+            {
+              "instrument": "NSE_EQ_INE791I01019",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 464.066666666665
+            },
+            {
+              "instrument": "NSE_EQ_INE463A01038",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 388.23999999999864
+            },
+            {
+              "instrument": "NSE_EQ_INE134E01011",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 266.70000000000005
+            },
+            {
+              "instrument": "NSE_EQ_INE274J01014",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 244.15
+            },
+            {
+              "instrument": "NSE_EQ_INE025B01017",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 230.20000000000164
+            },
+            {
+              "instrument": "NSE_EQ_INE269A01021",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 190.16666666667209
+            },
+            {
+              "instrument": "NSE_EQ_INE006I01046",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 165.8777777777772
+            },
+            {
+              "instrument": "NSE_EQ_INE111A01017",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 127.0
+            },
+            {
+              "instrument": "NSE_EQ_INE752E01010",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 88.66666666667297
+            },
+            {
+              "instrument": "NSE_EQ_INE775A01035",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 80.35
+            },
+            {
+              "instrument": "NSE_EQ_INE036D01010",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 69.77000000001091
+            },
+            {
+              "instrument": "NSE_EQ_INE0FS801015",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 14.607999999999171
+            }
+          ],
+          "final_zero_recovery_equity_inr": 11326645.53588215,
+          "fractional_entitlement_names": [
+            "NSE_EQ_INE006I01046",
+            "NSE_EQ_INE025B01017",
+            "NSE_EQ_INE036D01010",
+            "NSE_EQ_INE0FS801015",
+            "NSE_EQ_INE111A01017",
+            "NSE_EQ_INE134E01011",
+            "NSE_EQ_INE150B01021",
+            "NSE_EQ_INE269A01021",
+            "NSE_EQ_INE274J01014",
+            "NSE_EQ_INE463A01038",
+            "NSE_EQ_INE542W01017",
+            "NSE_EQ_INE738I01010",
+            "NSE_EQ_INE752E01010",
+            "NSE_EQ_INE775A01035",
+            "NSE_EQ_INE791I01019"
+          ],
+          "gross_dividend_entitlement_inr": 0,
+          "held_action_records": [],
+          "held_corporate_action_counts": {
+            "bonus": 86,
+            "demerger": 30,
+            "dividend": 3145,
+            "other": 474,
+            "rights": 25,
+            "split": 59
+          },
+          "held_missing_price_name_days": 22594,
+          "max_realized_daily_turnover_participation": 0.022144266608199955,
+          "missing_price_names": [
+            "NSE_EQ_IN9155A01020",
+            "NSE_EQ_INE001A01036",
+            "NSE_EQ_INE00M201021",
+            "NSE_EQ_INE00M901018",
+            "NSE_EQ_INE00WC01019",
+            "NSE_EQ_INE010J01012",
+            "NSE_EQ_INE011E01029",
+            "NSE_EQ_INE018I01017",
+            "NSE_EQ_INE019C01026",
+            "NSE_EQ_INE024L01027",
+            "NSE_EQ_INE036A01016",
+            "NSE_EQ_INE040H01021",
+            "NSE_EQ_INE041A01016",
+            "NSE_EQ_INE043D01016",
+            "NSE_EQ_INE045601015",
+            "NSE_EQ_INE049B01025",
+            "NSE_EQ_INE051B01021",
+            "NSE_EQ_INE052I01032",
+            "NSE_EQ_INE052T01013",
+            "NSE_EQ_INE064C01014",
+            "NSE_EQ_INE067A01029",
+            "NSE_EQ_INE069I01010",
+            "NSE_EQ_INE074A01025",
+            "NSE_EQ_INE078V01014",
+            "NSE_EQ_INE07K301024",
+            "NSE_EQ_INE07O001018",
+            "NSE_EQ_INE082A01010",
+            "NSE_EQ_INE089C01029",
+            "NSE_EQ_INE093R01011",
+            "NSE_EQ_INE096B01018",
+            "NSE_EQ_INE09N301011",
+            "NSE_EQ_INE0I7C01011",
+            "NSE_EQ_INE0KL801015",
+            "NSE_EQ_INE0LXG01040",
+            "NSE_EQ_INE0Q3J01015",
+            "NSE_EQ_INE0SII01026",
+            "NSE_EQ_INE109A01011",
+            "NSE_EQ_INE121E01018",
+            "NSE_EQ_INE140A01024",
+            "NSE_EQ_INE161A01038",
+            "NSE_EQ_INE177H01013",
+            "NSE_EQ_INE193E01025",
+            "NSE_EQ_INE201A01024",
+            "NSE_EQ_INE211R01019",
+            "NSE_EQ_INE232I01014",
+            "NSE_EQ_INE243D01012",
+            "NSE_EQ_INE248A01017",
+            "NSE_EQ_INE251B01027",
+            "NSE_EQ_INE255Z01019",
+            "NSE_EQ_INE258A01016",
+            "NSE_EQ_INE260D01016",
+            "NSE_EQ_INE270A01029",
+            "NSE_EQ_INE274G01010",
+            "NSE_EQ_INE285B01017",
+            "NSE_EQ_INE301A01014",
+            "NSE_EQ_INE312H01016",
+            "NSE_EQ_INE334L01012",
+            "NSE_EQ_INE335K01011",
+            "NSE_EQ_INE351F01018",
+            "NSE_EQ_INE364U01010",
+            "NSE_EQ_INE367G01038",
+            "NSE_EQ_INE399K01017",
+            "NSE_EQ_INE399L01023",
+            "NSE_EQ_INE416D01022",
+            "NSE_EQ_INE418H01029",
+            "NSE_EQ_INE418L01021",
+            "NSE_EQ_INE419U01012",
+            "NSE_EQ_INE425B01027",
+            "NSE_EQ_INE455F01025",
+            "NSE_EQ_INE483C01032",
+            "NSE_EQ_INE483S01020",
+            "NSE_EQ_INE493A01027",
+            "NSE_EQ_INE500A01029",
+            "NSE_EQ_INE501A01019",
+            "NSE_EQ_INE510W01014",
+            "NSE_EQ_INE511C01022",
+            "NSE_EQ_INE517B01013",
+            "NSE_EQ_INE530B01024",
+            "NSE_EQ_INE532F01054",
+            "NSE_EQ_INE539A01019",
+            "NSE_EQ_INE542W01017",
+            "NSE_EQ_INE548A01028",
+            "NSE_EQ_INE549A01026",
+            "NSE_EQ_INE572A01028",
+            "NSE_EQ_INE572E01012",
+            "NSE_EQ_INE572J01011",
+            "NSE_EQ_INE614G01033",
+            "NSE_EQ_INE615H01020",
+            "NSE_EQ_INE615I01010",
+            "NSE_EQ_INE615P01015",
+            "NSE_EQ_INE615R01029",
+            "NSE_EQ_INE619B01017",
+            "NSE_EQ_INE666D01022",
+            "NSE_EQ_INE667G01015",
+            "NSE_EQ_INE672A01018",
+            "NSE_EQ_INE674A01014",
+            "NSE_EQ_INE700A01033",
+            "NSE_EQ_INE704P01017",
+            "NSE_EQ_INE722A01011",
+            "NSE_EQ_INE736A01011",
+            "NSE_EQ_INE738I01010",
+            "NSE_EQ_INE748C01020",
+            "NSE_EQ_INE752P01024",
+            "NSE_EQ_INE763G01038",
+            "NSE_EQ_INE763I01026",
+            "NSE_EQ_INE771A01026",
+            "NSE_EQ_INE790G01023",
+            "NSE_EQ_INE794A01010",
+            "NSE_EQ_INE814H01011",
+            "NSE_EQ_INE824B01021",
+            "NSE_EQ_INE836F01026",
+            "NSE_EQ_INE839M01018",
+            "NSE_EQ_INE864I01014",
+            "NSE_EQ_INE870H01013",
+            "NSE_EQ_INE877F01012",
+            "NSE_EQ_INE879I01012",
+            "NSE_EQ_INE886H01027",
+            "NSE_EQ_INE898S01029",
+            "NSE_EQ_INE927D01028",
+            "NSE_EQ_INE931S01010",
+            "NSE_EQ_INE939A01011",
+            "NSE_EQ_INE955D01029",
+            "NSE_EQ_INE974H01013",
+            "NSE_EQ_INE988K01017",
+            "NSE_EQ_INE989C01038",
+            "NSE_EQ_INE993A01026"
+          ],
+          "orders_above_1pct_realized_daily_turnover": 2,
+          "orders_without_turnover_measurement": 0,
+          "participation_is_ex_post_diagnostic_not_order_sizing": true,
+          "pending_successor_events_at_end": [],
+          "skipped_buy_attempts": 0,
+          "successor_blackout_name_days": 0,
+          "successor_entitlements": [],
+          "total_cost_inr": 1106805.9141178527,
+          "turnover_inr": 78146267.21
+        },
+        "metrics": {
+          "annualized_mean_monthly_net_excess_pct": 0.0,
+          "benchmark_cagr_pct": 16.361177670872863,
+          "book_cagr_pct": 16.361177670872863,
+          "daily_sharpe_zero_cash_rate": 1.0049362172640994,
+          "first": "2021-01-15",
+          "last": "2026-09-04",
+          "max_drawdown_pct_peak_equity": 23.671315428486228,
+          "monthly_net_excess": {
+            "2021-01": 0.0,
+            "2021-02": 0.0,
+            "2021-03": 0.0,
+            "2021-04": 0.0,
+            "2021-05": 0.0,
+            "2021-06": 0.0,
+            "2021-07": 0.0,
+            "2021-08": 0.0,
+            "2021-09": 0.0,
+            "2021-10": 0.0,
+            "2021-11": 0.0,
+            "2021-12": 0.0,
+            "2022-01": 0.0,
+            "2022-02": 0.0,
+            "2022-03": 0.0,
+            "2022-04": 0.0,
+            "2022-05": 0.0,
+            "2022-06": 0.0,
+            "2022-07": 0.0,
+            "2022-08": 0.0,
+            "2022-09": 0.0,
+            "2022-10": 0.0,
+            "2022-11": 0.0,
+            "2022-12": 0.0,
+            "2023-01": 0.0,
+            "2023-02": 0.0,
+            "2023-03": 0.0,
+            "2023-04": 0.0,
+            "2023-05": 0.0,
+            "2023-06": 0.0,
+            "2023-07": 0.0,
+            "2023-08": 0.0,
+            "2023-09": 0.0,
+            "2023-10": 0.0,
+            "2023-11": 0.0,
+            "2023-12": 0.0,
+            "2024-01": 0.0,
+            "2024-02": 0.0,
+            "2024-03": 0.0,
+            "2024-04": 0.0,
+            "2024-05": 0.0,
+            "2024-06": 0.0,
+            "2024-07": 0.0,
+            "2024-08": 0.0,
+            "2024-09": 0.0,
+            "2024-10": 0.0,
+            "2024-11": 0.0,
+            "2024-12": 0.0,
+            "2025-01": 0.0,
+            "2025-02": 0.0,
+            "2025-03": 0.0,
+            "2025-04": 0.0,
+            "2025-05": 0.0,
+            "2025-06": 0.0,
+            "2025-07": 0.0,
+            "2025-08": 0.0,
+            "2025-09": 0.0,
+            "2025-10": 0.0,
+            "2025-11": 0.0,
+            "2025-12": 0.0,
+            "2026-01": 0.0,
+            "2026-02": 0.0,
+            "2026-03": 0.0,
+            "2026-04": 0.0,
+            "2026-05": 0.0,
+            "2026-06": 0.0,
+            "2026-07": 0.0,
+            "2026-08": 0.0,
+            "2026-09": 0.0
+          },
+          "monthly_observations_including_boundary_stubs": 69,
+          "paired_3month_block_bootstrap_95_interval_pct": [
+            0.0,
+            0.0
+          ],
+          "sessions": 1392
+        }
+      },
+      "raw": {
+        "audit": {
+          "BE_blocked_name_days": {},
+          "BE_sales": [],
+          "blocked_sale_attempts": 435,
+          "dividend_cash_received_inr": 0.0,
+          "dividend_entitlements": [],
+          "final_BE_receivable_inr": 0,
+          "final_dividend_receivable_inr": 0,
+          "final_unliquidated_mark_inr": 1358073.8391111111,
+          "final_unliquidated_positions": [
+            {
+              "instrument": "NSE_EQ_INE089C01029",
+              "last_price_date": "2026-05-13",
+              "marked_value_inr": 230530.34999999998
+            },
+            {
+              "instrument": "NSE_EQ_INE989C01038",
+              "last_price_date": "2026-08-03",
+              "marked_value_inr": 174984.7
+            },
+            {
+              "instrument": "NSE_EQ_INE548A01028",
+              "last_price_date": "2026-09-02",
+              "marked_value_inr": 168344.88
+            },
+            {
+              "instrument": "NSE_EQ_INE416D01022",
+              "last_price_date": "2026-07-02",
+              "marked_value_inr": 167617.80000000002
+            },
+            {
+              "instrument": "NSE_EQ_INE864I01014",
+              "last_price_date": "2026-06-24",
+              "marked_value_inr": 163317.0
+            },
+            {
+              "instrument": "NSE_EQ_INE140A01024",
+              "last_price_date": "2025-09-22",
+              "marked_value_inr": 163009.0
+            },
+            {
+              "instrument": "NSE_EQ_INE455F01025",
+              "last_price_date": "2024-06-05",
+              "marked_value_inr": 119632.40000000001
+            },
+            {
+              "instrument": "NSE_EQ_INE748C01020",
+              "last_price_date": "2021-06-08",
+              "marked_value_inr": 60016.00000000001
+            },
+            {
+              "instrument": "NSE_EQ_INE824B01021",
+              "last_price_date": "2021-08-05",
+              "marked_value_inr": 55610.399999999994
+            },
+            {
+              "instrument": "NSE_EQ_INE974H01013",
+              "last_price_date": "2021-05-17",
+              "marked_value_inr": 53226.25
+            },
+            {
+              "instrument": "NSE_EQ_INE006I01046",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 663.51111111113
+            },
+            {
+              "instrument": "NSE_EQ_INE134E01011",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 266.70000000000005
+            },
+            {
+              "instrument": "NSE_EQ_INE274J01014",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 244.15
+            },
+            {
+              "instrument": "NSE_EQ_INE063E01046",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 238.89999999997283
+            },
+            {
+              "instrument": "NSE_EQ_INE036D01010",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 139.5400000000714
+            },
+            {
+              "instrument": "NSE_EQ_INE491A01021",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 78.67000000003577
+            },
+            {
+              "instrument": "NSE_EQ_INE949H01023",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 62.4
+            },
+            {
+              "instrument": "NSE_EQ_INE266F01018",
+              "last_price_date": "2026-06-17",
+              "marked_value_inr": 47.88799999999728
+            },
+            {
+              "instrument": "NSE_EQ_INE095N01015",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 43.3
+            }
+          ],
+          "final_zero_recovery_equity_inr": 19369191.51783239,
+          "fractional_entitlement_names": [
+            "NSE_EQ_INE006I01046",
+            "NSE_EQ_INE036D01010",
+            "NSE_EQ_INE063E01046",
+            "NSE_EQ_INE095N01015",
+            "NSE_EQ_INE134E01011",
+            "NSE_EQ_INE266F01018",
+            "NSE_EQ_INE274J01014",
+            "NSE_EQ_INE491A01021",
+            "NSE_EQ_INE949H01023"
+          ],
+          "gross_dividend_entitlement_inr": 0,
+          "held_action_records": [],
+          "held_corporate_action_counts": {
+            "bonus": 34,
+            "demerger": 5,
+            "dividend": 650,
+            "other": 103,
+            "rights": 5,
+            "split": 23
+          },
+          "held_missing_price_name_days": 8728,
+          "max_realized_daily_turnover_participation": 0.031491732311404445,
+          "missing_price_names": [
+            "NSE_EQ_INE019C01026",
+            "NSE_EQ_INE024L01027",
+            "NSE_EQ_INE040H01021",
+            "NSE_EQ_INE041A01016",
+            "NSE_EQ_INE052I01032",
+            "NSE_EQ_INE064C01014",
+            "NSE_EQ_INE067A01029",
+            "NSE_EQ_INE074A01025",
+            "NSE_EQ_INE082A01010",
+            "NSE_EQ_INE089C01029",
+            "NSE_EQ_INE093R01011",
+            "NSE_EQ_INE096B01018",
+            "NSE_EQ_INE09N301011",
+            "NSE_EQ_INE0SII01026",
+            "NSE_EQ_INE121E01018",
+            "NSE_EQ_INE140A01024",
+            "NSE_EQ_INE177H01013",
+            "NSE_EQ_INE201A01024",
+            "NSE_EQ_INE251B01027",
+            "NSE_EQ_INE260D01016",
+            "NSE_EQ_INE266F01018",
+            "NSE_EQ_INE364U01010",
+            "NSE_EQ_INE367G01038",
+            "NSE_EQ_INE399K01017",
+            "NSE_EQ_INE399L01023",
+            "NSE_EQ_INE416D01022",
+            "NSE_EQ_INE455F01025",
+            "NSE_EQ_INE483C01032",
+            "NSE_EQ_INE500A01029",
+            "NSE_EQ_INE501A01019",
+            "NSE_EQ_INE511C01022",
+            "NSE_EQ_INE530B01024",
+            "NSE_EQ_INE542W01017",
+            "NSE_EQ_INE548A01028",
+            "NSE_EQ_INE615H01020",
+            "NSE_EQ_INE615I01010",
+            "NSE_EQ_INE619B01017",
+            "NSE_EQ_INE666D01022",
+            "NSE_EQ_INE667G01015",
+            "NSE_EQ_INE672A01018",
+            "NSE_EQ_INE674A01014",
+            "NSE_EQ_INE704P01017",
+            "NSE_EQ_INE736A01011",
+            "NSE_EQ_INE738I01010",
+            "NSE_EQ_INE748C01020",
+            "NSE_EQ_INE763I01026",
+            "NSE_EQ_INE771A01026",
+            "NSE_EQ_INE794A01010",
+            "NSE_EQ_INE814H01011",
+            "NSE_EQ_INE824B01021",
+            "NSE_EQ_INE839M01018",
+            "NSE_EQ_INE864I01014",
+            "NSE_EQ_INE927D01028",
+            "NSE_EQ_INE931S01010",
+            "NSE_EQ_INE939A01011",
+            "NSE_EQ_INE974H01013",
+            "NSE_EQ_INE989C01038",
+            "NSE_EQ_INE993A01026"
+          ],
+          "orders_above_1pct_realized_daily_turnover": 4,
+          "orders_without_turnover_measurement": 0,
+          "participation_is_ex_post_diagnostic_not_order_sizing": true,
+          "pending_successor_events_at_end": [],
+          "skipped_buy_attempts": 0,
+          "successor_blackout_name_days": 0,
+          "successor_entitlements": [],
+          "total_cost_inr": 886145.6121676061,
+          "turnover_inr": 446247301.42999995
+        },
+        "metrics": {
+          "annualized_mean_monthly_net_excess_pct": 10.636539063683813,
+          "benchmark_cagr_pct": 16.361177670872863,
+          "book_cagr_pct": 28.70799553911485,
+          "daily_sharpe_zero_cash_rate": 1.3005798132103155,
+          "first": "2021-01-15",
+          "last": "2026-09-04",
+          "max_drawdown_pct_peak_equity": 27.831235479945803,
+          "monthly_net_excess": {
+            "2021-01": 0.0010611788002981015,
+            "2021-02": -0.017061711706865212,
+            "2021-03": 0.020678440968624034,
+            "2021-04": 0.0675632640773447,
+            "2021-05": 0.00030726419904980595,
+            "2021-06": 0.017687366866821597,
+            "2021-07": 0.026112174598326154,
+            "2021-08": 0.007217910603174449,
+            "2021-09": -0.019743260530528106,
+            "2021-10": 0.018506187529380713,
+            "2021-11": 0.01565653734096417,
+            "2021-12": 0.022226455094420228,
+            "2022-01": 0.0315442602978957,
+            "2022-02": 0.007120322526588341,
+            "2022-03": 0.06972793914337849,
+            "2022-04": -0.0019512655352493802,
+            "2022-05": -0.02387673997433626,
+            "2022-06": -0.007141126054948099,
+            "2022-07": -0.002462083506552748,
+            "2022-08": 0.001153005773887772,
+            "2022-09": 0.007146246537785617,
+            "2022-10": 0.008486289457621421,
+            "2022-11": -0.014921284381566702,
+            "2022-12": -0.004096096838054786,
+            "2023-01": 0.0021165777346423553,
+            "2023-02": -0.012417841579250188,
+            "2023-03": 0.02085752588524281,
+            "2023-04": 0.012695108660076393,
+            "2023-05": 0.01333540160643576,
+            "2023-06": 0.025801516487210074,
+            "2023-07": 0.04849922584965349,
+            "2023-08": 0.030293612724449526,
+            "2023-09": 0.008275821894387247,
+            "2023-10": 0.01272129075201145,
+            "2023-11": 0.015463148775599178,
+            "2023-12": 0.0032065475905174168,
+            "2024-01": 0.05872059718528977,
+            "2024-02": -0.0026157045492273268,
+            "2024-03": -0.007615184362372629,
+            "2024-04": 0.0293127394465853,
+            "2024-05": 0.022444523111317505,
+            "2024-06": -0.00306146775245697,
+            "2024-07": 0.01762105788757884,
+            "2024-08": -0.004897243855403799,
+            "2024-09": -0.01739195303978147,
+            "2024-10": -0.0028067215576914606,
+            "2024-11": 0.0045609799105184035,
+            "2024-12": 0.009539488215100644,
+            "2025-01": -0.04137146751183218,
+            "2025-02": -0.011451491442697526,
+            "2025-03": 0.03004653072967778,
+            "2025-04": -0.011348573661963846,
+            "2025-05": 0.01378166480412557,
+            "2025-06": 0.009622067707460102,
+            "2025-07": 0.016218886021803436,
+            "2025-08": 0.002986773830013667,
+            "2025-09": -0.01628016016604228,
+            "2025-10": 0.010631214676971146,
+            "2025-11": 0.01748444698546836,
+            "2025-12": 0.014926939186124866,
+            "2026-01": 0.02406666662259238,
+            "2026-02": -0.008534034372440047,
+            "2026-03": -0.005193930115370726,
+            "2026-04": -0.011127485983162044,
+            "2026-05": 0.03243646929487154,
+            "2026-06": -0.008981690873355097,
+            "2026-07": -0.00819595485036917,
+            "2026-08": 0.04591181036055958,
+            "2026-09": 0.0003719926114913452
+          },
+          "monthly_observations_including_boundary_stubs": 69,
+          "paired_3month_block_bootstrap_95_interval_pct": [
+            4.980807399793696,
+            16.45954982803455
+          ],
+          "sessions": 1392
+        }
+      },
+      "risk_adjusted": {
+        "audit": {
+          "BE_blocked_name_days": {},
+          "BE_sales": [],
+          "blocked_sale_attempts": 392,
+          "dividend_cash_received_inr": 0.0,
+          "dividend_entitlements": [],
+          "final_BE_receivable_inr": 0,
+          "final_dividend_receivable_inr": 0,
+          "final_unliquidated_mark_inr": 1539064.2321111108,
+          "final_unliquidated_positions": [
+            {
+              "instrument": "NSE_EQ_INE089C01029",
+              "last_price_date": "2026-05-13",
+              "marked_value_inr": 221211.9
+            },
+            {
+              "instrument": "NSE_EQ_INE572A01028",
+              "last_price_date": "2026-07-16",
+              "marked_value_inr": 168623.0
+            },
+            {
+              "instrument": "NSE_EQ_INE989C01038",
+              "last_price_date": "2026-08-03",
+              "marked_value_inr": 163362.1
+            },
+            {
+              "instrument": "NSE_EQ_IN9155A01020",
+              "last_price_date": "2024-08-29",
+              "marked_value_inr": 162953.8
+            },
+            {
+              "instrument": "NSE_EQ_INE140A01024",
+              "last_price_date": "2025-09-22",
+              "marked_value_inr": 160760.6
+            },
+            {
+              "instrument": "NSE_EQ_INE416D01022",
+              "last_price_date": "2026-07-02",
+              "marked_value_inr": 158130.0
+            },
+            {
+              "instrument": "NSE_EQ_INE548A01028",
+              "last_price_date": "2026-09-02",
+              "marked_value_inr": 156126.30000000002
+            },
+            {
+              "instrument": "NSE_EQ_INE864I01014",
+              "last_price_date": "2026-06-24",
+              "marked_value_inr": 155540.0
+            },
+            {
+              "instrument": "NSE_EQ_INE312H01016",
+              "last_price_date": "2023-02-16",
+              "marked_value_inr": 74292.1
+            },
+            {
+              "instrument": "NSE_EQ_INE748C01020",
+              "last_price_date": "2021-06-08",
+              "marked_value_inr": 59250.4
+            },
+            {
+              "instrument": "NSE_EQ_INE824B01021",
+              "last_price_date": "2021-08-05",
+              "marked_value_inr": 56793.6
+            },
+            {
+              "instrument": "NSE_EQ_INE006I01046",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 663.51111111113
+            },
+            {
+              "instrument": "NSE_EQ_INE757A01017",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 459.925
+            },
+            {
+              "instrument": "NSE_EQ_INE274J01014",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 244.15
+            },
+            {
+              "instrument": "NSE_EQ_INE200M01013",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 203.8
+            },
+            {
+              "instrument": "NSE_EQ_INE134E01011",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 177.8
+            },
+            {
+              "instrument": "NSE_EQ_INE266F01018",
+              "last_price_date": "2026-06-17",
+              "marked_value_inr": 95.77599999999455
+            },
+            {
+              "instrument": "NSE_EQ_INE036D01010",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 69.76999999985723
+            },
+            {
+              "instrument": "NSE_EQ_INE949H01023",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 62.4
+            },
+            {
+              "instrument": "NSE_EQ_INE095N01015",
+              "last_price_date": "2026-09-04",
+              "marked_value_inr": 43.3
+            }
+          ],
+          "final_zero_recovery_equity_inr": 17566924.320095878,
+          "fractional_entitlement_names": [
+            "NSE_EQ_INE006I01046",
+            "NSE_EQ_INE036D01010",
+            "NSE_EQ_INE095N01015",
+            "NSE_EQ_INE134E01011",
+            "NSE_EQ_INE200M01013",
+            "NSE_EQ_INE266F01018",
+            "NSE_EQ_INE274J01014",
+            "NSE_EQ_INE757A01017",
+            "NSE_EQ_INE949H01023"
+          ],
+          "gross_dividend_entitlement_inr": 0,
+          "held_action_records": [],
+          "held_corporate_action_counts": {
+            "bonus": 35,
+            "demerger": 4,
+            "dividend": 691,
+            "other": 92,
+            "rights": 3,
+            "split": 23
+          },
+          "held_missing_price_name_days": 7827,
+          "max_realized_daily_turnover_participation": 0.031491732311404445,
+          "missing_price_names": [
+            "NSE_EQ_IN9155A01020",
+            "NSE_EQ_INE019C01026",
+            "NSE_EQ_INE024L01027",
+            "NSE_EQ_INE040H01021",
+            "NSE_EQ_INE041A01016",
+            "NSE_EQ_INE052I01032",
+            "NSE_EQ_INE064C01014",
+            "NSE_EQ_INE067A01029",
+            "NSE_EQ_INE074A01025",
+            "NSE_EQ_INE082A01010",
+            "NSE_EQ_INE089C01029",
+            "NSE_EQ_INE093R01011",
+            "NSE_EQ_INE096B01018",
+            "NSE_EQ_INE09N301011",
+            "NSE_EQ_INE0SII01026",
+            "NSE_EQ_INE121E01018",
+            "NSE_EQ_INE140A01024",
+            "NSE_EQ_INE177H01013",
+            "NSE_EQ_INE201A01024",
+            "NSE_EQ_INE251B01027",
+            "NSE_EQ_INE266F01018",
+            "NSE_EQ_INE312H01016",
+            "NSE_EQ_INE364U01010",
+            "NSE_EQ_INE367G01038",
+            "NSE_EQ_INE399L01023",
+            "NSE_EQ_INE416D01022",
+            "NSE_EQ_INE455F01025",
+            "NSE_EQ_INE483C01032",
+            "NSE_EQ_INE511C01022",
+            "NSE_EQ_INE530B01024",
+            "NSE_EQ_INE542W01017",
+            "NSE_EQ_INE548A01028",
+            "NSE_EQ_INE572A01028",
+            "NSE_EQ_INE615H01020",
+            "NSE_EQ_INE615I01010",
+            "NSE_EQ_INE619B01017",
+            "NSE_EQ_INE666D01022",
+            "NSE_EQ_INE667G01015",
+            "NSE_EQ_INE674A01014",
+            "NSE_EQ_INE704P01017",
+            "NSE_EQ_INE736A01011",
+            "NSE_EQ_INE738I01010",
+            "NSE_EQ_INE748C01020",
+            "NSE_EQ_INE763I01026",
+            "NSE_EQ_INE771A01026",
+            "NSE_EQ_INE794A01010",
+            "NSE_EQ_INE814H01011",
+            "NSE_EQ_INE824B01021",
+            "NSE_EQ_INE839M01018",
+            "NSE_EQ_INE864I01014",
+            "NSE_EQ_INE927D01028",
+            "NSE_EQ_INE931S01010",
+            "NSE_EQ_INE939A01011",
+            "NSE_EQ_INE989C01038",
+            "NSE_EQ_INE993A01026"
+          ],
+          "orders_above_1pct_realized_daily_turnover": 3,
+          "orders_without_turnover_measurement": 0,
+          "participation_is_ex_post_diagnostic_not_order_sizing": true,
+          "pending_successor_events_at_end": [],
+          "skipped_buy_attempts": 0,
+          "successor_blackout_name_days": 0,
+          "successor_entitlements": [],
+          "total_cost_inr": 891706.5099041197,
+          "turnover_inr": 449914261.5300001
+        },
+        "metrics": {
+          "annualized_mean_monthly_net_excess_pct": 8.843551773110647,
+          "benchmark_cagr_pct": 16.361177670872863,
+          "book_cagr_pct": 26.86086914978052,
+          "daily_sharpe_zero_cash_rate": 1.3230946420144296,
+          "first": "2021-01-15",
+          "last": "2026-09-04",
+          "max_drawdown_pct_peak_equity": 25.6041009919459,
+          "monthly_net_excess": {
+            "2021-01": 0.006918110757220264,
+            "2021-02": -0.03874320830725786,
+            "2021-03": 0.031109490579544596,
+            "2021-04": 0.049554333453909916,
+            "2021-05": -0.0006200190571223896,
+            "2021-06": 0.016562510735034897,
+            "2021-07": 0.026460858487442618,
+            "2021-08": 0.024890972676285927,
+            "2021-09": -0.012733083610944718,
+            "2021-10": 0.019082966968421933,
+            "2021-11": 0.020426853857630878,
+            "2021-12": 0.02614600105349507,
+            "2022-01": -0.0029293814861273137,
+            "2022-02": 0.014742887234021507,
+            "2022-03": 0.05063101584278096,
+            "2022-04": -0.011349571359850819,
+            "2022-05": -0.02162945421179918,
+            "2022-06": -0.007504840264381918,
+            "2022-07": -0.0014062660723379583,
+            "2022-08": 0.006346971030734894,
+            "2022-09": 0.013125008464226151,
+            "2022-10": 0.015417846109155864,
+            "2022-11": -0.018488997349967118,
+            "2022-12": -0.006706877245119092,
+            "2023-01": 0.0052861388298804934,
+            "2023-02": -0.010546099402922726,
+            "2023-03": 0.024204404047645012,
+            "2023-04": 0.0024542684267476744,
+            "2023-05": 0.014696409043556402,
+            "2023-06": 0.021480467842038165,
+            "2023-07": 0.035254212124885775,
+            "2023-08": 0.010325209901204113,
+            "2023-09": 0.014453246517384999,
+            "2023-10": 0.010627935108884268,
+            "2023-11": 0.008160238728116775,
+            "2023-12": -0.0015324481900524933,
+            "2024-01": 0.0399353568074301,
+            "2024-02": 0.008896695858264803,
+            "2024-03": 0.010938333785192822,
+            "2024-04": 0.010971415809300611,
+            "2024-05": 0.031908741672205476,
+            "2024-06": -0.008601709177735062,
+            "2024-07": 0.011525784955522811,
+            "2024-08": 0.007812718341867475,
+            "2024-09": -0.005516599918139908,
+            "2024-10": -0.0038623016426314605,
+            "2024-11": 0.003059625721758108,
+            "2024-12": 0.018143700104396365,
+            "2025-01": -0.03992947303178984,
+            "2025-02": 0.004440705924904642,
+            "2025-03": 0.028798071237463585,
+            "2025-04": -0.009147499736797737,
+            "2025-05": -0.004367966913248367,
+            "2025-06": 0.012021595682837338,
+            "2025-07": 0.019848167236035663,
+            "2025-08": 0.0010186974333767917,
+            "2025-09": -0.014105778931425061,
+            "2025-10": 0.006599940134386584,
+            "2025-11": 0.02313799240633485,
+            "2025-12": 0.015396927082172107,
+            "2026-01": 0.028131444836178687,
+            "2026-02": -0.008220212567809249,
+            "2026-03": -0.013068269382287667,
+            "2026-04": -0.03666831925309433,
+            "2026-05": 0.023830627820937922,
+            "2026-06": -0.016517147260865173,
+            "2026-07": -0.008547372405838027,
+            "2026-08": 0.03929939766726909,
+            "2026-09": -0.002827174604677296
+          },
+          "monthly_observations_including_boundary_stubs": 69,
+          "paired_3month_block_bootstrap_95_interval_pct": [
+            4.077027043780309,
+            13.637174328231522
+          ],
+          "sessions": 1392
+        }
+      }
+    }
+  },
+  "source_sha256": {
+    "/tmp/claude-1000/-home-deepak-void-systems/40fecfe3-bbf5-4135-988a-fa054fe0906d/scratchpad/wt179/research/data/research/momentum_net_validation.py": "382c3be9d3002bbcd2469de9c5f80447fa13085eff088231eb2e046ad8d2ade1",
+    "research/data/research/bar_backtester.py": "18a0e46134620f63534ff1bc191dc4ebe139caf30562fe143b9109f138066a41",
+    "research/data/research/corporate_actions.py": "d1b412f838e17571ed5d1b5f77988648aff3ac645aafd136153fcf15c34f3355",
+    "research/data/research/india_costs.py": "7a7c8df53329f278a01b7b98dd300badc37281ce0ea289ce0e41d63de9fc6345",
+    "research/data/research/liquid_universe.py": "2a1f24d3d113a1ed711d88dd68566ebe4b243f7e30de4d331492c650b9e6bcda",
+    "research/data/research/momentum_riskadjusted_study.py": "50153b74cb83275a09dcb28f802d296974634f5b21edbae7e762deae53733ee2",
+    "research/data/research/momentum_signal.py": "72ca223a6ce3b8eabaea9088087eab0736a6c9b6191f63ec494913b48aeae58f",
+    "research/data/research/momentum_study.py": "122e765fce5763b44cf37208bdff5e1a35345a7cefce1a41228614be1ea346cb"
+  },
+  "status": "BLOCKED_DIAGNOSTIC_ONLY"
+}

@@ -2980,3 +2980,16 @@ First run, on the original lake: only 21 of 100 expiry sessions could be built. 
 - Five corrected name-days fall inside its replay window: SSWL, SBC ×2, GEEKAYWIRE, CUPID. Re-pointing the gate, as MFT-165 did when nothing had changed, would claim a clearance the chain never measured.
 - The Head of Trading chose to fail closed. **MFT-179** re-runs the chain on the fixed panel.
 - The ranking this replaces held a single row, a2mom at P 0.885.
+
+## 112 · MFT-179 stage 1 on the fixed panel; a third pit_panel defect found (MFT-180)
+
+*2026-09-28 · Data & infrastructure · Data lake · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-179-2026-09-28.md`. Notebook: `research/notebooks/mft179_pit_validation.ipynb` (the first validation notebook with saved outputs: panel diff plots, remaining-extreme-move scan, before/after equity and holdings).
+
+- **Stage 1 re-run** (`momentum_net_validation --end-date 2026-09-04`, new `--pit-root`). On the pre-fix backup it reproduces the 2026-09-17 original in every field to 1e-9.
+  - On the fixed panel, held missing-price days and blocked sales are unchanged.
+  - The raw book's excess is 9.89 → 10.09 pp/yr (next close, 4 bps).
+- **The fix changes a2mom's holdings:** 12 of 135 decisions, 5 inside the validation window (SBC, CUPID). The execution replay must be re-derived, not re-pointed.
+- **Stages 2–4 cannot be re-run as they are:** their reproduction inputs and both verification files have no generator in the repo.
+- **MFT-180, a third production defect:** a bonus 1:1 and a 2-for-1 split filed as two rows on one ex-date both carry factor 0.5, and `adjustment_factors` de-duplicates on (date, factor), so one is dropped. That gives 7 false −50% days: GPIL, 360ONE, MAANALU, CGCL, LINC, NAZARA, BHARATRAS. Three of these names sat in a2mom's universe for most of the following year. The fix needs Head of Trading approval; MFT-179 waits for it.
