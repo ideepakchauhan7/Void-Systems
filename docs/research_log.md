@@ -2886,3 +2886,32 @@ Found while extending `pit_panel` back to 2011-07 (MFT-172, route chosen by the 
 **a2mom reads this panel.** The effect on its evidence is unmeasured: a false −80% day both books a loss and removes a winner from the 12-1 ranking for a year. **The fix changes a2mom's inputs and holdout hashes, so it needs Head of Trading approval** (MFT-173).
 
 Record: `docs/mft_readiness/evidence/mft-172-2026-09-28.md`.
+
+## 109 · H1 overnight long straddle and H2 expiry-day iron fly: one-lot index-option cells (H1 REJECT; H2 inconclusive, data)
+
+*2026-09-28 · Study · A11 Straddles · status: Current*
+
+**2026-09-28 — two cells inside the A11 straddle hypothesis, sized at one lot (`day_night_straddle_study.py`). Both were declared, and their predictions committed (`258edbfea`), before any return was examined. Requested by the Head of Trading (Deepak Chauhan) in session chat. A measurement: no candidate document was emitted. A11, A11b and A12 never emitted one, so an "A11" document would be a 19th hypothesis family, which needs approval under MFT-016 first.**
+
+Both come from A12's mechanism: the short-straddle premium builds up at ~1 bps an intraday hour, and A11b's five-session +4.61 bps implies about 18 bps given back overnight. Muravyev & Ni (2020) report the same day/night sign flip in US options.
+
+**H1 `h1_long_atm_straddle_overnight`: buy one lot of the ATM straddle at 15:20, sell it at 09:30 the next session, not hedged. REJECT; the prediction was wrong on the sign.**
+
+| 335 nights, 2024-09 → 2026-08 | mean bps | sd | t |
+|---|---|---|---|
+| gross | **−0.87** | 18.40 | −0.86 |
+| static index hedge (mechanism diagnostic) | −0.86 | 18.77 | −0.84 |
+| cost (102.7 bps of premium a side, 4 leg orders) | 3.20 | | |
+| **net** | **−4.07** | 18.08 | **−4.12** |
+
+- The prediction said gross +1 to +5 bps, with the hedged diagnostic higher. **There is no overnight premium for the buyer, hedged or not.** The residual inferred from A11b and A12 does not sit between 15:20 and 09:30. It is either in the 09:30–11:00 morning, which A12 never measured, or the two studies are not like-for-like. It is an open question, not a lead.
+- Net is negative in both halves (−5.57, t −5.40; then −2.57, t −1.53) and on weekday and weekend nights alike. It is still negative at the tick-floor spread (−1.88, t −1.87).
+- Per lot: a mean of −₹648 a night, −3.7% of premium paid.
+
+**H2 `h2_short_iron_fly_expiry_day`: on the expiry session, sell the ATM straddle with wings at ±150 points, 09:30 → 15:15. Inconclusive: a data limit, not a verdict.**
+
+- Only **21 of 100** expiry sessions could be built. The lake keeps 11 strikes around the spot five sessions before expiry, and by expiry day ATM had left that band 49 times and a wing 29 times. The 21 that remain are the weeks the index stayed close to where it started, a low-volatility selection.
+- On those 21: gross +1.86 bps (t 0.40), cost 2.46, net −0.61 (t −0.13). Nothing can be read from this.
+- **Testing H2 needs expiry-day strikes backfilled around the expiry-day spot** (`options_backfill.py --interval 1minute --entry-offset 1 --width 8`, into a separate `--out-dir`, since resume-by-file would otherwise skip every existing expiry). The band must be centred on the PREVIOUS session's close: `--entry-offset 0` would centre it on the expiry-day close, and keeping only the sessions whose strikes happen to be listed would then select on the outcome. The declared cell then re-runs unchanged. That pull needs a live-mode token.
+
+**Neither cell could reach PAPER_TRADE at one lot** (`position_granularity` needs 10 units a leg), which was stated before the run.
