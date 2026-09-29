@@ -1,0 +1,16 @@
+[Unit]
+Description=VOID SYSTEMS Upstox market-info snapshot + per-ISIN fundamentals (Friday, ~7 min, no orders)
+# A boot-time catch-up can start before the network is up; retry a few times, then stop.
+StartLimitIntervalSec=2h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/void-systems
+# Upstox API jobs share one quota (2,000 requests / 30 min): the lock runs them one at a time.
+ExecStart=/usr/bin/flock %h/void-systems/runtime/upstox_api.lock %h/void-systems/.venv/bin/python research/data/research/upstox_market_info.py --fundamentals
+StandardOutput=append:%h/void-systems/runtime/upstox_market_info.log
+StandardError=append:%h/void-systems/runtime/upstox_market_info.log
+Nice=10
+Restart=on-failure
+RestartSec=10min

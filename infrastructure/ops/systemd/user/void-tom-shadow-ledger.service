@@ -1,0 +1,16 @@
+[Unit]
+Description=VOID SYSTEMS A17 turn-of-month shadow ledger (MFT-149, research only, no orders)
+# A boot-time catch-up can start before the network is up; retry a few times, then stop.
+StartLimitIntervalSec=2h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/void-systems
+# Upstox API jobs share one quota (2,000 requests / 30 min): the lock runs them one at a time.
+ExecStart=/usr/bin/flock %h/void-systems/runtime/upstox_api.lock %h/void-systems/infrastructure/ops/scripts/tom_shadow_refresh.sh
+StandardOutput=append:%h/void-systems/runtime/tom_shadow_ledger.log
+StandardError=append:%h/void-systems/runtime/tom_shadow_ledger.log
+Nice=10
+Restart=on-failure
+RestartSec=10min

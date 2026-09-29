@@ -1,0 +1,10 @@
+[Unit]
+Description=Friday 16:15 IST Upstox market-info snapshot with fundamentals
+
+[Timer]
+OnCalendar=Fri *-*-* 16:15:00 Asia/Kolkata
+# Persistent runs one missed trigger at the next boot (the machine is often off).
+Persistent=true
+
+[Install]
+WantedBy=timers.target

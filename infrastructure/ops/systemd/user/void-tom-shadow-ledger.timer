@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekday 16:30 IST A17 turn-of-month shadow ledger
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 16:30:00 Asia/Kolkata
+# Persistent runs one missed trigger at the next boot (the machine is often off).
+Persistent=true
+
+[Install]
+WantedBy=timers.target

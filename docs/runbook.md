@@ -763,6 +763,17 @@ systemctl --user list-timers void-momentum-forward-refresh.timer   # next and la
 
 Output is appended to `runtime/momentum_forward_refresh.log`. Check `intelligence/agents/reports/momentum_forward_holdout_20260918/status.json`: `latest_panel_date` should be the last session and `source_hashes_verified` true. Do not also schedule the script in cron: two concurrent panel builds write the same files.
 
+**The other scheduled research jobs are timers too (2026-09-29); the crontab is empty.** Each has `Persistent=true` and the same bounded retry, and each is installed the same way from `infrastructure/ops/systemd/user/`:
+
+| Timer | When (IST) | Runs | Log |
+|---|---|---|---|
+| `void-upstox-market-info` | Mon–Thu 16:15 | `upstox_market_info.py` | `runtime/upstox_market_info.log` |
+| `void-upstox-market-info-fundamentals` | Fri 16:15 | `upstox_market_info.py --fundamentals` (~7 min) | same |
+| `void-tom-shadow-ledger` | Mon–Fri 16:30 | `infrastructure/ops/scripts/tom_shadow_refresh.sh` (NIFTY 50 candles, then `tom_shadow_ledger.py`, MFT-149) | `runtime/tom_shadow_ledger.log` |
+
+- **Market-info needs the day's access token.** A boot-time catch-up the next morning fails until the token is refreshed, and it stops after 4 tries. Re-run it by hand with `systemctl --user start void-upstox-market-info.service`.
+- **Shared quota.** Both Upstox jobs take `runtime/upstox_api.lock` with `flock`, so a catch-up at boot runs them one after the other. A manual backfill does not take the lock, so don't start one at 16:15–16:45.
+
 ### Research UIs as user services (COD-141)
 
 From `/home/deepak/void-systems`, install the tracked templates for this checkout and enable them for future logins:
@@ -796,7 +807,7 @@ After a logout/login, confirm both are active with `systemctl --user status` and
 
 ### Warehouse refresh after market-info (COD-142)
 
-In the existing 16:15 IST weekday crontab entry, replace the market-info command with `infrastructure/ops/scripts/market_info_warehouse_refresh.sh`, keeping its schedule, environment and Friday `--fundamentals` flag. Do not add a separate warehouse timer: the wrapper starts the low-priority build only after market-info exits successfully. After the job, check `runtime/lake_warehouse_refresh.log` for the timestamped `warehouse refresh OK` or `FAILED` line and confirm `research/data/lake/warehouse/_build.json` has today's `built_at`. A failed build leaves the prior warehouse in place. Reconnect the DuckDB UI after a successful refresh to pick up the new catalog; Metabase may also need its connection refreshed.
+In the two market-info units (`void-upstox-market-info.service` and `-fundamentals.service`; the crontab entry became these on 2026-09-29), replace the `upstox_market_info.py` command in `ExecStart` with `infrastructure/ops/scripts/market_info_warehouse_refresh.sh`, keeping the lock and the Friday `--fundamentals` flag, then re-install the unit and run `systemctl --user daemon-reload`. Do not add a separate warehouse timer: the wrapper starts the low-priority build only after market-info exits successfully. After the job, check `runtime/lake_warehouse_refresh.log` for the timestamped `warehouse refresh OK` or `FAILED` line and confirm `research/data/lake/warehouse/_build.json` has today's `built_at`. A failed build leaves the prior warehouse in place. Reconnect the DuckDB UI after a successful refresh to pick up the new catalog; Metabase may also need its connection refreshed.
 
 ## Disaster Recovery and Restore
 

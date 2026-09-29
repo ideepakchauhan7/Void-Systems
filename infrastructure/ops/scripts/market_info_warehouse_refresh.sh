@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Use this in the existing 16:15 IST weekday market-info cron entry, retaining
-# its flags (Friday: --fundamentals). Do not schedule the warehouse separately.
+# Use this as the ExecStart command of the two market-info systemd user units
+# (void-upstox-market-info{,-fundamentals}.service), keeping the Friday
+# --fundamentals flag. Do not schedule the warehouse separately.
 # The DuckDB UI attaches lake.duckdb once; reconnect/restart that UI after a
 # refresh to see the new catalog. Metabase may also need a connection refresh.
 set -euo pipefail

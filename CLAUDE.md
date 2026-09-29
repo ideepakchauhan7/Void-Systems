@@ -60,7 +60,7 @@ Where effort pays here: research validity, cost modelling, execution scheduling,
 | A15 insider disclosures | Matched-control spread +110 to +350 bps per 60 sessions at 500 names | REJECT as declared; the real effect cannot be shorted in names 200–500. Feed stopped 2026-04-30 |
 | A4 pairs (NIFTY 50, same sector) | +55 bps own universe | Inverted on confirmation (−57.6 bps). REJECT |
 | A1 overnight, A3 gap fade, A3b, A12 intraday straddle, A13 intraday reversal, order-flow scalps | Gross edge ≤ ~1 bps per session, or all of it in the opening print | Closed by measurement |
-| A17 NIFTY turn-of-month (MFT-147) | +59 bps gross a window in 2021–26, matched-control excess t = 2.01; nothing in 2015–20 | REJECT 7/10: era_stability, signal_half_life, position_granularity (fails at any ₹5M NIFTY book). Forward data only: shadow ledger `tom_shadow_ledger.py` (weekday cron, no orders) from 2026-09-26 |
+| A17 NIFTY turn-of-month (MFT-147) | +59 bps gross a window in 2021–26, matched-control excess t = 2.01; nothing in 2015–20 | REJECT 7/10: era_stability, signal_half_life, position_granularity (fails at any ₹5M NIFTY book). Forward data only: shadow ledger `tom_shadow_ledger.py` (weekday 16:30 systemd user timer `void-tom-shadow-ledger`, no orders) from 2026-09-26 |
 | A16 delayed FII index-futures positioning (MFT-146) | Test-period slope on x t = +0.06; book −23.3 bps per round trip | REJECT 2/10; the preregistered forecast is absent, so the stop rule closes it. Not point-in-time (report vintages unverified) |
 | A11/A11b straddles, Move 1 MCX/currency, A14 betting-against-beta, bank pairs | Premium real but hedge costs more; one year of MCX data; BAB IC t = 0.26 | Closed |
 
