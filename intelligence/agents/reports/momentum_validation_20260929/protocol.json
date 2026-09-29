@@ -1,0 +1,29 @@
+{
+  "status": "DIAGNOSTIC_ONLY_NOT_A_PROMOTION",
+  "declared_date": "2026-09-17",
+  "objective": "Reproduce the two saved momentum results and compare share-based net returns with the same-universe benchmark on the same test dates.",
+  "families_added": 0,
+  "capital_inr": 5000000,
+  "factor_parameters": "Reuse existing 12-month formation, 1-month skip, top quintile, target-500 PIT liquidity selection without tuning.",
+  "legacy_reproduction": "Existing five purged walk-forward splits, 21-session holding purge, 5-session embargo, existing costs and 2 bps slippage.",
+  "validation_sample": "Union of existing test dates; all three books start in cash at the first test date, using the most recent already-known monthly decision. This is a retrospective validation on previously examined dates, not fresh independent evidence.",
+  "accounting": "Buy-and-hold adjusted units between monthly rebalances, integer raw shares at executions using archived raw closes. Adjusted/raw ratios translate split and bonus entitlements. No forced sale at a missing price. Zero interest on residual cash, no leverage, target 99% invested to reserve transaction costs. End-of-sample liquidation at the last observed session where executable, with remaining unpriced holdings reported.",
+  "cost_basis": "Counterfactual present-day cash-delivery costs across the historical sample, not reconstructed historical tariffs. Reuse canonical one_side, add disclosed current-fee difference and DP charges only in this validation module; do not modify production rates.",
+  "fee_source": "https://upstox.com/brokerage-charges/",
+  "fee_source_checked": "2026-09-17",
+  "cash_exchange_rate_current": 0.0000307,
+  "residual_ipft_rate_current": 0.000000001,
+  "delivery_dp_rupees_per_scrip_sell_day": 20,
+  "gst_rate": 0.18,
+  "scenarios": [
+    {"name": "same_close_2bps", "execution_delay_sessions": 0, "slippage_bps_per_side": 2},
+    {"name": "next_close_2bps", "execution_delay_sessions": 1, "slippage_bps_per_side": 2},
+    {"name": "next_close_4bps", "execution_delay_sessions": 1, "slippage_bps_per_side": 4}
+  ],
+  "missing_prices": "Carry the last mark only for diagnostic valuation; prohibit fills without both adjusted and raw prices. Report gap counts, impaired holdings and a zero-recovery final-mark sensitivity. Never delete a held name or renormalize away its loss.",
+  "corporate_actions": "Existing adjusted panel handles splits and bonuses, not total return. Inventory held dividends, rights, demergers and non-integer entitlements. Unresolved entitlement cashflows block profitability conclusions.",
+  "uncertainty": "Monthly paired strategy-minus-benchmark returns; fixed 3-month circular block bootstrap, 2000 draws, seed 17. Report both strategies and all scenarios, no parameter selection from outcomes.",
+  "forward_holdout": "First exchange session strictly after 2026-09-17, with no parameter changes; this file does not start a paper session or schedule monitoring.",
+  "promotion_allowed": false,
+  "quality_policy": "Preserve all canonical quality signals and thresholds. A scoped diagnostic audit cannot override global PARTIAL."
+}
