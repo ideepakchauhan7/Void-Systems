@@ -47,6 +47,11 @@ This is to reconcile our own records against your holdings correctly at each sta
 
 **7. Access tokens.** We observe that an access token expires at 03:30 IST the next day. Please confirm this. Also: is there any supported way to obtain a new token without an interactive login each day for an own-account algo, and can a token be revoked mid-session by a login elsewhere?
 
+**8. Selling delivery holdings through the API.**
+- (a) Without DDPI, does every API sell of a CNC holding need a CDSL TPIN/OTP (eDIS) authorization, and for how long does one authorization stay valid?
+- (b) With DDPI active on my account, are API sells of holdings accepted with no further authorization?
+- (c) How is DDPI activated on an Upstox account, and how long does it take?
+
 Thank you. Written answers would be ideal, as we keep them with our compliance records.
 
 _[Name, UCC, registered email/phone]_
@@ -64,3 +69,4 @@ _[Name, UCC, registered email/phone]_
 | 5 | Whether MFT-140's sandbox ack gate measures anything real for delivery orders. Today the shadow sends `"I"` to the sandbox |
 | 6 | MFT-155, reconciling the delivery book against broker holdings at live start |
 | 7 | MFT-067: the per-session token check assumes the 03:30 expiry |
+| 8 | Whether a monthly rebalance can sell at all without a human entering a TPIN. Added 2026-09-29; nothing in the repo covered DDPI/eDIS before |
