@@ -11,6 +11,7 @@ import importlib.metadata
 import json
 import math
 import resource
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -40,9 +41,18 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
+def add_archive_end_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--archive-end", type=date.fromisoformat, default=None,
+                        help="last raw bhavcopy archive in the fingerprint (default: all stored)")
+
+
 def raw_panel(closes: pd.DataFrame, series: tuple[str, ...] = ("EQ",),
-              pit_root: Path = PIT_PANEL_ROOT) -> tuple[pd.DataFrame, dict]:
-    """Stream raw bhavcopies; collisions are missing, never silently averaged."""
+              pit_root: Path = PIT_PANEL_ROOT, archive_end: date | None = None) -> tuple[pd.DataFrame, dict]:
+    """Stream raw bhavcopies; collisions are missing, never silently averaged.
+
+    The fingerprint covers every stored archive, so it moves with each nightly
+    refresh; `archive_end` pins it, which the candidate-PIT chain's lineage check
+    needs across stages run on different days (MFT-179)."""
     aliases = pit_isin_aliases(pit_root)
     columns = {name: i for i, name in enumerate(closes.columns)}
     dates = {d.date(): i for i, d in enumerate(closes.index)}
@@ -50,7 +60,7 @@ def raw_panel(closes: pd.DataFrame, series: tuple[str, ...] = ("EQ",),
     conflicts: set[tuple[int, int]] = set()
     unmatched = 0
     fingerprint = hashlib.sha256()
-    days = stored_days(DEFAULT_ROOT)
+    days = [d for d in stored_days(DEFAULT_ROOT) if archive_end is None or d <= archive_end]
     for number, day in enumerate(days):
         payload = raw_path(DEFAULT_ROOT, day).read_bytes()
         fingerprint.update(day.isoformat().encode() + payload)
@@ -459,6 +469,7 @@ def main() -> None:
     add_end_date_argument(parser)
     parser.add_argument("--pit-root", type=Path, default=PIT_PANEL_ROOT,
                         help="PIT panel to validate (default: production)")
+    add_archive_end_argument(parser)
     args = parser.parse_args()
     pit_root = args.pit_root
     resource.setrlimit(resource.RLIMIT_AS, (3 * 1024**3, 3 * 1024**3))
@@ -509,7 +520,8 @@ def main() -> None:
     report["panel"]["native_entities"] = len(native.columns)
     report["panel"]["entities_merged_by_legacy_loader"] = len(native.columns) - len(closes.columns)
     del native
-    raw, report["raw_price_audit"] = raw_panel(closes, pit_root=pit_root)
+    raw, report["raw_price_audit"] = raw_panel(closes, pit_root=pit_root, archive_end=args.archive_end)
+    report["raw_price_audit"]["archive_end"] = str(args.archive_end) if args.archive_end else None
     # Exclude the terminal partial month from new decision generation.
     decision_dates = dates[dates.to_period("M") < closes.index[-1].to_period("M")]
     weights = {}
@@ -522,10 +534,10 @@ def main() -> None:
     action_kinds = {}
     aliases = pit_isin_aliases(pit_root)
     for action in load_actions():
-        date = pd.Timestamp(action.ex_date)
+        ex_day = pd.Timestamp(action.ex_date)
         name = aliases.get("NSE_EQ_" + action.isin)
-        if date in closes.index and name in closes.columns:
-            key = (int(closes.index.get_loc(date)), int(closes.columns.get_loc(name)))
+        if ex_day in closes.index and name in closes.columns:
+            key = (int(closes.index.get_loc(ex_day)), int(closes.columns.get_loc(name)))
             action_kinds.setdefault(key, []).append(action.kind)
     for scenario in protocol["scenarios"]:
         print(f"Share-based replay: {scenario['name']}", flush=True)

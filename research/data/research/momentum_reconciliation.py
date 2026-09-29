@@ -27,14 +27,11 @@ from data.research.corporate_actions import DEFAULT_ROOT as ACTION_ROOT, load_ac
 from data.research.liquid_universe import UniverseParams, rebalance_dates, select_universe
 from data.research.momentum_net_validation import (
     DEFAULT_OUT, DEFAULT_LAKE_ROOT, EMBARGO_BARS, HOLDING_BARS, N_SPLITS,
-    PIT_PANEL_ROOT, digest, load_closes_pit, paired_metrics, pit_isin_aliases,
+    PIT_PANEL_ROOT, add_archive_end_argument, digest, load_closes_pit, paired_metrics, pit_isin_aliases,
     pit_notional_panel, raw_panel, raw_positions, replay, risk_adjusted_positions,
 )
+from data.research.momentum_study import add_end_date_argument
 from data.research.pit_panel import Entity, adjustment_factors
-
-OUT = DEFAULT_OUT / "reconciliation"
-SUCCESSOR_OUT = OUT / "successors"
-
 
 def dividend_rupees(subject: str) -> float | None:
     """Only explicit single rupee-per-share amounts; ambiguity is not a zero."""
@@ -178,26 +175,37 @@ def main():
     parser.add_argument("--be-exits", action="store_true", help="Separate conditional BE exit diagnostic")
     parser.add_argument("--dividends", action="store_true", help="BE replay plus conservative gross-dividend receivables")
     parser.add_argument("--volatility-overlay", action="store_true", help="Fixed portfolio-volatility overlay diagnostic")
+    # MFT-179: the chain can be re-derived on another stage-1 directory and panel.
+    # Defaults are the 20260917 chain; --end-date defaults to the day before the
+    # a2mom holdout cutoff, as in every A2 study (MFT-165).
+    parser.add_argument("--validation-dir", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--pit-root", type=Path, default=PIT_PANEL_ROOT)
+    add_end_date_argument(parser)
+    add_archive_end_argument(parser)
+    parser.add_argument("--write", action="store_true",
+                        help="Write the valuation ledgers of a fresh directory instead of asserting saved ones")
     args = parser.parse_args()
+    root, pit_root = args.validation_dir, args.pit_root
+    out, successor_out = root / "reconciliation", root / "reconciliation" / "successors"
     resource.setrlimit(resource.RLIMIT_AS, (3 * 1024**3, 3 * 1024**3))
-    protocol = read_json(OUT / "protocol.json")
+    protocol = read_json(out / "protocol.json")
     if protocol.get("promotion_allowed") is not False:
         raise ValueError("Frozen diagnostic protocol required")
-    original = read_json(DEFAULT_OUT / "validation.json")
-    fees = read_json(DEFAULT_OUT / "protocol.json")
-    assert digest(DEFAULT_OUT / "protocol.json") == protocol["parent_protocol_sha256"]
+    original = read_json(root / "validation.json")
+    fees = read_json(root / "protocol.json")
+    assert digest(root / "protocol.json") == protocol["parent_protocol_sha256"]
     for path, expected in original["input_sha256"].items():
         assert digest(Path(path)) == expected, path
     print("Loading unchanged signal panel and exchange series", flush=True)
-    closes, frames = load_closes_pit()
+    closes, frames = load_closes_pit(pit_root, end=args.end_date)
     del frames
-    raw, eq_audit = raw_panel(closes)
-    be, be_audit = raw_panel(closes, series=("BE",))
+    raw, eq_audit = raw_panel(closes, pit_root=pit_root, archive_end=args.archive_end)
+    be, be_audit = raw_panel(closes, series=("BE",), pit_root=pit_root, archive_end=args.archive_end)
     assert eq_audit["archive_content_sha256"] == original["raw_price_audit"]["archive_content_sha256"]
     assert eq_audit["archive_content_sha256"] == be_audit["archive_content_sha256"]
     actions = load_actions()
     entities = []
-    for line in (PIT_PANEL_ROOT / "entities.jsonl").read_text().splitlines():
+    for line in (pit_root / "entities.jsonl").read_text().splitlines():
         row = json.loads(line)
         row["first_date"], row["last_date"] = date.fromisoformat(row["first_date"]), date.fromisoformat(row["last_date"])
         entities.append(Entity(**row))
@@ -207,10 +215,10 @@ def main():
                for e in entities if names["NSE_EQ_" + e.entity_id.split(":")[1]] == 1}
     marked, basis, overlay_audit = valuation_overlay(closes, raw, be, factors)
     del be
-    successor_protocol = read_json(OUT / "successor_protocol.json")
+    successor_protocol = read_json(out / "successor_protocol.json")
     successor_events = prepare_successor_events(successor_protocol, marked, basis)
-    SUCCESSOR_OUT.mkdir(parents=True, exist_ok=True)
-    aliases = pit_isin_aliases()
+    successor_out.mkdir(parents=True, exist_ok=True)
+    aliases = pit_isin_aliases(pit_root)
     kinds, details = {}, {}
     for a in actions:
         name, day = aliases.get("NSE_EQ_" + a.isin), pd.Timestamp(a.ex_date)
@@ -227,7 +235,7 @@ def main():
             amount = dividend_rupees(dividend_rows[0]["subject"])
             if amount is not None:
                 dividend_rows[0]["gross_dividend_per_share"] = amount
-    turnover = pit_notional_panel().reindex_like(closes)
+    turnover = pit_notional_panel(pit_root, end=args.end_date).reindex_like(closes)
     membership = select_universe(turnover, UniverseParams(target_size=500))
     dates = rebalance_dates(closes.index)
     dates = dates[dates.to_period("M") < closes.index[-1].to_period("M")]
@@ -239,17 +247,20 @@ def main():
     start = purged_walk_forward_splits(len(closes), n_splits=N_SPLITS,
         holding_bars=HOLDING_BARS, embargo_bars=EMBARGO_BARS)[0].test_start
     if args.volatility_overlay:
+        if root != DEFAULT_OUT:
+            raise ValueError("The volatility overlay runs on the 20260917 chain only")
         from data.research.momentum_volatility_overlay import run_study
         run_study(marked, raw, weights, basis, kinds, details, successor_events, start, fees, eq_audit)
         return
     if args.be_exits or args.dividends:
         from data.research.momentum_be_exit_study import run_study
         run_study(marked, raw, weights, basis, kinds, details, successor_events, start, fees, eq_audit,
-                  dividend_delay_calendar_days=30 if args.dividends else None)
+                  dividend_delay_calendar_days=30 if args.dividends else None,
+                  root=root, pit_root=pit_root, archive_end=args.archive_end)
         return
     report = {"status": "BLOCKED_DIAGNOSTIC_ONLY", "promotion_allowed": False,
-        "protocol_sha256": digest(OUT / "protocol.json"),
-        "successor_protocol_sha256": digest(OUT / "successor_protocol.json"),
+        "protocol_sha256": digest(out / "protocol.json"),
+        "successor_protocol_sha256": digest(out / "successor_protocol.json"),
         "EQ_archive": eq_audit, "BE_archive": be_audit,
         "overlay": overlay_audit, "vendor_exceptions": vendor_exceptions(closes, actions),
         "scenarios": {}, "baseline_ledgers_reproduced": 0, "valuation_ledgers_reproduced": 0}
@@ -261,31 +272,39 @@ def main():
             kwargs = dict(start=start, capital=capital, delay=scenario["execution_delay_sessions"],
                           slip_bps=scenario["slippage_bps_per_side"], fees=fees)
             baseline, _ = replay(closes, raw, decisions, **kwargs)
-            saved = pd.read_csv(DEFAULT_OUT / f"{name}_{label}_daily.csv", index_col="date", parse_dates=True)
+            saved = pd.read_csv(root / f"{name}_{label}_daily.csv", index_col="date", parse_dates=True)
             pd.testing.assert_frame_equal(baseline, saved, check_freq=False, rtol=1e-12, atol=1e-7)
             report["baseline_ledgers_reproduced"] += 1
             valuation, _ = replay(marked, raw, decisions, action_kinds=kinds, action_details=details, **kwargs)
-            saved_valuation = pd.read_csv(OUT / f"{name}_{label}_daily.csv", index_col="date", parse_dates=True)
-            pd.testing.assert_frame_equal(valuation, saved_valuation, check_freq=False, rtol=1e-12, atol=1e-7)
-            report["valuation_ledgers_reproduced"] += 1
+            if args.write:
+                valuation.to_csv(out / f"{name}_{label}_daily.csv")
+            else:
+                saved_valuation = pd.read_csv(out / f"{name}_{label}_daily.csv", index_col="date", parse_dates=True)
+                pd.testing.assert_frame_equal(valuation, saved_valuation, check_freq=False, rtol=1e-12, atol=1e-7)
+                report["valuation_ledgers_reproduced"] += 1
             book, audit = replay(marked, raw, decisions, action_kinds=kinds, action_details=details,
                                  successor_events=successor_events, **kwargs)
             audit.pop("trade_notional_by_cell")
             records = audit.pop("held_action_records")
             audit["entitlements"] = entitlement_summary(records)
-            write_json(SUCCESSOR_OUT / f"{name}_{label}_entitlements.json", records)
-            book.to_csv(SUCCESSOR_OUT / f"{name}_{label}_daily.csv")
+            write_json(successor_out / f"{name}_{label}_entitlements.json", records)
+            book.to_csv(successor_out / f"{name}_{label}_daily.csv")
             books[label], audits[label] = book, audit
         report["scenarios"][name] = {label: {"metrics": paired_metrics(book, books["benchmark"], capital), "audit": audits[label]}
                                      for label, book in books.items()}
-        write_json(SUCCESSOR_OUT / "successor_reconciliation.json", report)
+        write_json(successor_out / "successor_reconciliation.json", report)
     report["source_sha256"] = {str(p): digest(p) for p in (Path(__file__), Path("research/data/research/momentum_net_validation.py"),
         Path("research/data/research/pit_panel.py"), Path("research/data/research/corporate_actions.py"))}
     report["actions_sha256"] = {str(p): digest(p) for p in sorted((ACTION_ROOT / "raw").glob("*.jsonl"))}
+    report["pit_root"], report["end_date"] = str(pit_root), str(args.end_date)
+    report["archive_end"] = str(args.archive_end) if args.archive_end else None
     report["peak_rss_mib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
     json.dumps(report, allow_nan=False)
-    write_json(SUCCESSOR_OUT / "successor_reconciliation.json", report)
-    print(json.dumps({"status": report["status"], "report": str(SUCCESSOR_OUT / "successor_reconciliation.json"), "peak_rss_mib": report["peak_rss_mib"]}))
+    write_json(successor_out / "successor_reconciliation.json", report)
+    print(json.dumps({"status": report["status"], "report": str(successor_out / "successor_reconciliation.json"),
+                      "valuation_ledgers_written" if args.write else "valuation_ledgers_reproduced":
+                      9 if args.write else report["valuation_ledgers_reproduced"],
+                      "peak_rss_mib": report["peak_rss_mib"]}))
 
 
 if __name__ == "__main__":
