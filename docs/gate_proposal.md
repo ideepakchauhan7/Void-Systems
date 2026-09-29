@@ -322,7 +322,7 @@ The switch only matters once several families have moderate evidence. That is th
 
 ---
 
-## New gate: a declared portfolio of candidates (MFT-151: APPROVED as a framework 2026-09-27, Head of Trading, in session chat; not implemented; no portfolio declared)
+## New gate: a declared portfolio of candidates (MFT-151: APPROVED as a framework 2026-09-27, Head of Trading, in session chat; MFT-171 framework implemented; no portfolio declared)
 
 **The gap.** Every gate judges one document. Two strategies that are each too weak alone can make a significant book if they are uncorrelated: Sharpe grows roughly with √N. And some failures are properties of a single-strategy INR 5M book, not of the signal. Turn-of-month's 2.9 NIFTY lots per leg is one of these. The gate set has no way to ask either question.
 
@@ -343,6 +343,8 @@ It is scored in two tiers:
 **The unavoidable problem with today's candidates.** Any combination of existing documents is chosen after their results are known (A2f's ensemble failed for this reason). So history can only REJECT a declared portfolio. A pass must come from data the choice never saw, meaning forward data such as the shadow ledgers (MFT-149). For that reason no combined series was computed for this proposal, not even as a sensitivity.
 
 **Direction: LOOSER** for components that fail statistical gates alone. Needs named approval. The first use should be declared in the research log before any combined return exists.
+
+**MFT-171 evidence contract.** The first supported `study.sizing_rule` is `fixed_capital_weights`. A portfolio document names at least two existing `alpha_name`s in `study.portfolio_of`; it also supplies `study.capital_weights` (name-to-positive-target-weight map summing to one), `study.holding_period_minutes` (name-to-positive-hold map), `study.rebalance_calendar` (`daily` or `monthly`), `study.declared_at` (timezone-aware ISO timestamp), and the combined `gross_notional`. Between monthly rebalances, weights drift with component returns; at the first observed date of each month, they reset to target. Its `portfolio_evidence` supplies `component_daily_returns`, `component_daily_benchmark_returns` (each a name-to-date-to-fractional-return map), and `combined_daily_returns` (date-to-fractional-return map). All maps must cover the same dates after the declaration, and the combined returns must reconcile to the rebalance calendar. `n_observations` and `deflation_series.n` must match the daily series length. The deflation series uses basis `portfolio daily returns`; its Sharpe, standard deviation, skewness and kurtosis must match those returns. The ranker computes the weighted benchmark and pairwise correlations; it reports both without treating the portfolio as a new hypothesis family. A missing or historical combined series fails the forward gate. No portfolio is declared by this framework.
 
 ---
 
