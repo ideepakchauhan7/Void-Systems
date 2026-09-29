@@ -1,0 +1,33 @@
+{
+ "status": "PROPOSED_AWAITING_HEAD_OF_TRADING_APPROVAL",
+ "approval": null,
+ "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates",
+ "global_platform_quality_remains_binding": true,
+ "global_quality_path": "intelligence/agents/signals/research_historical_data_quality.json",
+ "validation_path": "intelligence/agents/reports/momentum_validation_20260929/validation.json",
+ "validation_verification_path": "intelligence/agents/reports/momentum_validation_20260929/verification.json",
+ "execution_results_path": "intelligence/agents/reports/momentum_validation_20260929/reconciliation/be_exits_20260918/results.json",
+ "execution_verification_path": "intelligence/agents/reports/momentum_validation_20260929/reconciliation/be_exits_20260918/verification.json",
+ "residual_resolution_path": "intelligence/agents/reports/candidate_pit_quality_20260929/residual_audit.json",
+ "candidates": [
+  {
+   "alpha_name": "a2mom_12m1_quintile_longonly",
+   "evidence_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260929.json",
+   "evidence_end": "2026-09-04",
+   "scenario": "next_close_4bps__cap025pct_extra100bps",
+   "book": "raw"
+  },
+  {
+   "alpha_name": "a2rav_12m1_quintile_longonly",
+   "evidence_path": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260929.json",
+   "evidence_end": "2026-09-04",
+   "scenario": "next_close_4bps__cap025pct_extra100bps",
+   "book": "risk_adjusted"
+  }
+ ],
+ "supersedes": {
+  "path": "intelligence/agents/reports/candidate_pit_quality_20260927/protocol.json",
+  "sha256": "509ad878ea4e5c4f1d8a4f01c05cbb5adb7cc73a45a2e59189c6ac17d0c24cb5",
+  "change": "MFT-179: the whole chain re-derived on the MFT-180 panel (MFT-173 + MFT-180 fixes) with the approved generators: stage 1 validation, stage 2 valuation/successor ledgers, stage 3 BE-exit replay, both verification files (momentum_chain_verify), and the residual audit under the 20260919 rules with only their paths re-pointed. Evidence documents are the MFT-180 re-runs (end 2026-09-04). Same checks, same scenario, same books."
+ }
+}

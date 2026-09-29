@@ -1,0 +1,50 @@
+{
+ "status": "DIAGNOSTIC_ONLY_NOT_A_PROMOTION",
+ "promotion_allowed": false,
+ "scenario": "next_close_4bps__cap025pct_extra100bps",
+ "books": [
+  "raw",
+  "risk_adjusted"
+ ],
+ "execution_results_path": "intelligence/agents/reports/momentum_validation_20260929/reconciliation/be_exits_20260918/results.json",
+ "successor_protocol_path": "intelligence/agents/reports/momentum_validation_20260929/reconciliation/successor_protocol.json",
+ "fees_path": "intelligence/agents/reports/momentum_validation_20260929/protocol.json",
+ "megh_blackout": {
+  "instrument": "NSE_EQ_INE974H01013",
+  "isin": "INE974H01013",
+  "conversion_group": "megh_scheme_2021",
+  "ex_date": "2021-05-18",
+  "record_date": "2021-05-19",
+  "nse_ex_date": "18-May-2021",
+  "nse_record_date": "19-May-2021",
+  "nse_action_path": "research/data/lake/reference/corporate_actions/raw/actions_20210401_20210630.jsonl"
+ },
+ "jpassociat": {
+  "instrument": "NSE_EQ_INE455F01025",
+  "resolution": "The frozen replay sold the complete position through evidenced BE exits; no successor entitlement is assumed."
+ },
+ "post_window_exits": {
+  "NSE_EQ_INE548A01028": {
+   "instrument": "NSE_EQ_INE548A01028",
+   "isin": "INE548A01028",
+   "series": "BE",
+   "evidence_end": "2026-09-04",
+   "settlement_through": "2026-09-18",
+   "participation": 0.0025,
+   "slippage_bps": 4,
+   "extra_bps": 100
+  }
+ },
+ "holder_specific_unresolved": [
+  {
+   "instrument": "NSE_EQ_IN9155A01020",
+   "successor": "NSE_EQ_INE155A01022",
+   "gross_ratio": "7:10",
+   "record_date": "2024-09-01",
+   "distribution_date": "2024-09-25",
+   "reason": "TML Securities Trust sold a holder-specific number of successor shares for withholding tax, fractional entitlement and expenses; account-level net shares and cash cannot be reconstructed without the holder tax profile or registrar statement.",
+   "issuer_faq": "https://www.tatamotors.com/wp-content/uploads/2024/09/FAQs-Cancellation-of-A-Ordinary-Shares.pdf",
+   "issuer_entitlement_page": "https://www.tatamotors.com/shareholders-pursuant-cancellation-ordinary-shares/"
+  }
+ ]
+}

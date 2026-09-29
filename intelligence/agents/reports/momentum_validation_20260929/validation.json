@@ -54,7 +54,7 @@
     "nonpositive_prices": 0,
     "sessions": 2783
   },
-  "peak_rss_mib": 1112.37109375,
+  "peak_rss_mib": 1113.828125,
   "pit_vs_vendor_sample": {
     "checked": 40,
     "median_max_abs_diff": 0.0,
@@ -757,8 +757,9 @@
   },
   "raw_price_audit": {
     "adjusted_without_raw": 0,
-    "archive_content_sha256": "b4e456e71537fe1f923efd6c369ef4107d35303d2e433037372be5bbb030297d",
-    "archives": 2798,
+    "archive_content_sha256": "ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273",
+    "archive_end": "2026-09-04",
+    "archives": 2783,
     "conflicting_cells": 0,
     "series": [
       "EQ"
@@ -3795,8 +3796,8 @@
     }
   },
   "source_sha256": {
-    "/home/deepak/void-systems/research/data/research/momentum_net_validation.py": "382c3be9d3002bbcd2469de9c5f80447fa13085eff088231eb2e046ad8d2ade1",
-    "research/data/research/bar_backtester.py": "f639922d0ba5bd00ab99d52056b249b911ce696509675d3a65cd4391b6ee969d",
+    "/tmp/claude-1000/-home-deepak-void-systems/a093ef75-f938-42d0-9193-109a7fa7bfdf/scratchpad/mft179/wt_new/research/data/research/momentum_net_validation.py": "e7cf14cd0440d48b7f49f820fa7b29f76776772e5b39618a28aaf9ac647012d2",
+    "research/data/research/bar_backtester.py": "18a0e46134620f63534ff1bc191dc4ebe139caf30562fe143b9109f138066a41",
     "research/data/research/corporate_actions.py": "d1b412f838e17571ed5d1b5f77988648aff3ac645aafd136153fcf15c34f3355",
     "research/data/research/india_costs.py": "7a7c8df53329f278a01b7b98dd300badc37281ce0ea289ce0e41d63de9fc6345",
     "research/data/research/liquid_universe.py": "2a1f24d3d113a1ed711d88dd68566ebe4b243f7e30de4d331492c650b9e6bcda",

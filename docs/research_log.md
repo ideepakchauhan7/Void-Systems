@@ -3006,3 +3006,18 @@ Record: `docs/mft_readiness/evidence/mft-179-2026-09-28.md`. Notebook: `research
 - **The 17 A2 documents were re-run** (`--end-date 2026-09-04`). No verdict moves. a2mom **0.8981 → 0.8971**, `MORE_RESEARCH` 9/10, pilot `NOT_ELIGIBLE`. Its selection-excess Sharpe is flat (0.3087 → 0.3085), its skew falls slightly, and the pool benchmark rises by 0.0002 as its siblings improve (dollar-neutral 12-1 0.9127 → 0.9176).
 - **Holdout:** `pit_panel.py` re-hashed in a dated amendment; 0 decisions recorded. The 20:45 cron has never fired, because the machine was off at that hour on both scheduled days.
 - **MFT-179 is unblocked:** a2mom's candidate-scoped chain can now be re-derived once, on a panel carrying all three fixes.
+
+## 114 · MFT-179: a2mom's candidate-scoped PIT chain re-derived on the fixed panel; RESEARCH_CLEAN under a proposed protocol
+
+*2026-09-29 · Data & infrastructure · Data lake · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-179-2026-09-29.md`. The design was approved by the Head of Trading (Deepak Chauhan) in session chat on 2026-09-29. Code `8b0b03c53`; the chain was run in a clean worktree at that commit.
+
+- **Generators built:** `--archive-end` (the raw-archive fingerprint moved with each nightly refresh); stages 2–3 parameterised by directory, panel and end date, with `--write` for fresh ledgers; `momentum_chain_verify` writes both verification files.
+- **The old chain reproduces:** archive fingerprint `ad98234516e8` matches, and all 45 ledgers match (baseline, valuation, successor, BE) using the 2026-09-21 panel code. The only `results.json` difference is MEGH's one missing-price day, now a successor blackout under the protocol as edited on 2026-09-19.
+- **Finding:** the 20260917 execution `verification.json` predates the regeneration of its own results and ledgers that same evening, so earlier clearances rested on a stale stored boolean. The gate should recompute ledger hashes (follow-up, not done).
+- **New chain** (MFT-180 panel, pinned 2026-09-04): valuation ledgers reproduce on a second run, verification PASS, 47 tests.
+  - a2mom execution replay: **+9.81 %/yr net excess** (95% 4.11 to 15.43), 0 held missing days.
+  - Residual audit: a2mom complete, a2rav unresolved on Tata Motors DVR as before.
+  - SBC and CUPID produced no uncovered residual.
+- **Gate preview:** a2mom `RESEARCH_CLEAN` (15/15 checks), a2rav `PARTIAL`. The successor protocol `candidate_pit_quality_20260929` is `PROPOSED`, awaiting the Head of Trading.
