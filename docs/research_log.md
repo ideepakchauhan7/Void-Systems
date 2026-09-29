@@ -2993,3 +2993,16 @@ Record: `docs/mft_readiness/evidence/mft-179-2026-09-28.md`. Notebook: `research
 - **The fix changes a2mom's holdings:** 12 of 135 decisions, 5 inside the validation window (SBC, CUPID). The execution replay must be re-derived, not re-pointed.
 - **Stages 2–4 cannot be re-run as they are:** their reproduction inputs and both verification files have no generator in the repo.
 - **MFT-180, a third production defect:** a bonus 1:1 and a 2-for-1 split filed as two rows on one ex-date both carry factor 0.5, and `adjustment_factors` de-duplicates on (date, factor), so one is dropped. That gives 7 false −50% days: GPIL, 360ONE, MAANALU, CGCL, LINC, NAZARA, BHARATRAS. Three of these names sat in a2mom's universe for most of the following year. The fix needs Head of Trading approval; MFT-179 waits for it.
+
+## 113 · MFT-180: same-day bonus + split rows both apply; a2mom P 0.8981 → 0.8971, no verdict moves
+
+*2026-09-29 · Data & infrastructure · Data lake · status: Current*
+
+**2026-09-29 — approved by the Head of Trading (Deepak Chauhan) in session chat.** Record: `docs/mft_readiness/evidence/mft-180-2026-09-29.md`. The previous panel is backed up in `runtime/mft180_panel_backup_20260929/`.
+
+- **Fix:** `pit_panel.adjustment_factors` de-duplicates on (ex-date, kind, factor), not on (ex-date, factor). A bonus and a split filed as two rows on one day both apply; a re-worded repeat still collapses.
+- **6 name-days in 6 entities change return**, and each now matches the Upstox lake to 0.01 pp: GPIL −45.0 → +10.0%, 360ONE −50.3 → −0.5%, CGCL −40.0 → +20.0%, LINC −50.3 → −0.6%, NAZARA −49.8 → +0.4%, BHARATRAS −46.3 → +7.4%. Nothing else in the panel moves.
+- **MAANALU, listed in the issue, never had a false day:** its split re-ISINed it inside a four-month trading gap, so neither entity trades across the ex-date.
+- **The 17 A2 documents were re-run** (`--end-date 2026-09-04`). No verdict moves. a2mom **0.8981 → 0.8971**, `MORE_RESEARCH` 9/10, pilot `NOT_ELIGIBLE`. Its selection-excess Sharpe is flat (0.3087 → 0.3085), its skew falls slightly, and the pool benchmark rises by 0.0002 as its siblings improve (dollar-neutral 12-1 0.9127 → 0.9176).
+- **Holdout:** `pit_panel.py` re-hashed in a dated amendment; 0 decisions recorded. The 20:45 cron has never fired, because the machine was off at that hour on both scheduled days.
+- **MFT-179 is unblocked:** a2mom's candidate-scoped chain can now be re-derived once, on a panel carrying all three fixes.

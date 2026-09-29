@@ -167,6 +167,18 @@ def test_an_isin_shared_with_a_dead_entity_adjusts_the_one_trading_across_the_ex
     assert adjustment_factors([renamed], [live, dead]) == {"SSWL:INE_NEW": [(date(2023, 2, 1), 0.5)]}
 
 
+def test_a_same_day_bonus_and_split_filed_as_two_rows_both_apply() -> None:
+    """MFT-180: LINC 2024-12-20 carries 'Bonus 1:1' and a 10 -> 5 split as two rows,
+    both 0.5. De-duplicating on (date, factor) kept one and left a false -50% day.
+    The same action re-worded still collapses to one."""
+    linc = Entity("LINC:INE802B01019", "LINC", ["INE802B01019"], date(2015, 9, 1), date(2026, 9, 25))
+    ex = date(2024, 12, 20)
+    bonus = CorporateAction("INE802B01019", "LINC", ex, "bonus", 0.5, "Bonus 1:1")
+    split = CorporateAction("INE802B01019", "LINC", ex, "split", 0.5, "Face Value Split From Rs 10/- To Rs 5/-")
+    reworded = CorporateAction("INE802B01019", "LINC", ex, "bonus", 0.5, "Bonus - 1:1")
+    assert adjustment_factors([bonus, split, reworded], [linc]) == {linc.entity_id: [(ex, 0.5), (ex, 0.5)]}
+
+
 def test_a_named_exclusion_is_not_applied() -> None:
     """MFT-173 option (b): NSE's GATECH 'Bonus 1:4' ex 2017-01-10 has no footprint in
     the raw bhavcopy, so it is excluded by name. Any other action on the ISIN still applies."""

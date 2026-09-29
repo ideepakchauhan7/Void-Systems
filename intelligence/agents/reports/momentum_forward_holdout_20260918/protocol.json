@@ -15,7 +15,7 @@
     "research/data/research/momentum_signal.py": "72ca223a6ce3b8eabaea9088087eab0736a6c9b6191f63ec494913b48aeae58f",
     "research/data/research/momentum_study.py": "122e765fce5763b44cf37208bdff5e1a35345a7cefce1a41228614be1ea346cb",
     "research/data/research/liquid_universe.py": "2a1f24d3d113a1ed711d88dd68566ebe4b243f7e30de4d331492c650b9e6bcda",
-    "research/data/research/pit_panel.py": "1f1818cb2f3505f58a2e7f60443c7cc81fa890fa234aae14a5f27522c9511337"
+    "research/data/research/pit_panel.py": "269c1a2512e5172d8894058fc98e1e8fb1be6933c423890679634534c019bd97"
   },
   "limitations": "The current verified PIT panel ends before the cutoff, so initialization can only prove the freeze and waiting state. This observer does not fetch data, place orders, or claim performance.",
   "amendments": [
@@ -44,6 +44,28 @@
       "panel_sha256": {
         "before": "f1499ef7c5a3522e2382dcf76df9d022bc4c6c8e1d1413f93f80400cbb6cca58 (as of the MFT-165 documents)",
         "after": "094b1cbc36ec97ef0a31335848c2585c66afa02c089beaa788be350eea165623"
+      }
+    },
+    {
+      "date": "2026-09-29",
+      "approved_by": {
+        "name": "Deepak Chauhan",
+        "role": "Head of Trading",
+        "record": "docs/mft_readiness/evidence/mft-180-2026-09-29.md"
+      },
+      "decisions_recorded_at_amendment": 0,
+      "source_hash_changes": {
+        "research/data/research/pit_panel.py": {
+          "from": "1f1818cb2f3505f58a2e7f60443c7cc81fa890fa234aae14a5f27522c9511337",
+          "to": "269c1a2512e5172d8894058fc98e1e8fb1be6933c423890679634534c019bd97"
+        }
+      },
+      "reason": {
+        "research/data/research/pit_panel.py": "MFT-180 fix approved 2026-09-29: adjustment_factors de-duplicates on (ex_date, kind, factor), so a bonus and a split filed as two rows on one ex-date both apply. 6 name-days in 6 entities change return (GPIL, 360ONE, CGCL, LINC, NAZARA, BHARATRAS; each now matches the Upstox lake); turnover and entities are unchanged; no decision had been recorded."
+      },
+      "panel_sha256": {
+        "before": "bcfb21d8e0662d0276c15c1330c5da8f9196f10ea12c96a900af668da8a980db (adjusted_close.npz)",
+        "after": "96bc818a04daa9e3a985af290c3e1dfb008d52f2f372b6bfc414989da106b567 (adjusted_close.npz)"
       }
     }
   ]

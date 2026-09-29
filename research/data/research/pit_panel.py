@@ -229,7 +229,11 @@ def adjustment_factors(
             by_isin[isin].append(entity)
         by_symbol[entity.symbol].append(entity)
 
-    out: dict[str, list[tuple[date, float]]] = defaultdict(list)
+    # Keyed on kind too: NSE files some bonus + split pairs as two rows on one
+    # ex-date, both at 0.5 (LINC 2024-12-20). De-duplicating on (date, factor)
+    # alone applied one and left a false -50% day (MFT-180). A re-worded repeat
+    # of the same action still collapses.
+    out: dict[str, set[tuple[date, str, float]]] = defaultdict(set)
     for action in actions:
         if not action.adjustable or action.factor is None:
             continue
@@ -242,11 +246,10 @@ def adjustment_factors(
             owners = [e for e in by_symbol.get(action.symbol, []) if trades_across(e, action.ex_date)]
         # An action no entity trades across moves no return in any column: nothing to apply.
         for entity in owners:
-            out[entity.entity_id].append((action.ex_date, float(action.factor)))
+            out[entity.entity_id].add((action.ex_date, action.kind, float(action.factor)))
 
-    for entity_id in out:
-        out[entity_id] = sorted(set(out[entity_id]))
-    return dict(out)
+    return {entity_id: sorted((ex_date, factor) for ex_date, _, factor in events)
+            for entity_id, events in out.items()}
 
 
 def adjusted_close_panel(
