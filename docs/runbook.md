@@ -749,6 +749,20 @@ The latency budget is `floor(0.01 × stage sample count)` events per process; us
 
 Availability, fill rate, reject rate, and broker acknowledgement latency have **no approved SLO or error budget yet**. The two available sessions do not provide an archived minute-by-minute availability denominator; their one order per session is too small for a fill or reject baseline, and `fills / orders` can exceed 100% when an order fills in parts. The 25-order sandbox probe (`docs/mft_readiness/evidence/mft-059-2026-09-25.md`) measured acknowledgement time, not fills or production availability. Record several complete, clean paper sessions with health samples and order-level outcomes, then set those targets and regenerate alert rules from that evidence. Until then, COD-80 remains open as a live gate.
 
+### a2mom forward holdout refresh timer (MFT-154)
+
+The weekday 20:45 IST refresh (`infrastructure/ops/scripts/momentum_forward_refresh.sh`: bhavcopy → corporate actions → PIT panel → observer → relative-stop monitor) runs as a systemd user timer, not cron. The cron entry never fired, because the machine was off at 20:45 (2026-09-26/28). `Persistent=true` runs one missed trigger at the next boot. A failed run retries every 10 minutes, at most 4 starts in 2 hours. It places no orders.
+
+```bash
+install -D -m 0644 infrastructure/ops/systemd/user/void-momentum-forward-refresh.service ~/.config/systemd/user/void-momentum-forward-refresh.service
+install -D -m 0644 infrastructure/ops/systemd/user/void-momentum-forward-refresh.timer ~/.config/systemd/user/void-momentum-forward-refresh.timer
+systemctl --user daemon-reload
+systemctl --user enable --now void-momentum-forward-refresh.timer
+systemctl --user list-timers void-momentum-forward-refresh.timer   # next and last run
+```
+
+Output is appended to `runtime/momentum_forward_refresh.log`. Check `intelligence/agents/reports/momentum_forward_holdout_20260918/status.json`: `latest_panel_date` should be the last session and `source_hashes_verified` true. Do not also schedule the script in cron: two concurrent panel builds write the same files.
+
 ### Research UIs as user services (COD-141)
 
 From `/home/deepak/void-systems`, install the tracked templates for this checkout and enable them for future logins:

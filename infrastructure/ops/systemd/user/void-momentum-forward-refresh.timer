@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekday 20:45 IST a2mom forward holdout refresh, caught up at next boot if missed
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 20:45:00 Asia/Kolkata
+# The machine is often off at 20:45 (the cron entry never fired, 2026-09-26/28).
+# Persistent runs one missed trigger at the next boot or login.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

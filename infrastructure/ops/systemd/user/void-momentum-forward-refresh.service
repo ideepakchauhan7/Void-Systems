@@ -1,0 +1,17 @@
+[Unit]
+Description=VOID SYSTEMS a2mom forward holdout: PIT panel refresh + observer (MFT-154, research only, no orders)
+# A boot-time catch-up can start before the network is up; retry a few times, then stop.
+StartLimitIntervalSec=2h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/void-systems
+ExecStart=%h/void-systems/infrastructure/ops/scripts/momentum_forward_refresh.sh
+StandardOutput=append:%h/void-systems/runtime/momentum_forward_refresh.log
+StandardError=append:%h/void-systems/runtime/momentum_forward_refresh.log
+Nice=15
+# The panel build peaks at ~4.2 GB RSS (MFT-173).
+MemoryMax=6G
+Restart=on-failure
+RestartSec=10min
