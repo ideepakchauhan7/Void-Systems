@@ -1,0 +1,302 @@
+{
+  "pre_registration": "docs/mft_readiness/evidence/mft-197-2026-10-01.md (commit a8d3f9144)",
+  "part_a": {
+    "rows": [
+      {
+        "end": "2026-01-31",
+        "n": 65,
+        "first_oos": "2020-09-30",
+        "last_oos": "2025-12-31",
+        "mean_bps": 49.52,
+        "t": 1.799,
+        "sharpe_per_obs": 0.2231,
+        "deflated_p": 0.7291
+      },
+      {
+        "end": "2026-02-28",
+        "n": 66,
+        "first_oos": "2020-10-30",
+        "last_oos": "2026-01-30",
+        "mean_bps": 64.91,
+        "t": 2.237,
+        "sharpe_per_obs": 0.2753,
+        "deflated_p": 0.8522
+      },
+      {
+        "end": "2026-03-31",
+        "n": 65,
+        "first_oos": "2020-10-30",
+        "last_oos": "2026-02-27",
+        "mean_bps": 49.58,
+        "t": 1.713,
+        "sharpe_per_obs": 0.2125,
+        "deflated_p": 0.6873
+      },
+      {
+        "end": "2026-04-30",
+        "n": 65,
+        "first_oos": "2020-11-27",
+        "last_oos": "2026-03-30",
+        "mean_bps": 70.84,
+        "t": 2.864,
+        "sharpe_per_obs": 0.3552,
+        "deflated_p": 0.9611
+      },
+      {
+        "end": "2026-05-31",
+        "n": 67,
+        "first_oos": "2020-11-27",
+        "last_oos": "2026-04-30",
+        "mean_bps": 65.02,
+        "t": 2.676,
+        "sharpe_per_obs": 0.3269,
+        "deflated_p": 0.9359
+      },
+      {
+        "end": "2026-06-30",
+        "n": 66,
+        "first_oos": "2020-12-31",
+        "last_oos": "2026-05-29",
+        "mean_bps": 66.2,
+        "t": 2.484,
+        "sharpe_per_obs": 0.3057,
+        "deflated_p": 0.9212
+      },
+      {
+        "end": "2026-07-31",
+        "n": 68,
+        "first_oos": "2020-12-31",
+        "last_oos": "2026-06-30",
+        "mean_bps": 71.51,
+        "t": 2.557,
+        "sharpe_per_obs": 0.3101,
+        "deflated_p": 0.9397
+      },
+      {
+        "end": "2026-08-31",
+        "n": 68,
+        "first_oos": "2021-01-29",
+        "last_oos": "2026-07-31",
+        "mean_bps": 57.8,
+        "t": 2.136,
+        "sharpe_per_obs": 0.259,
+        "deflated_p": 0.8231
+      },
+      {
+        "end": "2026-09-04",
+        "n": 70,
+        "first_oos": "2021-01-29",
+        "last_oos": "2026-08-31",
+        "mean_bps": 65.4,
+        "t": 2.687,
+        "sharpe_per_obs": 0.3212,
+        "deflated_p": 0.9334
+      },
+      {
+        "end": "2026-09-16",
+        "n": 68,
+        "first_oos": "2021-01-29",
+        "last_oos": "2026-08-31",
+        "mean_bps": 47.71,
+        "t": 1.936,
+        "sharpe_per_obs": 0.2347,
+        "deflated_p": 0.7656
+      }
+    ],
+    "decomposition_0904_to_0916": {
+      "dropped_at_start": {
+        "2022-03-02": 610.57,
+        "2024-06-06": 191.19
+      },
+      "added_at_end": {},
+      "shared_periods": 68,
+      "shared_max_abs_change_bps": 591.663861,
+      "mean_bps_0904": 65.4,
+      "mean_bps_0916": 47.71,
+      "mean_bps_shared": 55.53
+    }
+  },
+  "part_b": {
+    "oos_2021_01_18": {
+      "window_start": "2021-01-18",
+      "U": {
+        "annual_return_pct": 30.09,
+        "annual_selection_excess_pct": 9.17,
+        "max_drawdown_pct": 31.67,
+        "worst_session_pct": -11.31,
+        "sessions": 1391,
+        "sessions_flat": 0,
+        "locks": [],
+        "lock_count": 0,
+        "sessions_frozen_or_out": 0,
+        "relative_stop_date": null
+      },
+      "A1": {
+        "annual_return_pct": 30.09,
+        "annual_selection_excess_pct": 9.17,
+        "max_drawdown_pct": 31.67,
+        "worst_session_pct": -11.31,
+        "sessions": 1391,
+        "sessions_flat": 0,
+        "locks": [
+          "2022-06-20",
+          "2024-03-13",
+          "2024-06-04",
+          "2025-02-14"
+        ],
+        "lock_count": 4,
+        "sessions_frozen_or_out": 4,
+        "relative_stop_date": null
+      },
+      "A5": {
+        "annual_return_pct": 30.09,
+        "annual_selection_excess_pct": 9.17,
+        "max_drawdown_pct": 31.67,
+        "worst_session_pct": -11.31,
+        "sessions": 1391,
+        "sessions_flat": 0,
+        "locks": [
+          "2022-06-20",
+          "2024-03-13",
+          "2024-06-04",
+          "2025-02-14"
+        ],
+        "lock_count": 4,
+        "sessions_frozen_or_out": 20,
+        "relative_stop_date": null
+      },
+      "E1": {
+        "annual_return_pct": 24.55,
+        "annual_selection_excess_pct": 3.63,
+        "max_drawdown_pct": 32.03,
+        "worst_session_pct": -11.48,
+        "sessions": 1391,
+        "sessions_flat": 44,
+        "locks": [
+          "2022-06-20",
+          "2024-03-13",
+          "2024-06-04",
+          "2025-02-14"
+        ],
+        "lock_count": 4,
+        "sessions_frozen_or_out": 44,
+        "relative_stop_date": null
+      },
+      "R": {
+        "annual_return_pct": 30.09,
+        "annual_selection_excess_pct": 9.17,
+        "max_drawdown_pct": 31.67,
+        "worst_session_pct": -11.31,
+        "sessions": 1391,
+        "sessions_flat": 0,
+        "locks": [
+          "2022-06-20",
+          "2024-03-13",
+          "2024-06-04",
+          "2025-02-14"
+        ],
+        "lock_count": 4,
+        "sessions_frozen_or_out": 4,
+        "relative_stop_date": null
+      }
+    },
+    "full_from_first_signal": {
+      "window_start": "2016-07-29",
+      "U": {
+        "annual_return_pct": 23.61,
+        "annual_selection_excess_pct": 8.22,
+        "max_drawdown_pct": 60.8,
+        "worst_session_pct": -12.8,
+        "sessions": 2494,
+        "sessions_flat": 0,
+        "locks": [],
+        "lock_count": 0,
+        "sessions_frozen_or_out": 0,
+        "relative_stop_date": null
+      },
+      "A1": {
+        "annual_return_pct": 23.61,
+        "annual_selection_excess_pct": 8.22,
+        "max_drawdown_pct": 60.8,
+        "worst_session_pct": -12.8,
+        "sessions": 2494,
+        "sessions_flat": 0,
+        "locks": [
+          "2016-11-15",
+          "2018-09-28",
+          "2020-03-12",
+          "2020-03-23",
+          "2022-06-20",
+          "2024-03-13",
+          "2024-06-04",
+          "2025-02-14"
+        ],
+        "lock_count": 8,
+        "sessions_frozen_or_out": 8,
+        "relative_stop_date": null
+      },
+      "A5": {
+        "annual_return_pct": 23.61,
+        "annual_selection_excess_pct": 8.22,
+        "max_drawdown_pct": 60.8,
+        "worst_session_pct": -12.8,
+        "sessions": 2494,
+        "sessions_flat": 0,
+        "locks": [
+          "2016-11-15",
+          "2018-09-28",
+          "2020-03-12",
+          "2020-03-23",
+          "2022-06-20",
+          "2024-03-13",
+          "2024-06-04",
+          "2025-02-14"
+        ],
+        "lock_count": 8,
+        "sessions_frozen_or_out": 40,
+        "relative_stop_date": null
+      },
+      "E1": {
+        "annual_return_pct": 21.13,
+        "annual_selection_excess_pct": 5.74,
+        "max_drawdown_pct": 38.77,
+        "worst_session_pct": -11.48,
+        "sessions": 2494,
+        "sessions_flat": 89,
+        "locks": [
+          "2016-11-15",
+          "2018-09-28",
+          "2020-03-12",
+          "2022-06-20",
+          "2024-03-13",
+          "2024-06-04",
+          "2025-02-14"
+        ],
+        "lock_count": 7,
+        "sessions_frozen_or_out": 89,
+        "relative_stop_date": null
+      },
+      "R": {
+        "annual_return_pct": 7.32,
+        "annual_selection_excess_pct": -8.07,
+        "max_drawdown_pct": 60.8,
+        "worst_session_pct": -12.8,
+        "sessions": 2494,
+        "sessions_flat": 1366,
+        "locks": [
+          "2016-11-15",
+          "2018-09-28",
+          "2020-03-12",
+          "2020-03-23",
+          "2022-06-20",
+          "2024-03-13",
+          "2024-06-04",
+          "2025-02-14"
+        ],
+        "lock_count": 8,
+        "sessions_frozen_or_out": 8,
+        "relative_stop_date": "2021-02-23"
+      }
+    }
+  }
+}
