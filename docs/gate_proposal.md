@@ -585,3 +585,35 @@ A research gate is a strategy test. So it should mirror the limit that tests the
 - an edge that exists only at an unmeasured 2 bps.
 
 Decide it now, while no candidate sits on either line. If approved, the approval goes in the research log first. A separate session implements it, then re-runs the A2 cells so the relative-book half is scored on recorded fields rather than on this scratch rebuild.
+
+---
+
+## Proposed gate: promotion on a pre-registered forward holdout (MFT-181: APPROVED 2026-09-30, Head of Trading, in session chat; not implemented)
+
+**Approved** by Deepak Chauhan, Head of Trading, 2026-09-30, in session chat: "approve MFT-181 with the pilot tier for slow books". Open question 1 is settled as recommended: a book that cannot reach 30 forward decisions within 12 months (rebalanced monthly or slower) keeps the MFT-153 pilot tier, unchanged, as its deployment route, and its forward ledger still runs and is judged at 30 decisions. Questions 2 and 3 are taken as drafted (q = 0.05; the family count becomes the register of approved forward strategies). Record: `docs/mft_readiness/evidence/mft-181-2026-09-30.md`. Implementation: MFT-182, a separate session. The proposal follows.
+
+**Why.** The desk wants to run many strategies (the 2026-09-30 review of an HFT strategy list left ~15 that can be tested here). Today each new family raises the cross-family bar for every other candidate, so adding ideas makes promoting any one of them harder. That charge is real and cannot simply be dropped: 38 strategies with **zero** edge, each tested at the 5% level, give ~2 passes by luck, and **at least one pass 86% of the time** (1 − 0.95³⁸). What can change is *where* the evidence comes from. A single rule fixed before the data exists, then tested on that new data, owes nothing for the trials that produced it. The backtest pool stops mattering; only the strategies being forward-tested at the same time compete.
+
+**Proposal.** Each strategy has its own pipeline and is decided by its own forward ledger.
+
+1. **Registration.** One rule per strategy (signal, universe, sizing, rebalance calendar, cost basis), written into its module and frozen by source hash before the forward start date, as `momentum_forward_holdout_20260918/protocol.json` does today. Each registration needs a named, dated Head of Trading approval, as a family does now.
+2. **Screen: the backtest decides only whether a strategy may start.** Required: `point_in_time`, `net_edge_bps`, `capacity`, `position_granularity`, `sample_size`, and positive point estimates for `universe_benchmark` and both era halves. These are the honesty gates of MFT-151; combining or waiting cannot repair a biased or unprofitable rule. **Advisory** (reported, not required): `deflated_sharpe`, `purged_walk_forward`, `era_stability` significance, `signal_half_life`, `confirmation`.
+3. **Forward ledger.** A shadow ledger, no orders. A decision on bar t earns bar t+1. The cost header in force at the decision date is charged, plus `DEFAULT_SLIPPAGE_BPS`. Inputs are data published by the decision time, with source hashes verified on every run. Long-only books record their net selection excess over their own universe (gate defect #17); others record the net return per decision.
+4. **Fixed horizon.** The ledger is judged once, at **≥ 30 decisions and ≥ 6 months**, whichever comes later. No early promotion: looking repeatedly and stopping on a good reading inflates false passes.
+5. **Promotion test.** Mean forward net return > 0 at one-sided **t ≥ 2.0**, **and** it survives Benjamini–Hochberg at q = 0.05 across every strategy judged in the preceding 12 months (the MFT-150 rule, applied to forward p-values instead of backtest families).
+6. **Stops.** Interim looks may only stop a ledger, never promote it. Breaching the MFT-168 drawdown limits (relative: worst trailing-12-month excess below −12.5%; absolute: drawdown 25%) ends it as `REJECT`. A failed rule cannot be re-registered; a modified rule is a new strategy with its own approval, and it enters the BH count.
+7. **What a pass buys.** `PAPER_TRADE` eligibility and nothing more. MFT-022 (an approved evidence pack, then five clean paper sessions) is unchanged.
+
+**Direction: LOOSER to start, STRICTER to promote.** A strategy that fails `deflated_sharpe` on its backtest can now start a forward ledger. It can be promoted only on data that did not exist when it was chosen. Needs named approval; the proposing session may not apply it.
+
+**Measured impact today: none.**
+- a2mom's holdout (cutoff 2026-09-17) counts as its ledger. `status.json` on 2026-09-29: 7 post-cutoff sessions, **0 complete decisions**.
+- A17 turn-of-month (shadow ledger since 2026-09-26) **does not qualify**: it fails `position_granularity` at a ₹5M book, a screen gate.
+- Nothing can promote under this rule before **2027-03-30** (6 months), and a monthly book needs 30 months.
+
+**Open questions for the Head of Trading.**
+1. **Slow books.** A monthly book needs ~30 months to reach 30 decisions; a2mom would be judged around 2029-03. Options: accept it and keep the MFT-153 pilot route as the path for slow books (recommended); or allow ≥ 20 decisions for books rebalanced monthly or slower, which barely moves the false-pass rate (t ≥ 2.0 is one-sided p = 0.030 at 19 degrees of freedom against 0.027 at 29) but makes a real edge less likely to reach it.
+2. **q.** Keep 0.05, matching MFT-150.
+3. **The family freeze.** `FROZEN_HYPOTHESIS_FAMILY_COUNT` becomes the register of approved forward strategies: each approval raises it by one, and the backtest ranker keeps scoring as today, for information.
+
+**Implementation (a separate session, after approval).** One shared forward-ledger module generalising `momentum_forward_holdout.py` and `tom_shadow_ledger.py`; a `forward_assessment` in the ranker next to `pilot_assessment`; one systemd user timer per registered strategy (the MFT-154 pattern).

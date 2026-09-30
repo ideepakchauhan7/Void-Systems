@@ -3021,3 +3021,18 @@ Record: `docs/mft_readiness/evidence/mft-179-2026-09-29.md`. The design was appr
   - Residual audit: a2mom complete, a2rav unresolved on Tata Motors DVR as before.
   - SBC and CUPID produced no uncovered residual.
 - **Gate preview:** a2mom `RESEARCH_CLEAN` (15/15 checks), a2rav `PARTIAL`. The successor protocol `candidate_pit_quality_20260929` is `PROPOSED`, awaiting the Head of Trading.
+
+## 115 · MFT-181 approved: promotion on a pre-registered forward holdout; slow books keep the pilot tier
+
+*2026-09-30 · Gate rule · All families · status: Current*
+
+**Approved by the Head of Trading (Deepak Chauhan) in session chat, 2026-09-30.** Record: `docs/mft_readiness/evidence/mft-181-2026-09-30.md`. Text: `docs/gate_proposal.md` § MFT-181. **Not implemented;** MFT-182 (a separate session) implements it.
+
+- **The rule:** each strategy has its own pipeline and one frozen, approved rule.
+  - The backtest is only a screen: the honesty gates are required, and deflated Sharpe becomes advisory.
+  - Promotion is decided on a shadow forward ledger, judged once at ≥ 30 decisions and ≥ 6 months: one-sided t ≥ 2.0, plus BH at q = 0.05 across strategies judged in the preceding 12 months.
+  - A pass gives `PAPER_TRADE` eligibility only; MFT-022 is unchanged.
+- **Why not drop the correction:** 38 zero-edge strategies at 5% give at least one pass 86% of the time. Evidence from data that did not exist when the rule was chosen owes nothing to the backtest trials.
+- **Slow books** (monthly or slower) keep the MFT-153 pilot tier as their deployment route.
+- **Effect today: none.** a2mom's holdout has 0 complete decisions; A17 fails position_granularity, a screen gate. The earliest possible promotion is 2027-03-30.
+- **Queued behind it:** A14 expiry-cycle, bulk/block-deal drift, momentum following. VWAP/TWAP is deferred (flat ₹20 delivery brokerage).
