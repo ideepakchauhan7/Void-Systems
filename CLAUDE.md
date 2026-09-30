@@ -51,7 +51,7 @@ Where effort pays here: research validity, cost modelling, execution scheduling,
 
 ## Research programme: where it stands (2026-09-27)
 
-18 hypothesis families, 117 candidate documents in `void-systems/research/data/analytics/`. Detail and numbers for every row are in the research log.
+19 hypothesis families, 119 candidate documents in `void-systems/research/data/analytics/`. Detail and numbers for every row are in the research log.
 
 | Family | Best result | Status |
 |---|---|---|
@@ -61,6 +61,7 @@ Where effort pays here: research validity, cost modelling, execution scheduling,
 | A4 pairs (NIFTY 50, same sector) | +55 bps own universe | Inverted on confirmation (−57.6 bps). REJECT |
 | A1 overnight, A3 gap fade, A3b, A12 intraday straddle, A13 intraday reversal, order-flow scalps | Gross edge ≤ ~1 bps per session, or all of it in the opening print | Closed by measurement |
 | A17 NIFTY turn-of-month (MFT-147) | +59 bps gross a window in 2021–26, matched-control excess t = 2.01; nothing in 2015–20 | REJECT 7/10: era_stability, signal_half_life, position_granularity (fails at any ₹5M NIFTY book). Forward data only: shadow ledger `tom_shadow_ledger.py` (weekday 16:30 systemd user timer `void-tom-shadow-ledger`, no orders) from 2026-09-26 |
+| A18 NIFTY expiry-cycle on NIFTYBEES (MFT-184) | Monthly expiry week: test excess −61.9 bps per window, t −2.09 (wrong sign); weekly expiry day −6.9 bps, t −1.44 | REJECT 4/10, both cells; fail the MFT-181 net-edge screen, so no forward ledger. Closed (log 117) |
 | A16 delayed FII index-futures positioning (MFT-146) | Test-period slope on x t = +0.06; book −23.3 bps per round trip | REJECT 2/10; the preregistered forecast is absent, so the stop rule closes it. Not point-in-time (report vintages unverified) |
 | A11/A11b straddles, Move 1 MCX/currency, A14 betting-against-beta, bank pairs | Premium real but hedge costs more; one year of MCX data; BAB IC t = 0.26 | Closed |
 
@@ -84,7 +85,7 @@ Eleven independently mandatory gates, no weighted score; a missing field fails i
 
 **Documents keep the rule they were judged under**; a study must be re-run to be re-scored, except where the change needs nothing new measured (defects #3, #11, #14).
 
-**Hypothesis families are frozen at 18** (MFT-016; 16 → 17 by MFT-146, 17 → 18 by MFT-147). A new `study.study` label needs a named, dated Head of Trading approval added to "Approvals" below *before* any document is emitted; `test_hypothesis_family_count_is_frozen` enforces the count. Confirmations, era splits and more cells inside an approved family are fine. Every new family raises the bar for every existing candidate.
+**Hypothesis families are frozen at 19** (MFT-016; 16 → 17 by MFT-146, 17 → 18 by MFT-147, 18 → 19 by MFT-184). A new `study.study` label needs a named, dated Head of Trading approval added to "Approvals" below *before* any document is emitted; `test_hypothesis_family_count_is_frozen` enforces the count. Confirmations, era splits and more cells inside an approved family are fine. Every new family raises the bar for every existing candidate.
 
 ## Research rules that were each learned the hard way
 
@@ -294,7 +295,7 @@ Stat-arb has its own gate: keep `stat_arb.activation_allowed=false` until unit t
 - Agent LLM calls go through `void-systems/intelligence/agents/shared/models/model_router.py` → local Ollama (`http://localhost:11434`), routed per-agent by `model_config.py`. No external LLM API in the agent path.
 - Reuse `void-systems/intelligence/agents/shared/` helpers (`utils.py`, `config_manager.py`, `internal_api_client.py`, `agent_base.py`, `telegram_bot.py`, `memory/`) before adding utilities. Do not add third-party dependencies without explicit approval.
 - **Single-interpreter policy (2026-09-08, MFT-073).** Run all research, all `pytest` invocations, and all `AGENT_TEST_MODE=true` agent commands under `.venv/bin/python`, never bare `python3`. This repo has hit the same root cause three times with two interpreters silently disagreeing on package versions — the pandas-padding bug that corrupted A8's returns, disagreement over which interpreter the documented test command meant, and pandas/pyarrow disagreeing about which format the candle lake was written in (see the 2026-09-07 pyarrow entry in the research log). `void-systems/intelligence/agents/requirements.txt` now pins every dependency to an exact version rather than a lower bound, matching what `.venv/bin/python` actually has installed — a `>=` constraint does not prevent this drift, since it is satisfied by both the old and new version that disagreed. `python3` (system) stays reserved for the C++ build's own tooling and for CI, where `actions/setup-python` provisions one fresh interpreter and the two-interpreter split does not arise.
-- **New hypothesis families are frozen at 18 (MFT-016).** See "Research gates" above; never raise `FROZEN_HYPOTHESIS_FAMILY_COUNT` without a recorded approval.
+- **New hypothesis families are frozen at 19 (MFT-016).** See "Research gates" above; never raise `FROZEN_HYPOTHESIS_FAMILY_COUNT` without a recorded approval.
 - Hermes (`void-systems/intelligence/agents/shared/hermes/`) and OpenClaw (`void-systems/intelligence/openclaw/reviews/`) produce **review-only** artifacts. Never import, execute, or auto-enable a generated skill.
 - Keep generated output in its established folder: `void-systems/intelligence/agents/{signals,reports,proposals}/`, `void-systems/research/data/analytics/`, `void-systems/research/data/universe/`, `runtime/`.
 - A `WARN` in `void-systems/infrastructure/ops/monitoring/live_dashboard.py` reflects `void-systems/intelligence/agents/logs/*.jsonl` freshness, not trading-core health. Confirm against the PID, the C++ log, and `/internal/health` before concluding anything is broken.

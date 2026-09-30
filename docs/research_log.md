@@ -3049,3 +3049,18 @@ Record: `docs/mft_readiness/evidence/mft-179-2026-09-29.md`. The design was appr
 - **Cost basis:** fixed before the run by verified ETF rates (MFT-183), not the 22.7 bps equity-delivery stack.
 - **Prediction:** C1 −10 to +15 bps, C2 −5 to +8 bps, both t < 2.
 - **Forward:** both cells get ledgers if they pass the MFT-181 screen; C1's deployment route is the pilot tier.
+
+## 117 · A18 NIFTY expiry-cycle: both cells REJECT; C1 significantly negative (MFT-184)
+
+*2026-09-30 · Study · A18 Expiry-cycle · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-184-2026-09-30.md`. Module `research/data/research/expiry_cycle_study.py`; prediction committed at `92c1d326c`, before the run.
+
+- **Setup:** long NIFTYBEES (₹5M, one leg, ETF delivery costs 6.44 bps a round trip including slippage), scored as excess over same-cycle control windows.
+- **Calendar:** the rule matches the NSE F&O bhavcopy (84 months) and the options lake (100 weeks).
+- **C1, monthly expiry week (5 sessions):** test excess **−61.9 bps per window, t −2.09**; net edge −27.2 bps against a 13 bps hurdle. REJECT 4/10.
+  - **The prediction (−10 to +15, t < 2) was wrong on the sign.**
+  - The Tuesday era alone reads −122.8 bps (n 12).
+- **C2, weekly expiry day (1 session):** −6.9 bps, t −1.44; net edge −7.5 bps against a 10 bps hurdle. REJECT 4/10. Inside the predicted t, slightly below the predicted range.
+- **Under MFT-181,** both fail the net_edge_bps screen, so neither gets a forward ledger. **A18 is closed.** The negative C1 reading is not a short candidate: it would be undeclared, and the ETF cannot be held short overnight.
+- **Family count 18 → 19:** the required probability moves 0.99722 → 0.997368; a2mom unchanged at P 0.8971.
