@@ -28,12 +28,13 @@ def _session(tmp_path: Path, trades: list[dict], journal: list[dict]) -> Path:
 
 
 def test_matching_realized_without_a_mark_is_incomplete(tmp_path) -> None:
-    # The 2026-09-24 part-2 session exactly: the engine booked -2,514 paise for one BUY.
-    pnl = {"event": "pnl_update", "realized_paise": -2514, "unrealized_paise": 0}
+    # The 2026-09-24 part-2 session: the engine booked -2,514 paise for one BUY then; at the
+    # NSE cash charge corrected by MFT-183 (0.00297% -> 0.00307%) the same fill costs -2,516.
+    pnl = {"event": "pnl_update", "realized_paise": -2516, "unrealized_paise": 0}
     result = reconcile(_session(tmp_path, [ACCEPTED, FILL, pnl], [JOURNAL_FILL]))
     assert result["status"] == "incomplete" and result["pnl_reconciled"] is True
     assert result["daily_pnl_reconciled"] is False
-    assert result["recomputed_realized_paise"] == -2514
+    assert result["recomputed_realized_paise"] == -2516
 
 
 def test_engine_pnl_that_disagrees_with_its_own_fills_fails(tmp_path) -> None:
@@ -43,7 +44,7 @@ def test_engine_pnl_that_disagrees_with_its_own_fills_fails(tmp_path) -> None:
 
 
 def test_a_fill_missing_from_trades_log_fails(tmp_path) -> None:
-    pnl = {"event": "pnl_update", "realized_paise": -2514, "unrealized_paise": 0}
+    pnl = {"event": "pnl_update", "realized_paise": -2516, "unrealized_paise": 0}
     second = dict(JOURNAL_FILL, client_order_id=2)
     result = reconcile(_session(tmp_path, [ACCEPTED, FILL, pnl], [JOURNAL_FILL, second]))
     assert result["pnl_reconciled"] is False and result["only_in_journal"]
@@ -103,7 +104,7 @@ def test_a_campaign_session_reconciles_from_its_restored_lots(tmp_path) -> None:
 
 
 def test_open_position_daily_mark_and_breach(tmp_path) -> None:
-    pnl = {"event": "pnl_update", "realized_paise": -2514, "unrealized_paise": 200}
+    pnl = {"event": "pnl_update", "realized_paise": -2516, "unrealized_paise": 200}
     config = _session(tmp_path, [ACCEPTED, FILL, pnl], [JOURNAL_FILL])
     ticks = tmp_path / "ticks" / "20260925"
     ticks.mkdir(parents=True)
@@ -112,10 +113,10 @@ def test_open_position_daily_mark_and_breach(tmp_path) -> None:
     (ticks / "ticks.jsonl").write_text(json.dumps(tick) + "\n", encoding="utf-8")
     clean = reconcile(config)
     assert clean["pnl_reconciled"] and clean["daily_pnl_reconciled"]
-    assert clean["recomputed_daily_paise"] == -2314
+    assert clean["recomputed_daily_paise"] == -2316
     (tmp_path / "logs" / "system.log").write_text(json.dumps({
         "event": "shutdown", "ts_ns": 1_000_000_000_000, "ts_wall_ns": 1790330403504730959,
-        "realized_paise": -2514, "unrealized_paise": 400}) + "\n", encoding="utf-8")
+        "realized_paise": -2516, "unrealized_paise": 400}) + "\n", encoding="utf-8")
     breach = reconcile(config)
     assert breach["status"] == "breach" and not breach["daily_pnl_reconciled"]
     tick["ts_ns"] = 1
@@ -126,7 +127,7 @@ def test_open_position_daily_mark_and_breach(tmp_path) -> None:
 
 
 def test_daily_breach_writes_a_local_alert(tmp_path, monkeypatch) -> None:
-    pnl = {"event": "pnl_update", "realized_paise": -2514, "unrealized_paise": 0}
+    pnl = {"event": "pnl_update", "realized_paise": -2516, "unrealized_paise": 0}
     config = _session(tmp_path, [ACCEPTED, FILL, pnl], [JOURNAL_FILL])
     ticks = tmp_path / "ticks" / "20260925"
     ticks.mkdir(parents=True)
