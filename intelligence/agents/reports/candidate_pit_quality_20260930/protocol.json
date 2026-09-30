@@ -1,0 +1,33 @@
+{
+  "status": "PROPOSED_AWAITING_HEAD_OF_TRADING_APPROVAL",
+  "approval": null,
+  "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates",
+  "global_platform_quality_remains_binding": true,
+  "global_quality_path": "intelligence/agents/signals/research_historical_data_quality.json",
+  "validation_path": "intelligence/agents/reports/momentum_validation_20260929/validation.json",
+  "validation_verification_path": "intelligence/agents/reports/momentum_validation_20260929/verification.json",
+  "execution_results_path": "intelligence/agents/reports/momentum_validation_20260929/reconciliation/be_exits_20260918/results.json",
+  "execution_verification_path": "intelligence/agents/reports/momentum_validation_20260929/reconciliation/be_exits_20260918/verification.json",
+  "residual_resolution_path": "intelligence/agents/reports/candidate_pit_quality_20260929/residual_audit.json",
+  "candidates": [
+    {
+      "alpha_name": "a2mom_12m1_quintile_longonly",
+      "evidence_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260930.json",
+      "evidence_end": "2026-09-04",
+      "scenario": "next_close_4bps__cap025pct_extra100bps",
+      "book": "raw"
+    },
+    {
+      "alpha_name": "a2rav_12m1_quintile_longonly",
+      "evidence_path": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260930.json",
+      "evidence_end": "2026-09-04",
+      "scenario": "next_close_4bps__cap025pct_extra100bps",
+      "book": "risk_adjusted"
+    }
+  ],
+  "supersedes": {
+    "path": "intelligence/agents/reports/candidate_pit_quality_20260929/protocol.json",
+    "sha256": "8ba0af4fbb8c42ecfa3b7e797ca5ec0ffa64496ff8efc1f257d7cf85aa4340d7",
+    "change": "MFT-179/MFT-189: evidence documents re-pointed to the 17 A2 re-runs dated 20260930 (Flattrade rates: nil brokerage + DP, MFT-189; same commands, --end-date 2026-09-04, same panel inputs). The validation chain, residual audit, scenario and books are unchanged: the gate's checks read data lineage, not document performance (MFT-165 precedent). The superseded 20260929 protocol was proposed and never approved."
+  }
+}

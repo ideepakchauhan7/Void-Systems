@@ -1,0 +1,145 @@
+{
+  "alpha_name": "a2mom_12m1_quintile_longonly",
+  "capacity_execution_days": 10,
+  "capacity_inr": 223361.52999999997,
+  "capacity_legs_measured": 561,
+  "capacity_trimmed_inr": 4212712.921,
+  "capacity_untradable_fraction": 0.1,
+  "deflation_series": {
+    "basis": "net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample",
+    "kurtosis": 3.4976111475251526,
+    "mean_bps": 65.395,
+    "n": 70,
+    "sharpe_per_observation": 0.32116073125616157,
+    "skewness": 0.3390728987180508
+  },
+  "engine": "data.research.bar_backtester",
+  "era_stability": {
+    "applicable": true,
+    "boundary": "2021-09-30",
+    "early": {
+      "mean_bps": 78.5,
+      "n_periods": 61,
+      "t_stat": 2.142
+    },
+    "late": {
+      "mean_bps": 69.1,
+      "n_periods": 61,
+      "t_stat": 2.667
+    },
+    "statistic": "monthly selection excess over the equal-weighted universe"
+  },
+  "generated_at": "2026-09-30T19:55:10.695857+05:30",
+  "gross_notional": 5000000.0,
+  "holding_period_minutes": 25998.67021276596,
+  "independent_observations": 71,
+  "instruments_held": 106,
+  "max_drawdown": 1583487.2148887198,
+  "min_position_basis": "one share at the median close across the book's legs",
+  "min_position_inr": 338.9,
+  "n_observations": 71,
+  "net_edge_bps": 843.3031793110533,
+  "observation_basis": "rebalances",
+  "point_in_time_data": true,
+  "profit_factor": 2.7790366103202393,
+  "rebalances": 71,
+  "return_kurtosis": 3.4976111475251526,
+  "return_moments_basis": "net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample",
+  "return_skewness": 0.3390728987180508,
+  "round_trips": 2068,
+  "sharpe_ratio": 1.3172373206207475,
+  "signal_half_life_minutes": 42091.85870346102,
+  "split_test_sharpes": [
+    1.9807,
+    0.4047,
+    2.6837,
+    0.5904,
+    0.9108
+  ],
+  "study": {
+    "construction": "quintile",
+    "first_session": "2015-06-01",
+    "formation_months": 12,
+    "grid_cells_declared": 12,
+    "gross_notional": 5000000.0,
+    "half_life_basis": "decay of the signal-to-forward-return rank correlation",
+    "half_life_is_lower_bound": false,
+    "half_life_sessions": 112.2449565425627,
+    "ic_forward_sessions": 21,
+    "information_coefficients": {
+      "0": {
+        "ic": 0.03993,
+        "n_dates": 121,
+        "t_stat": 2.887
+      },
+      "10": {
+        "ic": 0.04564,
+        "n_dates": 120,
+        "t_stat": 3.181
+      },
+      "126": {
+        "ic": 0.01371,
+        "n_dates": 115,
+        "t_stat": 1.063
+      },
+      "21": {
+        "ic": 0.04232,
+        "n_dates": 120,
+        "t_stat": 3.146
+      },
+      "42": {
+        "ic": 0.03906,
+        "n_dates": 119,
+        "t_stat": 2.858
+      },
+      "5": {
+        "ic": 0.04025,
+        "n_dates": 120,
+        "t_stat": 2.716
+      },
+      "63": {
+        "ic": 0.03639,
+        "n_dates": 118,
+        "t_stat": 2.555
+      },
+      "89": {
+        "ic": 0.03053,
+        "n_dates": 116,
+        "t_stat": 2.318
+      }
+    },
+    "instrument_class": "equity_delivery",
+    "last_session": "2026-09-04",
+    "leg": "longonly",
+    "panel_end": "2026-09-04",
+    "pit_panel_sha256": "0f42ac3a53bae2c8e26016d5cbf62eb8f90635e40d0d6f6a765928682bf63f66",
+    "prior_trials_this_programme": 31,
+    "sessions": 2783,
+    "short_leg_requires_slb": false,
+    "skip_months": 1,
+    "slippage_bps": 2.0,
+    "study": "A2 cross-sectional momentum, monthly rebalance",
+    "universe_fingerprint": "bca65c975448",
+    "universe_members_ever": 1291,
+    "universe_source": "data.research.liquid_universe (point-in-time)"
+  },
+  "test_span_years": 5.63,
+  "total_pnl": 8271822.838417252,
+  "universe_benchmark": {
+    "applicable": true,
+    "benchmark": "equal-weighted hold of the book's own point-in-time universe, rebalanced on the strategy's own dates",
+    "benchmark_annual_bps": 1306.5,
+    "book_annual_bps": 2338.3,
+    "excess_annual_bps": 1031.8,
+    "n_periods": 122,
+    "t_stat": 3.301
+  },
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 5,
+    "overfit": false,
+    "purged": true,
+    "test_sharpe": 1.3172373206207475,
+    "train_sharpe": 0.9060626492369227
+  }
+}
