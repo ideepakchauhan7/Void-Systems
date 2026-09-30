@@ -3064,3 +3064,18 @@ Record: `docs/mft_readiness/evidence/mft-184-2026-09-30.md`. Module `research/da
 - **C2, weekly expiry day (1 session):** −6.9 bps, t −1.44; net edge −7.5 bps against a 10 bps hurdle. REJECT 4/10. Inside the predicted t, slightly below the predicted range.
 - **Under MFT-181,** both fail the net_edge_bps screen, so neither gets a forward ledger. **A18 is closed.** The negative C1 reading is not a short candidate: it would be undeclared, and the ETF cannot be held short overnight.
 - **Family count 18 → 19:** the required probability moves 0.99722 → 0.997368; a2mom unchanged at P 0.8971.
+
+## 118 · MFT-185: strategies are independent, one pipeline each; the cross-strategy correction and family freeze are removed
+
+*2026-09-30 · Governance · All strategies · status: Current*
+
+**Approved by the Head of Trading (Deepak Chauhan) in session chat, 2026-09-30**, in answer to "remove the families concept, each strategy has its own pipeline". Record: `docs/mft_readiness/evidence/mft-185-2026-09-30.md`. Built on branch `strategy-pipelines`, not yet merged.
+
+- **Removed:** `family_adjusted_threshold` (Bonferroni), `fdr_required_probability` (MFT-150 Benjamini–Hochberg), `FROZEN_HYPOTHESIS_FAMILY_COUNT` and its test. Required P is 0.95 for every document (it read 0.997222).
+- **Kept:** the trial pool. A strategy is still deflated for every cell it tried itself, and a confirmation is still pooled with its parent. Pools are unchanged, so no deflated probability moved (checked on all 118 documents).
+- **Added:** `research/strategies/<slug>/strategy.json` for 13 strategies covering all 18 pools; `python -m strategies list|rank <slug>`; `alpha_candidate_ranker.py --strategy <slug>`. A per-strategy ranking gives the same rows as the full one (`tests/unit/test_strategies.py`). `study.strategy` is read first; `hypothesis_family` and `study` remain readable, so no existing document was rewritten.
+- **Study modules were not moved.** The a2mom forward holdout hashes them by path, and 73 files import them.
+- **Effect** (118 documents scored with the data-quality gate bypassed in a scratch script): two recommendations move. A17 `tom_m1p3_long_niftyfut` passes `deflated_sharpe` (P 0.9794) but stays REJECT on three gates. `a8b_era_late_h5_graded_neutral` REJECT → MORE_RESEARCH (P 0.9675; fails capacity, point_in_time). **a2mom is unchanged**: P 0.8971 is under 0.95, so it still fails `deflated_sharpe` alone and is not pilot-eligible. Nothing reaches `PAPER_TRADE`.
+- **Tension with entry 115, stated plainly:** 115 declined to drop the correction because 38 zero-edge strategies at 5% give a pass 86% of the time. MFT-185 drops it at the backtest stage anyway, on the Head of Trading's instruction. What limits the damage is that a backtest pass promotes nothing: MFT-022 still needs an approved pack, and MFT-181's forward holdout (t ≥ 2.0, BH across strategies) is where multiplicity is meant to be controlled. **That forward rule is MFT-182 and is not implemented**, so until it is, multiplicity across strategies is controlled only by the human approval steps.
+- **Follow-ups:** MFT-182 should use `research/strategies/` as the register of approved forward strategies. The guards in `fii_positioning_study.py` and `turn_of_month_study.py` still look for a "family #N" approval line and are left as they are.
+

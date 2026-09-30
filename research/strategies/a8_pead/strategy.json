@@ -1,0 +1,13 @@
+{
+  "slug": "a8_pead",
+  "name": "A8 post-earnings-announcement drift",
+  "pools": [
+    "A8 post-earnings-announcement drift, event-driven",
+    "A8b era confirmation of a8pead_h21_graded_neutral",
+    "A8b era confirmation of a8pead_h5_graded_neutral"
+  ],
+  "studies": [
+    "research/data/research/earnings_study.py",
+    "research/data/research/earnings_confirmation_study.py"
+  ]
+}

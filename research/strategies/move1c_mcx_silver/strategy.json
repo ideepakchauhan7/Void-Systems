@@ -1,0 +1,10 @@
+{
+  "slug": "move1c_mcx_silver",
+  "name": "Move 1c MCX silver overnight segment",
+  "pools": [
+    "Move 1c: single declared cell, MCX silver overnight segment"
+  ],
+  "studies": [
+    "research/data/research/silver_segment_study.py"
+  ]
+}

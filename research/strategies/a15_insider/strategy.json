@@ -1,0 +1,10 @@
+{
+  "slug": "a15_insider",
+  "name": "A15 insider-purchase drift, SEBI PIT disclosures",
+  "pools": [
+    "A15 insider-purchase drift, SEBI PIT disclosures"
+  ],
+  "studies": [
+    "research/data/research/insider_study.py"
+  ]
+}

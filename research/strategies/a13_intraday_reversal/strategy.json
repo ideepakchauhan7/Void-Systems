@@ -1,0 +1,10 @@
+{
+  "slug": "a13_intraday_reversal",
+  "name": "A13 cross-sectional intraday reversal, wide universe",
+  "pools": [
+    "A13 cross-sectional intraday reversal, wide universe"
+  ],
+  "studies": [
+    "research/data/research/intraday_reversal_study.py"
+  ]
+}

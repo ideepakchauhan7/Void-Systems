@@ -3,12 +3,12 @@ from __future__ import annotations
 from ops.scripts.archive_alpha_corpus_snapshot import build_snapshot
 
 
-def _row(family: str, recommendation: str, failed_gates: list[str], superseded: int = 0) -> dict:
+def _row(strategy: str, recommendation: str, failed_gates: list[str], superseded: int = 0) -> dict:
     return {
         "recommendation": recommendation,
         "failed_gates": failed_gates,
         "deflated_sharpe": {
-            "family": family,
+            "strategy": strategy,
             "n_documents_superseded": superseded,
             "required_probability": 0.996429,
         },
@@ -21,7 +21,7 @@ def test_empty_rows_reports_blocked_or_empty_rather_than_zero_counts() -> None:
     assert "candidates_screened" not in snapshot
 
 
-def test_counts_families_and_gate_failures_correctly() -> None:
+def test_counts_strategies_and_gate_failures_correctly() -> None:
     rows = [
         _row("A8", "REJECT", ["point_in_time", "capacity"], superseded=1),
         _row("A8", "MORE_RESEARCH", ["point_in_time"], superseded=1),
@@ -30,7 +30,7 @@ def test_counts_families_and_gate_failures_correctly() -> None:
     snapshot = build_snapshot(rows)
     assert snapshot["status"] == "OK"
     assert snapshot["candidates_screened"] == 3
-    assert snapshot["families"] == 2
+    assert snapshot["strategies"] == 2
     assert snapshot["promotable"] == 0
     assert snapshot["recommendations"] == {"REJECT": 2, "MORE_RESEARCH": 1}
     assert snapshot["gate_failure_tally"] == {

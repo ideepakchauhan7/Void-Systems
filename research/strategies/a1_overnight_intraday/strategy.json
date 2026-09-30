@@ -1,0 +1,12 @@
+{
+  "slug": "a1_overnight_intraday",
+  "name": "A1 overnight and intraday momentum (cash50, index proxy, index futures)",
+  "pools": [
+    "cash50",
+    "indexfut",
+    "indexproxy"
+  ],
+  "studies": [
+    "research/data/research/overnight_study.py"
+  ]
+}

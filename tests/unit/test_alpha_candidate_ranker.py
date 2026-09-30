@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from agents.research.alpha_candidate_ranker import (
-    FROZEN_HYPOTHESIS_FAMILY_COUNT,
     MIN_NET_EDGE_BPS,
     CandidateEvidence,
     alpha_promotion_allowed,
@@ -237,55 +236,52 @@ def test_ranker_prefers_the_historical_gate_over_the_live_session_gate() -> None
 
 
 def test_the_family_comes_from_the_declared_study_name() -> None:
-    from agents.research.alpha_candidate_ranker import hypothesis_family
+    from agents.research.alpha_candidate_ranker import strategy_key
 
     data = {"study": {"study": "A4 same-sector pairs, NIFTY 50 daily panel"}}
-    assert hypothesis_family(data, "a4pairs_screen5_lb20_z25") == "A4 same-sector pairs, NIFTY 50 daily panel"
+    assert strategy_key(data, "a4pairs_screen5_lb20_z25") == "A4 same-sector pairs, NIFTY 50 daily panel"
 
 
-def test_an_explicit_family_field_wins_over_the_study_name() -> None:
-    from agents.research.alpha_candidate_ranker import hypothesis_family
+def test_an_explicit_strategy_field_wins_over_the_legacy_label_and_the_study_name() -> None:
+    from agents.research.alpha_candidate_ranker import strategy_key
 
-    data = {"study": {"study": "A4 pairs", "hypothesis_family": "pairs-mean-reversion"}}
-    assert hypothesis_family(data, "a4pairs_x") == "pairs-mean-reversion"
+    legacy = {"study": {"study": "A4 pairs", "hypothesis_family": "pairs-mean-reversion"}}
+    assert strategy_key(legacy, "a4pairs_x") == "pairs-mean-reversion"
+    assert strategy_key({"study": {**legacy["study"], "strategy": "a4_pairs"}}, "a4pairs_x") == "a4_pairs"
 
 
 def test_documents_predating_the_study_block_fall_back_to_the_name_prefix() -> None:
     """Eighteen A1/A1b documents have no study block. They must still land in a
     family rather than all sharing one bucket, which would recreate the pooled
     dispersion this change exists to remove."""
-    from agents.research.alpha_candidate_ranker import hypothesis_family
+    from agents.research.alpha_candidate_ranker import strategy_key
 
-    assert hypothesis_family({}, "cash50_overnight_uncond") == "cash50"
-    assert hypothesis_family({}, "indexfut_overnight_momo") == "indexfut"
-    assert hypothesis_family({"study": "not a dict"}, "indexproxy_intraday_revert") == "indexproxy"
+    assert strategy_key({}, "cash50_overnight_uncond") == "cash50"
+    assert strategy_key({}, "indexfut_overnight_momo") == "indexfut"
+    assert strategy_key({"study": "not a dict"}, "indexproxy_intraday_revert") == "indexproxy"
 
 
 def test_a_blank_declared_family_falls_back_rather_than_grouping_everything() -> None:
-    from agents.research.alpha_candidate_ranker import hypothesis_family
+    from agents.research.alpha_candidate_ranker import strategy_key
 
-    assert hypothesis_family({"study": {"study": "   "}}, "a3rev_ret1d_zscore") == "a3rev"
+    assert strategy_key({"study": {"study": "   "}}, "a3rev_ret1d_zscore") == "a3rev"
 
 
-def test_the_gate_uses_the_family_adjusted_threshold_not_the_base() -> None:
-    """The base 0.95 must not be what a candidate is judged against once several
-    families have been screened -- that is the half of the correction that stops
-    family-splitting from being a loosening."""
+def test_the_gate_judges_against_the_required_probability_it_is_given() -> None:
     from agents.research.alpha_candidate_ranker import CandidateEvidence, evaluate_gates
 
-    evidence = CandidateEvidence(name="x", source="s", family="f", sharpe=1.0)
+    evidence = CandidateEvidence(name="x", source="s", strategy="f", sharpe=1.0)
     deflated = {
         "deflated_probability": 0.97,
         "benchmark_sharpe_from_selection_bias": 0.3,
         "required_probability": 0.995,
-        "n_families_screened": 10,
         "n_trials_screened": 12,
-        "family": "f",
+        "strategy": "f",
     }
     gate = next(g for g in evaluate_gates(evidence, deflated) if g.name == "deflated_sharpe")
 
-    assert not gate.passed          # 0.97 clears the base 0.95 but not the adjusted 0.995
-    assert "10 hypothesis families" in gate.detail
+    assert not gate.passed
+    assert "12 trials of strategy 'f'" in gate.detail
 
 
 def test_a_missing_required_probability_falls_back_to_the_base_not_to_zero() -> None:
@@ -296,7 +292,7 @@ def test_a_missing_required_probability_falls_back_to_the_base_not_to_zero() -> 
         evaluate_gates,
     )
 
-    evidence = CandidateEvidence(name="x", source="s", family="f", sharpe=1.0)
+    evidence = CandidateEvidence(name="x", source="s", strategy="f", sharpe=1.0)
     below = next(g for g in evaluate_gates(
         evidence, {"deflated_probability": MIN_DEFLATED_PROBABILITY - 0.01}) if g.name == "deflated_sharpe")
     at = next(g for g in evaluate_gates(
@@ -313,7 +309,7 @@ def test_a_missing_required_probability_falls_back_to_the_base_not_to_zero() -> 
 
 def _ev(**kw):
     from agents.research.alpha_candidate_ranker import CandidateEvidence
-    base = dict(name="x", source="s", family="f", sharpe=1.0)
+    base = dict(name="x", source="s", strategy="f", sharpe=1.0)
     base.update(kw)
     return CandidateEvidence(**base)
 
@@ -770,14 +766,14 @@ def test_the_detail_says_when_a_document_was_pooled_with_its_parent() -> None:
 def test_a_confirmation_in_a_different_family_from_its_parent_is_appended_once() -> None:
     """The ordinary case: `families` already excludes the confirming document
     (it lives under its own family), so its Sharpe is appended exactly once."""
-    child = CandidateEvidence(name="child", source="s", family="child_family",
+    child = CandidateEvidence(name="child", source="s", strategy="child_family",
                                sharpe=1.5, confirms="parent")
     families = {"parent_family": [2.0, 1.9], "child_family": [1.5]}
     family_of = {"parent": "parent_family", "child": "child_family"}
 
     pool = _resolve_trial_pool(child, families, family_of)
 
-    assert pool.family_sharpes == [2.0, 1.9, 1.5]
+    assert pool.pool_sharpes == [2.0, 1.9, 1.5]
     assert pool.pooled_with_parent == "parent"
     assert pool.lineage_error is None
 
@@ -788,7 +784,7 @@ def test_a_confirmation_sharing_its_parents_family_label_is_not_double_counted()
     `families[parent_family]` once), appending it again inflates the pool --
     the same trial counted twice, overstating how many trials this candidate
     was screened against."""
-    child = CandidateEvidence(name="child", source="s", family="shared_family",
+    child = CandidateEvidence(name="child", source="s", strategy="shared_family",
                                sharpe=1.5, confirms="parent")
     # families["shared_family"] already contains child's own 1.5, exactly as
     # the grouping loop in rank_candidates would have put it there.
@@ -798,31 +794,31 @@ def test_a_confirmation_sharing_its_parents_family_label_is_not_double_counted()
     pool = _resolve_trial_pool(child, families, family_of)
 
     # NOT [2.0, 1.9, 1.5, 1.5] -- that would count child's own trial twice.
-    assert pool.family_sharpes == [2.0, 1.9, 1.5]
+    assert pool.pool_sharpes == [2.0, 1.9, 1.5]
     assert pool.pooled_with_parent == "parent"
 
 
 def test_a_confirmation_naming_a_missing_parent_falls_back_to_its_own_family() -> None:
-    child = CandidateEvidence(name="child", source="s", family="child_family",
+    child = CandidateEvidence(name="child", source="s", strategy="child_family",
                                sharpe=1.5, confirms="ghost_parent")
     families = {"child_family": [1.5]}
     family_of = {"child": "child_family"}
 
     pool = _resolve_trial_pool(child, families, family_of)
 
-    assert pool.family_sharpes == [1.5]
+    assert pool.pool_sharpes == [1.5]
     assert pool.pooled_with_parent is None
     assert pool.lineage_error is not None
     assert "ghost_parent" in pool.lineage_error
 
 
-def test_a_document_with_no_confirms_is_pooled_within_its_own_family_only() -> None:
-    solo = CandidateEvidence(name="solo", source="s", family="solo_family", sharpe=1.2)
+def test_a_document_with_no_confirms_is_pooled_within_its_own_strategy_only() -> None:
+    solo = CandidateEvidence(name="solo", source="s", strategy="solo_family", sharpe=1.2)
     families = {"solo_family": [1.2, 0.9]}
 
-    pool = _resolve_trial_pool(solo, families, family_of={})
+    pool = _resolve_trial_pool(solo, families, strategy_of={})
 
-    assert pool.family_sharpes == [1.2, 0.9]
+    assert pool.pool_sharpes == [1.2, 0.9]
     assert pool.pooled_with_parent is None
     assert pool.lineage_error is None
 
@@ -894,32 +890,6 @@ def test_a_blank_or_non_string_confirms_reads_as_silence_at_either_level() -> No
         {"alpha_name": "x"},
     ):
         assert load_evidence(document, "s").confirms is None
-
-
-def test_hypothesis_family_count_is_frozen() -> None:
-    """MFT-016 (2026-09-09, Head of Trading: Deepak Chauhan): new hypothesis
-    families are frozen at the count recorded when the freeze was written. Every
-    additional family raises `family_adjusted_threshold()`'s required
-    probability for every EXISTING candidate -- 0.95 at one family, 0.99615 at
-    13, 0.99643 once A13 became the 14th -- so admitting one without a named
-    decision would silently tax the whole corpus's gate.
-
-    This recomputes the real family count from `void-systems/research/data/analytics/` through the
-    same `load_deduped_evidence_corpus()` the ranker itself calls, rather than
-    trusting a cached number -- a study emitting a new `study.study` label
-    changes this count the moment its document lands, whether or not anyone
-    updated CLAUDE.md. If this fails, a new family was added: get Head of
-    Trading's named, dated approval recorded in CLAUDE.md's freeze entry, then
-    raise `FROZEN_HYPOTHESIS_FAMILY_COUNT` in the same change. Never raise the
-    constant alone to silence this."""
-    evidence_list, _superseded = load_deduped_evidence_corpus()
-    families = {candidate.family for candidate in evidence_list}
-    assert len(families) == FROZEN_HYPOTHESIS_FAMILY_COUNT, (
-        f"hypothesis family count is {len(families)}, frozen at "
-        f"{FROZEN_HYPOTHESIS_FAMILY_COUNT} (families: {sorted(families)}). "
-        "A new family needs Head of Trading's named approval in CLAUDE.md "
-        "before FROZEN_HYPOTHESIS_FAMILY_COUNT is raised to match."
-    )
 
 
 # --- gate defect #12: position granularity ------------------------------------
@@ -1095,61 +1065,6 @@ def test_a_document_without_test_span_keeps_its_rule_until_rerun() -> None:
     from agents.research.alpha_candidate_ranker import per_observation_scale
 
     assert per_observation_scale(_ev(n_observations=68)) is None
-
-
-# MFT-150 (approved 2026-09-26): Benjamini-Hochberg across family leaders.
-def test_bh_admits_the_leaders_below_the_step_up_line() -> None:
-    from agents.research.alpha_statistics import family_adjusted_threshold, fdr_required_probability
-
-    # m = 4, q = 0.05: the lines are 0.0125, 0.025, 0.0375, 0.05. p(3) = 0.03 <= 0.0375
-    # is the largest k under its line, so k* = 3 and the cutoff is p(3), even though
-    # p(2) = 0.028 is above its own line (step-up, not step-down).
-    required, k_star = fdr_required_probability([0.01, 0.028, 0.03, 0.9], 0.95)
-    assert k_star == 3
-    assert abs(required - (1 - 0.03)) < 1e-12
-    # Bonferroni would admit only p <= 0.0125: BH admits a superset.
-    assert required < family_adjusted_threshold(0.95, 4)
-
-
-def test_bh_admits_nothing_when_no_leader_is_under_its_line() -> None:
-    from agents.research.alpha_statistics import family_adjusted_threshold, fdr_required_probability
-
-    # The 2026-09-26 corpus under gate defect #15: the best leaders at 0.0076 and 0.0206
-    # against 18 families (line 0.00278 at rank 1). Nothing passes, as with Bonferroni.
-    leaders = [0.00755, 0.02062, 0.0325, 0.03688, 0.05679, 0.18964] + [0.9] * 12
-    required, k_star = fdr_required_probability(leaders, 0.95)
-    assert k_star == 0
-    assert required == family_adjusted_threshold(0.95, 18)
-    assert all(1 - p < required for p in leaders)
-
-
-def test_bh_is_never_stricter_than_bonferroni() -> None:
-    import random
-
-    from agents.research.alpha_statistics import family_adjusted_threshold, fdr_required_probability
-
-    rng = random.Random(150)
-    for _ in range(500):
-        m = rng.randint(2, 30)
-        ps = [rng.random() ** 3 for _ in range(m)]
-        required, _ = fdr_required_probability(ps, 0.95)
-        bonferroni = family_adjusted_threshold(0.95, m)
-        admitted_bh = {i for i, p in enumerate(ps) if 1 - p >= required}
-        admitted_bonf = {i for i, p in enumerate(ps) if 1 - p >= bonferroni}
-        assert admitted_bonf <= admitted_bh
-
-
-def test_bh_is_never_stricter_than_bonferroni_for_any_document() -> None:
-    """The 2026-09-26 corpus: two leaders at p = 0 made k* = 2 and p(k*) = 0, which
-    required P = 1.0 of everyone, stricter than Bonferroni's 0.99722."""
-    from agents.research.alpha_statistics import family_adjusted_threshold, fdr_required_probability
-
-    leaders = [0.0, 0.0, 0.0206, 0.0325, 0.0334, 0.0568] + [1.0] * 12
-    required, k_star = fdr_required_probability(leaders, 0.95)
-    assert k_star == 2
-    assert required == family_adjusted_threshold(0.95, 18)  # 0.99722, not 1.0
-    # A non-leader document at p = 0.002 passes Bonferroni, so it must pass BH.
-    assert 1 - 0.002 >= required
 
 
 # MFT-153 (approved 2026-09-26, option A): the pilot tier, computed beside the recommendation.

@@ -149,44 +149,6 @@ def test_sample_moments() -> None:
     assert sample_kurtosis([5.0, 5.0, 5.0, 5.0]) == 3.0  # zero variance -> normal
 
 
-# ---------------------------------------------------------------------------
-# Cross-family multiplicity (Move 3)
-# ---------------------------------------------------------------------------
-
-
-def test_a_single_family_needs_no_adjustment() -> None:
-    from agents.research.alpha_statistics import family_adjusted_threshold
-
-    assert math.isclose(family_adjusted_threshold(0.95, 1), 0.95)
-    assert math.isclose(family_adjusted_threshold(0.95, 0), 0.95)
-
-
-def test_the_threshold_rises_with_the_number_of_families() -> None:
-    """Splitting the trial pool by family lowers each family's benchmark, so the
-    cross-family selection has to be charged somewhere. Here."""
-    from agents.research.alpha_statistics import family_adjusted_threshold
-
-    thresholds = [family_adjusted_threshold(0.95, n) for n in (1, 2, 5, 10, 50)]
-    assert thresholds == sorted(thresholds)
-    assert math.isclose(thresholds[3], 1.0 - 0.05 / 10.0)
-
-
-def test_the_threshold_never_reaches_certainty() -> None:
-    """A threshold of exactly 1.0 would be unreachable by any finite evidence,
-    which is a different failure from being demanding."""
-    from agents.research.alpha_statistics import family_adjusted_threshold
-
-    assert family_adjusted_threshold(0.95, 10_000) < 1.0
-
-
-def test_breadth_cannot_buy_a_pass() -> None:
-    """Deliberately uncapped: screening a hundred families SHOULD require
-    near-certainty of the winner."""
-    from agents.research.alpha_statistics import family_adjusted_threshold
-
-    assert family_adjusted_threshold(0.95, 100) > 0.9994
-
-
 def test_splitting_the_pool_alone_would_be_more_permissive() -> None:
     """Pins why BOTH halves of the fix are needed. A family's benchmark is lower
     than the pooled one, so family-splitting without the threshold adjustment
