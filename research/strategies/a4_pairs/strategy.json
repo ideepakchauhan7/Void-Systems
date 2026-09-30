@@ -1,0 +1,12 @@
+{
+  "slug": "a4_pairs",
+  "name": "A4 same-sector pairs, NIFTY 50",
+  "pools": [
+    "A4 same-sector pairs, NIFTY 50 daily panel",
+    "A4b out-of-sample confirmation of a4pairs_screen5_lb20_z25"
+  ],
+  "studies": [
+    "research/data/research/pairs_study.py",
+    "research/data/research/pairs_confirmation_study.py"
+  ]
+}

@@ -3065,6 +3065,28 @@ Record: `docs/mft_readiness/evidence/mft-184-2026-09-30.md`. Module `research/da
 - **Under MFT-181,** both fail the net_edge_bps screen, so neither gets a forward ledger. **A18 is closed.** The negative C1 reading is not a short candidate: it would be undeclared, and the ETF cannot be held short overnight.
 - **Family count 18 → 19:** the required probability moves 0.99722 → 0.997368; a2mom unchanged at P 0.8971.
 
+## 118 · MFT-185: strategies are independent, one pipeline each; the cross-strategy correction and family freeze are removed
+
+*2026-09-30 · Governance · All strategies · status: Current*
+
+**Approved by the Head of Trading (Deepak Chauhan) in session chat, 2026-09-30**, in answer to "remove the families concept, each strategy has its own pipeline". Record: `docs/mft_readiness/evidence/mft-185-2026-09-30.md`. Built on branch `strategy-pipelines`, not yet merged.
+
+- **Removed:** `family_adjusted_threshold` (Bonferroni), `fdr_required_probability` (MFT-150 Benjamini–Hochberg), `FROZEN_HYPOTHESIS_FAMILY_COUNT` and its test. Required P is 0.95 for every document (it read 0.997222).
+- **Kept:** the trial pool. A strategy is still deflated for every cell it tried itself, and a confirmation is still pooled with its parent. Pools are unchanged, so no deflated probability moved (checked on all 118 documents).
+- **Added:** `research/strategies/<slug>/strategy.json` for 13 strategies covering all 18 pools; `python -m strategies list|rank <slug>`; `alpha_candidate_ranker.py --strategy <slug>`. A per-strategy ranking gives the same rows as the full one (`tests/unit/test_strategies.py`). `study.strategy` is read first; `hypothesis_family` and `study` remain readable, so no existing document was rewritten.
+- **Study modules were not moved.** The a2mom forward holdout hashes them by path, and 73 files import them.
+- **Effect** (118 documents scored with the data-quality gate bypassed in a scratch script): two recommendations move. A17 `tom_m1p3_long_niftyfut` passes `deflated_sharpe` (P 0.9794) but stays REJECT on three gates. `a8b_era_late_h5_graded_neutral` REJECT → MORE_RESEARCH (P 0.9675; fails capacity, point_in_time). **a2mom is unchanged**: P 0.8971 is under 0.95, so it still fails `deflated_sharpe` alone and is not pilot-eligible. Nothing reaches `PAPER_TRADE`.
+- **Tension with entry 115, stated plainly:** 115 declined to drop the correction because 38 zero-edge strategies at 5% give a pass 86% of the time. MFT-185 drops it at the backtest stage anyway, on the Head of Trading's instruction. What limits the damage is that a backtest pass promotes nothing: MFT-022 still needs an approved pack, and MFT-181's forward holdout (t ≥ 2.0, BH across strategies) is where multiplicity is meant to be controlled. **That forward rule is MFT-182 and is not implemented**, so until it is, multiplicity across strategies is controlled only by the human approval steps.
+- **Follow-ups:** MFT-182 should use `research/strategies/` as the register of approved forward strategies. The guards in `fii_positioning_study.py` and `turn_of_month_study.py` still look for a "family #N" approval line and are left as they are.
+
+- **Amended the same day (Head of Trading, in session chat, 2026-09-30).** The questions were asked because the first build differed from the decisions.
+  - **The unit is the cell** (one `alpha_name`), not the 13-folder grouping. Folders stay as trial pools only. Every cell is listed and rankable alone, and `rank <alpha_name>` equals its row in the full ranking.
+  - **Each cell with a manifest is judged on its own data-quality route.** The platform-wide verdict neither blocks nor admits it. `historical_data_quality_gate.py --cell-out` audits one cell's names and dates, borrowing the market calendar from the latest full audit, because one name cannot see its own missing day. a2mom's manifest keeps the candidate-scoped PIT route with an explicit MFT-179 hold.
+  - **BH across strategies is kept at the MFT-181 forward stage.** He first approved dropping it there too, then chose to keep it when asked again.
+  - **A per-strategy engine budget** is designed (ADR 0004, one engine with a budget per strategy in RiskGate recommended), and built only when a second strategy is registered (MFT-187, CORE-AUTH).
+  - **Renumbered 117 → 118**, because master had already used 117 for A18.
+  - **Effect today: none.** a2mom's data quality was failing closed and still is; no verdict moves.
+
 ## 119 · Flattrade rates in the cost model; DP charge added (MFT-186, MFT-189)
 
 *2026-09-30 · Gate change · Costs · status: Current*
@@ -3089,3 +3111,4 @@ On the Head of Trading's instruction in session chat, 2026-09-30: why nothing re
 - **Global data quality:** the daily lake is PARTIAL on `day_coverage` 0.963 < 0.99, led by ETF/MF units and thin names with gaps (not verified whether those are no-trade days or missing data). The ranker's first data-quality path is a 1-minute-lake audit (2026-09-08) and it governs daily studies; both read PARTIAL, so no verdict changes today.
 - **Rule (CLAUDE.md, research gates):** a new family's approval records its power at the threshold it would be judged under; below 20% it is not approved.
 - **The route that exists for a2mom** is the pilot tier (0.90), which needs MFT-179 (PIT re-validation) and a re-run at Flattrade rates (MFT-188; scratch reading 0.9329, log 119).
+- **After merging MFT-185 (same day):** the cross-strategy correction is gone and every cell is held to 0.95. At a2mom's shape a true IR of 1.1 then passes 34% (48% at the 0.90 pilot floor); a2mom's own P (0.8971) still fails. The CLI takes `--required` (default 0.95) in place of `--families`, and the power rule applies to strategy registration.

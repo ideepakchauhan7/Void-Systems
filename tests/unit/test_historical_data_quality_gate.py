@@ -566,3 +566,33 @@ def test_missing_timings_file_falls_back_to_the_constant_window(tmp_path: Path) 
 
     gate.set_session_timings(gate.load_session_timings(tmp_path / "absent.json"))
     assert gate.session_window("NSE_FO|1", "20260803") == (9 * 60 + 15, 15 * 60 + 29)
+
+
+def test_a_cell_scoped_audit_sees_a_missing_day_only_through_the_full_lake_calendar(tmp_path: Path) -> None:
+    """MFT-185: one cell's data quality is judged on its own names and dates, but
+    one name alone cannot define the calendar: Y lacks 20240103 entirely, and a
+    scoped audit that derives dates from Y's own bars would never expect that day."""
+    root = tmp_path / "market_data"
+    days = {"NSE_EQ|X": ("20240102", "20240103", "20240104"), "NSE_EQ|Y": ("20240102", "20240104")}
+    for instrument, dates in days.items():
+        target = root / "intraday_minutes_1" / instrument.replace("|", "_")
+        target.mkdir(parents=True)
+        rows = [row for date in dates for row in full_day(instrument, date)]
+        (target / "2024-01.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+
+    full = audit_historical_lake(lake_root=root)["metrics"]
+    calendar = {k: full[k] for k in ("calendar_dates", "short_session_dates")}
+    assert calendar["calendar_dates"] == ["20240102", "20240103", "20240104"]
+
+    blind = audit_historical_lake(lake_root=root, instruments={"NSE_EQ|Y"})
+    assert blind["metrics"]["day_coverage"] == 1.0  # why a calendar must be borrowed
+    scoped = audit_historical_lake(lake_root=root, instruments={"NSE_EQ|Y"}, calendar=calendar)
+    assert scoped["metrics"]["instruments"] == 1
+    assert abs(scoped["metrics"]["day_coverage"] - 2 / 3) < 1e-9
+    assert scoped["classification"] != RESEARCH_CLEAN
+
+    clean = audit_historical_lake(lake_root=root, instruments={"NSE_EQ|X"}, calendar=calendar)
+    assert clean["classification"] == RESEARCH_CLEAN and clean["scope"] == "cell"
+    windowed = audit_historical_lake(lake_root=root, instruments={"NSE_EQ|Y"}, calendar=calendar,
+                                     start_date="20240104", end_date="20240104")
+    assert windowed["metrics"]["day_coverage"] == 1.0 and windowed["metrics"]["total_bars"] == NORMAL_SESSION_MINUTES

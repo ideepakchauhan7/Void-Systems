@@ -1,0 +1,10 @@
+{
+  "slug": "a16_fii_positioning",
+  "name": "A16 delayed FII index-futures positioning",
+  "pools": [
+    "A16 delayed FII index-futures positioning"
+  ],
+  "studies": [
+    "research/data/research/fii_positioning_study.py"
+  ]
+}

@@ -334,8 +334,13 @@ def identify_short_session_dates(stats: dict[tuple[str, str], DayStats], expecte
 
 
 def summarize_lake(
-    stats: dict[tuple[str, str], DayStats], *, expected_bars: int, unit: str = "minutes"
+    stats: dict[tuple[str, str], DayStats], *, expected_bars: int, unit: str = "minutes",
+    calendar: dict[str, list[str]] | None = None,
 ) -> dict[str, Any]:
+    """`calendar` (MFT-185, scoped audits): the full lake's `calendar_dates` and
+    `short_session_dates`. A few instruments cannot define the market calendar --
+    one name's half-missing day would read as a short session, and a day it lacks
+    entirely would not be expected at all -- so a scoped audit borrows both."""
     if not stats:
         return {
             "instruments": 0,
@@ -359,8 +364,12 @@ def summarize_lake(
             "worst_missing_instruments": [],
         }
 
-    short_dates = identify_short_session_dates(stats, expected_bars)
-    all_dates = {date_key for (_, date_key) in stats}
+    if calendar is None:
+        short_dates = identify_short_session_dates(stats, expected_bars)
+        all_dates = {date_key for (_, date_key) in stats}
+    else:
+        short_dates = set(calendar["short_session_dates"])
+        all_dates = set(calendar["calendar_dates"])
     instruments = sorted({instrument for (instrument, _) in stats})
     # Full-session dates are the universe's trading calendar for coverage scoring.
     full_dates = all_dates - short_dates
@@ -460,6 +469,8 @@ def summarize_lake(
         "trading_dates": len(all_dates),
         "full_session_dates": len(full_dates),
         "short_session_dates": sorted(short_dates),
+        "calendar_dates": sorted(all_dates),
+        "observed_last_date": max((d for (_, d) in stats), default=""),
         "day_completeness": rate(completeness_num, completeness_den),
         "day_coverage": rate(coverage_present, coverage_expected),
         "pre_listing_absent_days": pre_listing_total,
@@ -589,8 +600,16 @@ def audit_historical_lake(
     unit: str = "minutes",
     interval: int = 1,
     session_timings: Path = DEFAULT_SESSION_TIMINGS,
+    instruments: set[str] | None = None,
+    start_date: str | None = None,
+    end_date: str | None = None,
+    calendar: dict[str, list[str]] | None = None,
 ) -> dict[str, Any]:
-    """MFT-013: multiprocessing across instruments was tried and reverted.
+    """MFT-185 scoped audit: `instruments` (keys such as NSE_EQ|INE002A01018) and
+    an inclusive YYYYMMDD window restrict the audit to one cell's own data, with
+    `calendar` borrowed from the unit's latest full audit (see summarize_lake).
+
+    MFT-013: multiprocessing across instruments was tried and reverted.
     Each dataset's records only ever produce keys scoped to its own
     instrument, so the computation looked embarrassingly parallel -- but
     measured on the real lake, a ProcessPoolExecutor split made things
@@ -614,22 +633,34 @@ def audit_historical_lake(
     set_session_timings(load_session_timings(session_timings))
     candle_dir = f"intraday_{unit}_{interval}"
     datasets = [d for d in discover_datasets(lake_root) if d.startswith(candle_dir + "/")]
+    if instruments is not None:
+        wanted = {key.replace("|", "_") for key in instruments}
+        datasets = [d for d in datasets if d.split("/", 1)[1] in wanted]
+    lo, hi = start_date or "00000000", end_date or "99999999"
+
+    def in_window(records: Iterable[dict[str, Any]]) -> Iterator[dict[str, Any]]:
+        for row in records:
+            if lo <= (_date_key_of(str(row.get("ts", ""))) or "") <= hi:
+                yield row
+
     stats: dict[tuple[str, str], DayStats] = {}
     files_read = 0
     for dataset in datasets:
         for path in iter_dataset_files(lake_root, dataset):
-            accumulate_day_stats(iter_lake_records(path), stats)
+            accumulate_day_stats(in_window(iter_lake_records(path)), stats)
             files_read += 1
+    if calendar is not None:
+        calendar = {key: [d for d in dates if lo <= d <= hi] for key, dates in calendar.items()}
 
     expected_bars = expected_bars_for(unit, interval)
-    metrics = summarize_lake(stats, expected_bars=expected_bars, unit=unit)
+    metrics = summarize_lake(stats, expected_bars=expected_bars, unit=unit, calendar=calendar)
     metrics["files_read"] = files_read
     metrics["datasets"] = len(datasets)
     metrics["session_timings"] = str(session_timings) if _SESSION_CHANGES else "constant 09:15-15:29"
     quality = classify_historical_quality(metrics)
     return {
         "generated_at": datetime.now(IST).isoformat(),
-        "scope": "historical_intraday_candles",
+        "scope": "historical_intraday_candles" if instruments is None else "cell",
         "candle_unit": unit,
         "candle_interval": interval,
         "classification": quality["classification"],
@@ -718,8 +749,17 @@ def main(argv: list[str] | None = None) -> int:
                         help="Also write the canonical signal the ranker gates on. Off by default: "
                              "a PARTIAL from any one unit sets alpha_allowed=false and blocks every "
                              "candidate in the repo, so promoting must be deliberate.")
+    parser.add_argument("--cell-out", type=Path,
+                        help="MFT-185 scoped audit of one cell: write ONLY this file (never the shared "
+                             "signal). Needs --instruments-file.")
+    parser.add_argument("--instruments-file", type=Path,
+                        help="JSON list of instrument keys, or a JSON object with an `instrument_keys` list")
+    parser.add_argument("--start-date", help="YYYYMMDD, inclusive")
+    parser.add_argument("--end-date", help="YYYYMMDD, inclusive")
     args = parser.parse_args(argv)
 
+    if args.cell_out:
+        return _scoped_main(args)
     payload = audit_historical_lake(lake_root=args.lake_root, unit=args.unit, interval=args.interval,
                                     session_timings=args.session_timings)
     payload["unit"] = args.unit
@@ -742,6 +782,35 @@ def main(argv: list[str] | None = None) -> int:
         "notes": payload["notes"],
     }, indent=2, sort_keys=True))
     return 0 if payload["classification"] in {RESEARCH_CLEAN, PARTIAL} else 1
+
+
+def _scoped_main(args: argparse.Namespace) -> int:
+    if args.promote_signal or not args.instruments_file:
+        raise SystemExit("--cell-out needs --instruments-file and never promotes the shared signal")
+    listed = json.loads(args.instruments_file.read_text())
+    keys = set(listed["instrument_keys"] if isinstance(listed, dict) else listed)
+    suffix = unit_suffix(args.unit, args.interval)
+    full_path = args.analytics_root / f"historical_data_quality_{suffix}_latest.json"
+    full = json.loads(full_path.read_text()) if full_path.is_file() else {}
+    full_metrics = full.get("metrics", {})
+    if "calendar_dates" not in full_metrics:
+        # Fail closed: without the market calendar a scoped audit cannot see a missing day.
+        raise SystemExit(f"{full_path} has no calendar_dates; run the full audit for this unit first")
+    calendar = {k: full_metrics[k] for k in ("calendar_dates", "short_session_dates")}
+    payload = audit_historical_lake(lake_root=args.lake_root, unit=args.unit, interval=args.interval,
+                                    session_timings=args.session_timings, instruments=keys,
+                                    start_date=args.start_date, end_date=args.end_date, calendar=calendar)
+    if payload["metrics"].get("observed_last_date", "") > max(calendar["calendar_dates"], default=""):
+        payload.update(classification=REJECTED, alpha_allowed=False,
+                       reason=f"cell data runs past the full audit's calendar ({full_path}); rerun the full audit")
+    payload.update(unit=args.unit, interval=args.interval, instruments_requested=len(keys),
+                   instruments_file=str(args.instruments_file), start_date=args.start_date,
+                   end_date=args.end_date, calendar_source=str(full_path),
+                   calendar_generated_at=full.get("generated_at"))
+    if not args.no_write:
+        write_atomic_json(args.cell_out, payload)
+    print(json.dumps({k: payload[k] for k in ("classification", "alpha_allowed", "reason")}, indent=2))
+    return 0 if payload["classification"] == RESEARCH_CLEAN else 1
 
 
 if __name__ == "__main__":

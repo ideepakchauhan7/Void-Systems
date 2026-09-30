@@ -1,0 +1,10 @@
+{
+  "slug": "a2b_beta_hedged_momentum",
+  "name": "A2b beta-hedged cross-sectional momentum",
+  "pools": [
+    "A2b beta-hedged cross-sectional momentum, monthly rebalance"
+  ],
+  "studies": [
+    "research/data/research/beta_hedged_momentum_study.py"
+  ]
+}

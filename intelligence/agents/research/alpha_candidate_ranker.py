@@ -36,11 +36,10 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
+sys.path.append(str(Path(__file__).resolve().parents[3] / "research"))  # research/strategies (MFT-185)
 
 from agents.research.alpha_statistics import (  # noqa: E402
     evaluate_deflated_sharpe,
-    family_adjusted_threshold,
-    fdr_required_probability,
     sample_kurtosis,
     sample_skewness,
 )
@@ -240,45 +239,17 @@ MIN_BENCHMARK_T = 2.0
 # confined to one era cannot do.
 MIN_ERA_T = 2.0
 
-# MFT-016 (2026-09-09, Head of Trading: Deepak Chauhan): hypothesis families are
-# FROZEN at the current corpus count. Every new family raises
-# family_adjusted_threshold()'s required probability for every EXISTING
-# candidate (0.95 -> 0.99615 -> 0.99643 as families rose 1 -> 10 -> 13 -> 14,
-# per CLAUDE.md's own running account of the multiple-testing correction) --
-# so running one more study is not a free look, it is a cost charged to
-# everything already recorded. test_hypothesis_family_count_is_frozen (in
-# tests/unit/test_alpha_candidate_ranker.py) recomputes the real family count
-# from research/data/analytics/ and fails the moment it diverges from this constant.
-# A genuinely new family requires: (1) Head of Trading's named, dated approval
-# recorded in CLAUDE.md, exactly as this freeze itself was, and (2) updating
-# this constant in the same change -- never bump it to make a failing test
-# pass without both.
-#
-# Raised 14 -> 15 on 2026-09-16 (MFT-100, Head of Trading: Deepak Chauhan) to
-# admit family A14, betting-against-beta -- see CLAUDE.md's 2026-09-16 entry
-# for the approval and rationale. Required probability moves 0.99643 -> 0.99667.
-#
-# Raised 15 -> 16 on 2026-09-16 (MFT-101, Head of Trading: Deepak Chauhan) to
-# admit family A15, insider-purchase drift on SEBI PIT disclosures -- see
-# CLAUDE.md's 2026-09-16 MFT-101 entry for the approval, the endpoint scoping
-# that preceded it, and the two declared cells. Required probability moves
-# 0.99667 -> 0.99688 for every one of the other 15 families.
-#
-# Raised 16 -> 17 on 2026-09-26 (MFT-146, Head of Trading: Deepak Chauhan) to
-# admit family A16, delayed FII index-futures positioning -- one declared cell,
-# research/data/research/fii_positioning_study.py. Required probability moves
-# 0.99688 -> 0.99706; a2mom_12m1_quintile_longonly (P = 0.9995) was checked
-# against it before approval and still passes.
-#
-# Raised 17 -> 18 on 2026-09-26 (MFT-147, Head of Trading: Deepak Chauhan) to
-# admit family A17, NIFTY turn-of-month -- one declared cell,
-# research/data/research/turn_of_month_study.py. Required probability moves
-# 0.99706 -> 0.99722; a2mom (P = 0.9995) was checked against it before approval.
-#
-# Raised 18 -> 19 on 2026-09-30 (MFT-184, Head of Trading: Deepak Chauhan) to
-# admit family A18, NIFTY expiry-cycle -- two declared cells on NIFTYBEES,
-# research/data/research/expiry_cycle_study.py.
-FROZEN_HYPOTHESIS_FAMILY_COUNT = 19
+# MFT-185 (2026-09-30, Head of Trading: Deepak Chauhan): STRATEGIES ARE INDEPENDENT.
+# Until now every strategy sat in a "hypothesis family" count that raised
+# MIN_DEFLATED_PROBABILITY for all the others (Bonferroni 0.95 -> 0.99715 across 18
+# families, Benjamini-Hochberg from MFT-150), and MFT-016 froze that count so a new
+# study needed a named approval. All of that is gone: a strategy is deflated only
+# for the configurations it tried itself, at MIN_DEFLATED_PROBABILITY, and adding
+# one changes nobody else's score. `research/strategies/<slug>/strategy.json` is
+# the one place that says which documents belong to which strategy; the corpus
+# test in tests/unit/test_strategies.py fails on a document no strategy claims.
+# Registering a new strategy is still an act (see CLAUDE.md), but it is no longer a
+# tax on the existing ones.
 
 
 @dataclass
@@ -299,7 +270,7 @@ class CandidateEvidence:
 
     name: str
     source: str
-    family: str = ""
+    strategy: str = ""
     sharpe: float = 0.0
     net_edge_bps: float | None = None
     n_observations: int | None = None
@@ -330,9 +301,9 @@ class CandidateEvidence:
     era_stability: dict | None = None
     # The cell this document CONFIRMS or re-slices, by `alpha_name`. A
     # confirmation is not an independent hypothesis: the configuration it tests
-    # was chosen by searching its parent's family, and running it again on fresh
+    # was chosen by searching its parent's strategy, and running it again on fresh
     # data does not un-happen that search. Declaring the parent lets the deflated
-    # Sharpe pool the two, which is what stops a one-trial family from having a
+    # Sharpe pool the two, which is what stops a one-trial strategy from having a
     # benchmark of zero. None means "this is an independent hypothesis", which is
     # a claim the study author is making.
     confirms: str | None = None
@@ -411,24 +382,26 @@ def _opt_int(value) -> int | None:
     return int(result) if result is not None else None
 
 
-def hypothesis_family(data: dict, name: str) -> str:
-    """Which hypothesis this document is a configuration OF.
+def strategy_key(data: dict, name: str) -> str:
+    """Which strategy this document is a configuration OF.
 
     The deflated Sharpe's benchmark comes from the dispersion of trials under a
     common null, which holds across the cells of one study -- same signal, same
     cost model, varying parameters -- and fails across studies, where the
     dispersion is real difference rather than luck. So the trial pool is the
-    family, and `study.study` is what declares it.
+    strategy, and `study.strategy` declares it. `study.hypothesis_family` and
+    `study.study` are read as the same thing for documents written before
+    MFT-185; they are not rewritten, so every existing document keeps its pool.
 
     Eighteen documents predate the `study` block (A1's cash50/indexproxy and
     A1b's indexfut). Their prefix is used instead, which splits A1's cash and
-    index-proxy panels into separate families -- correct rather than merely
+    index-proxy panels into separate pools -- correct rather than merely
     convenient, since those differ by instrument class and it is exactly that
     cost-drag difference that inflates a pooled dispersion.
     """
     study = data.get("study")
     if isinstance(study, dict):
-        declared = study.get("hypothesis_family") or study.get("study")
+        declared = study.get("strategy") or study.get("hypothesis_family") or study.get("study")
         if isinstance(declared, str) and declared.strip():
             return declared.strip()
     return name.split("_", 1)[0] or name
@@ -456,7 +429,7 @@ def _declared_confirms(data: dict) -> str | None:
     `earnings_confirmation_study` and `pairs_confirmation_study` have recorded
     this under `study.confirms` since they were written -- the ranker simply was
     not reading it, so every derivative document in the corpus was scored as an
-    independent hypothesis against its own two-trial family. Reading the field
+    independent hypothesis against its own two-trial pool. Reading the field
     the studies already emit is a CORRECTION rather than a new requirement: it
     needs no re-run, and it can only raise a benchmark, so it cannot promote
     anything that was previously failing.
@@ -484,7 +457,7 @@ def load_evidence(data: dict, source: str) -> CandidateEvidence:
     return CandidateEvidence(
         name=(name := str(data.get("alpha_name") or Path(source).stem)),
         source=source,
-        family=hypothesis_family(data, name),
+        strategy=strategy_key(data, name),
         sharpe=safe_float(data.get("sharpe_ratio")),
         net_edge_bps=_opt_float(edge),
         n_observations=_opt_int(data.get("n_observations") or data.get("trade_count")),
@@ -648,34 +621,25 @@ def evaluate_gates(evidence: CandidateEvidence, deflated: dict) -> list[Gate]:
         gates.append(Gate("net_edge_bps", ok,
                           f"{evidence.net_edge_bps:.2f} bps vs required >{required:.2f} ({basis})"))
 
-    # 2. Multiple-testing correction, in two parts.
+    # 2. Multiple-testing correction: the deflated Sharpe corrects for picking the
+    # best of N configurations WITHIN one strategy. Its benchmark comes from the
+    # dispersion of that strategy's trials under a COMMON NULL, which is why the
+    # pool is the strategy: pooling every study in the repo estimated a dispersion
+    # driven by real differences in cost drag and instrument class rather than by
+    # luck, and produced a benchmark Sharpe of 8.14. There is no correction ACROSS
+    # strategies (MFT-185): each is judged on its own evidence.
     #
-    # WITHIN the hypothesis family, the deflated Sharpe corrects for picking the
-    # best of N configurations. Its benchmark comes from the dispersion of those
-    # trials under a COMMON NULL, which is why the pool is the family: pooling
-    # every study in the repo estimated a dispersion driven by real differences in
-    # cost drag and instrument class rather than by luck, and produced a benchmark
-    # Sharpe of 8.14 -- not a threshold for anything, and it failed every
-    # candidate for a reason unrelated to the candidate.
-    #
-    # ACROSS families, splitting the pool would on its own make this gate more
-    # permissive, because a smaller pool has a lower expected maximum. So the
-    # cross-family selection is corrected explicitly instead, by raising the
-    # required probability with the number of families screened.
-    #
-    # WITHIN a family the benchmark is an expected maximum over that family's
-    # trials, so a family of ONE has a benchmark of exactly 0.0 and any positive
-    # Sharpe passes. That is a mechanical bypass rather than a result, and it is
-    # reachable simply by giving a document a new `study.study` label: the pit
-    # re-run of `a8pead_h5_graded_neutral` fails at P = 0.8198 inside A8's own
-    # thirteen trials and passes at P = 1.0000 relabelled, on identical evidence.
-    # A document that confirms or re-slices another cell must therefore declare
-    # its lineage, and `rank_candidates` pools it with its parent -- see
-    # `confirmation_pool`. Silence is safe here only because a document WITHOUT
-    # `confirms` is claiming to be an independent hypothesis; a document naming a
-    # parent that is not in the corpus fails this gate rather than falling back to
-    # its own small pool, which would be the permissive default the gate set
-    # exists to refuse.
+    # A strategy of ONE has a benchmark of exactly 0.0 and any positive Sharpe
+    # passes. That is a mechanical bypass rather than a result, and it is
+    # reachable simply by giving a document a new label: the pit re-run of
+    # `a8pead_h5_graded_neutral` fails at P = 0.8198 inside A8's own thirteen
+    # trials and passes at P = 1.0000 relabelled, on identical evidence. A document
+    # that confirms or re-slices another cell must therefore declare its lineage,
+    # and `rank_candidates` pools it with its parent. Silence is safe here only
+    # because a document WITHOUT `confirms` is claiming to be an independent
+    # hypothesis; a document naming a parent that is not in the corpus fails this
+    # gate rather than falling back to its own small pool, which would be the
+    # permissive default the gate set exists to refuse.
     if deflated.get("lineage_error"):
         gates.append(Gate("deflated_sharpe", False, str(deflated["lineage_error"])))
     else:
@@ -689,10 +653,9 @@ def evaluate_gates(evidence: CandidateEvidence, deflated: dict) -> list[Gate]:
             "deflated_sharpe",
             probability >= required,
             f"P(true Sharpe > selection-bias benchmark {benchmark:.3f}) = {probability:.4f}, "
-            f"required >={required:.5f} ({MIN_DEFLATED_PROBABILITY} corrected for "
-            f"{deflated.get('n_families_screened', 1)} hypothesis families), across "
-            f"{deflated.get('n_trials_screened', 0)} trials in family "
-            f"{deflated.get('family', 'unknown')!r}{lineage}"
+            f"required >={required:.5f}, across "
+            f"{deflated.get('n_trials_screened', 0)} trials of strategy "
+            f"{deflated.get('strategy', 'unknown')!r}{lineage}"
             + (f"; Sharpe basis: {deflated['sharpe_basis']}" if deflated.get("sharpe_basis") else ""),
         ))
 
@@ -1035,58 +998,58 @@ def recommend(gates: list[Gate]) -> str:
 
 @dataclass(frozen=True)
 class _TrialPool:
-    family_sharpes: list[float]
+    pool_sharpes: list[float]
     lineage_error: str | None = None
     pooled_with_parent: str | None = None
 
 
 def _resolve_trial_pool(
     evidence: CandidateEvidence,
-    families: dict[str, list[float]],
-    family_of: dict[str, str],
+    strategies: dict[str, list[float]],
+    strategy_of: dict[str, str],
 ) -> _TrialPool:
     """The trial pool one candidate is measured against for the deflated Sharpe.
 
-    Ordinarily `families[evidence.family]`. A document declaring `confirms` is
+    Ordinarily `strategies[evidence.strategy]`. A document declaring `confirms` is
     measured against its PARENT's pool instead (see the LINEAGE comment in
     `rank_candidates`), with its own Sharpe appended -- UNLESS it already
-    shares its parent's family label. `families` was built by iterating every
+    shares its parent's strategy label. `strategies` was built by iterating every
     document in `evidence_list` and appending each one's Sharpe under its own
-    family, so a confirmation that reuses its parent's family string is
-    already present once in `families[parent_family]`; appending its Sharpe a
+    strategy, so a confirmation that reuses its parent's strategy string is
+    already present once in `strategies[parent_strategy]`; appending its Sharpe a
     second time here would double-count that one trial, inflating the pool
     and overstating how many independent trials this candidate is judged
     against (Copilot review, PR #2).
 
     Factored out from `rank_candidates` so this can be unit-tested directly
-    against synthetic families/lineage rather than only through a full
+    against synthetic strategies/lineage rather than only through a full
     `research/data/analytics/*.json` corpus on disk.
     """
     if not evidence.confirms:
-        return _TrialPool(family_sharpes=families.get(evidence.family, [evidence.sharpe]))
+        return _TrialPool(pool_sharpes=strategies.get(evidence.strategy, [evidence.sharpe]))
 
-    parent_family = family_of.get(evidence.confirms)
-    if parent_family is None:
+    parent_strategy = strategy_of.get(evidence.confirms)
+    if parent_strategy is None:
         return _TrialPool(
-            family_sharpes=families.get(evidence.family, [evidence.sharpe]),
+            pool_sharpes=strategies.get(evidence.strategy, [evidence.sharpe]),
             lineage_error=(
                 f"declares confirms={evidence.confirms!r}, but no document with that "
                 f"alpha_name is in the corpus, so the parent's trial pool cannot be "
-                f"established. A confirmation is scored against the family its "
+                f"established. A confirmation is scored against the strategy its "
                 f"hypothesis was selected from; without it the benchmark would "
                 f"collapse toward zero and this gate would pass on relabelling alone"),
         )
 
-    parent_sharpes = list(families.get(parent_family, []))
-    if evidence.family == parent_family:
-        family_sharpes = parent_sharpes
+    parent_sharpes = list(strategies.get(parent_strategy, []))
+    if evidence.strategy == parent_strategy:
+        pool_sharpes = parent_sharpes
     else:
         # Concatenated, never de-duplicated across genuinely different
-        # families: two different cells can post the same Sharpe, and
+        # strategies: two different cells can post the same Sharpe, and
         # dropping one would understate the trial count in the direction
         # that makes this gate easier.
-        family_sharpes = parent_sharpes + [evidence.sharpe]
-    return _TrialPool(family_sharpes=family_sharpes, pooled_with_parent=evidence.confirms)
+        pool_sharpes = parent_sharpes + [evidence.sharpe]
+    return _TrialPool(pool_sharpes=pool_sharpes, pooled_with_parent=evidence.confirms)
 
 
 def contradicting_confirmations(
@@ -1147,14 +1110,14 @@ def contradicting_confirmations(
 def load_deduped_evidence_corpus(directory: str = "research/data/analytics") -> tuple[list[CandidateEvidence], int]:
     """Load every `backtest_*.json` candidate document, newest-per-`alpha_name`
     only. Extracted from `rank_candidates()` so this is the ONE place the corpus
-    is assembled -- MFT-016's frozen-family-count test calls this directly rather
+    is assembled -- the strategy-registry test calls this directly rather
     than re-deriving its own glob/dedup logic, which would risk silently drifting
     from what the ranker itself actually scores.
 
     Returns (deduped evidence list, count of superseded/older documents dropped).
     """
     # Every document, never a tail: a cap would drop the alphabetically first
-    # families from the trial pools once the corpus grew past it (MFT-165).
+    # strategies from the trial pools once the corpus grew past it (MFT-165).
     paths = sorted(Path(directory).glob("backtest_*.json"))
     loaded: list[CandidateEvidence] = []
     for path in paths:
@@ -1167,7 +1130,7 @@ def load_deduped_evidence_corpus(directory: str = "research/data/analytics") -> 
     # `alpha_name` appears once per run -- and the pit re-run of
     # `a8pead_h5_graded_neutral` was being pooled as a thirteenth trial alongside
     # its own lake twin, against which it was then measured. Accumulating punishes
-    # re-measuring a cell more honestly: it raised that family's benchmark from
+    # re-measuring a cell more honestly: it raised that strategy's benchmark from
     # 1.1417 to 1.1956 purely because the study was re-run. Paths sort
     # lexicographically and the date is the suffix, so the last one wins.
     newest: dict[str, CandidateEvidence] = {}
@@ -1180,13 +1143,13 @@ def load_deduped_evidence_corpus(directory: str = "research/data/analytics") -> 
 
 def portfolio_trial_members(evidence: CandidateEvidence,
                             corpus: dict[str, CandidateEvidence]) -> tuple[list[CandidateEvidence], str | None]:
-    """Union the selected components' whole family pools, including confirmations."""
+    """Union the selected components' whole strategy pools, including confirmations."""
     names = (evidence.portfolio_study or {}).get("portfolio_of")
     if (not isinstance(names, list) or len(names) < 2
             or any(not isinstance(name, str) or not name.strip() for name in names)
             or len(set(names)) != len(names)):
         return [], "portfolio_of must name at least two distinct components"
-    families: set[str] = set()
+    pools: set[str] = set()
     for name in names:
         member = corpus.get(name)
         if member is None or member.portfolio_study is not None or name == evidence.name:
@@ -1195,11 +1158,11 @@ def portfolio_trial_members(evidence: CandidateEvidence,
             parent = corpus.get(member.confirms)
             if parent is None or parent.portfolio_study is not None:
                 return [], f"portfolio component {name!r} has an unresolved confirmation parent"
-            families.add(parent.family)
+            pools.add(parent.strategy)
         else:
-            families.add(member.family)
+            pools.add(member.strategy)
     pool = [member for member in corpus.values()
-            if member.portfolio_study is None and (member.family in families or member.name in names)]
+            if member.portfolio_study is None and (member.strategy in pools or member.name in names)]
     return pool, None
 
 
@@ -1384,16 +1347,57 @@ def evaluate_portfolio_gates(evidence: CandidateEvidence, gates: list[Gate],
     return gates
 
 
-def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/ranked_candidates.json",
-                    emit_log: bool = True) -> list[dict]:
+def cell_data_quality(evidence: CandidateEvidence, manifest: dict, scoped_quality: dict) -> tuple[bool, dict]:
+    """MFT-185: a cell with a manifest is judged on its own data-quality route only;
+    the platform-wide verdict neither blocks nor admits it. Fails closed."""
+    route = (manifest.get("data_quality") or {}).get("route")
+    if manifest.get("data_quality_hold"):
+        return False, {"route": "cell", "reason": f"held: {manifest['data_quality_hold']}"}
+    if route == "candidate_scoped_pit":
+        allowed, row = candidate_scoped_promotion_allowed(evidence, scoped_quality)
+        return allowed, {"route": "cell:candidate_scoped_pit", **row}
+    if route == "historical_lake":
+        dq = manifest["data_quality"]
+        report = read_json(dq.get("report", ""), {})
+        allowed = (report.get("scope") == "cell" and alpha_promotion_allowed(report)
+                   and report.get("instruments_file") == dq.get("instruments_file"))
+        return allowed, {"route": "cell:historical_lake", "report": dq.get("report"),
+                         "classification": report.get("classification", "MISSING"),
+                         "alpha_allowed": allowed, "reason": report.get("reason", "no scoped report")}
+    return False, {"route": "cell", "reason": f"unknown data-quality route {route!r}"}
+
+
+def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = True,
+                    strategy: str | None = None, cell: str | None = None) -> list[dict]:
+    """`strategy` (a slug from research/strategies/) ranks only that strategy's
+    documents. Nothing crosses strategies, so its rows equal the same rows of the
+    full ranking (tests/unit/test_strategies.py); it just writes its own report.
+    `cell` (an alpha_name in that strategy) keeps only that cell's row; the cell is
+    still deflated against its whole pool."""
+    if report_path is None:
+        report_path = ("intelligence/agents/proposals/ranked_candidates.json" if strategy is None
+                       else f"intelligence/agents/proposals/ranked_{cell or strategy}.json")
     data_quality = current_data_quality()
     evidence_list, superseded = load_deduped_evidence_corpus()
+    if strategy is not None:
+        from strategies import pools_for  # research/ is on the path in tests and ops scripts
+
+        pools = pools_for(strategy)
+        evidence_list = [e for e in evidence_list if e.strategy in pools]
     globally_allowed = alpha_promotion_allowed(data_quality)
     scoped_quality = current_candidate_data_quality()
     scoped_assessments: dict[str, dict] = {}
     eligible_names: set[str] = set()
+    from strategies import cell_manifests  # research/ is on the path in tests and ops scripts
+
+    manifests = cell_manifests()
     for evidence in evidence_list:
-        if globally_allowed:
+        if evidence.name in manifests:
+            allowed, scoped_assessments[evidence.name] = cell_data_quality(
+                evidence, manifests[evidence.name], scoped_quality)
+            if allowed:
+                eligible_names.add(evidence.name)
+        elif globally_allowed:
             eligible_names.add(evidence.name)
             scoped_assessments[evidence.name] = {
                 "route": "global_platform_quality",
@@ -1441,45 +1445,36 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
     # Excluding losers here would understate selection bias and inflate the
     # survivors' deflated Sharpe -- the exact error this gate exists to prevent.
     #
-    # But trials are pooled BY HYPOTHESIS FAMILY, not globally. The deflated
-    # Sharpe's benchmark is an expected maximum under a common null; across
-    # families the dispersion is real difference rather than luck, and pooling it
-    # produced a benchmark of 8.14 that failed everything for reasons unrelated to
-    # any candidate. The cross-family selection is not dropped -- it is corrected
-    # in the required probability below, which is the honest place for it.
-    families: dict[str, list[float]] = {}
+    # Trials are pooled PER STRATEGY, not globally: a strategy is deflated for the
+    # configurations it tried itself and for nothing else. Across strategies the
+    # dispersion is real difference rather than luck (pooling it produced a
+    # benchmark of 8.14), and since MFT-185 (2026-09-30) there is no cross-strategy
+    # correction either: running one more strategy never changes another's score.
+    strategies: dict[str, list[float]] = {}
     # The same trials on the directly measured per-observation basis (gate
     # defects #16/#17), NaN where a document predates `deflation_series`.
-    families_direct: dict[str, list[float]] = {}
+    strategies_direct: dict[str, list[float]] = {}
     for candidate in evidence_list:
         if candidate.portfolio_study is not None:
-            continue  # MFT-171: combining cannot create an independent family.
-        families.setdefault(candidate.family, []).append(candidate.sharpe)
-        families_direct.setdefault(candidate.family, []).append(
+            continue  # MFT-171: combining cannot create an independent strategy.
+        strategies.setdefault(candidate.strategy, []).append(candidate.sharpe)
+        strategies_direct.setdefault(candidate.strategy, []).append(
             candidate.deflation_series["sharpe"] if candidate.deflation_series else math.nan)
-    n_families = len(families)
-    # Kept for the record beside the BH value (MFT-150): the pre-2026-09-26 rule.
-    bonferroni_required = family_adjusted_threshold(MIN_DEFLATED_PROBABILITY, n_families)
 
-    # LINEAGE. Within a family the benchmark is an expected maximum over that
-    # family's trials, so a family of ONE has a benchmark of exactly 0.0 and any
+    # LINEAGE. Within a strategy the benchmark is an expected maximum over that
+    # strategy's trials, so a strategy of ONE has a benchmark of exactly 0.0 and any
     # positive Sharpe clears the gate. That is reachable by relabelling alone: the
     # pit re-run of `a8pead_h5_graded_neutral` fails at P = 0.8198 among A8's own
-    # trials and passes at P = 1.0000 as a family of one, on identical evidence.
-    # The A8b era cells already sit in two-trial families whose benchmarks read
+    # trials and passes at P = 1.0000 as a strategy of one, on identical evidence.
+    # The A8b era cells already sit in two-trial pools whose benchmarks read
     # 0.0931 and 0.1236 against their parent's 1.1956.
     #
     # A confirmation is not an independent hypothesis. The configuration it tests
-    # was chosen by searching its parent's family, and re-running it on fresh data
+    # was chosen by searching its parent's strategy, and re-running it on fresh data
     # does not un-happen that search -- it makes the EVIDENCE better, which shows
     # up as a higher Sharpe, and that is the honest way to clear this gate. So a
     # document declaring `confirms` is measured against its parent's pool.
-    #
-    # Note what is deliberately NOT done: the confirmation still counts as its own
-    # family in `n_families`, which keeps the union bound at its stricter value.
-    # Collapsing it there too would be a loosening, and this fix should not carry
-    # one in with it.
-    family_of: dict[str, str] = {c.name: c.family for c in evidence_list}
+    strategy_of: dict[str, str] = {c.name: c.strategy for c in evidence_list}
     corpus = {c.name: c for c in evidence_list}
 
     # Which documents declare themselves a confirmation of which parent.
@@ -1515,13 +1510,13 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
     # detail says so explicitly, so an approver can see the contradiction came
     # from a document that is itself blocked.
     for evidence in evidence_list:
-        pool = _resolve_trial_pool(evidence, families, family_of)
-        family_sharpes = pool.family_sharpes
+        pool = _resolve_trial_pool(evidence, strategies, strategy_of)
+        pool_sharpes = pool.pool_sharpes
         lineage_error = pool.lineage_error
         portfolio_members = None
         if evidence.portfolio_study is not None:
             portfolio_members, lineage_error = portfolio_trial_members(evidence, corpus)
-            family_sharpes = [member.sharpe for member in portfolio_members]
+            pool_sharpes = [member.sharpe for member in portfolio_members]
         pooled_with_parent = pool.pooled_with_parent
         # Gate defect #15: candidate and trial pool on the per-observation basis
         # n is counted in. The pool is scaled by the CANDIDATE's k, which scales
@@ -1539,13 +1534,13 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
                 trial_sharpes = [member.sharpe / math.sqrt(252) for member in portfolio_members]
             else:
                 direct_pool = _resolve_trial_pool(
-                    replace(evidence, sharpe=series["sharpe"]), families_direct, family_of).family_sharpes
+                    replace(evidence, sharpe=series["sharpe"]), strategies_direct, strategy_of).pool_sharpes
                 trial_sharpes = [direct if math.isfinite(direct) else annual / k
-                                 for direct, annual in zip(direct_pool, family_sharpes)]
+                                 for direct, annual in zip(direct_pool, pool_sharpes)]
             observed, n_obs = series["sharpe"], series["n"]
             skewness, kurtosis = series["skewness"], series["kurtosis"]
         else:
-            trial_sharpes = [sharpe / k for sharpe in family_sharpes]
+            trial_sharpes = [sharpe / k for sharpe in pool_sharpes]
             # Independent PERIODS where the study reports them, not pooled trips.
             # A8 handed this 6,975 per-name round trips clustered into a few dozen
             # reporting seasons and got P = 1.0000; the confidence was the count,
@@ -1560,13 +1555,12 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
             kurtosis=kurtosis,
         ).as_dict()
         deflated.update({
-            "family": evidence.family,
-            "n_families_screened": n_families,
-            "n_trials_all_families": len(evidence_list),
+            "strategy": evidence.strategy,
+            "n_trials_all_strategies": len(evidence_list),
             "n_documents_superseded": superseded,
             "base_probability": MIN_DEFLATED_PROBABILITY,
             "annualised_sharpe": evidence.sharpe,
-            "sharpe_basis": ("portfolio daily returns; family trials' annualised Sharpe / sqrt(252)"
+            "sharpe_basis": ("portfolio daily returns; component-strategy trials' annualised Sharpe / sqrt(252)"
                              if series and portfolio_members is not None
                              else f"per observation, measured directly on {series['basis']} "
                              f"(gate defects #16/#17)" if series
@@ -1575,7 +1569,7 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
                                   "keeps the pre-#15 rule until it is re-run"),
         })
         if portfolio_members is not None:
-            deflated["family"] = "portfolio component-family union"
+            deflated["strategy"] = "portfolio component-strategy union"
             deflated["portfolio_trial_members"] = [member.name for member in portfolio_members]
         if pooled_with_parent:
             deflated["pooled_with_parent"] = pooled_with_parent
@@ -1583,25 +1577,12 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
             deflated["lineage_error"] = lineage_error
         deflated_by_name[evidence.name] = deflated
 
-    # MFT-150 (approved 2026-09-26): the cross-family correction is Benjamini-
-    # Hochberg over each family's best document, which needs every document
-    # scored first. Nothing new is measured, so it applies to every document at
-    # the next re-rank.
-    leader_p: dict[str, float] = {}
-    for candidate in evidence_list:
-        if candidate.portfolio_study is not None:
-            continue
-        p = 1.0 - float(deflated_by_name[candidate.name]["deflated_probability"])
-        leader_p[candidate.family] = min(p, leader_p.get(candidate.family, 1.0))
-    required_probability, bh_rank = fdr_required_probability(list(leader_p.values()), MIN_DEFLATED_PROBABILITY)
+    # No cross-strategy correction (MFT-185, 2026-09-30, replacing the MFT-150
+    # Benjamini-Hochberg rule): every document is held to MIN_DEFLATED_PROBABILITY
+    # against its own strategy's trial pool.
     for evidence in evidence_list:
         deflated = deflated_by_name[evidence.name]
-        deflated.update({
-            "required_probability": round(required_probability, 6),
-            "cross_family_rule": f"Benjamini-Hochberg q={1 - MIN_DEFLATED_PROBABILITY:.2f} over "
-                                 f"{n_families} family leaders, k*={bh_rank} (MFT-150)",
-            "bonferroni_required_probability": round(bonferroni_required, 6),
-        })
+        deflated["required_probability"] = MIN_DEFLATED_PROBABILITY
         gates = evaluate_gates(evidence, deflated)
         scored_gates[evidence.name] = gates
         if evidence.name in eligible_names:
@@ -1671,13 +1652,15 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
     )
     for index, row in enumerate(ranked, 1):
         row["rank"] = index
+    if cell is not None:
+        ranked = [row for row in ranked if row["alpha_name"] == cell]
 
     write_report(report_path, ranked)
     promotable = sum(1 for row in ranked if row["recommendation"] == "PAPER_TRADE")
     if emit_log:
         log_agent(AGENT, "INFO", "alpha_candidates_ranked", count=len(ranked), promotable=promotable,
-                  trials=len(evidence_list), families=n_families,
-                  required_probability=round(required_probability, 6))
+                  trials=len(evidence_list), strategies=len(strategies),
+                  required_probability=MIN_DEFLATED_PROBABILITY)
     return ranked
 
 
@@ -1708,15 +1691,17 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-once", "--once", action="store_true")
     parser.add_argument("--test", action="store_true")
+    parser.add_argument("--strategy", help="rank one strategy (slug in research/strategies/) only")
     args = parser.parse_args()
     if args.test:
         os.environ["AGENT_TEST_MODE"] = "true"
-    rows = rank_candidates()
-    if not args.test:
+    rows = rank_candidates(strategy=args.strategy)
+    if not args.test and args.strategy is None:  # a single-strategy run is a manual look, no Telegram
         import asyncio
 
         asyncio.run(_notify(rows))
-    payload = read_json("intelligence/agents/proposals/ranked_candidates.json", {})
+    payload = read_json("intelligence/agents/proposals/ranked_"
+                        + (args.strategy or "candidates") + ".json", {})
     status = payload.get("status", "OK") if isinstance(payload, dict) else "OK"
     promotable = sum(1 for row in rows if row.get("recommendation") == "PAPER_TRADE")
     print(json.dumps({"ok": True, "status": status, "candidates": len(rows), "promotable": promotable}))

@@ -1,0 +1,10 @@
+{
+  "slug": "a17_turn_of_month",
+  "name": "A17 NIFTY turn-of-month",
+  "pools": [
+    "A17 NIFTY turn-of-month"
+  ],
+  "studies": [
+    "research/data/research/turn_of_month_study.py"
+  ]
+}

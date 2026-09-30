@@ -7,7 +7,7 @@ gitignored and overwritten each time, so "107 candidates and 0 promotable"
 has been living only in CLAUDE.md's prose, restated by hand after each
 research entry rather than backed by a committed, dated artifact. This
 script runs the ranker for real (no test-mode shortcuts, no synthetic
-data) and writes a compact, dated summary -- family count and a per-gate
+data) and writes a compact, dated summary -- strategy count and a per-gate
 failure tally, per this task's DoD -- to `intelligence/agents/reports/`, which this repo
 already force-commits dated snapshots into despite being gitignored for
 ordinary generated output (see `intelligence/agents/reports/kill_switch_fire_drill_20260811.md`).
@@ -51,7 +51,7 @@ def build_snapshot(rows: list[dict]) -> dict:
             ),
         }
 
-    families = {row["deflated_sharpe"]["family"] for row in rows}
+    strategies = {row["deflated_sharpe"]["strategy"] for row in rows}
     recommendations = Counter(row["recommendation"] for row in rows)
     gate_failures: Counter[str] = Counter()
     for row in rows:
@@ -63,7 +63,7 @@ def build_snapshot(rows: list[dict]) -> dict:
         "generated_at": datetime.now(IST).isoformat(),
         "status": "OK",
         "candidates_screened": len(rows),
-        "families": len(families),
+        "strategies": len(strategies),
         "documents_superseded_by_rerun": sample.get("n_documents_superseded"),
         "required_deflated_probability": sample.get("required_probability"),
         "recommendations": dict(recommendations),

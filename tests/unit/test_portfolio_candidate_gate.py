@@ -10,10 +10,10 @@ from agents.research import alpha_candidate_ranker as ranker
 from agents.research.alpha_statistics import sample_kurtosis, sample_skewness
 
 
-def test_declared_portfolio_uses_family_union_and_requires_forward_reconciled_returns(monkeypatch, tmp_path) -> None:
-    def component(name: str, family: str) -> CandidateEvidence:
+def test_declared_portfolio_uses_strategy_union_and_requires_forward_reconciled_returns(monkeypatch, tmp_path) -> None:
+    def component(name: str, strategy: str) -> CandidateEvidence:
         return CandidateEvidence(
-            name=name, source=f"backtest_{name}_20260927.json", family=family,
+            name=name, source=f"backtest_{name}_20260927.json", strategy=strategy,
             sharpe=2, net_edge_bps=30, n_observations=50, test_span_years=4,
             train_sharpe=2, test_sharpe=1.8, purged=True, embargo_bars=1,
             signal_half_life_minutes=60, holding_period_minutes=60,
@@ -45,7 +45,7 @@ def test_declared_portfolio_uses_family_union_and_requires_forward_reconciled_re
     observations = list(record["combined_daily_returns"].values())
     spread = stdev(observations)
     portfolio = CandidateEvidence(
-        name="book", source="backtest_book_20260927.json", family="made_up",
+        name="book", source="backtest_book_20260927.json", strategy="made_up",
         n_observations=30, gross_notional=50_000_000, point_in_time=True,
         deflation_series={"n": 30, "sharpe": mean(observations) / spread,
                           "std_per_observation": spread,

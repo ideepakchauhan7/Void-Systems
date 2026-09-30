@@ -135,9 +135,9 @@ def deflated_gate_power(
     one normal tail. Normal returns assumed (skew 0, kurtosis 3), the same as
     deflated_sharpe_ratio's defaults.
 
-    At a2mom's shape (n 70, 12.4/yr, SR0 0.16, 19 families) a true IR of 1.1
-    passes ~5% of the time: a family whose plausible edge cannot clear the gate
-    should not be spent (CLAUDE.md, research gates).
+    At a2mom's shape (n 70, 12.4/yr, SR0 0.16) a true IR of 1.1 passes ~5% at
+    the old 19-family bar (0.99737) and ~34% at 0.95: a strategy whose plausible
+    edge cannot clear the gate should not be registered (CLAUDE.md, research gates).
     """
     if n_observations < 2 or observations_per_year <= 0.0:
         return 0.0
@@ -207,67 +207,6 @@ def evaluate_deflated_sharpe(
     )
 
 
-def family_adjusted_threshold(base_probability: float, n_families: int) -> float:
-    """Required P(skill) once `n_families` separate hypothesis families have been
-    screened and the best is being promoted.
-
-    The deflated Sharpe corrects for picking the best of N configurations WITHIN a
-    hypothesis -- its benchmark comes from the dispersion of those trials under a
-    common null. That assumption breaks across families: A1's cells differ from
-    A11's by cost drag and instrument class, not by luck, so pooling them
-    estimates a dispersion that is real rather than noise and produces a benchmark
-    Sharpe of 8.14, which is not a threshold for anything.
-
-    Splitting the pool by family fixes the benchmark and would, on its own, make
-    the gate more permissive -- a smaller pool has a lower expected maximum. The
-    cross-family selection is therefore corrected here instead, and explicitly:
-    with F families screened, a union bound keeps the overall false-positive rate
-    at (1 - base) by requiring (1 - base) / F of each family.
-
-    Bonferroni rather than Šidák: the two differ by less than 0.001 at the family
-    counts this desk will ever reach, and the union bound needs no independence
-    assumption the families do not satisfy.
-
-    Deliberately uncapped. Screening a hundred families SHOULD require
-    near-certainty of the winner; a cap would let breadth buy a pass.
-    """
-    if n_families <= 1:
-        return float(base_probability)
-    alpha = (1.0 - float(base_probability)) / float(n_families)
-    return min(1.0 - 1e-12, 1.0 - alpha)
-
-
-def fdr_required_probability(leader_p_values: list[float], base_probability: float) -> tuple[float, int]:
-    """MFT-150 (approved 2026-09-26): the cross-family rule is Benjamini-Hochberg.
-
-    Each family is represented by its best document, p = 1 - P_deflated. With the
-    m leader p-values sorted, k* is the largest k with p(k) <= k/m * q, where
-    q = 1 - base_probability. Every document whose p <= p(k*) passes, so the
-    required probability is 1 - p(k*). With no k* nothing can pass, and the
-    Bonferroni value 1 - q/m is returned: no leader is below it, so no document is.
-
-    BH bounds the expected SHARE of false promotions at q, where Bonferroni bounds
-    the chance of even one. It admits everything Bonferroni admits, and possibly
-    more. Returns (required probability, k*).
-    """
-    q = 1.0 - float(base_probability)
-    ps = sorted(float(p) for p in leader_p_values)
-    m = len(ps)
-    if m <= 1:
-        return float(base_probability), int(bool(ps) and ps[0] <= q)
-    k_star = 0
-    for k, p in enumerate(ps, 1):
-        if p <= k / m * q:
-            k_star = k
-    bonferroni = family_adjusted_threshold(base_probability, m)
-    if k_star == 0:
-        return bonferroni, 0
-    # Never stricter than Bonferroni: when leaders sit at p = 0 (2026-09-26: two
-    # pre-#15 documents on the annualised basis), p(k*) collapses to 0, but a
-    # document at p <= q/m still passes Bonferroni and must pass BH.
-    return min(bonferroni, 1.0 - ps[k_star - 1]), k_star
-
-
 def sample_skewness(values: list[float]) -> float:
     n = len(values)
     if n < 3:
@@ -293,8 +232,8 @@ def sample_kurtosis(values: list[float]) -> float:
 
 def main(argv: list[str] | None = None) -> int:
     """MFT-193: `python -m agents.research.alpha_statistics --power 0.8 1.1 --n 70
-    --per-year 12.4 --families 20` prints P(pass) at the promotion threshold and
-    the 0.90 pilot floor. --families is the count AFTER the family is approved."""
+    --per-year 12.4 --sr0 0.16` prints P(pass) at the promotion threshold (0.95
+    since MFT-185) and the 0.90 pilot floor."""
     import argparse
 
     parser = argparse.ArgumentParser(description=main.__doc__)
@@ -302,12 +241,13 @@ def main(argv: list[str] | None = None) -> int:
                         help="plausible true net annual Sharpe/IR, on the series the gate scores")
     parser.add_argument("--n", type=int, required=True, help="out-of-sample observations the study will score")
     parser.add_argument("--per-year", type=float, required=True, help="observations per year")
-    parser.add_argument("--families", type=int, required=True, help="hypothesis families once this one is approved")
+    parser.add_argument("--required", type=float, default=0.95,
+                        help="required deflated probability (0.95 for every cell since MFT-185)")
     parser.add_argument("--sr0", type=float, default=0.0,
                         help="selection benchmark per observation (0 for a one-trial family)")
     args = parser.parse_args(argv)
-    required = family_adjusted_threshold(0.95, args.families)
-    print(f"n={args.n} at {args.per_year}/yr, SR0={args.sr0}, required {required:.5f} ({args.families} families)")
+    required = args.required
+    print(f"n={args.n} at {args.per_year}/yr, SR0={args.sr0}, required {required:.5f}")
     for ir in args.power:
         promote = deflated_gate_power(ir, args.n, args.per_year, args.sr0, required)
         pilot = deflated_gate_power(ir, args.n, args.per_year, args.sr0, 0.90)

@@ -1,0 +1,10 @@
+{
+  "slug": "a18_expiry_cycle",
+  "name": "A18 NIFTY expiry-cycle on NIFTYBEES",
+  "pools": [
+    "A18 NIFTY expiry-cycle"
+  ],
+  "studies": [
+    "research/data/research/expiry_cycle_study.py"
+  ]
+}

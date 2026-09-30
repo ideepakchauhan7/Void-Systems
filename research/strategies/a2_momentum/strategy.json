@@ -1,0 +1,14 @@
+{
+  "slug": "a2_momentum",
+  "name": "A2 cross-sectional momentum, monthly rebalance",
+  "pools": [
+    "A2 cross-sectional momentum, monthly rebalance"
+  ],
+  "studies": [
+    "research/data/research/momentum_study.py",
+    "research/data/research/momentum_confirmation_study.py",
+    "research/data/research/momentum_riskadjusted_study.py",
+    "research/data/research/momentum_ensemble_study.py",
+    "research/data/research/residual_momentum_study.py"
+  ]
+}

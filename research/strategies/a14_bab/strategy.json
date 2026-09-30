@@ -1,0 +1,10 @@
+{
+  "slug": "a14_bab",
+  "name": "A14 betting-against-beta, monthly rebalance",
+  "pools": [
+    "A14 betting-against-beta, monthly rebalance"
+  ],
+  "studies": [
+    "research/data/research/bab_study.py"
+  ]
+}
