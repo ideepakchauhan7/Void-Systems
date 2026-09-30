@@ -13,7 +13,7 @@
   "minimum_evidence": "At least 12 complete post-cutoff monthly decisions before an annual summary; profitability still requires the existing statistical, paper, approval, and operational gates.",
   "frozen_source_sha256": {
     "research/data/research/momentum_signal.py": "72ca223a6ce3b8eabaea9088087eab0736a6c9b6191f63ec494913b48aeae58f",
-    "research/data/research/momentum_study.py": "122e765fce5763b44cf37208bdff5e1a35345a7cefce1a41228614be1ea346cb",
+    "research/data/research/momentum_study.py": "b22a5669ec070cae265fcc3d8166310690235ff26200eb92a1942951056ec0d8",
     "research/data/research/liquid_universe.py": "2a1f24d3d113a1ed711d88dd68566ebe4b243f7e30de4d331492c650b9e6bcda",
     "research/data/research/pit_panel.py": "269c1a2512e5172d8894058fc98e1e8fb1be6933c423890679634534c019bd97"
   },
@@ -66,6 +66,24 @@
       "panel_sha256": {
         "before": "bcfb21d8e0662d0276c15c1330c5da8f9196f10ea12c96a900af668da8a980db (adjusted_close.npz)",
         "after": "96bc818a04daa9e3a985af290c3e1dfb008d52f2f372b6bfc414989da106b567 (adjusted_close.npz)"
+      }
+    },
+    {
+      "date": "2026-09-30",
+      "approved_by": {
+        "name": "Deepak Chauhan",
+        "role": "Head of Trading",
+        "record": "docs/mft_readiness/evidence/mft-170-2026-09-30.md"
+      },
+      "decisions_recorded_at_amendment": 0,
+      "source_hash_changes": {
+        "research/data/research/momentum_study.py": {
+          "from": "122e765fce5763b44cf37208bdff5e1a35345a7cefce1a41228614be1ea346cb",
+          "to": "b22a5669ec070cae265fcc3d8166310690235ff26200eb92a1942951056ec0d8"
+        }
+      },
+      "reason": {
+        "research/data/research/momentum_study.py": "MFT-170 (2026-09-30) added daily_selection_excess and passed it to build_evidence_document for the drawdown gate; 31 lines added, none removed. The observer calls only PIT_PANEL_ROOT, load_closes_pit and pit_notional_panel, all unchanged, so its behaviour is unchanged; this records the hash only (as the MFT-165 amendment of 2026-09-28)."
       }
     }
   ]

@@ -114,6 +114,7 @@ Names in brackets are research-log entries; search `docs/research_log.md` or the
 - **Before adding a trial to a pool with a passing candidate, compute its effect on the incumbent's benchmark** (A2g).
 - **A gate change is done only when the documents reach it.** Check every cross-document gate after adding an eligibility filter (#11 and #13 both shipped inert).
 - **Never change a measurement rule in the session whose own candidate it would decide.** Propose it; someone else approves.
+- **A frozen forward holdout pins its source files by sha256** (`momentum_study.py`, `momentum_signal.py`, `liquid_universe.py`, `pit_panel.py` for a2mom) and its observer fails closed on a mismatch. Editing one needs a Head-of-Trading-approved amendment to the protocol in the same change; `tests/unit/test_frozen_holdout_sources.py` fails otherwise. MFT-165 and MFT-170 each broke it unnoticed.
 - **Before pointing a gate at a new instrument class, ask which equity assumptions stop being free** (granularity, expiry, roll, margin).
 - **NFO/BFO sessions run to 15:39 since 2026-08-03; cash still ends 15:29.** A delta hedge cannot be struck in those ten minutes.
 - **Short/expired history**: expired F&O from 2024-10 only (token needed, expires daily); MCX/currency ~1 year max, no expired API; most Upstox market-info endpoints keep weeks, not years; fundamentals are not point-in-time.
