@@ -21,6 +21,9 @@ APPROVALS = (
     {"name": "Deepak Chauhan", "role": "Founder", "date": "2026-09-19"},
     {"name": "Deepak Chauhan", "role": "Head of Trading", "date": "2026-09-27",
      "record": "docs/mft_readiness/evidence/mft-165-2026-09-27.md"},
+    # MFT-179: the successor on the MFT-173/180 fixed panel, evidence at Flattrade rates.
+    {"name": "Deepak Chauhan", "role": "Head of Trading", "date": "2026-09-30",
+     "record": "docs/mft_readiness/evidence/mft-179-2026-09-30.md"},
 )
 
 

@@ -1,6 +1,10 @@
 {
-  "status": "PROPOSED_AWAITING_HEAD_OF_TRADING_APPROVAL",
-  "approval": null,
+  "approval": {
+    "name": "Deepak Chauhan",
+    "role": "Head of Trading",
+    "date": "2026-09-30",
+    "record": "docs/mft_readiness/evidence/mft-179-2026-09-30.md"
+  },
   "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates",
   "global_platform_quality_remains_binding": true,
   "global_quality_path": "intelligence/agents/signals/research_historical_data_quality.json",

@@ -3112,3 +3112,14 @@ On the Head of Trading's instruction in session chat, 2026-09-30: why nothing re
 - **Rule (CLAUDE.md, research gates):** a new family's approval records its power at the threshold it would be judged under; below 20% it is not approved.
 - **The route that exists for a2mom** is the pilot tier (0.90), which needs MFT-179 (PIT re-validation) and a re-run at Flattrade rates (MFT-188; scratch reading 0.9329, log 119).
 - **After merging MFT-185 (same day):** the cross-strategy correction is gone and every cell is held to 0.95. At a2mom's shape a true IR of 1.1 then passes 34% (48% at the 0.90 pilot floor); a2mom's own P (0.8971) still fails. The CLI takes `--required` (default 0.95) in place of `--families`, and the power rule applies to strategy registration.
+
+## 121 · MFT-179 protocol approved: a2mom RESEARCH_CLEAN, ranking OK, PILOT_ELIGIBLE at P 0.9334
+
+*2026-09-30 · Decision · A2 Momentum · status: Current*
+
+**Approved by the Head of Trading (Deepak Chauhan) in session chat, 2026-09-30.** Record: `docs/mft_readiness/evidence/mft-179-2026-09-30.md`.
+- **Approved:** the successor candidate-scoped PIT protocol `intelligence/agents/reports/candidate_pit_quality_20260930/protocol.json` (MFT-173/180 fixed panel; evidence re-pointed to the 17 A2 re-runs at Flattrade rates + DP, `--end-date 2026-09-04`). It certifies data lineage only. Added to `candidate_pit_quality_gate.APPROVALS`; a2mom's `data_quality_hold` removed from its cell manifest.
+- **Gate:** a2mom `RESEARCH_CLEAN` (`alpha_allowed` true); a2rav blocked (Tata Motors DVR residual, unchanged).
+- **Ranking** (`alpha_candidate_ranker.py --run-once --test`, no Telegram): status `OK`, one eligible cell. a2mom P **0.9334** (SR0 0.1445, n 70), `MORE_RESEARCH` 9/10 (fails only `deflated_sharpe` at 0.95), pilot **`PILOT_ELIGIBLE`**. Nothing `PAPER_TRADE`.
+- **Stated before approval:** ended 2026-09-16 the same study reads P 0.7950, so the 0.033 margin over the 0.90 floor is inside the end-date sensitivity (log 120: at n 70 one reading cannot separate 0.93 from 0.80). MFT-170's drawdown gate is not built; whole-book drawdown 31.8%. These bear on the MFT-153 pilot sign-off.
+- **Registers nothing:** MFT-022 (evidence pack approved by the Head of Trading) and MFT-102 (five replay sessions) still stand.

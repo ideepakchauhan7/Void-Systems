@@ -1,8 +1,8 @@
 {
   "approval": {
-    "date": "2026-09-27",
+    "date": "2026-09-30",
     "name": "Deepak Chauhan",
-    "record": "docs/mft_readiness/evidence/mft-165-2026-09-27.md",
+    "record": "docs/mft_readiness/evidence/mft-179-2026-09-30.md",
     "role": "Head of Trading"
   },
   "candidates": {
@@ -13,7 +13,7 @@
       "checks": [
         {
           "check": "evidence_exists",
-          "detail": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260927.json",
+          "detail": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260930.json",
           "passed": true
         },
         {
@@ -73,7 +73,7 @@
         },
         {
           "check": "residual_audit_verified",
-          "detail": "verified=True, book='raw', path=intelligence/agents/reports/candidate_pit_quality_20260919/residual_audit.json",
+          "detail": "verified=True, book='raw', path=intelligence/agents/reports/candidate_pit_quality_20260929/residual_audit.json",
           "passed": true
         },
         {
@@ -88,8 +88,8 @@
         }
       ],
       "classification": "RESEARCH_CLEAN",
-      "evidence_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260927.json",
-      "evidence_sha256": "efdf9a1a9c0e8b16a7d26655429cbf13bbffdee25cd42f3ec32c98b07ceac057",
+      "evidence_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260930.json",
+      "evidence_sha256": "255f4c8b54e6c0721125b32411f57da1ed96e18d5a950d643857e4d70f59cbb4",
       "reason": "All candidate-scoped PIT checks passed.",
       "scenario": "next_close_4bps__cap025pct_extra100bps",
       "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates"
@@ -101,7 +101,7 @@
       "checks": [
         {
           "check": "evidence_exists",
-          "detail": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260927.json",
+          "detail": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260930.json",
           "passed": true
         },
         {
@@ -161,7 +161,7 @@
         },
         {
           "check": "residual_audit_verified",
-          "detail": "verified=True, book='risk_adjusted', path=intelligence/agents/reports/candidate_pit_quality_20260919/residual_audit.json",
+          "detail": "verified=True, book='risk_adjusted', path=intelligence/agents/reports/candidate_pit_quality_20260929/residual_audit.json",
           "passed": true
         },
         {
@@ -176,22 +176,22 @@
         }
       ],
       "classification": "PARTIAL",
-      "evidence_path": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260927.json",
-      "evidence_sha256": "716f57476c4f448c9258950d2e100d4d721326c14133ee821346a9a2a2a5e81c",
+      "evidence_path": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260930.json",
+      "evidence_sha256": "f56d6168d670b7418f68b46aaba540c2c01390a08e1157afba6b23c0aa4bd861",
       "reason": "unresolved_held_missing_price_name_days=499; unresolved_unliquidated_mark_inr=162953.8",
       "scenario": "next_close_4bps__cap025pct_extra100bps",
       "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates"
     }
   },
-  "generated_at": "2026-09-27T13:46:41.238599+05:30",
+  "generated_at": "2026-09-30T22:20:54.713736+05:30",
   "global_platform_quality": {
     "alpha_allowed": false,
     "classification": "PARTIAL",
     "reason": "Lake is usable for exploratory research but fails clean backtest thresholds."
   },
   "global_platform_quality_remains_binding": true,
-  "protocol_path": "intelligence/agents/reports/candidate_pit_quality_20260927/protocol.json",
-  "protocol_sha256": "509ad878ea4e5c4f1d8a4f01c05cbb5adb7cc73a45a2e59189c6ac17d0c24cb5",
+  "protocol_path": "intelligence/agents/reports/candidate_pit_quality_20260930/protocol.json",
+  "protocol_sha256": "0cb5c1f3689bd1d42d470ac60181c467e4af4f0a8fed5bbe7fe17bddede538d9",
   "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates",
   "summary": {
     "assessed": 2,
