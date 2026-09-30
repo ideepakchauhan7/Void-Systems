@@ -119,6 +119,39 @@ def deflated_sharpe_ratio(
     return norm_cdf(numerator / math.sqrt(variance_term))
 
 
+def deflated_gate_power(
+    annual_ir: float,
+    n_observations: int,
+    observations_per_year: float,
+    benchmark_sharpe: float,
+    required_probability: float,
+) -> float:
+    """MFT-193: probability that a strategy whose TRUE net Sharpe is `annual_ir`
+    clears the deflated-Sharpe gate, before anyone runs it.
+
+    The gate passes when deflated_sharpe_ratio(observed) >= required, i.e. when
+    the observed per-observation Sharpe reaches a fixed cutoff. The observed
+    Sharpe is ~Normal(true, sqrt((1 + SR^2/2) / (n - 1))) (Lo 2002), so power is
+    one normal tail. Normal returns assumed (skew 0, kurtosis 3), the same as
+    deflated_sharpe_ratio's defaults.
+
+    At a2mom's shape (n 70, 12.4/yr, SR0 0.16, 19 families) a true IR of 1.1
+    passes ~5% of the time: a family whose plausible edge cannot clear the gate
+    should not be spent (CLAUDE.md, research gates).
+    """
+    if n_observations < 2 or observations_per_year <= 0.0:
+        return 0.0
+    root_n = math.sqrt(n_observations - 1)
+    z = norm_ppf(required_probability)
+    # The cutoff solves (c - SR0) * root_n / sqrt(1 + c^2/2) = z; a fixed point
+    # that converges in a few steps for any Sharpe this desk will see.
+    cutoff = benchmark_sharpe
+    for _ in range(50):
+        cutoff = benchmark_sharpe + z * math.sqrt(1.0 + 0.5 * cutoff * cutoff) / root_n
+    sr = annual_ir / math.sqrt(observations_per_year)
+    return norm_cdf((sr - cutoff) * root_n / math.sqrt(1.0 + 0.5 * sr * sr))
+
+
 def sharpe_variance_across_trials(sharpes: list[float]) -> float:
     """Sample variance of the Sharpes actually observed across the screened
     candidates. This is the standard practical estimator for the dispersion term
@@ -256,3 +289,31 @@ def sample_kurtosis(values: list[float]) -> float:
     if variance <= 0.0:
         return 3.0
     return (sum((v - mean) ** 4 for v in values) / n) / (variance**2)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """MFT-193: `python -m agents.research.alpha_statistics --power 0.8 1.1 --n 70
+    --per-year 12.4 --families 20` prints P(pass) at the promotion threshold and
+    the 0.90 pilot floor. --families is the count AFTER the family is approved."""
+    import argparse
+
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("--power", type=float, nargs="+", required=True, metavar="ANNUAL_IR",
+                        help="plausible true net annual Sharpe/IR, on the series the gate scores")
+    parser.add_argument("--n", type=int, required=True, help="out-of-sample observations the study will score")
+    parser.add_argument("--per-year", type=float, required=True, help="observations per year")
+    parser.add_argument("--families", type=int, required=True, help="hypothesis families once this one is approved")
+    parser.add_argument("--sr0", type=float, default=0.0,
+                        help="selection benchmark per observation (0 for a one-trial family)")
+    args = parser.parse_args(argv)
+    required = family_adjusted_threshold(0.95, args.families)
+    print(f"n={args.n} at {args.per_year}/yr, SR0={args.sr0}, required {required:.5f} ({args.families} families)")
+    for ir in args.power:
+        promote = deflated_gate_power(ir, args.n, args.per_year, args.sr0, required)
+        pilot = deflated_gate_power(ir, args.n, args.per_year, args.sr0, 0.90)
+        print(f"  IR {ir:5.2f}: P(pass) {promote:6.1%} at {required:.5f}, {pilot:6.1%} at the 0.90 pilot floor")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

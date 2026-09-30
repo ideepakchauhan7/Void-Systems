@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 
 from agents.research.alpha_statistics import (
+    deflated_gate_power,
     deflated_sharpe_ratio,
     evaluate_deflated_sharpe,
     expected_max_sharpe,
@@ -201,3 +202,19 @@ def test_splitting_the_pool_alone_would_be_more_permissive() -> None:
     pooled_benchmark = expected_max_sharpe(len(pooled), sharpe_variance_across_trials(pooled))
 
     assert family_benchmark < pooled_benchmark
+
+
+def test_gate_power_is_a_coin_flip_at_the_cutoff_and_rises_with_the_edge() -> None:
+    # MFT-193. A true Sharpe sitting exactly on the cutoff passes half the time,
+    # and the cutoff is the observed Sharpe whose deflated probability equals the
+    # requirement -- so power and the gate cannot drift apart.
+    n, per_year, sr0, required = 70, 12.4, 0.16, 0.99737
+    lo, hi = sr0, 2.0
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if deflated_sharpe_ratio(mid, sr0, n) < required else (lo, mid)
+    assert math.isclose(deflated_gate_power(hi * math.sqrt(per_year), n, per_year, sr0, required), 0.5, abs_tol=1e-6)
+    powers = [deflated_gate_power(ir, n, per_year, sr0, required) for ir in (0.5, 1.1, 1.5, 2.0)]
+    assert powers == sorted(powers)
+    # a2mom's measured IR at its own shape: about one pass in twenty.
+    assert 0.03 < powers[1] < 0.07

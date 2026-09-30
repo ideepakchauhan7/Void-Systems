@@ -3075,3 +3075,17 @@ Record: `docs/mft_readiness/evidence/mft-184-2026-09-30.md`. Module `research/da
 - **Round trip at ₹10L:** delivery 22.7 → 22.48 bps; intraday 4.02 → 3.55; ETF delivery 2.82 → 2.58. At a ₹37k delivery leg: 28.63 bps.
 - **Documents keep the rates they were judged under** until re-run. Paper delivery sells pay DP; paper brokerage stays ₹20 until the Flattrade gateway (MFT-190) is live.
 - **Measured for a2mom** (scratch, pinned to 2026-09-04): ~+29 bps/yr net of DP, deflated P 0.8971 → **0.9329**. That is above the 0.90 pilot floor and below 0.95. It is not a document: the committed a2mom document is still judged at Upstox rates until re-run.
+
+## 120 · Gate power: the deflated-Sharpe gate cannot see a real monthly edge at this sample length (MFT-193)
+
+*2026-09-30 · Study · Gates · status: Current*
+
+On the Head of Trading's instruction in session chat, 2026-09-30: why nothing reaches `PAPER_TRADE`. Scored with the committed ranker, the data-quality block bypassed in scratch only. The finding is about the gates, not about any candidate; no threshold or verdict changes.
+
+- **The binding constraint:** all 120 documents fail `deflated_sharpe`. a2mom (70 OOS months, per-observation SR 0.3085, i.e. IR ≈ 1.09; pool SR0 0.160) reads P 0.8971 against **0.99737** (19 families). With **no** within-family deflation (SR0 = 0) it reads 0.9956, which still fails. At one family (0.95) it still fails.
+- **Power (analytic, `alpha_statistics.deflated_gate_power`, confirmed within ~1 point by a 20,000-draw simulation of the real walk-forward estimator):** at n 70, 12.4/yr, SR0 0.16 a true IR of 0.5 / 1.0 / **1.1** / 1.5 / 2.0 passes 0.1% / 2.9% / **4.8%** / 23% / 65% at 0.99737, and 7% / 39% / **48%** / 81% / 97% at the 0.90 pilot floor. Clearing 0.99737 at its expected value needs IR ≈ 1.74, or ~330 OOS months at IR 1.1. For a monthly book, "nothing passes" is what the gate reports whether the research is good or bad.
+- **Checked and not a defect, the walk-forward ratio (test ≥ 70% of train):** alone it fails 29% of real IR-1.1 books, but conditional on the deflated gate it removes 0.0% at 0.99737 and 0.9% at 0.90, and where it bites it mostly removes books that genuinely decayed (9.5% of a 2.0 → 0.8 decay). Unchanged.
+- **Checked and invalid, dropping cost-floor-dead families from the cross-family count or up-weighting momentum's prior:** net edge is not independent of the test statistic under the null, so this is not valid independent filtering; a weight chosen after the leader is known is post hoc. Neither could pass a2mom anyway (0.8971 < 0.95 at one family). Not built.
+- **Global data quality:** the daily lake is PARTIAL on `day_coverage` 0.963 < 0.99, led by ETF/MF units and thin names with gaps (not verified whether those are no-trade days or missing data). The ranker's first data-quality path is a 1-minute-lake audit (2026-09-08) and it governs daily studies; both read PARTIAL, so no verdict changes today.
+- **Rule (CLAUDE.md, research gates):** a new family's approval records its power at the threshold it would be judged under; below 20% it is not approved.
+- **The route that exists for a2mom** is the pilot tier (0.90), which needs MFT-179 (PIT re-validation) and a re-run at Flattrade rates (MFT-188; scratch reading 0.9329, log 119).
