@@ -29,9 +29,10 @@ import hashlib
 import json
 import math
 import os
+import statistics
 import sys
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
@@ -40,6 +41,8 @@ from agents.research.alpha_statistics import (  # noqa: E402
     evaluate_deflated_sharpe,
     family_adjusted_threshold,
     fdr_required_probability,
+    sample_kurtosis,
+    sample_skewness,
 )
 from agents.shared.firm_management import log_agent, read_json, safe_float, telegram_send, write_report  # noqa: E402
 
@@ -340,6 +343,8 @@ class CandidateEvidence:
     # declares for deflation -- Sharpe, count and moments measured together.
     # None for documents written before it; they keep the #15 rule until re-run.
     deflation_series: dict | None = None
+    portfolio_study: dict | None = None
+    portfolio_evidence: dict | None = None
     max_drawdown: float = 0.0
     profit_factor: float = 0.0
     gates: list[Gate] = field(default_factory=list)
@@ -512,6 +517,9 @@ def load_evidence(data: dict, source: str) -> CandidateEvidence:
         profit_factor=safe_float(data.get("profit_factor")),
         leg=str((data.get("study") or {}).get("leg") or "") if isinstance(data.get("study"), dict) else "",
         deflation_series=_deflation_series(data.get("deflation_series")),
+        portfolio_study=(data["study"] if isinstance(data.get("study"), dict)
+                         and "portfolio_of" in data["study"] else None),
+        portfolio_evidence=data.get("portfolio_evidence") if isinstance(data.get("portfolio_evidence"), dict) else None,
     )
 
 
@@ -525,7 +533,8 @@ def _deflation_series(block) -> dict | None:
     if None in (sharpe, n, skew, kurt) or n < 2 or not all(map(math.isfinite, (sharpe, skew, kurt))):
         return None
     return {"basis": str(block.get("basis") or "not named"), "sharpe": sharpe, "n": n,
-            "skewness": skew, "kurtosis": kurt}
+            "skewness": skew, "kurtosis": kurt,
+            "std_per_observation": _opt_float(block.get("std_per_observation"))}
 
 
 def deflation_observations(evidence: CandidateEvidence) -> int:
@@ -1169,6 +1178,212 @@ def load_deduped_evidence_corpus(directory: str = "research/data/analytics") -> 
     return evidence_list, superseded
 
 
+def portfolio_trial_members(evidence: CandidateEvidence,
+                            corpus: dict[str, CandidateEvidence]) -> tuple[list[CandidateEvidence], str | None]:
+    """Union the selected components' whole family pools, including confirmations."""
+    names = (evidence.portfolio_study or {}).get("portfolio_of")
+    if (not isinstance(names, list) or len(names) < 2
+            or any(not isinstance(name, str) or not name.strip() for name in names)
+            or len(set(names)) != len(names)):
+        return [], "portfolio_of must name at least two distinct components"
+    families: set[str] = set()
+    for name in names:
+        member = corpus.get(name)
+        if member is None or member.portfolio_study is not None or name == evidence.name:
+            return [], f"portfolio component {name!r} is missing, nested, or self-referential"
+        if member.confirms:
+            parent = corpus.get(member.confirms)
+            if parent is None or parent.portfolio_study is not None:
+                return [], f"portfolio component {name!r} has an unresolved confirmation parent"
+            families.add(parent.family)
+        else:
+            families.add(member.family)
+    pool = [member for member in corpus.values()
+            if member.portfolio_study is None and (member.family in families or member.name in names)]
+    return pool, None
+
+
+def _portfolio_returns(raw: object) -> dict[str, float] | None:
+    """Daily fractional returns keyed by ISO date; no silently dropped dates."""
+    if not isinstance(raw, dict) or not raw:
+        return None
+    values: dict[str, float] = {}
+    for day, value in raw.items():
+        if not isinstance(day, str):
+            return None
+        try:
+            if date.fromisoformat(day).isoformat() != day:
+                return None
+        except ValueError:
+            return None
+        number = _opt_float(value)
+        if number is None or not math.isfinite(number):
+            return None
+        values[day] = number
+    return values
+
+
+def evaluate_portfolio_gates(evidence: CandidateEvidence, gates: list[Gate],
+                             corpus: dict[str, CandidateEvidence],
+                             scored: dict[str, list[Gate]], eligible: set[str]) -> list[Gate]:
+    """MFT-171: score the declared fixed-weight book and each component separately.
+
+    The first supported sizing rule is fixed capital weights. Daily return maps
+    use fractions (0.01 = 1%). Missing declarations or forward returns fail.
+    """
+    study = evidence.portfolio_study or {}
+    names = study.get("portfolio_of")
+    _, error = portfolio_trial_members(evidence, corpus)
+    # These gates are judged at component allocation, not at the combined book.
+    gates = [gate for gate in gates if gate.name not in {
+        "net_edge_bps", "capacity", "signal_half_life", "position_granularity", "universe_benchmark"}]
+    if error:
+        return gates + [Gate("portfolio_components", False, error),
+                        Gate("portfolio_forward", False, "no valid component declaration")]
+
+    weights = study.get("capital_weights")
+    holds = study.get("holding_period_minutes")
+    book = evidence.gross_notional
+    declared = study.get("declared_at")
+    try:
+        declaration = datetime.fromisoformat(declared)
+    except (TypeError, ValueError):
+        declaration = None
+    valid = (isinstance(weights, dict) and set(weights) == set(names)
+             and isinstance(holds, dict) and set(holds) == set(names)
+             and study.get("sizing_rule") == "fixed_capital_weights"
+             and study.get("rebalance_calendar") in {"daily", "monthly"}
+             and book is not None and math.isfinite(book) and book > 0
+             and declaration is not None and declaration.tzinfo is not None)
+    if valid:
+        allocations = {name: _opt_float(weights[name]) for name in names}
+        holding = {name: _opt_float(holds[name]) for name in names}
+        valid = (all(value is not None and math.isfinite(value) and value > 0
+                     for value in (*allocations.values(), *holding.values()))
+                 and math.isclose(sum(allocations.values()), 1.0, abs_tol=1e-9))
+    else:
+        allocations, holding = {}, {}
+    gates.append(Gate("portfolio_declaration", valid,
+                      "fixed target weights, positive declared holds, daily/monthly rebalance calendar, "
+                      "book size and timezone-aware pre-return declaration required"))
+
+    honesty = {"point_in_time", "net_edge_bps", "capacity", "sample_size"}
+    broken: list[str] = []
+    half_life_broken: list[str] = []
+    granularity_broken: list[str] = []
+    for name in names:
+        member = corpus[name]
+        member_gates = {gate.name: gate for gate in scored.get(name, [])}
+        missing = sorted(key for key in honesty
+                         if key not in member_gates or not member_gates[key].passed)
+        era = member.era_stability or {}
+        early = _opt_float((era.get("early") or {}).get("t_stat"))
+        late = _opt_float((era.get("late") or {}).get("t_stat"))
+        if early is None or late is None or early <= 0 or late <= 0:
+            missing.append("both_era_halves_positive")
+        if name not in eligible:
+            missing.append("candidate_data_quality")
+        if missing:
+            broken.append(f"{name}: {', '.join(missing)}")
+        hold = holding.get(name)
+        half_life = member.signal_half_life_minutes
+        if (hold is None or half_life is None or not math.isfinite(half_life)
+                or half_life <= 0 or hold > 2 * half_life):
+            half_life_broken.append(name)
+        minimum = member.min_position_inr
+        count = member.instruments_held
+        if (not valid or minimum is None or not math.isfinite(minimum) or minimum <= 0
+                or not count or count <= 0
+                or book * allocations[name] / count / minimum < MIN_POSITION_UNITS_PER_LEG):
+            granularity_broken.append(name)
+    gates.append(Gate("portfolio_components", not broken,
+                      "; ".join(broken) if broken else "every component passes honesty gates on its own document"))
+    gates.append(Gate("signal_half_life", valid and not half_life_broken,
+                      f"declared hold exceeds 2x half-life or is missing: {half_life_broken}"))
+    gates.append(Gate("position_granularity", valid and not granularity_broken,
+                      f"fewer than {MIN_POSITION_UNITS_PER_LEG:g} units per allocated leg or missing: "
+                      f"{granularity_broken}"))
+
+    record = evidence.portfolio_evidence or {}
+    component_returns = record.get("component_daily_returns")
+    benchmark_returns = record.get("component_daily_benchmark_returns")
+    combined = _portfolio_returns(record.get("combined_daily_returns"))
+    series_ok = (valid and isinstance(component_returns, dict)
+                 and isinstance(benchmark_returns, dict)
+                 and set(component_returns) == set(names)
+                 and set(benchmark_returns) == set(names) and combined is not None)
+    if series_ok:
+        returns = {name: _portfolio_returns(component_returns[name]) for name in names}
+        benchmarks = {name: _portfolio_returns(benchmark_returns[name]) for name in names}
+        days = sorted(combined)
+        series_ok = (all(returns[name] is not None and benchmarks[name] is not None
+                         and set(returns[name]) == set(days) and set(benchmarks[name]) == set(days)
+                         for name in names)
+                     and len(days) >= 2
+                     and all(date.fromisoformat(day) > max(declaration.date(),
+                                                            declaration.astimezone(timezone.utc).date())
+                             for day in days)
+                     and evidence.n_observations == len(days)
+                     and evidence.deflation_series is not None
+                     and evidence.deflation_series["n"] == len(days))
+        if series_ok:
+            active = dict(allocations)
+            weighted_benchmarks: dict[str, float] = {}
+            for index, day in enumerate(days):
+                if (index == 0 or study["rebalance_calendar"] == "daily"
+                        or day[:7] != days[index - 1][:7]):
+                    active = dict(allocations)
+                measured = sum(active[name] * returns[name][day] for name in names)
+                if (measured <= -1 or any(returns[name][day] < -1 for name in names)
+                        or not math.isclose(combined[day], measured, abs_tol=1e-10, rel_tol=1e-8)):
+                    series_ok = False
+                    break
+                weighted_benchmarks[day] = sum(
+                    active[name] * benchmarks[name][day] for name in names)
+                active = {name: active[name] * (1 + returns[name][day]) / (1 + measured)
+                          for name in names}
+        if series_ok:
+            observations = [combined[day] for day in days]
+            spread = statistics.stdev(observations)
+            series = evidence.deflation_series
+            series_ok = (spread > 0 and series["basis"] == "portfolio daily returns"
+                         and all(math.isclose(actual, reported, rel_tol=1e-6, abs_tol=1e-8)
+                                 for actual, reported in (
+                                     (statistics.mean(observations) / spread, series["sharpe"]),
+                                     (spread, series.get("std_per_observation") or math.nan),
+                                     (sample_skewness(observations), series["skewness"]),
+                                     (sample_kurtosis(observations), series["kurtosis"]))))
+    gates.append(Gate("portfolio_forward", series_ok,
+                      "aligned daily returns must follow the declaration and reconcile to "
+                      "the declared rebalance calendar; counts and moments must match the deflation series"))
+    if not series_ok:
+        gates.append(Gate("universe_benchmark", False, "weighted component benchmark cannot be verified"))
+        gates.append(Gate("portfolio_correlation", False, "aligned component returns unavailable"))
+        return gates
+
+    excess = [combined[day] - weighted_benchmarks[day] for day in days]
+    spread = statistics.stdev(excess)
+    t_stat = statistics.mean(excess) * math.sqrt(len(excess)) / spread if spread > 0 else None
+    annual_bps = statistics.mean(excess) * 252 * 10000
+    benchmark_ok = t_stat is not None and annual_bps > 0 and t_stat >= MIN_BENCHMARK_T
+    gates.append(Gate("universe_benchmark", benchmark_ok,
+                      f"weighted own-universe excess {annual_bps:+.1f} bps/year, "
+                      f"t={t_stat}; required positive and t>={MIN_BENCHMARK_T}"))
+    correlations: dict[str, float | None] = {}
+    for index, left in enumerate(names):
+        for right in names[index + 1:]:
+            a = [returns[left][day] for day in days]
+            b = [returns[right][day] for day in days]
+            correlations[f"{left}|{right}"] = (round(statistics.correlation(a, b), 6)
+                                                if statistics.stdev(a) > 0 and statistics.stdev(b) > 0
+                                                else None)
+    record["pairwise_correlation"] = correlations
+    record["weighted_benchmark"] = {"excess_annual_bps": round(annual_bps, 3), "t_stat": t_stat}
+    gates.append(Gate("portfolio_correlation", all(value is not None for value in correlations.values()),
+                      f"pairwise overlapping-return correlations: {correlations}"))
+    return gates
+
+
 def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/ranked_candidates.json",
                     emit_log: bool = True) -> list[dict]:
     data_quality = current_data_quality()
@@ -1237,6 +1452,8 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
     # defects #16/#17), NaN where a document predates `deflation_series`.
     families_direct: dict[str, list[float]] = {}
     for candidate in evidence_list:
+        if candidate.portfolio_study is not None:
+            continue  # MFT-171: combining cannot create an independent family.
         families.setdefault(candidate.family, []).append(candidate.sharpe)
         families_direct.setdefault(candidate.family, []).append(
             candidate.deflation_series["sharpe"] if candidate.deflation_series else math.nan)
@@ -1263,6 +1480,7 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
     # Collapsing it there too would be a loosening, and this fix should not carry
     # one in with it.
     family_of: dict[str, str] = {c.name: c.family for c in evidence_list}
+    corpus = {c.name: c for c in evidence_list}
 
     # Which documents declare themselves a confirmation of which parent.
     confirms_index: dict[str, list[str]] = {}
@@ -1300,6 +1518,10 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
         pool = _resolve_trial_pool(evidence, families, family_of)
         family_sharpes = pool.family_sharpes
         lineage_error = pool.lineage_error
+        portfolio_members = None
+        if evidence.portfolio_study is not None:
+            portfolio_members, lineage_error = portfolio_trial_members(evidence, corpus)
+            family_sharpes = [member.sharpe for member in portfolio_members]
         pooled_with_parent = pool.pooled_with_parent
         # Gate defect #15: candidate and trial pool on the per-observation basis
         # n is counted in. The pool is scaled by the CANDIDATE's k, which scales
@@ -1311,10 +1533,15 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
             # Gate defects #16/#17: Sharpe, count and moments from the one series
             # the study declares. The pool uses each trial's own direct figure,
             # falling back to annualised / k for a trial not yet re-run.
-            direct_pool = _resolve_trial_pool(
-                replace(evidence, sharpe=series["sharpe"]), families_direct, family_of).family_sharpes
-            trial_sharpes = [direct if math.isfinite(direct) else annual / k
-                             for direct, annual in zip(direct_pool, family_sharpes)]
+            if portfolio_members is not None:
+                # Components can report per-trade or per-rebalance series. Put
+                # every trial on the portfolio's daily basis before pooling.
+                trial_sharpes = [member.sharpe / math.sqrt(252) for member in portfolio_members]
+            else:
+                direct_pool = _resolve_trial_pool(
+                    replace(evidence, sharpe=series["sharpe"]), families_direct, family_of).family_sharpes
+                trial_sharpes = [direct if math.isfinite(direct) else annual / k
+                                 for direct, annual in zip(direct_pool, family_sharpes)]
             observed, n_obs = series["sharpe"], series["n"]
             skewness, kurtosis = series["skewness"], series["kurtosis"]
         else:
@@ -1339,12 +1566,17 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
             "n_documents_superseded": superseded,
             "base_probability": MIN_DEFLATED_PROBABILITY,
             "annualised_sharpe": evidence.sharpe,
-            "sharpe_basis": (f"per observation, measured directly on {series['basis']} "
+            "sharpe_basis": ("portfolio daily returns; family trials' annualised Sharpe / sqrt(252)"
+                             if series and portfolio_members is not None
+                             else f"per observation, measured directly on {series['basis']} "
                              f"(gate defects #16/#17)" if series
                              else f"per observation (annualised / {k:.3f}, gate defect #15)" if scale
                              else "annualised: test_span_years not reported, so this document "
                                   "keeps the pre-#15 rule until it is re-run"),
         })
+        if portfolio_members is not None:
+            deflated["family"] = "portfolio component-family union"
+            deflated["portfolio_trial_members"] = [member.name for member in portfolio_members]
         if pooled_with_parent:
             deflated["pooled_with_parent"] = pooled_with_parent
         if lineage_error:
@@ -1357,6 +1589,8 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
     # the next re-rank.
     leader_p: dict[str, float] = {}
     for candidate in evidence_list:
+        if candidate.portfolio_study is not None:
+            continue
         p = 1.0 - float(deflated_by_name[candidate.name]["deflated_probability"])
         leader_p[candidate.family] = min(p, leader_p.get(candidate.family, 1.0))
     required_probability, bh_rank = fdr_required_probability(list(leader_p.values()), MIN_DEFLATED_PROBABILITY)
@@ -1373,6 +1607,11 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
         if evidence.name in eligible_names:
             pending.append((evidence, deflated, gates))
 
+    # Components are scored even when DQ-blocked; wrapping cannot hide a bad component.
+    for evidence, deflated, gates in pending:
+        if evidence.portfolio_study is not None:
+            gates[:] = evaluate_portfolio_gates(evidence, gates, corpus, scored_gates, eligible_names)
+
     # SECOND PASS. A contradiction is a fact about a PAIR of documents, so it
     # cannot be seen while scoring one of them -- every candidate must be scored
     # before any parent can be told what its confirmation found.
@@ -1383,6 +1622,9 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
         if contradiction is not None:
             gates = gates + [contradiction]
         recommendation = recommend(gates)
+        if evidence.portfolio_study is not None and any(
+                gate.name == "portfolio_forward" and not gate.passed for gate in gates):
+            recommendation = "REJECT"
         failed = [gate.name for gate in gates if not gate.passed]
         ranked.append({
             "alpha_name": evidence.name,
@@ -1405,6 +1647,11 @@ def rank_candidates(*, report_path: str | Path = "intelligence/agents/proposals/
             "concerns": [gate.detail for gate in gates if not gate.passed],
             "requires_your_approval": True,
             "source": evidence.source,
+            **({"portfolio": {
+                "study": evidence.portfolio_study,
+                "pairwise_correlation": (evidence.portfolio_evidence or {}).get("pairwise_correlation"),
+                "weighted_benchmark": (evidence.portfolio_evidence or {}).get("weighted_benchmark"),
+            }} if evidence.portfolio_study is not None else {}),
             "data_quality": {
                 "global_platform": {
                     "classification": data_quality.get("classification", "UNKNOWN"),
