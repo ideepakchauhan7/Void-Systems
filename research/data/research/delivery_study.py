@@ -95,10 +95,9 @@ def delivery_panels(closes: pd.DataFrame, pit_root: Path = PIT_PANEL_ROOT,
     """(traded, delivered) quantities on the price panel's index and columns;
     NaN where a day's file or a name's row is missing."""
     _, isin_alias = _pit_entity_maps(pit_root)
-    traded = pd.DataFrame(np.nan, index=closes.index, columns=closes.columns)
-    delivered = traded.copy()
     column_of = {c: i for i, c in enumerate(closes.columns)}
-    t, d = traded.to_numpy(), delivered.to_numpy()
+    t = np.full(closes.shape, np.nan)
+    d = np.full(closes.shape, np.nan)
     for row, stamp in enumerate(closes.index):
         day = date(stamp.year, stamp.month, stamp.day)
         mto, bhav = delivery_path(root, day), bhavcopy_path(BHAVCOPY_ROOT, day)

@@ -3162,3 +3162,13 @@ Data only, on the Head of Trading's instruction in session chat: no study, no do
   - direction declared: **higher abnormal delivery share → higher forward selection excess** (accumulation by holders who take delivery);
   - book: top quintile, equal weight, long only (`longonly_weights`, `drop_dust`), ₹5M, delivery costs at Flattrade rates + DP, 2 bps slippage, same walk-forward, embargo and `--end-date 2026-09-04` as A2; scored on net out-of-sample selection excess over the equal-weighted universe (gate defect #17), with the MFT-170 daily path.
 - **Prediction, on record before the run:** selection excess −2 to +5 %/yr (central +1.5); `universe_benchmark` t < 2.0 (70% confident); OOS selection-excess Sharpe/obs −0.05 to +0.20, deflated P 0.3 to 0.85, **`deflated_sharpe` fails (≥ 75% confident)**; correlation of its per-rebalance excess with a2mom's 0.0 to 0.3. Most likely verdict REJECT or MORE_RESEARCH. A pass would still need the MFT-181 forward screen and a separate approval.
+
+## 125 · A19 delivery accumulation: REJECT 9/12, as predicted; strongly negatively correlated with a2mom (not a candidate)
+
+*2026-10-01 · Study · Research tooling · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-195-2026-10-01.md`. The one cell registered in log 124, run once with `--end-date 2026-09-04`.
+- **Data:** NSE delivery files for all 2,799 bhavcopy trading days 2015-06-01 → 2026-09-30, 0 missing; 99.5% of liquid-500 member-days covered.
+- **Result:** selection excess +1.88 %/yr, t = 1.32 (predicted −2 to +5, t < 2); OOS net excess Sharpe/obs **−0.078** (predicted −0.05 to +0.20); deflated P **0.2653** (predicted fail); era t 0.89 / 1.08. **REJECT 9/12** (`deflated_sharpe`, `universe_benchmark`, `era_stability`).
+- **Unpredicted:** correlation of its per-rebalance excess with a2mom's **−0.46** (predicted 0.0 to 0.3); name overlap 11.5%. Recorded as an observation only. A combination would be a post-hoc slice unless declared as a portfolio first and judged forward (MFT-171).
+- **The delivery-% sleeve does not exist in this form.** a2mom unaffected (own pool).
