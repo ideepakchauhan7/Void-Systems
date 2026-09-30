@@ -3036,3 +3036,16 @@ Record: `docs/mft_readiness/evidence/mft-179-2026-09-29.md`. The design was appr
 - **Slow books** (monthly or slower) keep the MFT-153 pilot tier as their deployment route.
 - **Effect today: none.** a2mom's holdout has 0 complete decisions; A17 fails position_granularity, a screen gate. The earliest possible promotion is 2027-03-30.
 - **Queued behind it:** A14 expiry-cycle, bulk/block-deal drift, momentum following. VWAP/TWAP is deferred (flat ₹20 delivery brokerage).
+
+## 116 · Family #19 approved: A18 NIFTY expiry-cycle on NIFTYBEES (MFT-184)
+
+*2026-09-30 · Governance · A18 Expiry-cycle · status: Current*
+
+**Approved by the Head of Trading (Deepak Chauhan) in session chat, 2026-09-30.** Record: `docs/mft_readiness/evidence/mft-184-2026-09-30.md`. No document has been emitted, and none can be until MFT-183 (the ETF cost class) lands.
+
+- **Two cells:** C1 is the monthly expiry week (5 sessions, 2015-09 →); C2 is the weekly expiry day (1 session, 2019-02 →). Both are long NIFTYBEES, measured as excess over same-cycle control windows.
+- **Why NIFTYBEES:** ~3 NIFTY lots at ₹5M fails position_granularity, as it did for A17.
+- **Label A18:** the old catalogue's "A14" collides with betting-against-beta.
+- **Cost basis:** fixed before the run by verified ETF rates (MFT-183), not the 22.7 bps equity-delivery stack.
+- **Prediction:** C1 −10 to +15 bps, C2 −5 to +8 bps, both t < 2.
+- **Forward:** both cells get ledgers if they pass the MFT-181 screen; C1's deployment route is the pilot tier.
