@@ -1,0 +1,179 @@
+{
+  "alpha_name": "exp_month_week_long_niftybees",
+  "capacity_execution_days": 1,
+  "capacity_inr": 7401117.69985,
+  "capacity_legs_measured": 1,
+  "engine": "data.research.expiry_cycle_study",
+  "era_stability": {
+    "applicable": true,
+    "early": {
+      "first": "2015-10-29",
+      "last": "2021-02-25",
+      "mean_bps": 30.841,
+      "n_periods": 65,
+      "t_stat": 1.051
+    },
+    "late": {
+      "first": "2021-03-25",
+      "last": "2026-08-25",
+      "mean_bps": -19.306,
+      "n_periods": 66,
+      "t_stat": -0.795
+    },
+    "statistic": "net window return, chronological halves of every dev+test window"
+  },
+  "gross_notional": 5000000.0,
+  "holding_period_minutes": 1875.0,
+  "independent_observations": 68,
+  "instruments_held": 1,
+  "max_drawdown": 1019769.6554609184,
+  "min_position_basis": "one NIFTYBEES unit at the last lake close",
+  "min_position_inr": 273.25,
+  "n_observations": 68,
+  "net_edge_bps": -27.164647694526607,
+  "observation_basis": "rebalances",
+  "point_in_time_data": true,
+  "profit_factor": 0.7205230675713146,
+  "rebalances": 68,
+  "return_kurtosis": 2.813290183674494,
+  "return_skewness": -0.3962661477916118,
+  "round_trips": 68,
+  "sharpe_ratio": -0.45856840134845905,
+  "study": {
+    "calendar_checks": {
+      "monthly_vs_fo_bhavcopy_months": 84,
+      "weekly_vs_options_lake_weeks": 100
+    },
+    "cell": "exp_month_week_long_niftybees",
+    "control_mean_bps": {
+      "dev": 13.15,
+      "test": 41.17
+    },
+    "cycle": "monthly",
+    "era_diagnostics": {
+      "2015-10-21..2019-02-13": {
+        "excess_mean_bps": 4.46,
+        "n": 40,
+        "t_stat": 0.159
+      },
+      "2019-02-14..2024-11-19": {
+        "excess_mean_bps": -20.13,
+        "n": 69,
+        "t_stat": -0.491
+      },
+      "2024-11-20..2025-08-31": {
+        "excess_mean_bps": 63.05,
+        "n": 10,
+        "t_stat": 0.849
+      },
+      "2025-09-01..2026-08-25": {
+        "excess_mean_bps": -122.83,
+        "n": 12,
+        "t_stat": -2.316
+      }
+    },
+    "first_entry": "2015-10-21",
+    "grid_cells_declared": 2,
+    "gross_mean_bps": {
+      "dev": 47.36,
+      "test": -20.72
+    },
+    "half_life_basis": "decay of the matched window excess as the window is shifted later",
+    "half_life_is_lower_bound": false,
+    "half_life_sessions": null,
+    "hypothesis_family": "A18 NIFTY expiry-cycle",
+    "index_replay": {
+      "correlation": 0.9949,
+      "mean_etf_bps": 12.02,
+      "mean_index_bps": 6.21,
+      "windows": 131
+    },
+    "input_sha256": {
+      "NSE_EQ_INF204KB14I2 lake files": "745b3a4c9845a5a0a19346cc7e4cc26cefd27c091c5eab32139e21502be882a3",
+      "NSE_INDEX_Nifty_50 lake files": "5b58e94a5bc072e9cae22485dd963b83c6ad83c28a08a9cf2e12d8606dbe088c",
+      "research/data/analytics/fo_index_futures_contract_panel.csv": "84a05c1d9d0eb7e1f4d50c9b8aaafe0459181eee7d44e9290e87ce617f2eb364"
+    },
+    "instrument_class": "equity_etf_delivery",
+    "last_exit": "2026-08-25",
+    "matched_excess_mean_bps": {
+      "dev": 34.2,
+      "test": -61.89
+    },
+    "matched_excess_t": {
+      "dev": 0.878,
+      "test": -2.093
+    },
+    "mft": "MFT-184",
+    "point_in_time_basis": "ETF returns on an expiry calendar fixed in advance",
+    "price_source": "NSE_EQ|INF204KB14I2 (NIFTYBEES) daily lake",
+    "round_trip_cost_bps": 6.443,
+    "short_sessions_excluded": [
+      "2015-11-11",
+      "2016-10-30",
+      "2017-10-19",
+      "2018-11-07",
+      "2019-10-27",
+      "2020-11-14",
+      "2021-11-04",
+      "2022-10-24",
+      "2023-11-12",
+      "2024-11-01",
+      "2025-10-21",
+      "2024-03-02",
+      "2024-05-18"
+    ],
+    "slippage_bps": 2.0,
+    "study": "A18 NIFTY expiry-cycle",
+    "window": "close of expiry session -5 to close of expiry day",
+    "window_shift_excess": {
+      "0": {
+        "mean_bps": -15.68,
+        "n": 131,
+        "t_stat": -0.64
+      },
+      "12": {
+        "mean_bps": -22.94,
+        "n": 130,
+        "t_stat": -1.079
+      },
+      "2": {
+        "mean_bps": 50.67,
+        "n": 131,
+        "t_stat": 2.108
+      },
+      "4": {
+        "mean_bps": 48.35,
+        "n": 131,
+        "t_stat": 2.266
+      },
+      "8": {
+        "mean_bps": -10.0,
+        "n": 130,
+        "t_stat": -0.443
+      }
+    },
+    "windows_dev": 63,
+    "windows_test": 68,
+    "windows_total": 131
+  },
+  "test_span_years": 5.59,
+  "total_pnl": -923598.0216139042,
+  "universe_benchmark": {
+    "applicable": true,
+    "basis": "gross, test windows only, against each window's matched control (NIFTYBEES from the previous monthly window's exit to this entry, compounded to 5 sessions)",
+    "benchmark_annual_pct": 5.04,
+    "book_annual_pct": -2.74,
+    "excess_annual_bps": -777.8,
+    "n_periods": 68,
+    "reason": null,
+    "t_stat": -2.093
+  },
+  "walk_forward": {
+    "embargo_bars": 1,
+    "n_splits": 1,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": -0.45856840134845905,
+    "train_sharpe": 0.6220080888636726
+  }
+}

@@ -271,7 +271,11 @@ MIN_ERA_T = 2.0
 # admit family A17, NIFTY turn-of-month -- one declared cell,
 # research/data/research/turn_of_month_study.py. Required probability moves
 # 0.99706 -> 0.99722; a2mom (P = 0.9995) was checked against it before approval.
-FROZEN_HYPOTHESIS_FAMILY_COUNT = 18
+#
+# Raised 18 -> 19 on 2026-09-30 (MFT-184, Head of Trading: Deepak Chauhan) to
+# admit family A18, NIFTY expiry-cycle -- two declared cells on NIFTYBEES,
+# research/data/research/expiry_cycle_study.py.
+FROZEN_HYPOTHESIS_FAMILY_COUNT = 19
 
 
 @dataclass
