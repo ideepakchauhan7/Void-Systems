@@ -138,9 +138,10 @@ struct CostBreakdown {
     double sebi = 0.0;
     double stamp_duty = 0.0;
     double slippage = 0.0;
+    double dp = 0.0;  // MFT-189: depository charge on delivery sells
 
     double total() const {
-        return brokerage + stt + exchange + gst + sebi + stamp_duty + slippage;
+        return brokerage + stt + exchange + gst + sebi + stamp_duty + slippage + dp;
     }
 };
 

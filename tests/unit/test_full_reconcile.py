@@ -119,7 +119,9 @@ def test_cost_summary_charges_brokerage_once_per_order_not_per_fill() -> None:
         fill_with_order("O1", "SIM", "BUY", 150, 100.0),
         fill_with_order("O2", "SIM", "BUY", 150, 100.0),
     ])
-    assert two_orders["brokerage"] > single_fill["brokerage"]
+    # Flattrade (MFT-186) charges nil brokerage, so distinct orders cost the same;
+    # the once-per-order grouping itself is pinned by india_costs' DP test.
+    assert two_orders["brokerage"] == single_fill["brokerage"] == 0.0
 
 
 def test_cost_summary_falls_back_to_a_synthetic_order_key_when_order_id_is_missing() -> None:

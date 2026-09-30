@@ -9,6 +9,7 @@ import pytest
 from data.research.india_costs import (
     InstrumentClass,
     brokerage_for,
+    costs_for_fills,
     one_side,
     rates_for,
     round_trip_bps,
@@ -43,33 +44,41 @@ def test_gst_applies_to_brokerage_exchange_sebi_but_not_stt_or_stamp() -> None:
     assert side.gst == pytest.approx((side.brokerage + side.exchange + side.sebi) * 0.18)
 
 
-def test_brokerage_crossover_between_flat_and_percentage() -> None:
-    rates = rates_for(InstrumentClass.EQUITY_INTRADAY)
-    assert brokerage_for(10_000.0, rates) == pytest.approx(10.0)     # 0.10% binds
-    assert brokerage_for(1_000_000.0, rates) == pytest.approx(20.0)  # flat fee binds
-    assert brokerage_for(0.0, rates) == 0.0
-
-
-def test_delivery_and_options_brokerage_has_no_percentage_alternative() -> None:
-    """The correction that mattered. Both were modelled as min(Rs 20, 0.03%), so
-    at the ~Rs 37,000 order a Rs 5M book across ~135 legs actually places, the
-    model charged Rs 11.10 against a real Rs 20 -- an 80% understatement of the
-    largest single component of the cost stack at that size. Invisible above the
-    cap, which is why eleven years of Rs 50M backtests never surfaced it."""
-    for cls in (InstrumentClass.EQUITY_DELIVERY, InstrumentClass.EQUITY_OPTIONS):
-        rates = rates_for(cls)
+def test_flattrade_brokerage_is_nil_in_every_class_at_every_size() -> None:
+    """MFT-186: Flattrade charges nil brokerage in every segment. Under Upstox it
+    was flat Rs 20 (delivery, options) or min(Rs 20, 0.10%/0.05%) (intraday,
+    futures) -- the largest line of the stack at a Rs 5M book's ~Rs 37k legs."""
+    for cls in InstrumentClass:
         for notional in (1_000.0, 37_000.0, 1_000_000.0):
-            assert brokerage_for(notional, rates) == pytest.approx(20.0)
+            assert brokerage_for(notional, rates_for(cls)) == 0.0
 
 
-def test_a_small_book_pays_far_more_than_the_canonical_table_says() -> None:
-    """The canonical bps table is quoted at Rs 10L a leg and is unchanged by this
-    correction. A desk reading it at its own order size would be badly wrong, so
-    the gap is pinned rather than left to be rediscovered."""
+def test_dp_is_charged_on_delivery_sells_only_with_gst() -> None:
+    """MFT-189: Rs 20 + GST per scrip sold from demat, which no model charged."""
+    for cls in (InstrumentClass.EQUITY_DELIVERY, InstrumentClass.EQUITY_ETF_DELIVERY):
+        sell = one_side(37_000.0, True, cls)
+        assert sell.dp == 20.0
+        assert sell.gst == pytest.approx((sell.exchange + sell.sebi + 20.0) * 0.18)
+        assert one_side(37_000.0, False, cls).dp == 0.0
+    for cls in (InstrumentClass.EQUITY_INTRADAY, InstrumentClass.EQUITY_FUTURES, InstrumentClass.EQUITY_OPTIONS):
+        assert one_side(37_000.0, True, cls).dp == 0.0
+
+
+def test_dp_is_charged_once_per_sell_order_not_per_fill() -> None:
+    split = costs_for_fills([("o1", "SELL", 20_000.0), ("o1", "SELL", 17_000.0), ("o2", "BUY", 37_000.0)],
+                            InstrumentClass.EQUITY_DELIVERY)
+    assert split["dp"] == 20.0
+    two = costs_for_fills([("o1", "SELL", 18_500.0), ("o2", "SELL", 18_500.0)], InstrumentClass.EQUITY_DELIVERY)
+    assert two["dp"] == 40.0
+
+
+def test_a_small_book_pays_more_than_the_canonical_table_says() -> None:
+    """The canonical bps table is quoted at Rs 10L a leg. The flat DP charge makes
+    a Rs 37k delivery leg ~6 bps dearer, so the gap is pinned."""
     canonical = round_trip_bps(1_000_000.0, InstrumentClass.EQUITY_DELIVERY)
     small_book = round_trip_bps(37_000.0, InstrumentClass.EQUITY_DELIVERY)
-    assert canonical == pytest.approx(22.70, abs=0.05)
-    assert small_book > canonical + 10.0
+    assert canonical == pytest.approx(22.48, abs=0.05)
+    assert small_book == pytest.approx(28.63, abs=0.05)
 
 
 def test_equity_etf_pays_stt_only_on_the_sell_side_at_a_hundredth_of_shares() -> None:
@@ -79,7 +88,7 @@ def test_equity_etf_pays_stt_only_on_the_sell_side_at_a_hundredth_of_shares() ->
     assert one_side(1_000_000.0, False, InstrumentClass.EQUITY_ETF_DELIVERY).stt == 0.0
     assert one_side(1_000_000.0, True, InstrumentClass.EQUITY_ETF_DELIVERY).stt == pytest.approx(10.0)
     etf = round_trip_bps(1_000_000.0, InstrumentClass.EQUITY_ETF_DELIVERY)
-    assert etf == pytest.approx(2.82, abs=0.01)
+    assert etf == pytest.approx(2.58, abs=0.01)
     assert round_trip_bps(1_000_000.0, InstrumentClass.EQUITY_DELIVERY) - etf > 19.0
 
 

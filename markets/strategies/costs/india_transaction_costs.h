@@ -19,6 +19,14 @@
 // side), not 0.00297%. EquityEtfDelivery added for equity ETFs (NIFTYBEES).
 // Rates confirmed by the Head of Trading; sources in
 // docs/mft_readiness/evidence/mft-183-2026-09-30.md.
+//
+// 2026-09-30 (MFT-189, MFT-186): BROKER RATES ARE FLATTRADE'S. Brokerage is nil
+// in every segment (flattrade.in/charges, read 2026-09-30), and a depository (DP)
+// charge of Rs 20 + GST is paid per scrip sold from demat (delivery classes only),
+// which no model here charged before. Head of Trading's decision, in session chat:
+// docs/mft_readiness/evidence/mft-189-2026-09-30.md. The paper engine's own
+// brokerage (config `brokerage_per_executed_order`) is separate and still
+// models the executing broker.
 // ============================================================================
 
 #ifndef EVENT_STREET_STRATEGIES_COSTS_INDIA_TRANSACTION_COSTS_H
@@ -55,72 +63,59 @@ struct CostRates {
     double exchange_txn = 0.0;   // charged both sides
     double sebi = 0.0;           // charged both sides
     double stamp_buy = 0.0;      // buy side only; state duty, not GST-able
-    double gst_rate = 0.18;      // on brokerage + exchange + SEBI
-    double brokerage_flat = 20.0;      // rupees per executed order
-    double brokerage_pct = 0.0003;     // effective charge is min(flat, pct * notional)
+    double gst_rate = 0.18;      // on brokerage + exchange + SEBI + DP
+    double brokerage_flat = 0.0;       // rupees per executed order
+    double brokerage_pct = 0.0;        // effective charge is min(flat, pct * notional)
+    double dp_per_sell = 0.0;          // rupees per sell from demat (delivery); GST-able
 };
 
-// BROKERAGE IS PER CLASS, AND GETTING IT WRONG IS A SMALL-BOOK BUG (2026-09-06).
-//
-// Every class carried `min(Rs 20, 0.03%)`. The broker does not charge that, and
-// the error is invisible at the notional this desk backtested at and large at the
-// notional it would trade at. Above the cap only the Rs 20 binds, so eleven years
-// of Rs 50M backtests never saw it; at a Rs 5M book spread over ~135 legs an order
-// is ~Rs 37,000, where the model charged Rs 11.10 against a real Rs 20 -- an 80%
-// understatement of the single largest component of the cost stack at that size.
-//
-// Published per-class rates, which is what these now encode:
-//
-//   equity delivery   flat Rs 20, NO percentage alternative
-//   equity intraday   min(Rs 20, 0.10%)   -- not 0.03%
-//   equity futures    min(Rs 20, 0.05%)   -- not 0.03%
-//   equity options    flat Rs 20 per order, NO percentage alternative
-//
-// `min(flat, pct * notional)` is kept as the one formula, so a class with no
-// percentage alternative sets the percentage high enough that the flat fee always
-// binds. That is clearer than special-casing the arithmetic per class.
-inline constexpr double kBrokerageFlatOnly = 1.0;   // 100%: the flat fee always wins
-
-// Commodity and currency brokerage is NOT verified against published rates and is
-// left at the old assumption. Those classes are unused -- MCX was ruled out on
-// cost and currency was never pursued -- so this is a known gap rather than a
-// live error, and it must be checked before any study uses them.
-inline constexpr double kUnverifiedBrokeragePct = 0.0003;
+// BROKERAGE (Flattrade, MFT-186): nil in every class, so `min(flat, pct * notional)`
+// is kept as the one formula with both terms 0. Under Upstox (until 2026-09-30)
+// it was flat Rs 20 delivery/options, min(Rs 20, 0.10%) intraday, min(Rs 20,
+// 0.05%) futures -- at a Rs 5M book's ~Rs 37k legs the largest line of the stack
+// (research log, 2026-09-06). Commodity and currency brokerage, unverified until
+// now, is nil too on Flattrade's published schedule.
+inline constexpr double kBrokerageFlat = 0.0;
+inline constexpr double kBrokeragePct = 0.0;
+// DP (MFT-189): Rs 20 per scrip sold from demat. Charged per sell ORDER here,
+// which is exact when a scrip is sold in one order a day and overstates when a
+// sale is split -- the conservative side.
+inline constexpr double kDpPerSell = 20.0;
 
 inline constexpr CostRates rates_for(InstrumentClass cls) {
     switch (cls) {
         case InstrumentClass::EquityDelivery:
             // STT 0.1% BOTH sides -- the only class where the buyer pays STT.
-            return CostRates{0.001, 0.001, 0.0000307, 0.000001, 0.00015, 0.18, 20.0, kBrokerageFlatOnly};
+            return CostRates{0.001, 0.001, 0.0000307, 0.000001, 0.00015, 0.18, kBrokerageFlat, kBrokeragePct, kDpPerSell};
         case InstrumentClass::EquityIntraday:
-            return CostRates{0.0, 0.00025, 0.0000307, 0.000001, 0.00003, 0.18, 20.0, 0.001};
+            return CostRates{0.0, 0.00025, 0.0000307, 0.000001, 0.00003, 0.18, kBrokerageFlat, kBrokeragePct, 0.0};
         case InstrumentClass::EquityFutures:
             // STT 0.05% sell since 2026-04-01 (was 0.02%).
-            return CostRates{0.0, 0.0005, 0.0000173, 0.000001, 0.00002, 0.18, 20.0, 0.0005};
+            return CostRates{0.0, 0.0005, 0.0000173, 0.000001, 0.00002, 0.18, kBrokerageFlat, kBrokeragePct, 0.0};
         case InstrumentClass::EquityOptions:
             // STT 0.15% of PREMIUM on the short side since 2026-04-01 (was 0.10%).
             // Exchange charges are also an order of magnitude higher than cash.
-            return CostRates{0.0, 0.0015, 0.0003503, 0.000001, 0.00003, 0.18, 20.0, kBrokerageFlatOnly};
+            return CostRates{0.0, 0.0015, 0.0003503, 0.000001, 0.00003, 0.18, kBrokerageFlat, kBrokeragePct, 0.0};
         case InstrumentClass::CommodityFutures:
             // CTT 0.01% sell side, non-agri only. A fifth of the equity-futures
             // STT rate, and MCX exchange charges are lower than NSE's too.
-            return CostRates{0.0, 0.0001, 0.000021, 0.000001, 0.00002, 0.18, 20.0, kUnverifiedBrokeragePct};
+            return CostRates{0.0, 0.0001, 0.000021, 0.000001, 0.00002, 0.18, kBrokerageFlat, kBrokeragePct, 0.0};
         case InstrumentClass::CommodityOptions:
             // CTT 0.05% of PREMIUM on the short side. Exchange charge 0.0418%,
             // higher than equity options', which is what dominates here.
-            return CostRates{0.0, 0.0005, 0.000418, 0.000001, 0.00003, 0.18, 20.0, kUnverifiedBrokeragePct};
+            return CostRates{0.0, 0.0005, 0.000418, 0.000001, 0.00003, 0.18, kBrokerageFlat, kBrokeragePct, 0.0};
         case InstrumentClass::CurrencyFutures:
             // No STT and no CTT: currency derivatives are outside both regimes.
             // What remains is an exchange charge of 0.00035% and a token stamp
             // duty, which is why this is the cheapest instrument on the desk.
-            return CostRates{0.0, 0.0, 0.0000035, 0.000001, 0.000001, 0.18, 20.0, kUnverifiedBrokeragePct};
+            return CostRates{0.0, 0.0, 0.0000035, 0.000001, 0.000001, 0.18, kBrokerageFlat, kBrokeragePct, 0.0};
         case InstrumentClass::CurrencyOptions:
             // No STT/CTT either, but exchange charges of 0.0311% of PREMIUM.
-            return CostRates{0.0, 0.0, 0.000311, 0.000001, 0.000001, 0.18, 20.0, kUnverifiedBrokeragePct};
+            return CostRates{0.0, 0.0, 0.000311, 0.000001, 0.000001, 0.18, kBrokerageFlat, kBrokeragePct, 0.0};
         case InstrumentClass::EquityEtfDelivery:
             // STT 0.001% sell only; stamp charged at the equity-delivery 0.015%
             // (no ETF-specific rate found, so the conservative one).
-            return CostRates{0.0, 0.00001, 0.0000307, 0.000001, 0.00015, 0.18, 20.0, kBrokerageFlatOnly};
+            return CostRates{0.0, 0.00001, 0.0000307, 0.000001, 0.00015, 0.18, kBrokerageFlat, kBrokeragePct, kDpPerSell};
     }
     return CostRates{};
 }
@@ -133,9 +128,10 @@ struct CostBreakdown {
     double stamp_duty = 0.0;
     double gst = 0.0;
     double slippage = 0.0;
+    double dp = 0.0;
 
     double total() const {
-        return brokerage + stt + exchange + sebi + stamp_duty + gst + slippage;
+        return brokerage + stt + exchange + sebi + stamp_duty + gst + slippage + dp;
     }
 };
 
@@ -155,7 +151,8 @@ inline CostBreakdown one_side(double notional, bool sell_side, InstrumentClass c
     c.exchange = n * r.exchange_txn;
     c.sebi = n * r.sebi;
     c.stamp_duty = sell_side ? 0.0 : n * r.stamp_buy;
-    c.gst = (c.brokerage + c.exchange + c.sebi) * r.gst_rate;
+    c.dp = (sell_side && n > 0.0) ? r.dp_per_sell : 0.0;
+    c.gst = (c.brokerage + c.exchange + c.sebi + c.dp) * r.gst_rate;
     c.slippage = std::max(0.0, slippage);
     return c;
 }
@@ -171,6 +168,7 @@ inline CostBreakdown round_trip(double notional, InstrumentClass cls) {
     c.sebi = buy.sebi + sell.sebi;
     c.stamp_duty = buy.stamp_duty + sell.stamp_duty;
     c.gst = buy.gst + sell.gst;
+    c.dp = buy.dp + sell.dp;
     return c;
 }
 

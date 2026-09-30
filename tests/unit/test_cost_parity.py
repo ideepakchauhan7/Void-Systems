@@ -5,7 +5,7 @@ is the source of truth; `void-systems/research/data/research/india_costs.py` mir
 (`void-systems/tests/unit/test_india_costs.py` pins the mirror to the C++ binary); the paper
 gateway charges it through `BacktestCostModel` (MFT-047), and
 `prod_core_tests.cpp::test_paper_gateway_fee_model_matches_backtest_cost_model`
-(MFT-056) locks the paper equity-intraday round trip to 4.02012 bps (3.99652 before MFT-183).
+(MFT-056) locks the paper equity-intraday round trip to 3.54812 bps (4.02012 on Upstox brokerage, 3.99652 before MFT-183).
 
 What nothing asserted until now is the OTHER end of the chain: that
 `void-systems/research/data/research/bar_backtester.py::run_backtest` -- the stage-1 engine that
@@ -38,7 +38,7 @@ from data.research.india_costs import InstrumentClass, one_side, round_trip_bps
 
 CPP_BINARY = Path("build/test_india_transaction_costs")
 # Rs 10L per leg -- the notional the C++ binary prints and the one MFT-056's
-# 4.02012 bps reference is computed at (3.99652 until MFT-183 corrected the NSE cash charge).
+# 3.54812 bps reference is computed at (4.02012 with Upstox brokerage; 3.99652 until MFT-183).
 LEG_NOTIONAL = 1_000_000.0
 
 
@@ -95,12 +95,12 @@ def test_bar_backtester_charges_the_correct_side_per_leg() -> None:
 
 
 def test_bar_backtester_matches_the_mft056_paper_gateway_reference() -> None:
-    """MFT-056 locked the paper gateway's equity-intraday round trip, now 4.02012 (3.99652 before MFT-183)
+    """MFT-056 locked the paper gateway's equity-intraday round trip, now 3.54812 (Flattrade nil brokerage, MFT-186; 4.02012 on Upstox, 3.99652 before MFT-183)
     bps. Stage 1 must charge the same, or a stage-1 edge cannot be compared to a
     paper session."""
     assert _round_trip_bps(
         LEG_NOTIONAL, InstrumentClass.EQUITY_INTRADAY
-    ) == pytest.approx(4.02012, abs=1e-4)
+    ) == pytest.approx(3.54812, abs=1e-4)
 
 
 @pytest.mark.skipif(not CPP_BINARY.exists(), reason="C++ cost test binary not built")

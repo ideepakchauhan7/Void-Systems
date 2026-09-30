@@ -41,18 +41,17 @@ class CostRates:
     sebi: float
     stamp_buy: float
     gst_rate: float = 0.18
-    brokerage_flat: float = 20.0
-    brokerage_pct: float = 0.0003
+    brokerage_flat: float = 0.0
+    brokerage_pct: float = 0.0
+    dp_per_sell: float = 0.0  # rupees per sell from demat (delivery); GST-able
 
 
-# Mirrors `kBrokerageFlatOnly` in the header: a class with no percentage
-# alternative sets the percentage high enough that the flat fee always binds, so
-# `min(flat, pct * notional)` stays the one formula. See the header for why
-# brokerage is per class and why getting it wrong is a small-book bug.
-BROKERAGE_FLAT_ONLY = 1.0
-# Commodity and currency brokerage is unverified against published rates; those
-# classes are unused, so this is a known gap rather than a live error.
-UNVERIFIED_BROKERAGE_PCT = 0.0003
+# Mirrors the header (MFT-186/189): Flattrade's nil brokerage in every class, and a
+# Rs 20 DP charge per sell from demat on the delivery classes, charged per sell
+# ORDER (exact for one sale a scrip a day, conservative when a sale is split).
+BROKERAGE_FLAT = 0.0
+BROKERAGE_PCT = 0.0
+DP_PER_SELL = 20.0
 
 # Rates current as of 2026-08 (NSE cash transaction charge 0.00307% from
 # 2026-03-01, corrected by MFT-183), including the 2026-04-01 Budget hike to F&O STT
@@ -60,27 +59,27 @@ UNVERIFIED_BROKERAGE_PCT = 0.0003
 # charged base is PREMIUM turnover, never contract value.
 _RATES: dict[InstrumentClass, CostRates] = {
     InstrumentClass.EQUITY_DELIVERY: CostRates(0.001, 0.001, 0.0000307, 0.000001, 0.00015,
-                                               0.18, 20.0, BROKERAGE_FLAT_ONLY),
+                                               0.18, BROKERAGE_FLAT, BROKERAGE_PCT, DP_PER_SELL),
     InstrumentClass.EQUITY_INTRADAY: CostRates(0.0, 0.00025, 0.0000307, 0.000001, 0.00003,
-                                               0.18, 20.0, 0.001),
+                                               0.18, BROKERAGE_FLAT, BROKERAGE_PCT),
     InstrumentClass.EQUITY_FUTURES: CostRates(0.0, 0.0005, 0.0000173, 0.000001, 0.00002,
-                                              0.18, 20.0, 0.0005),
+                                              0.18, BROKERAGE_FLAT, BROKERAGE_PCT),
     InstrumentClass.EQUITY_OPTIONS: CostRates(0.0, 0.0015, 0.0003503, 0.000001, 0.00003,
-                                              0.18, 20.0, BROKERAGE_FLAT_ONLY),
+                                              0.18, BROKERAGE_FLAT, BROKERAGE_PCT),
     # CTT 0.01% sell side (non-agri); a fifth of the equity-futures STT rate.
     InstrumentClass.COMMODITY_FUTURES: CostRates(0.0, 0.0001, 0.000021, 0.000001, 0.00002,
-                                                 0.18, 20.0, UNVERIFIED_BROKERAGE_PCT),
+                                                 0.18, BROKERAGE_FLAT, BROKERAGE_PCT),
     # CTT 0.05% of premium on the short side; exchange charge 0.0418% dominates.
     InstrumentClass.COMMODITY_OPTIONS: CostRates(0.0, 0.0005, 0.000418, 0.000001, 0.00003,
-                                                 0.18, 20.0, UNVERIFIED_BROKERAGE_PCT),
+                                                 0.18, BROKERAGE_FLAT, BROKERAGE_PCT),
     # No STT and no CTT -- currency derivatives sit outside both regimes.
     InstrumentClass.CURRENCY_FUTURES: CostRates(0.0, 0.0, 0.0000035, 0.000001, 0.000001,
-                                                0.18, 20.0, UNVERIFIED_BROKERAGE_PCT),
+                                                0.18, BROKERAGE_FLAT, BROKERAGE_PCT),
     InstrumentClass.CURRENCY_OPTIONS: CostRates(0.0, 0.0, 0.000311, 0.000001, 0.000001,
-                                                0.18, 20.0, UNVERIFIED_BROKERAGE_PCT),
+                                                0.18, BROKERAGE_FLAT, BROKERAGE_PCT),
     # STT 0.001% sell only; stamp at the conservative equity-delivery 0.015%.
     InstrumentClass.EQUITY_ETF_DELIVERY: CostRates(0.0, 0.00001, 0.0000307, 0.000001, 0.00015,
-                                                   0.18, 20.0, BROKERAGE_FLAT_ONLY),
+                                                   0.18, BROKERAGE_FLAT, BROKERAGE_PCT, DP_PER_SELL),
 }
 
 
@@ -97,10 +96,12 @@ class CostBreakdown:
     stamp_duty: float = 0.0
     gst: float = 0.0
     slippage: float = 0.0
+    dp: float = 0.0
 
     @property
     def total(self) -> float:
-        return self.brokerage + self.stt + self.exchange + self.sebi + self.stamp_duty + self.gst + self.slippage
+        return (self.brokerage + self.stt + self.exchange + self.sebi + self.stamp_duty + self.gst
+                + self.slippage + self.dp)
 
 
 def brokerage_for(notional: float, rates: CostRates) -> float:
@@ -120,14 +121,16 @@ def one_side(
     brokerage = brokerage_for(n, r)
     exchange = n * r.exchange_txn
     sebi = n * r.sebi
+    dp = r.dp_per_sell if sell_side and n > 0.0 else 0.0
     return CostBreakdown(
         brokerage=brokerage,
         stt=n * (r.stt_sell if sell_side else r.stt_buy),
         exchange=exchange,
         sebi=sebi,
         stamp_duty=0.0 if sell_side else n * r.stamp_buy,
-        gst=(brokerage + exchange + sebi) * r.gst_rate,
+        gst=(brokerage + exchange + sebi + dp) * r.gst_rate,
         slippage=max(0.0, slippage),
+        dp=dp,
     )
 
 
@@ -181,6 +184,7 @@ def costs_for_fills(
     """
     r = rates_for(instrument_class)
     order_notional: dict[Any, float] = {}
+    sell_orders: set[Any] = set()
     stt = exchange = sebi = stamp = 0.0
     buy_value = sell_value = turnover = 0.0
     for order_key, side, notional in fills:
@@ -197,12 +201,16 @@ def costs_for_fills(
         sebi += notional * r.sebi
         if not sell_side:
             stamp += notional * r.stamp_buy
+        else:
+            sell_orders.add(order_key)  # DP once per sell order, like brokerage
         order_notional[order_key] = order_notional.get(order_key, 0.0) + notional
     brokerage = sum(brokerage_for(n, r) for n in order_notional.values())
-    gst = (brokerage + exchange + sebi) * r.gst_rate
-    total = brokerage + stt + exchange + sebi + stamp + gst
+    dp = r.dp_per_sell * len(sell_orders)
+    gst = (brokerage + exchange + sebi + dp) * r.gst_rate
+    total = brokerage + stt + exchange + sebi + stamp + gst + dp
     return {
         "brokerage": brokerage,
+        "dp": dp,
         "stt": stt,
         "exchange": exchange,
         "gst": gst,

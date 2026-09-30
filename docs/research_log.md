@@ -3064,3 +3064,14 @@ Record: `docs/mft_readiness/evidence/mft-184-2026-09-30.md`. Module `research/da
 - **C2, weekly expiry day (1 session):** −6.9 bps, t −1.44; net edge −7.5 bps against a 10 bps hurdle. REJECT 4/10. Inside the predicted t, slightly below the predicted range.
 - **Under MFT-181,** both fail the net_edge_bps screen, so neither gets a forward ledger. **A18 is closed.** The negative C1 reading is not a short candidate: it would be undeclared, and the ETF cannot be held short overnight.
 - **Family count 18 → 19:** the required probability moves 0.99722 → 0.997368; a2mom unchanged at P 0.8971.
+
+## 119 · Flattrade rates in the cost model; DP charge added (MFT-186, MFT-189)
+
+*2026-09-30 · Gate change · Costs · status: Current*
+
+**Approved by the Head of Trading (Deepak Chauhan) in session chat, 2026-09-30.** Record: `docs/mft_readiness/evidence/mft-189-2026-09-30.md`.
+- **Broker decision:** MFT-186 is a go on Flattrade. The cost header and its Python mirror now charge **nil brokerage** in every class.
+- **New cost:** a **DP charge of ₹20 + GST per delivery sell**, which no model charged before.
+- **Round trip at ₹10L:** delivery 22.7 → 22.48 bps; intraday 4.02 → 3.55; ETF delivery 2.82 → 2.58. At a ₹37k delivery leg: 28.63 bps.
+- **Documents keep the rates they were judged under** until re-run. Paper delivery sells pay DP; paper brokerage stays ₹20 until the Flattrade gateway (MFT-190) is live.
+- **Expected for a2mom** (MFT-188 scratch): zero brokerage is worth ~+59 bps/yr and DP costs ~17–28 bps/yr back. This is not enough to move it past 0.95.

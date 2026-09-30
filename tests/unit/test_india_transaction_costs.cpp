@@ -24,8 +24,8 @@ TEST(IndiaTransactionCosts, EquityIntradayStatutoryLegs) {
     EXPECT_TRUE(near(buy.stt, 0.0));           // intraday buyer pays no STT
     EXPECT_TRUE(near(buy.stamp_duty, 30.0));   // 0.00003 * 10L
 
-    // Brokerage is min(flat 20, 0.03%) -- at ₹10L the flat fee binds.
-    EXPECT_TRUE(near(buy.brokerage, 20.0));
+    // Flattrade (MFT-186): nil brokerage.
+    EXPECT_TRUE(near(buy.brokerage, 0.0));
     // GST applies to brokerage + exchange + SEBI, never to STT or stamp.
     const double expected_gst = (buy.brokerage + buy.exchange + buy.sebi) * 0.18;
     EXPECT_TRUE(near(buy.gst, expected_gst));
@@ -93,33 +93,37 @@ TEST(IndiaTransactionCosts, RoundTripFloorAndPrintedTable) {
               << "  etf_del=" << round_trip_bps(kNotional, InstrumentClass::EquityEtfDelivery) << "\n";
 }
 
-// Small tickets are dominated by the flat brokerage
-TEST(IndiaTransactionCosts, SmallTicketBrokerage) {
-    // Intraday is min(₹20, 0.10%): at ₹10k a leg that is ₹10, and the flat
-    // fee binds from ₹20k upward.
-    EXPECT_TRUE(near(one_side(10'000.0, false, InstrumentClass::EquityIntraday).brokerage, 10.0));
-    EXPECT_TRUE(near(one_side(50'000.0, false, InstrumentClass::EquityIntraday).brokerage, 20.0));
-    // Futures is min(₹20, 0.05%), so its cap binds later than intraday's.
-    EXPECT_TRUE(near(one_side(10'000.0, false, InstrumentClass::EquityFutures).brokerage, 5.0));
-    // Cost in bps must fall as ticket size rises toward the cap.
-    EXPECT_TRUE(round_trip_bps(50'000.0, InstrumentClass::EquityIntraday) >
-           round_trip_bps(5'000'000.0, InstrumentClass::EquityIntraday));
+// Flattrade (MFT-186): brokerage is nil in every class and at every ticket size.
+TEST(IndiaTransactionCosts, FlattradeBrokerageIsNilEverywhere) {
+    for (const auto cls : {InstrumentClass::EquityDelivery, InstrumentClass::EquityIntraday,
+                           InstrumentClass::EquityFutures, InstrumentClass::EquityOptions,
+                           InstrumentClass::CommodityFutures, InstrumentClass::CommodityOptions,
+                           InstrumentClass::CurrencyFutures, InstrumentClass::CurrencyOptions,
+                           InstrumentClass::EquityEtfDelivery}) {
+        for (const double notional : {1'000.0, 37'000.0, 1'000'000.0}) {
+            EXPECT_TRUE(near(one_side(notional, false, cls).brokerage, 0.0));
+            EXPECT_TRUE(near(one_side(notional, true, cls).brokerage, 0.0));
+        }
+    }
 }
 
-// Delivery and options have NO percentage alternative
-TEST(IndiaTransactionCosts, DeliveryAndOptionsBrokerageIsFlat) {
-    // This is the correction that mattered: both were modelled as
-    // min(₹20, 0.03%), so at the ~₹37k order a ₹5M book across ~135 legs
-    // actually places, the model charged ₹11.10 against a real ₹20. The
-    // error is invisible above the cap, which is why eleven years of ₹50M
-    // backtests never saw it.
-    for (const double notional : {1'000.0, 37'000.0, 1'000'000.0}) {
-        EXPECT_TRUE(near(one_side(notional, false, InstrumentClass::EquityDelivery).brokerage, 20.0));
-        EXPECT_TRUE(near(one_side(notional, false, InstrumentClass::EquityOptions).brokerage, 20.0));
+// MFT-189: Rs 20 + GST per scrip sold from demat; delivery classes only, sells only.
+TEST(IndiaTransactionCosts, DpChargeOnDeliverySellsOnly) {
+    for (const auto cls : {InstrumentClass::EquityDelivery, InstrumentClass::EquityEtfDelivery}) {
+        const auto sell = one_side(37'000.0, true, cls);
+        EXPECT_TRUE(near(sell.dp, 20.0));
+        EXPECT_TRUE(near(sell.gst, (sell.exchange + sell.sebi + 20.0) * 0.18));
+        EXPECT_TRUE(near(one_side(37'000.0, false, cls).dp, 0.0));
+        EXPECT_TRUE(near(round_trip(37'000.0, cls).dp, 20.0));
     }
-    // And the flat fee is a fee, not a floor: it never exceeds the notional
-    // itself on a degenerately small ticket.
-    EXPECT_TRUE(one_side(5.0, false, InstrumentClass::EquityDelivery).brokerage <= 5.0);
+    for (const auto cls : {InstrumentClass::EquityIntraday, InstrumentClass::EquityFutures,
+                           InstrumentClass::EquityOptions}) {
+        EXPECT_TRUE(near(one_side(37'000.0, true, cls).dp, 0.0));
+    }
+    EXPECT_TRUE(near(one_side(0.0, true, InstrumentClass::EquityDelivery).total(), 0.0));
+    // A flat per-sell charge weighs more on small tickets.
+    EXPECT_TRUE(round_trip_bps(37'000.0, InstrumentClass::EquityDelivery) >
+                round_trip_bps(1'000'000.0, InstrumentClass::EquityDelivery));
 }
 
 // Degenerate inputs

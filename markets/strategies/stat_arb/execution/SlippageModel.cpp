@@ -32,6 +32,7 @@ CostBreakdown SlippageModel::transaction_cost(double notional, bool sell_side, d
     out.sebi = c.sebi;
     out.stamp_duty = c.stamp_duty;
     out.slippage = c.slippage;
+    out.dp = c.dp;
     return out;
 }
 
