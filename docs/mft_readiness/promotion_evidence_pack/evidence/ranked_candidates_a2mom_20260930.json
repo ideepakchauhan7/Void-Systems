@@ -1,0 +1,227 @@
+[
+  {
+    "alpha_name": "a2mom_12m1_quintile_longonly",
+    "concerns": [
+      "P(true Sharpe > selection-bias benchmark 0.144) = 0.9334, required >=0.95000, across 17 trials of strategy 'A2 cross-sectional momentum, monthly rebalance'; Sharpe basis: per observation, measured directly on net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample (gate defects #16/#17)"
+    ],
+    "data_quality": {
+      "candidate_scope": {
+        "alpha_allowed": true,
+        "alpha_name": "a2mom_12m1_quintile_longonly",
+        "book": "raw",
+        "checks": [
+          {
+            "check": "evidence_exists",
+            "detail": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260930.json",
+            "passed": true
+          },
+          {
+            "check": "candidate_identity",
+            "detail": "document='a2mom_12m1_quintile_longonly'",
+            "passed": true
+          },
+          {
+            "check": "point_in_time_declared",
+            "detail": "point_in_time_data=True",
+            "passed": true
+          },
+          {
+            "check": "panel_covers_evidence",
+            "detail": "panel_last='2026-09-04', evidence_end=2026-09-04",
+            "passed": true
+          },
+          {
+            "check": "panel_dates_unique",
+            "detail": "duplicate_dates=0",
+            "passed": true
+          },
+          {
+            "check": "panel_prices_positive",
+            "detail": "nonpositive_prices=0",
+            "passed": true
+          },
+          {
+            "check": "raw_cells_unambiguous",
+            "detail": "conflicting_cells=0",
+            "passed": true
+          },
+          {
+            "check": "adjusted_prices_have_raw_lineage",
+            "detail": "adjusted_without_raw=0",
+            "passed": true
+          },
+          {
+            "check": "validation_accounting_verified",
+            "detail": "status='PASS'",
+            "passed": true
+          },
+          {
+            "check": "execution_replay_complete",
+            "detail": "complete=True",
+            "passed": true
+          },
+          {
+            "check": "execution_inputs_verified",
+            "detail": "input_hashes_match=True",
+            "passed": true
+          },
+          {
+            "check": "execution_ledgers_verified_now",
+            "detail": "current ledger hashes match stored verifier=True",
+            "passed": true
+          },
+          {
+            "check": "archive_lineage_matches",
+            "detail": "validation='ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273', execution='ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273'",
+            "passed": true
+          },
+          {
+            "check": "residual_audit_verified",
+            "detail": "verified=True, book='raw', path=intelligence/agents/reports/candidate_pit_quality_20260929/residual_audit.json",
+            "passed": true
+          },
+          {
+            "check": "all_held_days_priced",
+            "detail": "unresolved_held_missing_price_name_days=0",
+            "passed": true
+          },
+          {
+            "check": "no_unliquidated_mark",
+            "detail": "unresolved_unliquidated_mark_inr=0.0",
+            "passed": true
+          }
+        ],
+        "classification": "RESEARCH_CLEAN",
+        "evidence_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260930.json",
+        "evidence_sha256": "32116925ab9eb0e71a1e8a23b9c4d289be1f98c4d59ee46c87125e26bdc07a90",
+        "reason": "All candidate-scoped PIT checks passed.",
+        "route": "cell:candidate_scoped_pit",
+        "scenario": "next_close_4bps__cap025pct_extra100bps",
+        "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates"
+      },
+      "global_platform": {
+        "alpha_allowed": false,
+        "classification": "PARTIAL"
+      }
+    },
+    "deflated_sharpe": {
+      "annualised_sharpe": 1.3172373206207475,
+      "base_probability": 0.95,
+      "benchmark_sharpe_from_selection_bias": 0.1445,
+      "deflated_probability": 0.9334,
+      "kurtosis": 3.4976,
+      "n_documents_superseded": 96,
+      "n_observations": 70,
+      "n_trials_all_strategies": 120,
+      "n_trials_screened": 17,
+      "observed_sharpe": 0.3212,
+      "required_probability": 0.95,
+      "sharpe_basis": "per observation, measured directly on net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample (gate defects #16/#17)",
+      "skewness": 0.3391,
+      "strategy": "A2 cross-sectional momentum, monthly rebalance"
+    },
+    "failed_gates": [
+      "deflated_sharpe"
+    ],
+    "gates": [
+      {
+        "detail": "843.30 bps vs required >178.83 (69.3-session hold at 6.5%/yr risk-free = 178.83 bps, which binds above the 10 bps design rule)",
+        "gate": "net_edge_bps",
+        "passed": true
+      },
+      {
+        "detail": "P(true Sharpe > selection-bias benchmark 0.144) = 0.9334, required >=0.95000, across 17 trials of strategy 'A2 cross-sectional momentum, monthly rebalance'; Sharpe basis: per observation, measured directly on net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample (gate defects #16/#17)",
+        "gate": "deflated_sharpe",
+        "passed": false
+      },
+      {
+        "detail": "test/train Sharpe = 1.454, required >=0.70",
+        "gate": "purged_walk_forward",
+        "passed": true
+      },
+      {
+        "detail": "71 observations over 5.6 out-of-sample years, required >=30 over >=3 years",
+        "gate": "sample_size",
+        "passed": true
+      },
+      {
+        "detail": "holding 25998.7min vs half-life 42091.9min (required holding <= 2x half-life)",
+        "gate": "signal_half_life",
+        "passed": true
+      },
+      {
+        "detail": "capacity INR 4,212,713 per leg vs INR 47,170 required (INR 5,000,000 book over 106 legs; thinnest leg after trimming the least tradable 10% of 561 legs, worked over 10 sessions; strict minimum INR 223,362)",
+        "gate": "capacity",
+        "passed": true
+      },
+      {
+        "detail": "INR 47,170 per leg buys 139.2 of the smallest position the instrument can express (INR 339, one share at the median close across the book's legs); 10 required so whole-unit rounding stays under 10%. This book affords 14,754 such positions against 106 legs",
+        "gate": "position_granularity",
+        "passed": true
+      },
+      {
+        "detail": "point_in_time_data attested",
+        "gate": "point_in_time",
+        "passed": true
+      },
+      {
+        "detail": "+1031.8 bps/yr over an equal-weighted hold of its own universe, t = +3.30, required >0 bps at t >= 2.0",
+        "gate": "universe_benchmark",
+        "passed": true
+      },
+      {
+        "detail": "early t = +2.14, late t = +2.67; both eras must be positive, the pooled effect must reach t >= 2.0 (reads +3.30) and the eras must not differ, |Welch t| < 2.0 (reads +0.21) (monthly selection excess over the equal-weighted universe; gate defect #14)",
+        "gate": "era_stability",
+        "passed": true
+      },
+      {
+        "detail": "worst trailing-252-session selection excess -0.07982083245567538; required > -0.125",
+        "gate": "drawdown",
+        "passed": true
+      },
+      {
+        "detail": "at 10 bps/side edge 829.948260 > 178.826832; deflated P 0.910798; no full-gate flip=True; pilot floor evaluated at stress",
+        "gate": "cost_stress",
+        "passed": true
+      }
+    ],
+    "gates_passed": 11,
+    "gates_total": 12,
+    "key_metrics": {
+      "deflation_observations": 71,
+      "independent_observations": 71,
+      "max_drawdown": 1583487.2148887198,
+      "n_observations": 71,
+      "net_edge_bps": 843.3031793110533,
+      "profit_factor": 2.7790366103202393,
+      "sharpe_ratio": 1.3172373206207475
+    },
+    "pilot": {
+      "book_inr_at_pilot": 5000000,
+      "checks": {
+        "bounded_failure_mode_long_only": true,
+        "deflated_probability_at_least_0_90_per_observation": true,
+        "every_gate_but_deflated_sharpe": true,
+        "frozen_forward_holdout_running": true
+      },
+      "forward_decisions": 0,
+      "forward_excess": 0.0,
+      "forward_holdout": "intelligence/agents/reports/momentum_forward_holdout_20260918",
+      "relative_stop_status": "NO_FORWARD_DECISION_YET",
+      "requires_your_approval": true,
+      "stage_change_requires": "Head of Trading sign-off by name and an MFT-046 record (MFT-153)",
+      "stage_eligible": "pilot",
+      "status": "PILOT_ELIGIBLE",
+      "still_required_before_capital": [
+        "MFT-102 held-basket paper sessions",
+        "MFT-022 evidence pack approved against PILOT_ELIGIBLE",
+        "MFT-155 holdings reconciliation",
+        "MFT-093..096 regulatory items"
+      ]
+    },
+    "rank": 1,
+    "recommendation": "MORE_RESEARCH",
+    "requires_your_approval": true,
+    "source": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260930.json"
+  }
+]

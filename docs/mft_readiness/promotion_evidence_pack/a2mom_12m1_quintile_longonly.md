@@ -7,6 +7,83 @@
 **Date assembled:** 2026-09-21
 **Proposed factory name:** `a2mom_12m1_quintile_longonly`
 
+---
+
+## 2026-09-30 — Pilot-route re-assembly (MFT-196). CURRENT: everything below this section is history.
+
+**Status: NOT READY FOR APPROVAL.** The candidate is `PILOT_ELIGIBLE` (README § pilot route). The pack's own precondition, the five basket-replay paper sessions (B5, MFT-102), has **0 of 5** counting sessions. This section brings every figure current and states the risks; it does not invite a signature.
+
+**Assembled by:** Claude Code session (MFT-196), **not an approver**. The Approval table at the end stays blank for the Head of Trading.
+
+### P1. The ranker run this pack rests on
+
+- **Document:** `research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260930.json`, sha256 `32116925ab9eb0e71a1e8a23b9c4d289be1f98c4d59ee46c87125e26bdc07a90`. Flattrade rates + DP (MFT-189), `--end-date 2026-09-04`, re-run with the MFT-170 blocks (existing numbers bit-identical to the MFT-179 run).
+- **Run:** `.venv/bin/python intelligence/agents/research/alpha_candidate_ranker.py --run-once --test` (test mode only suppresses Telegram), 2026-09-30, published at commit `63b0235ef`. Output `{"ok": true, "status": "OK", "candidates": 1, "promotable": 0}`. Archived at `evidence/ranked_candidates_a2mom_20260930.json`, sha256 `833affd5caad809db51cd22db172fe77beb19c92c11e44936626da5883d9e91c`.
+- **Data quality:** own route, `candidate_scoped_pit` under protocol `candidate_pit_quality_20260930`, approved by the Head of Trading 2026-09-30 (MFT-179): `RESEARCH_CLEAN`. The platform-wide signal is still `PARTIAL`.
+- **Rules in force:** MFT-185 (per-strategy pool, required P 0.95, no cross-strategy correction) and MFT-170 (gates 12–13). The A2 pool has 17 trials; selection benchmark 0.1445 per observation.
+
+| # | Gate | Result (ranker detail) | |
+|---|---|---|---|
+| 1 | `net_edge_bps` | 843.30 bps vs > 178.83 (69.3-session hold) | PASS |
+| 2 | `deflated_sharpe` | **P = 0.9334** vs ≥ 0.95, 17 trials, per-observation net selection excess | **FAIL** |
+| 3 | `purged_walk_forward` | test/train 1.454 | PASS |
+| 4 | `sample_size` | 71 observations over 5.6 OOS years | PASS |
+| 5 | `signal_half_life` | hold 25,999 min vs half-life 42,092 min | PASS |
+| 6 | `capacity` | ₹4,212,713 per leg vs ₹47,170 (106 legs; strict ₹223,362) | PASS |
+| 7 | `position_granularity` | 139.2 shares per leg at the ₹339 median close | PASS |
+| 8 | `point_in_time` | attested (`pit_panel`) | PASS |
+| 9 | `universe_benchmark` | +1,031.8 bps/yr, t = +3.30 | PASS |
+| 10 | `era_stability` | early t +2.14, late t +2.67, pooled +3.30, Welch +0.21 | PASS |
+| 12 | `drawdown` | worst trailing-252-session selection excess −7.98% vs > −12.5% | PASS |
+| 13 | `cost_stress` | at 10 bps/side: edge 829.95 > 178.83; P 0.9108; no flip | PASS |
+
+`MORE_RESEARCH` 11/12. **Pilot: `PILOT_ELIGIBLE`**: every gate but `deflated_sharpe` passes; P ≥ 0.90 read **at the cost stress** (0.9108); `study.leg = longonly`; frozen forward holdout declared, status fresh and hash-verified. Confirmation `a2conf_a2mom_12m1_quintile_longonly` (sha256 `d58ca90e…`, P 0.8857) fails only `deflated_sharpe`, so gate 11 raises no contradiction.
+
+### P2. Pilot terms (README § pilot route; MFT-153 option A)
+
+- **Book:** fixed at the tested **₹5,000,000**, 106 legs, ~₹47,170 per leg, delivery product under `config.execution_profiles` (portfolio mode, MFT-152 steps 1–5 landed).
+- **Stops written in:**
+  - **25% drawdown freeze** (`portfolio_max_drawdown_pct`, from a persisted peak) and **7% day-loss freeze** (`portfolio_max_day_loss_pct`): the engine locks the book (`PORTFOLIO_RISK_LIMIT`), never auto-sells, until `POST /internal/portfolio/acknowledge`. In `config.yaml` since `0ecbe06a` (MFT-046, approved 2026-09-26).
+  - **−12.5% relative stop** (worst trailing-12-month excess): **freezes the book and recommends exit**; liquidation only by explicit `POST /internal/portfolio/flatten`. Today it exists as the advisory shadow monitor (`momentum_forward_holdout_20260918/relative_stop.json`, MFT-157, status `NO_FORWARD_DECISION_YET`). **Engine enforcement is not built** (MFT-153 "not yet implemented").
+- **Scaling:** only after the ranker marks `stage_eligible` (stage 2: P ≥ 0.98, ≥ 24 forward months, positive forward excess) **and** the Head of Trading signs off by name with an MFT-046 record.
+- **Demotion:** `FROZEN_RECOMMEND_EXIT` or `NOT_ELIGIBLE` withdraws the basis of any approval.
+
+### P3. Risks the approver should weigh, stated plainly
+
+1. **The margin is thin.** Pilot floor 0.90, read at the stress: **0.9108, a margin of 0.011**. At base cost the margin is 0.033.
+2. **The result moves with the end date.** The same study ended 2026-09-16 instead of 2026-09-04 reads **P 0.7950** (MFT-179 comment, 2026-09-30). At n ≈ 70, 0.93 and 0.80 are within one reading's noise (log 120: a true IR of 1.1 passes 0.95 about 34% of the time).
+3. **Forward evidence is nil so far.** Holdout frozen 2026-09-17: 8 post-cutoff sessions, **0 complete forward decisions** (`status.json`, 2026-09-30 20:47). The first decision comes at the end of October.
+4. **The whole book will freeze repeatedly.** The strategy is judged on its excess, but the engine's limits act on the whole book. Over the test period the book would have hit the 25% / 7% freezes **7 times** (`risk.book_lock_events`), worst single session **−11.3%**, book drawdown **31.8%** (₹1,583,487). Each freeze stops trading until acknowledged. MFT-046 accepted this as a capital-review trigger, not a strategy test.
+5. **Paper costs differ from live.** Research is costed at Flattrade (nil brokerage + DP); the paper engine still charges Upstox brokerage until the Flattrade gateway (MFT-190, `Blocked`) exists.
+6. **Slippage is assumed.** 2 bps a side, stressed to 10 without a verdict flip (gate 13) and swept to 20 in MFT-132.
+
+### P4. The `universe_fingerprint` condition (§5 below) and why it now reads differently
+
+§5 says a different `universe_fingerprint` invalidates Section 1. The fingerprint has read `03fd1c3ebf16` (2026-09-16), `bca65c975448` (MFT-179) and `55e8b81c50cf` (now) while every result reproduced bit for bit (MFT-170 re-run, log 122). Cause, measured 2026-09-30: the fingerprint hashes the loaded price panel's **column names**, and the nightly refresh adds names listed after the pin. **26 of 3,409 columns carry no price at all up to 2026-09-04**; over priced names only the fingerprint is `046c92e05cf2`. **Proposed condition in place of §5's:** re-run Section 1 if a pinned re-run does not reproduce `sharpe_ratio`, `net_edge_bps` and the deflation series; the column-name fingerprint is recorded but not decisive. The fingerprint fix itself sits in `momentum_study.py`, a frozen holdout source, so it waits for the next approved amendment.
+
+### P5. Section 7 re-audited against Linear, 2026-09-30
+
+| Link | State | Issue(s) |
+|---|---|---|
+| Data quality (historical) | **Closed for this candidate:** own route `RESEARCH_CLEAN` (MFT-179, approved 2026-09-30) | — |
+| Data quality (live capture) | Gate run on a smoke session (MFT-012 Done); closes for a2mom only on a replay session's capture | MFT-143 sessions |
+| Universe / paper scope | Per-candidate NSE_EQ scope present (MFT-137) | closed |
+| **Paper validation** | **0 of 5 counting sessions.** `runtime/upstox_paper_validation_sessions.jsonl` does not exist; two pre-campaign records only. Replay path, basket and order approved and built (MFT-141/142/143 Done). The broker-ack threshold is still unset | **MFT-102**, MFT-140, MFT-133 (In Progress) |
+| Drills | Token expiry done (MFT-067); reconnect default fails closed (MFT-144); reconnect drill, live kill drill and idle kill servicing open | MFT-066, MFT-135 (In Progress), MFT-043 (Todo) |
+| Reconciliation | Daily report exists, `paper_local_only` (MFT-051 Done); `previous_day_pnl_reconciled` still hand-set; broker holdings reconciliation is live-only | MFT-052 (In Progress), MFT-155 (Todo) |
+| Sandbox order-ack | Evidenced; review not recorded | MFT-035 (Todo, Blocked) |
+| Monitoring | Health served, dashboard reads the engine; alerting and SLOs undefined | MFT-076, MFT-077, MFT-083 (In Progress) |
+| Per-session evidence | Clock sync and build hash not yet in the pack | MFT-072, MFT-114 (In Progress) |
+| Risk gates | Portfolio limits in config (₹5M, 25%, 7%); delivery share caps (MFT-158) | closed |
+| Relative stop in the engine | Advisory shadow monitor only | MFT-153 build (not filed as its own issue) |
+| Live only (not needed for paper) | SEBI algo registration, broker engagement, compliance, Flattrade gateway | MFT-093..096, MFT-190 |
+
+**What must happen before this pack can be approved:** the five replay sessions (MFT-102) with the broker-ack threshold set (MFT-140) and the drills in each (MFT-066, MFT-043). Everything else in the table is either closed or needed only before live.
+
+---
+
+### History (2026-09-21 → 2026-09-27), kept as assembled
+
 > **2026-09-27: P = 0.941 AND `PILOT_ELIGIBLE` ARE SUPERSEDED.** Gate defects #16/#17
 > (MFT-165, approved by Head of Trading) score `deflated_sharpe` on one series: the
 > book's net out-of-sample selection excess per rebalance period, with its own moments.
