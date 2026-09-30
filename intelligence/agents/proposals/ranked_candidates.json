@@ -66,6 +66,11 @@
             "passed": true
           },
           {
+            "check": "execution_ledgers_verified_now",
+            "detail": "current ledger hashes match stored verifier=True",
+            "passed": true
+          },
+          {
             "check": "archive_lineage_matches",
             "detail": "validation='ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273', execution='ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273'",
             "passed": true
@@ -88,7 +93,7 @@
         ],
         "classification": "RESEARCH_CLEAN",
         "evidence_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260930.json",
-        "evidence_sha256": "255f4c8b54e6c0721125b32411f57da1ed96e18d5a950d643857e4d70f59cbb4",
+        "evidence_sha256": "32116925ab9eb0e71a1e8a23b9c4d289be1f98c4d59ee46c87125e26bdc07a90",
         "reason": "All candidate-scoped PIT checks passed.",
         "route": "cell:candidate_scoped_pit",
         "scenario": "next_close_4bps__cap025pct_extra100bps",
@@ -168,10 +173,20 @@
         "detail": "early t = +2.14, late t = +2.67; both eras must be positive, the pooled effect must reach t >= 2.0 (reads +3.30) and the eras must not differ, |Welch t| < 2.0 (reads +0.21) (monthly selection excess over the equal-weighted universe; gate defect #14)",
         "gate": "era_stability",
         "passed": true
+      },
+      {
+        "detail": "worst trailing-252-session selection excess -0.07982083245567538; required > -0.125",
+        "gate": "drawdown",
+        "passed": true
+      },
+      {
+        "detail": "at 10 bps/side edge 829.948260 > 178.826832; deflated P 0.910798; no full-gate flip=True; pilot floor evaluated at stress",
+        "gate": "cost_stress",
+        "passed": true
       }
     ],
-    "gates_passed": 9,
-    "gates_total": 10,
+    "gates_passed": 11,
+    "gates_total": 12,
     "key_metrics": {
       "deflation_observations": 71,
       "independent_observations": 71,

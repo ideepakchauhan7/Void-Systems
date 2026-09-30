@@ -136,6 +136,7 @@ from data.research.momentum_study import (  # noqa: E402
     TRADING_DAYS_PER_YEAR,
     add_end_date_argument,
     load_closes_pit,
+    daily_selection_excess,
     oos_selection_excess,
     pit_notional_panel,
     pit_panel_sha256,
@@ -352,6 +353,7 @@ def main(argv: list[str] | None = None) -> int:
         universe_benchmark=diag["universe_benchmark"], era_stability=diag["era_stability"],
         deflation_series=oos_selection_excess(outcome, args.capital, closes, membership),
         deflation_basis=EXCESS_BASIS,
+        risk_daily_series=daily_selection_excess(outcome, args.capital, closes, membership),
     )
     if half_life_sessions is not None:
         document["signal_half_life_minutes"] = float(half_life_sessions * 375.0)

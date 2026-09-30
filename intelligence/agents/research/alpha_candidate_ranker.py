@@ -44,6 +44,7 @@ from agents.research.alpha_statistics import (  # noqa: E402
     sample_skewness,
 )
 from agents.shared.firm_management import log_agent, read_json, safe_float, telegram_send, write_report  # noqa: E402
+from agents.research.risk_cost_gates import evaluate_risk_cost_gates, stressed_deflated_probability  # noqa: E402
 
 
 AGENT = "alpha_candidate_ranker"
@@ -314,6 +315,10 @@ class CandidateEvidence:
     # declares for deflation -- Sharpe, count and moments measured together.
     # None for documents written before it; they keep the #15 rule until re-run.
     deflation_series: dict | None = None
+    # MFT-170 (MFT-168 option A): the drawdown and cost-stress inputs.
+    generated_at: str = ""
+    risk: dict | None = None
+    cost_sensitivity: dict | None = None
     portfolio_study: dict | None = None
     portfolio_evidence: dict | None = None
     max_drawdown: float = 0.0
@@ -493,6 +498,9 @@ def load_evidence(data: dict, source: str) -> CandidateEvidence:
         portfolio_study=(data["study"] if isinstance(data.get("study"), dict)
                          and "portfolio_of" in data["study"] else None),
         portfolio_evidence=data.get("portfolio_evidence") if isinstance(data.get("portfolio_evidence"), dict) else None,
+        generated_at=str(data.get("generated_at") or ""),
+        risk=data.get("risk") if isinstance(data.get("risk"), dict) else None,
+        cost_sensitivity=data.get("cost_sensitivity") if isinstance(data.get("cost_sensitivity"), dict) else None,
     )
 
 
@@ -908,6 +916,9 @@ def evaluate_gates(evidence: CandidateEvidence, deflated: dict) -> list[Gate]:
                                   f"must reach t >= {MIN_ERA_T} and reads {weaker:+.2f} "
                                   f"({era.get('statistic') or 'statistic not named'})"))
 
+
+    # 12-13. MFT-168 option A (approved 2026-09-27): drawdown and cost stress.
+    gates.extend(evaluate_risk_cost_gates(evidence, deflated))
     return gates
 
 
@@ -937,6 +948,10 @@ def forward_holdout_dir(alpha_name: str, root: Path = FORWARD_HOLDOUT_ROOT) -> P
 def pilot_assessment(evidence: CandidateEvidence, deflated: dict, failed_gates: list[str],
                      root: Path = FORWARD_HOLDOUT_ROOT, now: datetime | None = None) -> dict:
     probability = float(deflated.get("deflated_probability", 0.0))
+    # MFT-168: the pilot floor is read at the 10 bps/side cost stress too.
+    stressed = stressed_deflated_probability(evidence, deflated)
+    if stressed is not None:
+        probability = min(probability, stressed)
     holdout = forward_holdout_dir(evidence.name, root)
     status = read_json(str(holdout / "status.json"), {}) if holdout else {}
     stop = read_json(str(holdout / "relative_stop.json"), {}) if holdout else {}

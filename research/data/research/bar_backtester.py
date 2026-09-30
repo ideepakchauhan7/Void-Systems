@@ -795,6 +795,7 @@ def deflation_block(series: pd.Series | np.ndarray, basis: str) -> dict[str, Any
         "basis": basis,
         "n": int(values.size),
         "mean_bps": round(float(values.mean()) * 1e4, 3),
+        "std_per_observation": spread,
         "sharpe_per_observation": float(values.mean()) / spread,
         "skewness": sample_skewness(values),
         "kurtosis": sample_kurtosis(values),
@@ -1040,6 +1041,10 @@ class WalkForwardOutcome:
     # than the traded one describes a book that was never run: a screen that
     # admits five pairs of fifty-eight must be judged on those five.
     active_units: list[str] = field(default_factory=list)
+    test_fill_notional: float | None = None
+    test_total_costs: float | None = None
+    slippage_bps: float | None = None
+    instrument_classes: list[str] = field(default_factory=list)
 
 
 def run_purged_walk_forward(
@@ -1103,6 +1108,7 @@ def run_purged_walk_forward(
     train_sharpes: list[float] = []
     split_sharpes: list[float] = []
     test_pnls: list[pd.Series] = []
+    test_fill_notional = test_total_costs = 0.0
     test_trades: list[Trade] = []
     test_rebalances = 0
     test_rebalance_dates: list[pd.Timestamp] = []
@@ -1129,6 +1135,8 @@ def run_purged_walk_forward(
         # rolling state, and counting its PnL would double-count bars that the
         # previous split already evaluated.
         scored = evaluation_result.net_pnl.loc[test_frame.index]
+        test_fill_notional += float(evaluation_result.turnover.loc[test_frame.index].sum())
+        test_total_costs += float(evaluation_result.costs.loc[test_frame.index].sum())
         test_pnls.append(scored)
         split_sharpes.append(annualized_sharpe(scored, capital, bars_per_year))
         scored_positions = (
@@ -1158,6 +1166,10 @@ def run_purged_walk_forward(
         holding_bars=holding_bars,
         test_trades=test_trades,
         test_net_pnl=combined,
+        test_fill_notional=test_fill_notional,
+        test_total_costs=test_total_costs,
+        slippage_bps=slippage_bps,
+        instrument_classes=sorted({c.value for c in resolve_instrument_classes(list(closes.columns), instrument_class)}),
         test_rebalances=test_rebalances,
         test_rebalance_dates=test_rebalance_dates,
         split_test_sharpes=split_sharpes,
@@ -1209,6 +1221,7 @@ def run_portfolio_walk_forward(
     train_sharpes: list[float] = []
     split_sharpes: list[float] = []
     test_pnls: list[pd.Series] = []
+    test_fill_notional = test_total_costs = 0.0
     test_trades: list[Trade] = []
     active_units: list[str] = []
 
@@ -1257,6 +1270,8 @@ def run_portfolio_walk_forward(
                 instrument_class=instrument_class, slippage_bps=slippage_bps,
             )
             scored = evaluation_result.net_pnl.loc[test_frame.index]
+            test_fill_notional += float(evaluation_result.turnover.loc[test_frame.index].sum())
+            test_total_costs += float(evaluation_result.costs.loc[test_frame.index].sum())
             split_test_pnl = split_test_pnl.add(scored, fill_value=0.0)
 
             # Round trips are counted PER PAIR and pooled. A book of six pairs is
@@ -1283,8 +1298,45 @@ def run_portfolio_walk_forward(
         holding_bars=holding_bars,
         test_trades=test_trades,
         test_net_pnl=combined,
+        test_fill_notional=test_fill_notional,
+        test_total_costs=test_total_costs,
+        slippage_bps=slippage_bps,
+        instrument_classes=sorted({c.value for c in resolve_instrument_classes(list(closes.columns), instrument_class)}),
         active_units=active_units,
     )
+
+
+def risk_block(book_pnl: pd.Series, capital: float, basis: str, product: str | None,
+               daily_series: pd.Series | None = None) -> dict[str, Any] | None:
+    """Approved MFT-168 limits, daily additive fractions of tested capital."""
+    if capital <= 0 or book_pnl.empty:
+        return None
+    book = book_pnl.groupby(pd.DatetimeIndex(book_pnl.index).normalize()).sum() / capital
+    relative = "selection excess" in basis.lower()
+    if relative and daily_series is None:
+        return None  # Only the study knows its universe path; silence must fail.
+    series = daily_series if relative else book
+    if (series.empty or not series.index.is_unique or not np.isfinite(series).all()
+            or not series.index.isin(book.index).all()):
+        return None
+    equity = series.cumsum()
+    peak = equity.cummax().clip(lower=0.0)
+    drawdown = peak - equity
+    underwater = drawdown > 0
+    durations = underwater.groupby((~underwater).cumsum()).sum()
+    book_drawdown = book.cumsum().cummax().clip(lower=0.0) - book.cumsum()
+    locked = (book_drawdown >= .25) | (book <= -.07)
+    trailing = series.rolling(252, min_periods=252).sum()
+    return {
+        "series_basis": basis, "book_class": "relative" if relative else "absolute",
+        "capital_inr": float(capital), "product": product,
+        "worst_trailing_252_frac": float(trailing.min()) if trailing.notna().any() else None,
+        "max_drawdown_frac": float(drawdown.max()),
+        "worst_session_frac": float(book.min()),
+        "longest_underwater_sessions": int(durations.max()),
+        "cvar_5pct": float(series[series <= series.quantile(.05)].mean()),
+        "book_lock_events": int((locked & ~locked.shift(1, fill_value=False)).sum()),
+    }
 
 
 def build_evidence_document(
@@ -1305,6 +1357,8 @@ def build_evidence_document(
     min_position_inr: float | None = None,
     deflation_series: pd.Series | None = None,
     deflation_basis: str | None = None,
+    risk_daily_series: pd.Series | None = None,
+    risk_product: str | None = None,
 ) -> dict[str, Any]:
     """Emits exactly the schema alpha_candidate_ranker.py consumes.
 
@@ -1503,6 +1557,23 @@ def build_evidence_document(
         document["net_edge_bps"] = (
             float(sum(t.net_pnl for t in trades)) / total_entry_notional * 10000.0
         )
+    product = risk_product or (
+        "delivery" if outcome.instrument_classes == [InstrumentClass.EQUITY_DELIVERY.value]
+        else "intraday" if outcome.instrument_classes else None)
+    basis = deflation["basis"] if deflation else "net book return per session, out of sample"
+    document["risk"] = risk_block(outcome.test_net_pnl, capital, basis, product, risk_daily_series)
+    fills, costs, slippage = outcome.test_fill_notional, outcome.test_total_costs, outcome.slippage_bps
+    if (fills is not None and costs is not None and slippage is not None
+            and total_entry_notional > 0 and capital > 0 and deflation):
+        slip_cost = fills * slippage / 10000.0
+        document["cost_sensitivity"] = {
+            "slippage_bps_per_side": slippage,
+            "fill_per_entry_notional": fills / total_entry_notional,
+            "fill_turnover_per_observation": fills / capital / deflation["n"],
+            "statutory_bps_per_round_trip": (costs - slip_cost) / total_entry_notional * 10000.0,
+            "slippage_bps_per_round_trip": slip_cost / total_entry_notional * 10000.0,
+            "instrument_class": outcome.instrument_classes,
+        }
     if holding_bars.size:
         document["holding_period_minutes"] = float(holding_bars.mean() * interval_minutes)
     if half_life_bars is not None:

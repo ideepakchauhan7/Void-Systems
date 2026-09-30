@@ -3123,3 +3123,16 @@ On the Head of Trading's instruction in session chat, 2026-09-30: why nothing re
 - **Ranking** (`alpha_candidate_ranker.py --run-once --test`, no Telegram): status `OK`, one eligible cell. a2mom P **0.9334** (SR0 0.1445, n 70), `MORE_RESEARCH` 9/10 (fails only `deflated_sharpe` at 0.95), pilot **`PILOT_ELIGIBLE`**. Nothing `PAPER_TRADE`.
 - **Stated before approval:** ended 2026-09-16 the same study reads P 0.7950, so the 0.033 margin over the 0.90 floor is inside the end-date sensitivity (log 120: at n 70 one reading cannot separate 0.93 from 0.80). MFT-170's drawdown gate is not built; whole-book drawdown 31.8%. These bear on the MFT-153 pilot sign-off.
 - **Registers nothing:** MFT-022 (evidence pack approved by the Head of Trading) and MFT-102 (five replay sessions) still stand.
+
+## 122 · MFT-170: drawdown and cost-stress gates implemented; A2 re-run; one verdict moves (accepted)
+
+*2026-09-30 · Gate change · Gates · status: Current*
+
+Implements MFT-168 option A (approved 2026-09-27, log 107). Record: `docs/mft_readiness/evidence/mft-170-2026-09-30.md`. **The one verdict move was accepted by the Head of Trading (Deepak Chauhan) in session chat, 2026-09-30.**
+- **Gates 12–13** (`intelligence/agents/research/risk_cost_gates.py`): `drawdown` on the deflated series S, daily and additive (relative books: worst trailing-252-session change > −12.5%; absolute: drawdown < 25%, worst session < 7% / ₹15,000), and `cost_stress` at 10 bps a side (edge beats the hurdle; a passing `deflated_sharpe` must not flip; the pilot floor is read at the stress).
+- **Adoption:** a document carrying `risk`/`cost_sensitivity`, or dated from 2026-10-01; silence then fails. The draft's 2026-09-28 predated every emitter and would have failed a2mom's MFT-179 document on silence. Absolute-book drawdown applies retroactively (29 failures, all already REJECT).
+- **Emitters:** `bar_backtester.build_evidence_document` writes `risk` and `cost_sensitivity` (F, T); `momentum_study.daily_selection_excess` gives the long-only S day by day, each period summing exactly to its deflated value.
+- **A2 re-run** (17 documents, `--end-date 2026-09-04`): every existing number bit-identical; `universe_fingerprint` on the momentum grid changed (`bca65c975448` → `55e8b81c50cf`) with identical results, a follow-up.
+- **a2mom:** worst 12-month excess −7.98% (pass); cost stress edge 830 > 179 bps, P 0.9334 → **0.9108** (pass). MORE_RESEARCH 11/12, **still `PILOT_ELIGIBLE`**, margin 0.011 at the stress.
+- **Moved: `a2mom_6m1_quintile_neutral` MORE_RESEARCH → REJECT** (cost stress: edge 90 < 134 bps, a third failure). MFT-168's simulation estimated F at 2 and predicted no move.
+- **New failures without a verdict move:** relative drawdown for `a2mom_3m1_quintile_longonly` (−15.0%), `a2mom_3m1_zscore_longonly` (−15.7%), `a2conf_a2rav` (−12.7%, which demotes a2rav through `confirmation`); cost-stress no-flip for `a2mom_12m1_quintile_neutral` (P 0.9573 → 0.9398 against 0.95).

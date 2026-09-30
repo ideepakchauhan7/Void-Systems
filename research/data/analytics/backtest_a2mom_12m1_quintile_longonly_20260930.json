@@ -5,13 +5,24 @@
   "capacity_legs_measured": 561,
   "capacity_trimmed_inr": 4212712.921,
   "capacity_untradable_fraction": 0.1,
+  "cost_sensitivity": {
+    "fill_per_entry_notional": 1.6693649284073764,
+    "fill_turnover_per_observation": 0.4678436374358302,
+    "instrument_class": [
+      "equity_delivery"
+    ],
+    "slippage_bps_per_round_trip": 3.3387298568147528,
+    "slippage_bps_per_side": 2.0,
+    "statutory_bps_per_round_trip": 26.90849517285592
+  },
   "deflation_series": {
     "basis": "net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample",
     "kurtosis": 3.4976111475251526,
     "mean_bps": 65.395,
     "n": 70,
     "sharpe_per_observation": 0.32116073125616157,
-    "skewness": 0.3390728987180508
+    "skewness": 0.3390728987180508,
+    "std_per_observation": 0.020362212288658508
   },
   "engine": "data.research.bar_backtester",
   "era_stability": {
@@ -29,7 +40,7 @@
     },
     "statistic": "monthly selection excess over the equal-weighted universe"
   },
-  "generated_at": "2026-09-30T19:55:10.695857+05:30",
+  "generated_at": "2026-09-30T22:38:44.674959+05:30",
   "gross_notional": 5000000.0,
   "holding_period_minutes": 25998.67021276596,
   "independent_observations": 71,
@@ -46,6 +57,18 @@
   "return_kurtosis": 3.4976111475251526,
   "return_moments_basis": "net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample",
   "return_skewness": 0.3390728987180508,
+  "risk": {
+    "book_class": "relative",
+    "book_lock_events": 7,
+    "capital_inr": 5000000.0,
+    "cvar_5pct": -0.011354193753492047,
+    "longest_underwater_sessions": 363,
+    "max_drawdown_frac": 0.0958510538704137,
+    "product": "delivery",
+    "series_basis": "net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample",
+    "worst_session_frac": -0.11309224350092008,
+    "worst_trailing_252_frac": -0.07982083245567538
+  },
   "round_trips": 2068,
   "sharpe_ratio": 1.3172373206207475,
   "signal_half_life_minutes": 42091.85870346102,
@@ -112,14 +135,14 @@
     "last_session": "2026-09-04",
     "leg": "longonly",
     "panel_end": "2026-09-04",
-    "pit_panel_sha256": "0f42ac3a53bae2c8e26016d5cbf62eb8f90635e40d0d6f6a765928682bf63f66",
+    "pit_panel_sha256": "e683268d2aee61e1ac7296429191afb4866306eaa1a15a2d86af441087153372",
     "prior_trials_this_programme": 31,
     "sessions": 2783,
     "short_leg_requires_slb": false,
     "skip_months": 1,
     "slippage_bps": 2.0,
     "study": "A2 cross-sectional momentum, monthly rebalance",
-    "universe_fingerprint": "bca65c975448",
+    "universe_fingerprint": "55e8b81c50cf",
     "universe_members_ever": 1291,
     "universe_source": "data.research.liquid_universe (point-in-time)"
   },

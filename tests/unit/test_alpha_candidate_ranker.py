@@ -11,6 +11,7 @@ from agents.research.alpha_candidate_ranker import (
     recommend,
     _resolve_trial_pool,
 )
+from agents.research.risk_cost_gates import evaluate_risk_cost_gates
 
 
 def passing_evidence(**overrides) -> CandidateEvidence:
@@ -64,6 +65,21 @@ def test_all_gates_pass_for_complete_evidence() -> None:
     gates = evaluate_gates(passing_evidence(), strong_deflated())
     assert all(gate.passed for gate in gates), [g.as_dict() for g in gates if not g.passed]
     assert recommend(gates) == "PAPER_TRADE"
+
+
+def test_current_documents_fail_closed_without_drawdown_and_cost_stress_evidence() -> None:
+    evidence = passing_evidence(
+        generated_at="2026-10-01T12:00:00+05:30",
+        deflation_series={"basis": "absolute returns", "sharpe": 0.2, "n": 50,
+                          "skewness": 0., "kurtosis": 3., "std_per_observation": 0.02},
+    )
+    gates = evaluate_risk_cost_gates(evidence, {
+        "deflated_probability": 0.99,
+        "benchmark_sharpe_from_selection_bias": 0.1,
+        "required_probability": 0.95,
+    })
+    assert [gate.name for gate in gates] == ["drawdown", "cost_stress"]
+    assert not any(gate.passed for gate in gates)
 
 
 def test_net_edge_below_threshold_blocks_promotion() -> None:

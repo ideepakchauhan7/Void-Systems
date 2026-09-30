@@ -86,6 +86,7 @@ from data.research.momentum_study import (  # noqa: E402
     add_end_date_argument,
     pit_panel_sha256,
     load_closes_pit,
+    daily_selection_excess,
     oos_selection_excess,
     pit_notional_panel,
     rebalance_dates,
@@ -291,6 +292,7 @@ def main(argv: list[str] | None = None) -> int:
         universe_benchmark=diag["universe_benchmark"], era_stability=diag["era_stability"],
         deflation_series=oos_selection_excess(outcome, args.capital, closes, membership),
         deflation_basis=EXCESS_BASIS,
+        risk_daily_series=daily_selection_excess(outcome, args.capital, closes, membership),
     )
     document["study"] = {
         "study": "A2 cross-sectional momentum, monthly rebalance",

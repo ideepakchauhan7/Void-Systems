@@ -287,6 +287,35 @@ def oos_selection_excess(outcome: Any, capital: float, closes: pd.DataFrame,
     return pd.Series(excess, dtype=float)
 
 
+def daily_selection_excess(outcome: Any, capital: float, closes: pd.DataFrame,
+                           membership: pd.DataFrame) -> pd.Series:
+    """MFT-168/170: `oos_selection_excess` day by day, for the drawdown gate.
+
+    Additive on fixed capital: the book's daily net P&L / capital, minus the
+    universe bought equal-weight at each rebalance and held, whose daily P&L is
+    sum_i w_i * (P_i(t) - P_i(t-1)) / P_i(start). Each period sums exactly to
+    its `oos_selection_excess` value, so the gated path and the deflated series
+    cannot disagree.
+    """
+    periods = period_returns(outcome.test_net_pnl, capital, outcome.test_rebalance_dates)
+    book = outcome.test_net_pnl / capital
+    parts: list[pd.Series] = []
+    for start, end, _ in periods.itertuples(index=False):
+        if start not in membership.index or start not in closes.index:
+            continue
+        members = [name for name in membership.columns[membership.loc[start].to_numpy()]
+                   if name in closes.columns]
+        first, last = closes.loc[start, members], closes.loc[end, members]
+        usable = first.index[(first > 0.0) & np.isfinite(first) & np.isfinite(last)]
+        if usable.empty:
+            continue
+        window = closes.loc[start:end, usable].ffill()
+        universe = (window.diff().iloc[1:] / window.iloc[0]).mean(axis=1)
+        days = book[(book.index > start) & (book.index <= end)]
+        parts.append(days - universe.reindex(days.index).fillna(0.0))
+    return pd.concat(parts) if parts else pd.Series(dtype=float)
+
+
 def pit_panel_sha256(pit_root: Path = PIT_PANEL_ROOT) -> str:
     """One hash over the PIT panel files a study read. The panel is rebuilt by
     the weekday forward refresh and has changed history before (log, 2026-09-19:
@@ -437,6 +466,8 @@ def run_cell(
         era_stability=(diagnostics or {}).get("era_stability"),
         deflation_series=excess,
         deflation_basis=EXCESS_BASIS if excess is not None else None,
+        risk_daily_series=(daily_selection_excess(outcome, capital, closes, membership)
+                           if excess is not None else None),
     )
     half_life_sessions, is_lower_bound = ic_half_life_sessions(coefficients)
     if half_life_sessions is not None:

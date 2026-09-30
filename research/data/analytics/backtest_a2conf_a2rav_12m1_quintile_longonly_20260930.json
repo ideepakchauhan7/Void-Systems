@@ -5,13 +5,24 @@
   "capacity_legs_measured": 631,
   "capacity_trimmed_inr": 225701.5025,
   "capacity_untradable_fraction": 0.1,
+  "cost_sensitivity": {
+    "fill_per_entry_notional": 1.7500331527686428,
+    "fill_turnover_per_observation": 0.543244370111151,
+    "instrument_class": [
+      "equity_delivery"
+    ],
+    "slippage_bps_per_round_trip": 3.5000663055372856,
+    "slippage_bps_per_side": 2.0,
+    "statutory_bps_per_round_trip": 27.360443264498837
+  },
   "deflation_series": {
     "basis": "net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample",
     "kurtosis": 6.139634350025714,
     "mean_bps": 29.483,
     "n": 70,
     "sharpe_per_observation": 0.1217361905680229,
-    "skewness": -0.9216644391384485
+    "skewness": -0.9216644391384485,
+    "std_per_observation": 0.02421913628722524
   },
   "engine": "data.research.bar_backtester",
   "era_stability": {
@@ -29,7 +40,7 @@
     },
     "statistic": "monthly selection excess over the equal-weighted universe"
   },
-  "generated_at": "2026-09-30T19:58:03.663676+05:30",
+  "generated_at": "2026-09-30T22:41:42.274574+05:30",
   "gross_notional": 5000000.0,
   "holding_period_minutes": 23682.434024505183,
   "independent_observations": 71,
@@ -46,6 +57,18 @@
   "return_kurtosis": 6.139634350025714,
   "return_moments_basis": "net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample",
   "return_skewness": -0.9216644391384485,
+  "risk": {
+    "book_class": "relative",
+    "book_lock_events": 2,
+    "capital_inr": 5000000.0,
+    "cvar_5pct": -0.008883370973433323,
+    "longest_underwater_sessions": 689,
+    "max_drawdown_frac": 0.1548045654263768,
+    "product": "delivery",
+    "series_basis": "net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample",
+    "worst_session_frac": -0.066603508737496,
+    "worst_trailing_252_frac": -0.12679388661282712
+  },
   "round_trips": 2122,
   "sharpe_ratio": 1.3873500601187072,
   "signal_half_life_minutes": 47250.0,
@@ -112,7 +135,7 @@
     "min_daily_vol": 0.005,
     "name_overlap_with_raw_signal": 0.733,
     "panel_end": "2026-09-04",
-    "pit_panel_sha256": "0f42ac3a53bae2c8e26016d5cbf62eb8f90635e40d0d6f6a765928682bf63f66",
+    "pit_panel_sha256": "e683268d2aee61e1ac7296429191afb4866306eaa1a15a2d86af441087153372",
     "skip_months": 1,
     "study": "A2 cross-sectional momentum, monthly rebalance",
     "universe_members_ever": 1480,

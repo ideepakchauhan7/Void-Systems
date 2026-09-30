@@ -67,6 +67,11 @@
           "passed": true
         },
         {
+          "check": "execution_ledgers_verified_now",
+          "detail": "current ledger hashes match stored verifier=True",
+          "passed": true
+        },
+        {
           "check": "archive_lineage_matches",
           "detail": "validation='ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273', execution='ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273'",
           "passed": true
@@ -89,7 +94,7 @@
       ],
       "classification": "RESEARCH_CLEAN",
       "evidence_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260930.json",
-      "evidence_sha256": "255f4c8b54e6c0721125b32411f57da1ed96e18d5a950d643857e4d70f59cbb4",
+      "evidence_sha256": "32116925ab9eb0e71a1e8a23b9c4d289be1f98c4d59ee46c87125e26bdc07a90",
       "reason": "All candidate-scoped PIT checks passed.",
       "scenario": "next_close_4bps__cap025pct_extra100bps",
       "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates"
@@ -155,6 +160,11 @@
           "passed": true
         },
         {
+          "check": "execution_ledgers_verified_now",
+          "detail": "current ledger hashes match stored verifier=True",
+          "passed": true
+        },
+        {
           "check": "archive_lineage_matches",
           "detail": "validation='ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273', execution='ad98234516e8cd1fa4b035ca4db1452b841454b9877590ad58b8d597012cc273'",
           "passed": true
@@ -177,13 +187,13 @@
       ],
       "classification": "PARTIAL",
       "evidence_path": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20260930.json",
-      "evidence_sha256": "f56d6168d670b7418f68b46aaba540c2c01390a08e1157afba6b23c0aa4bd861",
+      "evidence_sha256": "4c7d75806f1a47ab9035aa480bb6c2a5c20364e1d3b3692e9c9c845ec1745ce8",
       "reason": "unresolved_held_missing_price_name_days=499; unresolved_unliquidated_mark_inr=162953.8",
       "scenario": "next_close_4bps__cap025pct_extra100bps",
       "scope": "NSE bhavcopy point-in-time adjusted daily panel used by the frozen A2 liquid-500 momentum candidates"
     }
   },
-  "generated_at": "2026-09-30T22:20:54.713736+05:30",
+  "generated_at": "2026-09-30T22:44:05.431317+05:30",
   "global_platform_quality": {
     "alpha_allowed": false,
     "classification": "PARTIAL",
