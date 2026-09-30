@@ -1,0 +1,10 @@
+{
+  "slug": "a19_delivery_accumulation",
+  "name": "A19 delivery accumulation, monthly rebalance",
+  "pools": [
+    "A19 delivery accumulation, monthly rebalance"
+  ],
+  "studies": [
+    "research/data/research/delivery_study.py"
+  ]
+}

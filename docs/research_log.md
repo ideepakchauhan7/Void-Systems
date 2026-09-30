@@ -3149,3 +3149,16 @@ Data only, on the Head of Trading's instruction in session chat: no study, no do
 - **Shareholding:** point-in-time only from ~2022 (earlier windows return late re-filings). **Pledges, bulk deals:** history not found / HTTP 503. **MF holdings, PIT fundamentals:** not verified / paid.
 - **Power, one declared cell:** delivery sleeve at n 70 passes 0.95 at 31.6% / 58.8% / 87.2% for IR 0.5 / 0.8 / 1.2; shareholding at n 8 at most 41%. Declare one cell per sleeve.
 - **Recommended:** (1) a delivery-% sleeve, one pre-declared cell, needing a registration approval; (2) a long-only earnings sleeve on board-meeting dates, modest prior (the A8 long-only cell fails three gates).
+
+## 124 · A19 delivery accumulation registered (MFT-195): one declared cell and its prediction, before any delivery data is read
+
+*2026-09-30 · Decision · Research tooling · status: Current*
+
+**Approved by the Head of Trading (Deepak Chauhan) in session chat, 2026-09-30** ("yes, approve the sleeve"), after MFT-194 (log 123). Strategy folder `research/strategies/a19_delivery_accumulation/`; study `research/data/research/delivery_study.py`; backfill `research/data/research/delivery_backfill.py`.
+- **Power (MFT-193 line):** one declared cell (pool benchmark 0), n 70 monthly at 12.4/yr: P(pass 0.95) 31.6% / 58.8% / 75.3% at true IR 0.5 / 0.8 / 1.0; at the 0.90 floor 45.7% / 72.3% / 85.3%. Above the 20% floor.
+- **The cell, `a19del_21v252_quintile_longonly`, and nothing else:**
+  - universe: the liquid-500 point-in-time universe a2mom uses (`select_universe`, target 500), on a2mom's month-end rebalance calendar;
+  - score at rebalance t, from delivery files through **t−1** only (each file is published after its own close): delivery share Σdelivered/Σtraded over the 21 sessions ending t−1, minus the same share over the 252 sessions ending t−22; at least 15 of 21 and 180 of 252 sessions present;
+  - direction declared: **higher abnormal delivery share → higher forward selection excess** (accumulation by holders who take delivery);
+  - book: top quintile, equal weight, long only (`longonly_weights`, `drop_dust`), ₹5M, delivery costs at Flattrade rates + DP, 2 bps slippage, same walk-forward, embargo and `--end-date 2026-09-04` as A2; scored on net out-of-sample selection excess over the equal-weighted universe (gate defect #17), with the MFT-170 daily path.
+- **Prediction, on record before the run:** selection excess −2 to +5 %/yr (central +1.5); `universe_benchmark` t < 2.0 (70% confident); OOS selection-excess Sharpe/obs −0.05 to +0.20, deflated P 0.3 to 0.85, **`deflated_sharpe` fails (≥ 75% confident)**; correlation of its per-rebalance excess with a2mom's 0.0 to 0.3. Most likely verdict REJECT or MORE_RESEARCH. A pass would still need the MFT-181 forward screen and a separate approval.
