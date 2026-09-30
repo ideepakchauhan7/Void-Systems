@@ -89,7 +89,8 @@ TEST(IndiaTransactionCosts, RoundTripFloorAndPrintedTable) {
               << "  comm_fut=" << round_trip_bps(kNotional, InstrumentClass::CommodityFutures)
               << "  comm_opt=" << round_trip_bps(kNotional, InstrumentClass::CommodityOptions)
               << "  curr_fut=" << round_trip_bps(kNotional, InstrumentClass::CurrencyFutures)
-              << "  curr_opt=" << round_trip_bps(kNotional, InstrumentClass::CurrencyOptions) << "\n";
+              << "  curr_opt=" << round_trip_bps(kNotional, InstrumentClass::CurrencyOptions)
+              << "  etf_del=" << round_trip_bps(kNotional, InstrumentClass::EquityEtfDelivery) << "\n";
 }
 
 // Small tickets are dominated by the flat brokerage

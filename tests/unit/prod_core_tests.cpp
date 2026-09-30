@@ -1477,7 +1477,7 @@ static void test_paper_gateway_fee_model_matches_backtest_cost_model() {
 
     const double canonical_bps = void_systems::costs::round_trip_bps(
         1'000'000.0, void_systems::costs::InstrumentClass::EquityIntraday);
-    assert(std::fabs(canonical_bps - 3.99652) < 1e-4);
+    assert(std::fabs(canonical_bps - 4.02012) < 1e-4);  // 3.99652 before MFT-183 (NSE cash charge 0.00307%)
 }
 
 static void test_paper_ltp_fill_semantics() {

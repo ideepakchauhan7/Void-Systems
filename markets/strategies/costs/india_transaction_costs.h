@@ -13,6 +13,12 @@
 // 2026-04-01 Budget hike to F&O STT is included: futures 0.02% -> 0.05%,
 // options premium 0.10% -> 0.15%. Equity delivery and intraday were unchanged.
 // Anything that quotes the pre-April-2026 F&O numbers is stale.
+//
+// 2026-09-30 (MFT-183): the NSE cash transaction charge is 0.00307% from
+// 2026-03-01 (NSE circular of 2026-02-27: Rs 306.99 + Rs 0.01 IPFT per crore a
+// side), not 0.00297%. EquityEtfDelivery added for equity ETFs (NIFTYBEES).
+// Rates confirmed by the Head of Trading; sources in
+// docs/mft_readiness/evidence/mft-183-2026-09-30.md.
 // ============================================================================
 
 #ifndef EVENT_STREET_STRATEGIES_COSTS_INDIA_TRANSACTION_COSTS_H
@@ -36,6 +42,9 @@ enum class InstrumentClass {
     CommodityOptions,
     CurrencyFutures,
     CurrencyOptions,
+    // Equity ETF units held overnight (NIFTYBEES). Added 2026-09-30 (MFT-183):
+    // STT is 0.001% on the sell side only, against 0.1% both sides for shares.
+    EquityEtfDelivery,
 };
 
 // All rates are fractions of the charged base (not percentages, not bps).
@@ -82,9 +91,9 @@ inline constexpr CostRates rates_for(InstrumentClass cls) {
     switch (cls) {
         case InstrumentClass::EquityDelivery:
             // STT 0.1% BOTH sides -- the only class where the buyer pays STT.
-            return CostRates{0.001, 0.001, 0.0000297, 0.000001, 0.00015, 0.18, 20.0, kBrokerageFlatOnly};
+            return CostRates{0.001, 0.001, 0.0000307, 0.000001, 0.00015, 0.18, 20.0, kBrokerageFlatOnly};
         case InstrumentClass::EquityIntraday:
-            return CostRates{0.0, 0.00025, 0.0000297, 0.000001, 0.00003, 0.18, 20.0, 0.001};
+            return CostRates{0.0, 0.00025, 0.0000307, 0.000001, 0.00003, 0.18, 20.0, 0.001};
         case InstrumentClass::EquityFutures:
             // STT 0.05% sell since 2026-04-01 (was 0.02%).
             return CostRates{0.0, 0.0005, 0.0000173, 0.000001, 0.00002, 0.18, 20.0, 0.0005};
@@ -108,6 +117,10 @@ inline constexpr CostRates rates_for(InstrumentClass cls) {
         case InstrumentClass::CurrencyOptions:
             // No STT/CTT either, but exchange charges of 0.0311% of PREMIUM.
             return CostRates{0.0, 0.0, 0.000311, 0.000001, 0.000001, 0.18, 20.0, kUnverifiedBrokeragePct};
+        case InstrumentClass::EquityEtfDelivery:
+            // STT 0.001% sell only; stamp charged at the equity-delivery 0.015%
+            // (no ETF-specific rate found, so the conservative one).
+            return CostRates{0.0, 0.00001, 0.0000307, 0.000001, 0.00015, 0.18, 20.0, kBrokerageFlatOnly};
     }
     return CostRates{};
 }

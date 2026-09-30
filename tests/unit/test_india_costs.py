@@ -72,6 +72,17 @@ def test_a_small_book_pays_far_more_than_the_canonical_table_says() -> None:
     assert small_book > canonical + 10.0
 
 
+def test_equity_etf_pays_stt_only_on_the_sell_side_at_a_hundredth_of_shares() -> None:
+    """MFT-183: ETF units pay 0.001% STT on the sale and none on the purchase,
+    against 0.1% both sides for shares. That is what makes an index-ETF book
+    cheaper than equity delivery by ~20 bps a round trip."""
+    assert one_side(1_000_000.0, False, InstrumentClass.EQUITY_ETF_DELIVERY).stt == 0.0
+    assert one_side(1_000_000.0, True, InstrumentClass.EQUITY_ETF_DELIVERY).stt == pytest.approx(10.0)
+    etf = round_trip_bps(1_000_000.0, InstrumentClass.EQUITY_ETF_DELIVERY)
+    assert etf == pytest.approx(2.82, abs=0.01)
+    assert round_trip_bps(1_000_000.0, InstrumentClass.EQUITY_DELIVERY) - etf > 19.0
+
+
 def test_options_cost_far_exceeds_cash() -> None:
     cash = round_trip_bps(1_000_000.0, InstrumentClass.EQUITY_INTRADAY)
     options = round_trip_bps(1_000_000.0, InstrumentClass.EQUITY_OPTIONS)
@@ -121,7 +132,7 @@ def test_python_mirror_matches_the_cpp_source_of_truth() -> None:
     match = re.search(
         r"round_trip_bps @ 10L/leg\s+intraday=([\d.]+)\s+futures=([\d.]+)\s+options=([\d.]+)"
         r"\s+delivery=([\d.]+)\s+comm_fut=([\d.]+)\s+comm_opt=([\d.]+)"
-        r"\s+curr_fut=([\d.]+)\s+curr_opt=([\d.]+)",
+        r"\s+curr_fut=([\d.]+)\s+curr_opt=([\d.]+)\s+etf_del=([\d.]+)",
         output,
     )
     assert match, f"could not parse C++ cost output:\n{output}"
@@ -135,6 +146,7 @@ def test_python_mirror_matches_the_cpp_source_of_truth() -> None:
         InstrumentClass.COMMODITY_OPTIONS: float(match.group(6)),
         InstrumentClass.CURRENCY_FUTURES: float(match.group(7)),
         InstrumentClass.CURRENCY_OPTIONS: float(match.group(8)),
+        InstrumentClass.EQUITY_ETF_DELIVERY: float(match.group(9)),
     }
     for instrument_class, cpp_bps in cpp.items():
         python_bps = round_trip_bps(1_000_000.0, instrument_class)

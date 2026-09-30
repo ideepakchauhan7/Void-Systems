@@ -29,6 +29,8 @@ class InstrumentClass(str, Enum):
     COMMODITY_OPTIONS = "commodity_options"
     CURRENCY_FUTURES = "currency_futures"
     CURRENCY_OPTIONS = "currency_options"
+    # Equity ETF units held overnight (NIFTYBEES), MFT-183.
+    EQUITY_ETF_DELIVERY = "equity_etf_delivery"
 
 
 @dataclass(frozen=True)
@@ -52,13 +54,14 @@ BROKERAGE_FLAT_ONLY = 1.0
 # classes are unused, so this is a known gap rather than a live error.
 UNVERIFIED_BROKERAGE_PCT = 0.0003
 
-# Rates current as of 2026-08, including the 2026-04-01 Budget hike to F&O STT
+# Rates current as of 2026-08 (NSE cash transaction charge 0.00307% from
+# 2026-03-01, corrected by MFT-183), including the 2026-04-01 Budget hike to F&O STT
 # (futures 0.02% -> 0.05%, options premium 0.10% -> 0.15%). For options the
 # charged base is PREMIUM turnover, never contract value.
 _RATES: dict[InstrumentClass, CostRates] = {
-    InstrumentClass.EQUITY_DELIVERY: CostRates(0.001, 0.001, 0.0000297, 0.000001, 0.00015,
+    InstrumentClass.EQUITY_DELIVERY: CostRates(0.001, 0.001, 0.0000307, 0.000001, 0.00015,
                                                0.18, 20.0, BROKERAGE_FLAT_ONLY),
-    InstrumentClass.EQUITY_INTRADAY: CostRates(0.0, 0.00025, 0.0000297, 0.000001, 0.00003,
+    InstrumentClass.EQUITY_INTRADAY: CostRates(0.0, 0.00025, 0.0000307, 0.000001, 0.00003,
                                                0.18, 20.0, 0.001),
     InstrumentClass.EQUITY_FUTURES: CostRates(0.0, 0.0005, 0.0000173, 0.000001, 0.00002,
                                               0.18, 20.0, 0.0005),
@@ -75,6 +78,9 @@ _RATES: dict[InstrumentClass, CostRates] = {
                                                 0.18, 20.0, UNVERIFIED_BROKERAGE_PCT),
     InstrumentClass.CURRENCY_OPTIONS: CostRates(0.0, 0.0, 0.000311, 0.000001, 0.000001,
                                                 0.18, 20.0, UNVERIFIED_BROKERAGE_PCT),
+    # STT 0.001% sell only; stamp at the conservative equity-delivery 0.015%.
+    InstrumentClass.EQUITY_ETF_DELIVERY: CostRates(0.0, 0.00001, 0.0000307, 0.000001, 0.00015,
+                                                   0.18, 20.0, BROKERAGE_FLAT_ONLY),
 }
 
 

@@ -34,7 +34,7 @@ The repo has HFT ancestry — SPSC rings, `rdtsc`, cache-line alignment, `mlocka
 |---|---|---|
 | Broker order round trip | ~45 ms | ~150,000× slower than an FPGA desk; nanosecond tuning is invisible here |
 | Order rate cap | 10/sec (50/sec if SEBI-registered) — but **500/min and 2,000/30min for both** | Continuous quoting is impossible; this is a shared global budget. Sustained throughput is ~1.1 orders/sec either way. See `docs/sebi_algo_registration.md` |
-| Round-trip cost floor | 4.0 bps equity intraday, 6.1 futures, 22.7 delivery, 24.1 options **on premium**; 0.6 currency futures, 2.2 commodity futures | Statutory only, at ₹10L a leg; add spread and impact on top |
+| Round-trip cost floor | 4.0 bps equity intraday, 6.1 futures, 22.7 delivery, 2.8 equity ETF delivery (MFT-183), 24.1 options **on premium**; 0.6 currency futures, 2.2 commodity futures | Statutory only, at ₹10L a leg; add spread and impact on top |
 | **Minimum viable edge** | **>10 bps per round trip** | A floor for SHORT holds in NSE equity. The gate scales it with holding period (see gates below); in MCX metals or currency the equivalent is ~1–3 bps |
 
 **What the evidence says about holding period.** "Mid-frequency" was the design intent. Every per-session and minutes-to-hours strategy tested (A1, A3, A3b, A12, A13, the order-flow scalps: 30+ cells) died on the cost floor or had no gross edge. Everything that survived costs holds for days to months. Reason from the studies, not the label.
