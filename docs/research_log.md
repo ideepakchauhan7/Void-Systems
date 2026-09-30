@@ -3074,4 +3074,4 @@ Record: `docs/mft_readiness/evidence/mft-184-2026-09-30.md`. Module `research/da
 - **New cost:** a **DP charge of ₹20 + GST per delivery sell**, which no model charged before.
 - **Round trip at ₹10L:** delivery 22.7 → 22.48 bps; intraday 4.02 → 3.55; ETF delivery 2.82 → 2.58. At a ₹37k delivery leg: 28.63 bps.
 - **Documents keep the rates they were judged under** until re-run. Paper delivery sells pay DP; paper brokerage stays ₹20 until the Flattrade gateway (MFT-190) is live.
-- **Expected for a2mom** (MFT-188 scratch): zero brokerage is worth ~+59 bps/yr and DP costs ~17–28 bps/yr back. This is not enough to move it past 0.95.
+- **Measured for a2mom** (scratch, pinned to 2026-09-04): ~+29 bps/yr net of DP, deflated P 0.8971 → **0.9329**. That is above the 0.90 pilot floor and below 0.95. It is not a document: the committed a2mom document is still judged at Upstox rates until re-run.
