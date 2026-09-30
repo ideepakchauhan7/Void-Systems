@@ -779,3 +779,27 @@ Written here because each was learned by getting it wrong first.
   Caught only when this file was refreshed against CLAUDE.md line by line
   (MFT-113) — a reminder that an index and its source narrative can drift
   apart in ways a "last updated" date alone will not surface.
+
+## 8. Triage of the daytrading.com HFT strategy list (2026-09-30)
+
+Source: https://www.daytrading.com/hft-strategies (38 strategies, read 2026-09-30). An earlier review the same day, cited in `docs/mft_readiness/evidence/mft-181-2026-09-30.md`, existed only in session chat. This is the durable version.
+
+The constraints judged against: no DMA or co-location; a ~45 ms broker round trip; 10 orders/s, and 40/min on Flattrade (MFT-186); the statutory cost floor (3.5 bps intraday at ₹10L since MFT-189). **Zero brokerage changes none of the rejections below.** Every intraday family measured here had gross edge ≤ ~1 bps.
+
+| Verdict | # and strategy | Reason |
+|---|---|---|
+| **Out: illegal or unavailable in India** | 8 momentum ignition, 9 quote stuffing, 10 flash orders, 11 spoofing/layering, 13 regulatory arbitrage, 22 dark-pool detection, 25 rebate arbitrage, 31 regulatory latency arbitrage, 34 quantum, 35 intermarket sweep orders | Manipulative under SEBI PFUTP; no dark pools, flash orders or retail maker rebates in India; ISO is a US Reg NMS construct |
+| **Out: needs co-location or sub-ms latency** | 1 market making, 4 triangular FX arbitrage, 5 and 29 latency arbitrage, 17 tick-data patterns, 18 microstructure noise, 19 co-location, 23 cross-exchange NSE/BSE arbitrage, 30 microsecond trading | Continuous quoting is impossible at 40 orders/min; the edges live in milliseconds |
+| **Out: measured here** | 7 order-flow prediction, 15 order-book imbalance, 24 liquidity detection, 26 iceberg detection | Proxy test of 5 order-flow strategies: gross within ±0.6 bps of zero, below costs; tick data not bought (2026-09-23) |
+| | 3 statistical arbitrage, 27 pairs | A4 inverted on confirmation; bank pairs closed |
+| | 16 mean reversion | A3, A3b, A13 closed by measurement |
+| | 38 options volatility | A11/A11b: premium real, hedge costs more; A12 closed |
+| | 6 event arbitrage | A8 PEAD shelved (fails point_in_time; not shortable where it works); A15 insider REJECT (not shortable; feed stopped) |
+| | 2 index arbitrage | In India the cash-futures trade earns about the repo rate (arbitrage-fund returns); the net-edge hurdle is 6.5%/yr, so it fails by construction |
+| | 33 weather | MCX history is ~1 year deep (Move 1b) |
+| **Methods, not strategies** | 20 signal-based, 21 ML/AI, 32 sentiment | 20 and 32 need point-in-time news/social history, which the desk does not hold |
+| **Worth pursuing** | 12 VWAP, 14 TWAP, 28 volume prediction | Execution, not alpha. MFT-036 deferred slicing because ₹20 per child order cost more than it saved; at ₹0 (Flattrade) it can pay on a2mom rebalances. Started 2026-09-30 |
+| | 36 ex-dividend drift | Long-only cash avoids the shortability wall; corporate actions are in the lake. Needs a new-family approval and point-in-time announcement dates |
+| | 37 ETF premium/discount to iNAV | ETF delivery is the cheapest cash product (2.6 bps). Historical iNAV is not stored: a data question first |
+
+Also on the candidate list from the earlier review: bulk/block-deal drift.
