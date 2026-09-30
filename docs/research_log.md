@@ -3137,3 +3137,15 @@ Implements MFT-168 option A (approved 2026-09-27, log 107). Record: `docs/mft_re
 - **Moved: `a2mom_6m1_quintile_neutral` MORE_RESEARCH → REJECT** (cost stress: edge 90 < 134 bps, a third failure). MFT-168's simulation estimated F at 2 and predicted no move.
 - **New failures without a verdict move:** relative drawdown for `a2mom_3m1_quintile_longonly` (−15.0%), `a2mom_3m1_zscore_longonly` (−15.7%), `a2conf_a2rav` (−12.7%, which demotes a2rav through `confirmation`); cost-stress no-flip for `a2mom_12m1_quintile_neutral` (P 0.9573 → 0.9398 against 0.95).
 - **Amended the same day (Head of Trading, in session chat, 2026-09-30): forward-holdout hash.** MFT-170 changed `momentum_study.py`, which the frozen a2mom holdout pins by sha256; the next refresh (2026-10-01 20:45) would have failed closed and withdrawn a2mom's pilot eligibility. The change adds a function and alters nothing the observer calls, so the protocol gains a hash-only amendment (as MFT-165's, 2026-09-28), 0 decisions recorded. New `tests/unit/test_frozen_holdout_sources.py` fails on any pinned file that no longer matches, so this is caught at commit.
+
+## 123 · MFT-194 data scoping: delivery % is the best new sleeve; board meetings revive the earnings dates; shareholding too short
+
+*2026-09-30 · Measurement · Data lake · status: Current*
+
+Data only, on the Head of Trading's instruction in session chat: no study, no document, no registration, no backfill. Record: `docs/mft_readiness/evidence/mft-194-2026-09-30.md`.
+- **Why:** a2mom alone passes 0.95 34% of the time at its shape; two uncorrelated long-only sleeves at IR 0.5 would make a combined book 52%. Sleeves must be slow, long-only, liquid-500 cash equity.
+- **Delivery %:** NSE's security-wise delivery file is free and daily from **2010-01-04 to 2026-09-29** (probed five dates), point-in-time from T+1. Not in the bhavcopy archive. Untested here. **Best new source.**
+- **Results dates:** the financial-results feed A8 used is dead (2 rows for late July 2026; history ends at the Dec-2024 quarter). The board-meetings API serves results meetings back to **2012** with an intimation timestamp. A8's surprise is the announcement-session return, so dates suffice; the reaction session must become the one after the meeting date (a new cell, not A8's).
+- **Shareholding:** point-in-time only from ~2022 (earlier windows return late re-filings). **Pledges, bulk deals:** history not found / HTTP 503. **MF holdings, PIT fundamentals:** not verified / paid.
+- **Power, one declared cell:** delivery sleeve at n 70 passes 0.95 at 31.6% / 58.8% / 87.2% for IR 0.5 / 0.8 / 1.2; shareholding at n 8 at most 41%. Declare one cell per sleeve.
+- **Recommended:** (1) a delivery-% sleeve, one pre-declared cell, needing a registration approval; (2) a long-only earnings sleeve on board-meeting dates, modest prior (the A8 long-only cell fails three gates).
