@@ -3172,3 +3172,13 @@ Record: `docs/mft_readiness/evidence/mft-195-2026-10-01.md`. The one cell regist
 - **Result:** selection excess +1.88 %/yr, t = 1.32 (predicted −2 to +5, t < 2); OOS net excess Sharpe/obs **−0.078** (predicted −0.05 to +0.20); deflated P **0.2653** (predicted fail); era t 0.89 / 1.08. **REJECT 9/12** (`deflated_sharpe`, `universe_benchmark`, `era_stability`).
 - **Unpredicted:** correlation of its per-rebalance excess with a2mom's **−0.46** (predicted 0.0 to 0.3); name overlap 11.5%. Recorded as an observation only. A combination would be a post-hoc slice unless declared as a portfolio first and judged forward (MFT-171).
 - **The delivery-% sleeve does not exist in this form.** a2mom unaffected (own pool).
+
+## 127 · a2mom fragility (MFT-197): the end-date swing is mostly fold placement; the approved relative stop would have ended the pilot in 2021
+
+*2026-10-01 · Study · A2 Momentum · status: Current*
+
+Pre-registered (`a8d3f9144`) before any run, on the Head of Trading's instruction in session chat after an external review of the research process. Record: `docs/mft_readiness/evidence/mft-197-2026-10-01.md`; outputs `intelligence/agents/reports/a2mom_fragility_20261001/`. Sensitivity only: no ranking, gate or rule changed.
+- **End dates (10, pre-declared):** walk-forward P ranges **0.69 – 0.96** (≥ 0.90 at 5 of 10); the pinned 2026-09-04 reading (0.9334, reproduced) is in the upper half.
+- **Why it swings:** moving the end date moves the walk-forward fold edges, which cut months into stub observations. The 09-04 → 09-16 drop (0.93 → 0.77) is mostly four re-cut periods and two vanished stubs; the 12 new sessions moved the final period by −72 bps. **Post-hoc (not pre-registered):** scored without folds, P rises smoothly 0.87 → 0.97 and 09-04 → 09-16 reads 0.968 → 0.971. Proposed as gate defect #18 only (it would raise a2mom's P, so it needs someone else's approval and applies prospectively).
+- **Executable path:** the engine's freeze-and-acknowledge costs nothing (4 locks out of sample, 8 on the full history, with the peak re-based at acknowledgement; the pack's "7" overstates). Exiting on a lock instead gives up 5.5 %/yr of excess out of sample.
+- **The approved −12.5% relative stop would have terminated the pilot on 2021-02-23** (live book from the first signal: worst −15.9% on 2021-03-18, 21 sessions below the stop), just before the stretch that produced the out-of-sample result. Gate 12 passed because it sees only the OOS window (from 2021-01-18). A recalibration would be a new rule with fresh evidence, not a tune.
