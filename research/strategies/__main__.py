@@ -1,22 +1,44 @@
 import json
 import sys
 
-from strategies import load
+from strategies import cell_manifests, load
+
+
+def _cells_by_slug() -> dict[str, list[str]]:
+    from agents.research.alpha_candidate_ranker import load_deduped_evidence_corpus
+    from strategies import slug_for_pool
+
+    evidence, _ = load_deduped_evidence_corpus()
+    out: dict[str, list[str]] = {}
+    for e in evidence:
+        out.setdefault(slug_for_pool(e.strategy) or "(unregistered)", []).append(e.name)
+    return out
 
 
 def main(argv: list[str]) -> int:
+    pools = load()
     if argv[:1] == ["list"]:
-        for slug, m in load().items():
-            print(f"{slug:28} {len(m['pools'])} pool(s)  {m['name']}")
+        cells, manifests = _cells_by_slug(), cell_manifests()
+        for slug, m in pools.items():
+            print(f"{slug:28} {len(cells.get(slug, []))} cell(s)  {m['name']}")
+            for name in sorted(cells.get(slug, [])):
+                print(f"    {name}{'  [manifest]' if name in manifests else ''}")
         return 0
-    if len(argv) == 2 and argv[0] == "rank" and argv[1] in load():
+    if len(argv) == 2 and argv[0] == "rank":
         from agents.research.alpha_candidate_ranker import rank_candidates
 
-        rows = rank_candidates(strategy=argv[1])
-        print(json.dumps({"strategy": argv[1], "candidates": len(rows),
+        target = argv[1]
+        slug = target if target in pools else next(
+            (s for s, names in _cells_by_slug().items() if target in names), None)
+        if slug is None or slug == "(unregistered)":
+            print(f"unknown pool or cell: {target}")
+            return 2
+        cell = None if target == slug else target
+        rows = rank_candidates(strategy=slug, cell=cell)
+        print(json.dumps({"pool": slug, "cell": cell, "candidates": len(rows),
                           "promotable": sum(r["recommendation"] == "PAPER_TRADE" for r in rows)}))
         return 0
-    print(__doc__ or "usage: python -m strategies list | rank <slug>")
+    print(__import__("strategies").__doc__)
     return 2
 
 

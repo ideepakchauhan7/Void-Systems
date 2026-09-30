@@ -1,0 +1,14 @@
+{
+  "alpha_name": "a2mom_12m1_quintile_longonly",
+  "approved_for_forward": "2026-09-17, frozen forward holdout (MFT-154); cell pipeline MFT-185, Head of Trading (Deepak Chauhan), 2026-09-30",
+  "universe": "liquid-500 point-in-time (universe_fingerprint 03fd1c3ebf16), resolved by pit_panel at each decision",
+  "data_quality": {
+    "route": "candidate_scoped_pit",
+    "report": "intelligence/agents/signals/research_candidate_pit_quality.json"
+  },
+  "data_quality_hold": "MFT-173/MFT-179: fail closed until the candidate-scoped PIT chain is re-validated on the fixed panel (Head of Trading, 2026-09-28)",
+  "cost_class": "equity_delivery",
+  "forward_ledger": "intelligence/agents/reports/momentum_forward_holdout_20260918/",
+  "deployment_route": "MFT-153 pilot tier (slow book, MFT-181 decision 1)",
+  "engine_budget": null
+}

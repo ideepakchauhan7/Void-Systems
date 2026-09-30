@@ -35,6 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
+sys.path.append(str(Path(__file__).resolve().parents[3] / "research"))  # research/strategies (MFT-185)
 
 from agents.research.alpha_statistics import evaluate_deflated_sharpe  # noqa: E402
 from agents.shared.firm_management import log_agent, read_json, safe_float, telegram_send, write_report  # noqa: E402
@@ -1129,14 +1130,36 @@ def load_deduped_evidence_corpus(directory: str = "research/data/analytics") -> 
     return evidence_list, superseded
 
 
+def cell_data_quality(evidence: CandidateEvidence, manifest: dict, scoped_quality: dict) -> tuple[bool, dict]:
+    """MFT-185: a cell with a manifest is judged on its own data-quality route only;
+    the platform-wide verdict neither blocks nor admits it. Fails closed."""
+    route = (manifest.get("data_quality") or {}).get("route")
+    if manifest.get("data_quality_hold"):
+        return False, {"route": "cell", "reason": f"held: {manifest['data_quality_hold']}"}
+    if route == "candidate_scoped_pit":
+        allowed, row = candidate_scoped_promotion_allowed(evidence, scoped_quality)
+        return allowed, {"route": "cell:candidate_scoped_pit", **row}
+    if route == "historical_lake":
+        dq = manifest["data_quality"]
+        report = read_json(dq.get("report", ""), {})
+        allowed = (report.get("scope") == "cell" and alpha_promotion_allowed(report)
+                   and report.get("instruments_file") == dq.get("instruments_file"))
+        return allowed, {"route": "cell:historical_lake", "report": dq.get("report"),
+                         "classification": report.get("classification", "MISSING"),
+                         "alpha_allowed": allowed, "reason": report.get("reason", "no scoped report")}
+    return False, {"route": "cell", "reason": f"unknown data-quality route {route!r}"}
+
+
 def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = True,
-                    strategy: str | None = None) -> list[dict]:
+                    strategy: str | None = None, cell: str | None = None) -> list[dict]:
     """`strategy` (a slug from research/strategies/) ranks only that strategy's
     documents. Nothing crosses strategies, so its rows equal the same rows of the
-    full ranking (tests/unit/test_strategies.py); it just writes its own report."""
+    full ranking (tests/unit/test_strategies.py); it just writes its own report.
+    `cell` (an alpha_name in that strategy) keeps only that cell's row; the cell is
+    still deflated against its whole pool."""
     if report_path is None:
         report_path = ("intelligence/agents/proposals/ranked_candidates.json" if strategy is None
-                       else f"intelligence/agents/proposals/ranked_{strategy}.json")
+                       else f"intelligence/agents/proposals/ranked_{cell or strategy}.json")
     data_quality = current_data_quality()
     evidence_list, superseded = load_deduped_evidence_corpus()
     if strategy is not None:
@@ -1148,8 +1171,16 @@ def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = T
     scoped_quality = current_candidate_data_quality()
     scoped_assessments: dict[str, dict] = {}
     eligible_names: set[str] = set()
+    from strategies import cell_manifests  # research/ is on the path in tests and ops scripts
+
+    manifests = cell_manifests()
     for evidence in evidence_list:
-        if globally_allowed:
+        if evidence.name in manifests:
+            allowed, scoped_assessments[evidence.name] = cell_data_quality(
+                evidence, manifests[evidence.name], scoped_quality)
+            if allowed:
+                eligible_names.add(evidence.name)
+        elif globally_allowed:
             eligible_names.add(evidence.name)
             scoped_assessments[evidence.name] = {
                 "route": "global_platform_quality",
@@ -1374,6 +1405,8 @@ def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = T
     )
     for index, row in enumerate(ranked, 1):
         row["rank"] = index
+    if cell is not None:
+        ranked = [row for row in ranked if row["alpha_name"] == cell]
 
     write_report(report_path, ranked)
     promotable = sum(1 for row in ranked if row["recommendation"] == "PAPER_TRADE")
