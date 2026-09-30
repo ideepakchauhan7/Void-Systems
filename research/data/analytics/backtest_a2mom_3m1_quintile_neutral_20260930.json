@@ -1,0 +1,140 @@
+{
+  "alpha_name": "a2mom_3m1_quintile_neutral",
+  "capacity_execution_days": 10,
+  "capacity_inr": 223361.52999999997,
+  "capacity_legs_measured": 561,
+  "capacity_trimmed_inr": 4212712.921,
+  "capacity_untradable_fraction": 0.1,
+  "deflation_series": {
+    "basis": "net book return per rebalance period, out of sample",
+    "kurtosis": 5.6706971958172225,
+    "mean_bps": 26.664,
+    "n": 73,
+    "sharpe_per_observation": 0.13545659845617894,
+    "skewness": 0.48634641310455545
+  },
+  "engine": "data.research.bar_backtester",
+  "era_stability": {
+    "applicable": true,
+    "boundary": "2021-04-30",
+    "early": {
+      "mean_bps": 92.0,
+      "n_periods": 65,
+      "t_stat": 0.869
+    },
+    "late": {
+      "mean_bps": 171.3,
+      "n_periods": 66,
+      "t_stat": 2.4
+    },
+    "statistic": "monthly book return (dollar-neutral, no benchmark)"
+  },
+  "generated_at": "2026-09-30T19:56:33.718115+05:30",
+  "gross_notional": 5000000.0,
+  "holding_period_minutes": 14405.398650337416,
+  "independent_observations": 74,
+  "instruments_held": 222,
+  "max_drawdown": 822155.2779990603,
+  "min_position_basis": "one share at the median close across the book's legs",
+  "min_position_inr": 338.9,
+  "n_observations": 74,
+  "net_edge_bps": 54.56065254285105,
+  "observation_basis": "rebalances",
+  "point_in_time_data": true,
+  "profit_factor": 1.0992153204542954,
+  "rebalances": 74,
+  "return_kurtosis": 5.6706971958172225,
+  "return_moments_basis": "net book return per rebalance period, out of sample",
+  "return_skewness": 0.48634641310455545,
+  "round_trips": 8002,
+  "sharpe_ratio": 0.6604986300651552,
+  "signal_half_life_minutes": 47250.0,
+  "split_test_sharpes": [
+    2.1418,
+    1.0594,
+    1.7778,
+    -2.2888,
+    0.6304
+  ],
+  "study": {
+    "construction": "quintile",
+    "first_session": "2015-06-01",
+    "formation_months": 3,
+    "grid_cells_declared": 12,
+    "gross_notional": 5000000.0,
+    "half_life_basis": "decay of the signal-to-forward-return rank correlation",
+    "half_life_is_lower_bound": true,
+    "half_life_sessions": 126.0,
+    "ic_forward_sessions": 21,
+    "information_coefficients": {
+      "0": {
+        "ic": 0.02437,
+        "n_dates": 130,
+        "t_stat": 2.184
+      },
+      "10": {
+        "ic": 0.02565,
+        "n_dates": 129,
+        "t_stat": 2.349
+      },
+      "126": {
+        "ic": 0.0347,
+        "n_dates": 124,
+        "t_stat": 3.465
+      },
+      "21": {
+        "ic": 0.02723,
+        "n_dates": 129,
+        "t_stat": 2.551
+      },
+      "42": {
+        "ic": 0.02959,
+        "n_dates": 128,
+        "t_stat": 2.83
+      },
+      "5": {
+        "ic": 0.02466,
+        "n_dates": 129,
+        "t_stat": 2.038
+      },
+      "63": {
+        "ic": 0.04304,
+        "n_dates": 127,
+        "t_stat": 3.76
+      },
+      "89": {
+        "ic": 0.03637,
+        "n_dates": 125,
+        "t_stat": 3.17
+      }
+    },
+    "instrument_class": "equity_delivery",
+    "last_session": "2026-09-04",
+    "leg": "neutral",
+    "panel_end": "2026-09-04",
+    "pit_panel_sha256": "0f42ac3a53bae2c8e26016d5cbf62eb8f90635e40d0d6f6a765928682bf63f66",
+    "prior_trials_this_programme": 31,
+    "sessions": 2783,
+    "short_leg_requires_slb": true,
+    "skip_months": 1,
+    "slippage_bps": 2.0,
+    "study": "A2 cross-sectional momentum, monthly rebalance",
+    "universe_fingerprint": "bca65c975448",
+    "universe_members_ever": 1291,
+    "universe_source": "data.research.liquid_universe (point-in-time)"
+  },
+  "test_span_years": 5.63,
+  "total_pnl": 985118.3482681433,
+  "universe_benchmark": {
+    "applicable": false,
+    "reason": "dollar-neutral long/short book: it carries no net exposure to its universe, so a passive hold of that universe is not its alternative"
+  },
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 5,
+    "overfit": true,
+    "purged": true,
+    "test_sharpe": 0.6604986300651552,
+    "train_sharpe": 0.9911181176375005
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "alpha_name": "a2mom_12m1_zscore_neutral",
+  "capacity_execution_days": 10,
+  "capacity_inr": 223361.52999999997,
+  "capacity_legs_measured": 561,
+  "capacity_trimmed_inr": 4212712.921,
+  "capacity_untradable_fraction": 0.1,
+  "deflation_series": {
+    "basis": "net book return per rebalance period, out of sample",
+    "kurtosis": 3.8488609993266634,
+    "mean_bps": 46.407,
+    "n": 70,
+    "sharpe_per_observation": 0.28676664662106216,
+    "skewness": 0.3070792975159759
+  },
+  "engine": "data.research.bar_backtester",
+  "era_stability": {
+    "applicable": true,
+    "boundary": "2021-09-30",
+    "early": {
+      "mean_bps": 133.2,
+      "n_periods": 61,
+      "t_stat": 1.261
+    },
+    "late": {
+      "mean_bps": 148.3,
+      "n_periods": 61,
+      "t_stat": 1.969
+    },
+    "statistic": "monthly book return (dollar-neutral, no benchmark)"
+  },
+  "generated_at": "2026-09-30T19:54:35.792094+05:30",
+  "gross_notional": 5000000.0,
+  "holding_period_minutes": 36983.78215148501,
+  "independent_observations": 71,
+  "instruments_held": 514,
+  "max_drawdown": 566765.3275153385,
+  "min_position_basis": "one share at the median close across the book's legs",
+  "min_position_inr": 338.9,
+  "n_observations": 71,
+  "net_edge_bps": 331.37737659556035,
+  "observation_basis": "rebalances",
+  "point_in_time_data": true,
+  "profit_factor": 1.2809470870309854,
+  "rebalances": 71,
+  "return_kurtosis": 3.8488609993266634,
+  "return_moments_basis": "net book return per rebalance period, out of sample",
+  "return_skewness": 0.3070792975159759,
+  "round_trips": 7037,
+  "sharpe_ratio": 0.9800208701089349,
+  "signal_half_life_minutes": 42091.85870346102,
+  "split_test_sharpes": [
+    2.324,
+    0.22,
+    1.9748,
+    -0.7091,
+    1.1661
+  ],
+  "study": {
+    "construction": "zscore",
+    "first_session": "2015-06-01",
+    "formation_months": 12,
+    "grid_cells_declared": 12,
+    "gross_notional": 5000000.0,
+    "half_life_basis": "decay of the signal-to-forward-return rank correlation",
+    "half_life_is_lower_bound": false,
+    "half_life_sessions": 112.2449565425627,
+    "ic_forward_sessions": 21,
+    "information_coefficients": {
+      "0": {
+        "ic": 0.03993,
+        "n_dates": 121,
+        "t_stat": 2.887
+      },
+      "10": {
+        "ic": 0.04564,
+        "n_dates": 120,
+        "t_stat": 3.181
+      },
+      "126": {
+        "ic": 0.01371,
+        "n_dates": 115,
+        "t_stat": 1.063
+      },
+      "21": {
+        "ic": 0.04232,
+        "n_dates": 120,
+        "t_stat": 3.146
+      },
+      "42": {
+        "ic": 0.03906,
+        "n_dates": 119,
+        "t_stat": 2.858
+      },
+      "5": {
+        "ic": 0.04025,
+        "n_dates": 120,
+        "t_stat": 2.716
+      },
+      "63": {
+        "ic": 0.03639,
+        "n_dates": 118,
+        "t_stat": 2.555
+      },
+      "89": {
+        "ic": 0.03053,
+        "n_dates": 116,
+        "t_stat": 2.318
+      }
+    },
+    "instrument_class": "equity_delivery",
+    "last_session": "2026-09-04",
+    "leg": "neutral",
+    "panel_end": "2026-09-04",
+    "pit_panel_sha256": "0f42ac3a53bae2c8e26016d5cbf62eb8f90635e40d0d6f6a765928682bf63f66",
+    "prior_trials_this_programme": 31,
+    "sessions": 2783,
+    "short_leg_requires_slb": true,
+    "skip_months": 1,
+    "slippage_bps": 2.0,
+    "study": "A2 cross-sectional momentum, monthly rebalance",
+    "universe_fingerprint": "bca65c975448",
+    "universe_members_ever": 1291,
+    "universe_source": "data.research.liquid_universe (point-in-time)"
+  },
+  "test_span_years": 5.63,
+  "total_pnl": 1609686.4617282592,
+  "universe_benchmark": {
+    "applicable": false,
+    "reason": "dollar-neutral long/short book: it carries no net exposure to its universe, so a passive hold of that universe is not its alternative"
+  },
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 5,
+    "overfit": false,
+    "purged": true,
+    "test_sharpe": 0.9800208701089349,
+    "train_sharpe": 1.302661938841134
+  }
+}
