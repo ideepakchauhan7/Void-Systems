@@ -6,8 +6,9 @@ Two independent records the engine leaves behind must agree:
 1. Fills. The order journal (``order_fill_journal_path``, event "fill") and
    ``<log_dir>/trades.log`` (event "fill", side joined from "order_accepted") must
    hold the same fills per client order id: quantity, price and side.
-2. Realized P&L. The engine's last ``pnl_update.realized_paise`` in trades.log must
-   equal a recomputation from the journal fills: FIFO gross realized
+2. Realized P&L. The engine's shutdown amount and, when present, last
+   ``pnl_update.realized_paise`` must equal restored delivery history plus a
+   recomputation from this session's journal fills: FIFO gross realized
    (``pnl_engine.h::apply_fifo_locked``, no lot multiplier) minus exactly the fees
    ``execution_gateway.h`` charges in paper -- ``brokerage_per_executed_order`` x
    (1 + GST) once per order, plus the statutory stack of the fill's product
@@ -21,6 +22,7 @@ A campaign journal spans several sessions (MFT-143). When the session's
 system.log records its startup, only journal fills inside the session window are
 this session's, and the FIFO starts from the lots the engine logged as restored
 (``journal_position_restored``), exactly as ``restore_positions`` rebuilt them.
+Earlier delivery gains and journaled fees are included in restored realized P&L.
 
 Exit 0 when reconciled, 1 when not, 2 when the inputs are missing. Writes
 ``pnl_reconciliation.json`` beside the journal.
@@ -136,6 +138,35 @@ def recompute_realized(fills: list[dict], brokerage_rupees: float,
     return realized
 
 
+def prior_delivery_realized(rows: list[dict], startup_ns: int) -> int:
+    """Rebuild delivery gains and journaled fees that the engine restores at startup."""
+    if not startup_ns:
+        return 0
+    positions: dict[str, tuple[int, int, str]] = {}
+    realized = 0
+    for row in rows:
+        if int(row.get("ts_wall_ns") or 0) >= startup_ns:
+            continue
+        if row.get("event") == "pnl_fee" and row.get("product") == "DELIVERY":
+            realized -= int(row["fee_paise"])
+        if row.get("event") != "fill":
+            continue
+        symbol = str(row["symbol"])
+        signed = int(row["fill_qty"]) * (1 if row["side"] == "BUY" else -1)
+        price = int(row["fill_price"])
+        before, average, product = positions.get(symbol, (0, 0, ""))
+        after = before + signed
+        if before and (before > 0) != (signed > 0) and product == "DELIVERY":
+            realized += (price - average) * min(abs(before), abs(signed)) * (1 if before > 0 else -1)
+        if not after:
+            positions.pop(symbol, None)
+        elif not before or (before > 0) != (after > 0):
+            positions[symbol] = (after, price, str(row.get("product", "")))
+        elif (before > 0) == (signed > 0):
+            positions[symbol] = (after, (average * abs(before) + price * abs(signed)) // abs(after), product)
+    return realized
+
+
 def recorded_marks(path: Path, symbols: set[str], shutdown_ns: int) -> dict[str, int]:
     """Last valid recorded book snapshot per open symbol, in integer paise."""
     latest: dict[str, dict] = {}
@@ -190,7 +221,8 @@ def reconcile(config_path: Path) -> dict:
         return {"pnl_reconciled": False, "error": "missing final engine P&L in system.log"}
     shutdown = shutdowns[-1]
     lo, hi, restored = session_window(system_log)
-    j_fills = journal_fills(jsonl(journal), lo, hi)
+    journal_rows = jsonl(journal)
+    j_fills = journal_fills(journal_rows, lo, hi)
     t_fills, engine_realized = trades_log(jsonl(trades))
     key = lambda f: (f["id"], f["side"], f["qty"], f["price"])  # noqa: E731
     only_journal = sorted(set(map(key, j_fills)) - set(map(key, t_fills)))
@@ -198,7 +230,9 @@ def reconcile(config_path: Path) -> dict:
     fills_match = not only_journal and not only_trades and len(j_fills) == len(t_fills)
 
     open_lots: dict[str, deque] = {}
-    recomputed = recompute_realized(j_fills, float(cfg.get("brokerage_per_executed_order", 20.0)), restored, open_lots)
+    restored_realized = prior_delivery_realized(journal_rows, int(lo))
+    recomputed = restored_realized + recompute_realized(
+        j_fills, float(cfg.get("brokerage_per_executed_order", 20.0)), restored, open_lots)
     symbols = set(open_lots)
     date = datetime.fromtimestamp(int(shutdown["ts_wall_ns"]) / 1e9, ZoneInfo("Asia/Kolkata")).strftime("%Y%m%d")
     ticks = ROOT / str(cfg.get("market_data_recording_dir") or "research/data/market_data/live_ticks") / date / "ticks.jsonl"
@@ -211,10 +245,11 @@ def reconcile(config_path: Path) -> dict:
                                 for s, book in open_lots.items() if s in marks for qty, price in book)
     engine_daily = int(shutdown["realized_paise"]) + int(shutdown["unrealized_paise"])
     recomputed_daily = recomputed + recomputed_unrealized
+    pnl_match = abs(int(shutdown["realized_paise"]) - recomputed) <= 1
     if engine_realized is None:
-        pnl_match = not j_fills  # no fills and no pnl_update is consistent; fills without one is not
+        pnl_match = pnl_match and not j_fills  # no fills needs no pnl_update
     else:
-        pnl_match = abs(engine_realized - recomputed) <= 1  # 1 paisa for float noise in the stack
+        pnl_match = pnl_match and abs(engine_realized - recomputed) <= 1
     realized_match = bool(fills_match and pnl_match)
     daily_match = not incomplete_reasons and abs(engine_daily - recomputed_daily) <= 1
     status = ("breach" if not realized_match or (not incomplete_reasons and not daily_match)
@@ -230,6 +265,7 @@ def reconcile(config_path: Path) -> dict:
         "only_in_journal": only_journal,
         "only_in_trades_log": only_trades,
         "engine_realized_paise": engine_realized,
+        "restored_realized_paise": restored_realized,
         "recomputed_realized_paise": recomputed,
         "engine_daily_paise": engine_daily,
         "recomputed_daily_paise": recomputed_daily if not incomplete_reasons else None,

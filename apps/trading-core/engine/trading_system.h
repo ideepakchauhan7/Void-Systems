@@ -472,7 +472,8 @@ public:
             if (state.valid) {
                 oms_.restore_state(state.orders);
                 pnl_.restore_positions(state.positions, state.position_states,
-                                       state.delivery_realized_paise);  // MFT-152 steps 3a, 4
+                                       state.delivery_realized_paise, state.delivery_realized_by_symbol,
+                                       state.delivery_realized_today_paise);
                 // MFT-143: what was restored, per position, so a restart can be
                 // checked against the engine's own state (MFT-142 criterion 7).
                 for (const auto& [symbol, qty] : state.positions) {

@@ -113,7 +113,7 @@ public:
     // equals total_pnl() exactly.
     int64_t intraday_total_pnl() const {
         std::lock_guard<std::mutex> lock(mutex_);
-        return current_total_pnl_locked() - delivery_session_realized_ - delivery_unrealized_locked();
+        return current_total_pnl_locked() - restored_delivery_realized_ - delivery_session_realized_ - delivery_unrealized_locked();
     }
 
     bool has_delivery_positions() const {
@@ -285,11 +285,14 @@ public:
     // the journal's timestamps are steady-clock and mean nothing after a reboot.
     void restore_positions(const std::unordered_map<std::string, Quantity>& recovered_positions,
                            const std::unordered_map<std::string, JournalPositionState>& states = {},
-                           int64_t delivery_history_realized = 0) {
+                           int64_t delivery_history_realized = 0,
+                           const std::unordered_map<std::string, int64_t>& delivery_realized_by_symbol = {},
+                           int64_t delivery_realized_today = 0) {
         std::lock_guard<std::mutex> lock(mutex_);
         positions_.clear();
         delivery_history_realized_ = delivery_history_realized;
         delivery_session_realized_ = 0;
+        restored_delivery_realized_ = 0;
         for (const auto& [symbol, qty] : recovered_positions) {
             if (qty == 0) continue;
             Position& pos = positions_[symbol];
@@ -302,6 +305,13 @@ public:
             pos.lots.push_back({qty, cost, 0});
             pos.last_price = cost;
         }
+        for (const auto& [symbol, realized] : delivery_realized_by_symbol) {
+            positions_[symbol].realized_pnl = realized;  // keep fees on flat symbols visible too
+            restored_delivery_realized_ += realized;
+        }
+        daily_baseline_ = restored_delivery_realized_ - delivery_realized_today;
+        weekly_baseline_ = daily_baseline_;
+        monthly_baseline_ = daily_baseline_;
         recompute_rollups_locked();
         update_drawdown_locked(current_total_pnl_locked());
     }
@@ -432,6 +442,7 @@ private:
     int64_t peak_equity_ = 0;
     int64_t delivery_session_realized_ = 0;  // MFT-152 step 4
     int64_t delivery_history_realized_ = 0;  // from the journal replay
+    int64_t restored_delivery_realized_ = 0;  // included in reported P&L, excluded from intraday risk
     int64_t max_drawdown_ = 0;
 };
 

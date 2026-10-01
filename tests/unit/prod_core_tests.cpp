@@ -6956,6 +6956,42 @@ static void test_mft159_delivery_costs_and_attribution() {
     std::filesystem::remove(path);
 }
 
+static void test_mft174_restart_reports_journaled_delivery_fees() {
+    const auto path = std::filesystem::temp_directory_path() / "void_systems_mft174.jsonl";
+    const int64_t today = now_wall_ns();
+    constexpr int64_t day_ns = 86'400'000'000'000LL;
+    {
+        std::ofstream out(path);
+        out << nlohmann::json{{"schema", "mft-063-v1"}, {"event", "submit"},
+                              {"client_order_id", 1}, {"symbol", "SIM_DEL"}, {"side", "BUY"},
+                              {"status", "PendingAck"}, {"qty", 10}, {"price", 10000},
+                              {"product", "DELIVERY"}}.dump() << '\n';
+        out << nlohmann::json{{"schema", "mft-063-v1"}, {"event", "fill"},
+                              {"client_order_id", 1}, {"symbol", "SIM_DEL"}, {"side", "BUY"},
+                              {"status", "Filled"}, {"qty", 10}, {"fill_qty", 10},
+                              {"fill_price", 10000}, {"product", "DELIVERY"}}.dump() << '\n';
+        for (const auto& [fee, stamp] : {std::pair<int64_t, int64_t>{20, today - day_ns}, {30, today}}) {
+            out << nlohmann::json{{"schema", "mft-063-v1"}, {"event", "pnl_fee"},
+                                  {"symbol", "SIM_DEL"}, {"product", "DELIVERY"},
+                                  {"fee_paise", fee}, {"ts_wall_ns", stamp}}.dump() << '\n';
+        }
+    }
+    const auto state = replay_write_ahead_journal(path);
+    assert(state.valid && state.delivery_realized_paise == -50);
+    assert(state.delivery_realized_today_paise == -30);
+    PositionPnL pnl;
+    pnl.restore_positions(state.positions, state.position_states, state.delivery_realized_paise,
+                          state.delivery_realized_by_symbol, state.delivery_realized_today_paise);
+    assert(pnl.realized_pnl() == -50 && pnl.daily_pnl() == -30);
+    assert(pnl.weekly_pnl() == -30 && pnl.monthly_pnl() == -30);
+    assert(pnl.delivery_pnl() == -50 && pnl.intraday_total_pnl() == 0);
+    assert(pnl.symbol_pnl().size() == 1 && pnl.symbol_pnl()[0].realized_pnl == -50);
+    assert(pnl.apply_fee("SIM_DEL", 10, Product::Delivery));
+    assert(pnl.realized_pnl() == -60 && pnl.daily_pnl() == -40);
+    assert(pnl.delivery_pnl() == -60 && pnl.intraday_total_pnl() == 0);
+    std::filesystem::remove(path);
+}
+
 // MFT-143: writes a basket file in the builder's schema. Every leg is in scope
 // unless listed in `out_of_scope`.
 static std::filesystem::path mft143_write_basket(const std::string& name, const std::vector<std::string>& keys,
@@ -7818,5 +7854,6 @@ TEST(ProdCore, mft161_paced_orders_released_when_idle) { test_mft161_paced_order
 TEST(ProdCore, mft162_api_publishes_the_delivery_book) { test_mft162_api_publishes_the_delivery_book(); }
 TEST(ProdCore, mft158_delivery_share_caps) { test_mft158_delivery_share_caps(); }
 TEST(ProdCore, mft159_delivery_costs_and_attribution) { test_mft159_delivery_costs_and_attribution(); }
+TEST(ProdCore, mft174_restart_reports_journaled_delivery_fees) { test_mft174_restart_reports_journaled_delivery_fees(); }
 TEST(ProdCore, mft143_basket_replay_strategy) { test_mft143_basket_replay_strategy(); }
 TEST(ProdCore, mft143_basket_replay_dry_run) { test_mft143_basket_replay_dry_run(); }

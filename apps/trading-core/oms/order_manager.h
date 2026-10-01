@@ -283,6 +283,8 @@ struct JournalReplayState {
     // MFT-152 step 4: realized P&L (paise) on delivery positions over the whole
     // journal, so portfolio equity is the same before and after a restart.
     int64_t delivery_realized_paise = 0;
+    std::unordered_map<std::string, int64_t> delivery_realized_by_symbol;
+    int64_t delivery_realized_today_paise = 0;
 
     bool empty() const { return record_count == 0; }
 };
@@ -292,6 +294,9 @@ inline JournalReplayState replay_write_ahead_journal(const std::filesystem::path
     std::ifstream in(path);
     if (!in.is_open()) return state;
     state.file_exists = true;
+    constexpr int64_t day_ns = 86'400'000'000'000LL;
+    constexpr int64_t ist_offset_ns = 19'800'000'000'000LL;
+    const int64_t today_ist = (now_wall_ns() + ist_offset_ns) / day_ns;
 
     std::string line;
     size_t line_number = 0;
@@ -320,7 +325,18 @@ inline JournalReplayState replay_write_ahead_journal(const std::filesystem::path
         if (event == "pnl_fee") {
             ++state.record_count;
             if (is_delivery(product_from_journal(record.value("product", std::string{})))) {
-                state.delivery_realized_paise -= record.value("fee_paise", int64_t{0});
+                const int64_t fee = record.value("fee_paise", int64_t{0});
+                const std::string symbol = record.value("symbol", std::string{});
+                if (fee <= 0 || symbol.empty()) {
+                    state.valid = false;
+                    state.error = "invalid delivery fee at line " + std::to_string(line_number);
+                    return state;
+                }
+                state.delivery_realized_paise -= fee;
+                state.delivery_realized_by_symbol[symbol] -= fee;
+                const int64_t stamp = record.value("ts_wall_ns", int64_t{0});
+                if (stamp > 0 && (stamp + ist_offset_ns) / day_ns == today_ist)
+                    state.delivery_realized_today_paise -= fee;
             }
             continue;
         }
@@ -369,8 +385,13 @@ inline JournalReplayState replay_write_ahead_journal(const std::filesystem::path
                 const auto prior = state.position_states.find(order.symbol);
                 if (prior != state.position_states.end() && is_delivery(prior->second.product)) {
                     const Quantity closed = std::min(std::llabs(signed_qty), std::llabs(before));
-                    state.delivery_realized_paise +=
+                    const int64_t realized =
                         (fill_price - prior->second.avg_price) * closed * (before > 0 ? 1 : -1);
+                    state.delivery_realized_paise += realized;
+                    state.delivery_realized_by_symbol[order.symbol] += realized;
+                    const int64_t stamp = record.value("ts_wall_ns", int64_t{0});
+                    if (stamp > 0 && (stamp + ist_offset_ns) / day_ns == today_ist)
+                        state.delivery_realized_today_paise += realized;
                 }
             }
             if (net == 0) {

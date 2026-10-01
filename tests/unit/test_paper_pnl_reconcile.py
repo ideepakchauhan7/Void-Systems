@@ -103,6 +103,25 @@ def test_a_campaign_session_reconciles_from_its_restored_lots(tmp_path) -> None:
     assert result["journal_fills"] == 1 and result["restored_positions"] == 1
 
 
+def test_restart_without_new_fills_reconciles_prior_delivery_fee(tmp_path) -> None:
+    earlier = {"event": "fill", "client_order_id": 1, "symbol": "S", "side": "BUY", "fill_qty": 10,
+               "fill_price": 10000, "product": "DELIVERY", "ts_wall_ns": 50}
+    fee = {"event": "pnl_fee", "symbol": "S", "product": "DELIVERY", "fee_paise": 123,
+           "ts_wall_ns": 60}
+    config = _session(tmp_path, [], [earlier, fee])
+    (tmp_path / "logs" / "system.log").write_text("".join(json.dumps(r) + "\n" for r in [
+        {"event": "startup", "ts_wall_ns": 100},
+        {"event": "journal_position_restored", "symbol": "S", "qty": 10,
+         "product": "DELIVERY", "avg_price_paise": 10000},
+        {"event": "shutdown", "ts_ns": 10_000_000_000, "ts_wall_ns": 200,
+         "realized_paise": -123, "unrealized_paise": 0}]), encoding="utf-8")
+    result = reconcile(config)
+    assert result["pnl_reconciled"] is True
+    assert result["restored_realized_paise"] == result["recomputed_realized_paise"] == -123
+    assert result["journal_fills"] == result["trades_log_fills"] == 0
+    assert result["status"] == "incomplete"  # no prior-close mark for the open lot
+
+
 def test_open_position_daily_mark_and_breach(tmp_path) -> None:
     pnl = {"event": "pnl_update", "realized_paise": -2516, "unrealized_paise": 200}
     config = _session(tmp_path, [ACCEPTED, FILL, pnl], [JOURNAL_FILL])
