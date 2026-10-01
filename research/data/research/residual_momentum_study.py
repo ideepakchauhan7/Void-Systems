@@ -160,7 +160,11 @@ CELL = (12, 1, "quintile", "longonly")
 REGRESSION_MONTHS = 36
 MIN_COVERAGE = 0.80
 MAX_ABS_BETA = 3.0
-WARMUP_SESSIONS = (CELL[1] + REGRESSION_MONTHS) * SESSIONS_PER_MONTH + 5
+# MFT-202: a test window opens on a rebalance date (`align_test_starts_to`), and
+# that first day's P&L is the PREVIOUS rebalance's book, so the warmup must reach a
+# full formation + skip before that earlier rebalance. Formation + 5 sessions left
+# fold starts flat until the next month-end while the benchmark was charged.
+WARMUP_SESSIONS = (CELL[1] + REGRESSION_MONTHS + 1) * SESSIONS_PER_MONTH + 5
 
 
 def declared_cell() -> tuple[int, int, str, str]:
@@ -327,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
         embargo_bars=EMBARGO_BARS, instrument_class=InstrumentClass.EQUITY_DELIVERY,
         slippage_bps=DEFAULT_SLIPPAGE_BPS, bars_per_year=TRADING_DAYS_PER_YEAR,
         warmup_bars=WARMUP_SESSIONS, per_instrument_trades=True,
+        align_test_starts_to=rebalances,
     )
 
     current = membership.loc[rebalances[-1]] if len(rebalances) else membership.iloc[-1]

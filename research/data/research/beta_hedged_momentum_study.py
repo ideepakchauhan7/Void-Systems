@@ -123,7 +123,11 @@ GRID: list[tuple[tuple[int, int], str, str]] = [
 HOLDING_BARS = SESSIONS_PER_MONTH
 EMBARGO_BARS = 5
 N_SPLITS = 5
-WARMUP_SESSIONS = (12 + 1) * SESSIONS_PER_MONTH + 5
+# MFT-202: a test window opens on a rebalance date (`align_test_starts_to`), and
+# that first day's P&L is the PREVIOUS rebalance's book, so the warmup must reach a
+# full formation + skip before that earlier rebalance. Formation + 5 sessions left
+# fold starts flat until the next month-end while the benchmark was charged.
+WARMUP_SESSIONS = (12 + 1 + 1) * SESSIONS_PER_MONTH + 5
 
 # A1 through A11b, every cell of every grid. Carried into each document so the
 # multiple-testing correction is applied against the honest count rather than
@@ -210,6 +214,7 @@ def run_cell(
         bars_per_year=TRADING_DAYS_PER_YEAR,
         warmup_bars=WARMUP_SESSIONS,
         per_instrument_trades=True,
+        align_test_starts_to=rebalances,
     )
 
     # Capacity is bounded by the thinnest leg the strategy actually holds, so it

@@ -509,7 +509,8 @@ def main() -> None:
         print(f"Reproducing existing {label} walk-forward", flush=True)
         result = run_purged_walk_forward(closes, signal, capital=capital, n_splits=N_SPLITS,
             holding_bars=HOLDING_BARS, embargo_bars=EMBARGO_BARS, instrument_class=InstrumentClass.EQUITY_DELIVERY,
-            slippage_bps=2, bars_per_year=252, warmup_bars=WARMUP_SESSIONS, per_instrument_trades=True)
+            slippage_bps=2, bars_per_year=252, warmup_bars=WARMUP_SESSIONS, per_instrument_trades=True,
+            align_test_starts_to=dates)
         report["legacy_reproduction"][label] = {"test_sharpe": result.test_sharpe, "test_net_pnl": float(result.test_net_pnl.sum()), "split_test_sharpes": result.split_test_sharpes}
         result.test_net_pnl.to_csv(args.out_dir / f"legacy_{label}_daily.csv", header=["net_pnl"])
         write_json(args.out_dir / "validation.json", report)

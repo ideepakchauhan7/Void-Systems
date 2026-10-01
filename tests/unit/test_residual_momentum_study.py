@@ -56,4 +56,4 @@ def test_declared_cell_cannot_be_changed_silently(monkeypatch, attr, value):
 def test_identity_of_the_cell():
     assert a2h.ALPHA_NAME == "a2res_12m1_quintile_longonly"
     assert a2h.STUDY == "A2 cross-sectional momentum, monthly rebalance"
-    assert a2h.WARMUP_SESSIONS == 37 * SESSIONS_PER_MONTH + 5
+    assert a2h.WARMUP_SESSIONS == 38 * SESSIONS_PER_MONTH + 5  # + one rebalance interval (MFT-202)

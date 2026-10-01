@@ -444,6 +444,7 @@ def purged_walk_forward_splits(
     holding_bars: int = 1,
     embargo_bars: int = 1,
     min_train_bars: int = 1,
+    align_to: Sequence[int] | None = None,
 ) -> list[Split]:
     """Sequential walk-forward splits with a purge-plus-embargo gap.
 
@@ -462,6 +463,12 @@ def purged_walk_forward_splits(
     Train is always strictly before test, so no split ever learns from the future.
     Splits whose training window would be shorter than `min_train_bars` are
     dropped rather than silently returned undersized.
+
+    `align_to` (bar positions, e.g. a book's rebalance dates) moves every test
+    start forward to the first such bar at or after it (MFT-202). A rebalance book
+    whose test window opens mid-period scores a stub period, and with too short a
+    warmup scores it flat while its benchmark is charged; aligned, each test
+    window opens on a decision date. The last edge (the sample end) never moves.
     """
     if n_samples <= 0 or n_splits <= 0:
         return []
@@ -472,6 +479,11 @@ def purged_walk_forward_splits(
         return []
 
     edges = np.linspace(first_test, n_samples, n_splits + 1, dtype=int)
+    if align_to is not None:
+        anchors = np.sort(np.asarray([a for a in align_to if 0 <= a < n_samples], dtype=int))
+        for i in range(n_splits):
+            k = int(np.searchsorted(anchors, edges[i], side="left"))
+            edges[i] = anchors[k] if k < len(anchors) else n_samples
     splits: list[Split] = []
     for i in range(n_splits):
         test_start, test_end = int(edges[i]), int(edges[i + 1])
@@ -1062,8 +1074,12 @@ def run_purged_walk_forward(
     bars_per_year: float = TRADING_MINUTES_PER_DAY * TRADING_DAYS_PER_YEAR,
     warmup_bars: int = 0,
     per_instrument_trades: bool = False,
+    align_test_starts_to: Sequence[pd.Timestamp] | None = None,
 ) -> WalkForwardOutcome:
     """Fits the signal on each training window and evaluates it out of sample.
+
+    `align_test_starts_to` (dates, normally the book's rebalance dates) opens every
+    test window on one of them; see `purged_walk_forward_splits(align_to=...)`.
 
     `per_instrument_trades` switches round-trip accounting from book level to
     per name. Leave it off for a strategy that squares off every bar, where the
@@ -1102,8 +1118,13 @@ def run_purged_walk_forward(
             holding_sessions=holding_sessions if holding_sessions is not None else 1.0,
             embargo_sessions=embargo_sessions if embargo_sessions is not None else 1.0)
 
+    anchors = None
+    if align_test_starts_to is not None:
+        positions = closes.index.get_indexer(pd.DatetimeIndex(align_test_starts_to))
+        anchors = [int(p) for p in positions if p >= 0]
     splits = purged_walk_forward_splits(
-        len(closes), n_splits=n_splits, holding_bars=holding_bars, embargo_bars=embargo_bars
+        len(closes), n_splits=n_splits, holding_bars=holding_bars, embargo_bars=embargo_bars,
+        align_to=anchors,
     )
     train_sharpes: list[float] = []
     split_sharpes: list[float] = []

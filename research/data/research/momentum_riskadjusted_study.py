@@ -484,6 +484,7 @@ def main(argv: list[str] | None = None) -> int:
         embargo_bars=EMBARGO_BARS, instrument_class=InstrumentClass.EQUITY_DELIVERY,
         slippage_bps=DEFAULT_SLIPPAGE_BPS, bars_per_year=TRADING_DAYS_PER_YEAR,
         warmup_bars=WARMUP_SESSIONS, per_instrument_trades=True,
+        align_test_starts_to=rebalances,
     )
 
     current = membership.loc[rebalances[-1]] if len(rebalances) else membership.iloc[-1]

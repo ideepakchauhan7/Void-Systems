@@ -13,7 +13,7 @@
   "minimum_evidence": "At least 12 complete post-cutoff monthly decisions before an annual summary; profitability still requires the existing statistical, paper, approval, and operational gates.",
   "frozen_source_sha256": {
     "research/data/research/momentum_signal.py": "72ca223a6ce3b8eabaea9088087eab0736a6c9b6191f63ec494913b48aeae58f",
-    "research/data/research/momentum_study.py": "b22a5669ec070cae265fcc3d8166310690235ff26200eb92a1942951056ec0d8",
+    "research/data/research/momentum_study.py": "db3a77c4ba9960bdc79f4db44699feb923b8942d772c14bf057472e6d8f5498d",
     "research/data/research/liquid_universe.py": "2a1f24d3d113a1ed711d88dd68566ebe4b243f7e30de4d331492c650b9e6bcda",
     "research/data/research/pit_panel.py": "f9d582abef04cce012665d63c7c1101b650fc94efdd8104b092128987646cfa6"
   },
@@ -138,6 +138,24 @@
       },
       "reason": {
         "research/data/research/pit_panel.py": "MFT-201 (2026-10-01) adds ETF/MF unit-split factors behind --etf-splits, off by default. A default rebuild is byte-identical to the live panel and the nightly refresh runs the defaults, so the observer's inputs are unchanged; this records the hash only. The flag applies with the MFT-202 package's single re-score."
+      }
+    },
+    {
+      "date": "2026-10-01",
+      "approved_by": {
+        "name": "Deepak Chauhan",
+        "role": "Head of Trading",
+        "record": "docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md"
+      },
+      "decisions_recorded_at_amendment": 0,
+      "source_hash_changes": {
+        "research/data/research/momentum_study.py": {
+          "from": "b22a5669ec070cae265fcc3d8166310690235ff26200eb92a1942951056ec0d8",
+          "to": "db3a77c4ba9960bdc79f4db44699feb923b8942d772c14bf057472e6d8f5498d"
+        }
+      },
+      "reason": {
+        "research/data/research/momentum_study.py": "MFT-202 step 1 (2026-10-01): WARMUP_SESSIONS (12+1)*21+5 -> (12+1+1)*21+5 and run_cell passes align_test_starts_to=rebalances, for the approved re-score. The observer imports only PIT_PANEL_ROOT, load_closes_pit and pit_notional_panel, all unchanged, so its behaviour is unchanged; this records the hash only. The panel-data change is a separate amendment at promotion."
       }
     }
   ]

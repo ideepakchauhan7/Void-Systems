@@ -31,8 +31,12 @@ from data.research.bar_backtester import (  # noqa: E402
 from data.research.liquid_universe import UniverseParams, select_universe  # noqa: E402
 from data.research.momentum_signal import MomentumParams, make_momentum_signal, momentum_positions  # noqa: E402
 from data.research.momentum_study import (  # noqa: E402
-    EMBARGO_BARS, HOLDING_BARS, N_SPLITS, TRADING_DAYS_PER_YEAR, WARMUP_SESSIONS,
+    EMBARGO_BARS, HOLDING_BARS, N_SPLITS, TRADING_DAYS_PER_YEAR,
     daily_selection_excess, load_closes_pit, oos_selection_excess, pit_notional_panel, rebalance_dates)
+
+# The MFT-197 study as pre-registered: the pre-MFT-202 warmup, unaligned folds, so
+# its recorded outputs still reproduce. Not a measurement rule for new work.
+WARMUP_SESSIONS = (12 + 1) * 21 + 5
 
 OUT = Path("intelligence/agents/reports/a2mom_fragility_20261001")
 CAPITAL = 5_000_000.0

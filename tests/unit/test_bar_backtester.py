@@ -1016,3 +1016,59 @@ def test_the_deflation_block_measures_sharpe_and_moments_on_one_series() -> None
     assert block["skewness"] == sample_skewness(series)
     assert block["kurtosis"] == sample_kurtosis(series)
     assert deflation_block(np.array([0.01, 0.01, 0.01, 0.01]), "flat") is None
+
+
+# --------------------------------------------------------------------------
+# MFT-202: a parameter-free rebalance rule scores the same walk-forward as continuous
+# --------------------------------------------------------------------------
+
+
+def _rebalance_rule(lookback: int, rebalance: pd.DatetimeIndex, notional: float = 1e5):
+    """Hold the best trailing-`lookback` name from each rebalance close to the next.
+    No state carries between rebalances and nothing is fit, so a correct walk-
+    forward must reproduce the continuous book exactly on every test bar."""
+    def signal(frame: pd.DataFrame, _train: pd.DataFrame) -> pd.DataFrame:
+        out = pd.DataFrame(np.nan, index=frame.index, columns=frame.columns)
+        trailing = frame / frame.shift(lookback) - 1.0
+        for day in rebalance:
+            if day in frame.index and trailing.loc[day].notna().all():
+                out.loc[day] = 0.0
+                out.loc[day, trailing.loc[day].idxmax()] = notional
+        return out.ffill().fillna(0.0)
+    return signal
+
+
+def test_walk_forward_equals_the_continuous_book_for_a_parameter_free_rule() -> None:
+    from data.research.bar_backtester import InstrumentClass, run_backtest, run_purged_walk_forward
+    rng = np.random.default_rng(7)
+    index = pd.bdate_range("2018-01-01", periods=1500)
+    closes = pd.DataFrame(100.0 * np.exp(np.cumsum(rng.normal(0.0003, 0.015, (1500, 4)), axis=0)),
+                          index=index, columns=list("ABCD"))
+    rebalance = pd.DatetimeIndex(closes.groupby(closes.index.to_period("M")).tail(1).index)
+    lookback, interval = 273, 21
+    rule = _rebalance_rule(lookback, rebalance)
+    continuous = run_backtest(closes, rule(closes, closes), instrument_class=InstrumentClass.EQUITY_DELIVERY).net_pnl
+
+    def walk_forward(warmup: int, align: bool):
+        outcome = run_purged_walk_forward(
+            closes, rule, capital=1e5, n_splits=5, holding_bars=21, embargo_bars=5,
+            instrument_class=InstrumentClass.EQUITY_DELIVERY, bars_per_year=252,
+            warmup_bars=warmup, align_test_starts_to=rebalance if align else None)
+        return outcome.test_net_pnl
+
+    fixed = walk_forward(lookback + interval + 5 + 5, align=True)
+    assert set(fixed.index) <= set(rebalance.union(closes.index))
+    assert fixed.index[0] in rebalance  # each window opens on a decision date
+    pd.testing.assert_series_equal(fixed, continuous.loc[fixed.index], check_names=False)
+    # The pre-MFT-202 configuration (formation + 5, unaligned) does not.
+    legacy = walk_forward(lookback + 5, align=False)
+    assert not np.allclose(legacy.to_numpy(), continuous.loc[legacy.index].to_numpy())
+
+
+def test_aligned_fold_starts_land_on_the_anchors_and_never_move_the_end() -> None:
+    from data.research.bar_backtester import purged_walk_forward_splits
+    anchors = list(range(0, 1000, 21))
+    splits = purged_walk_forward_splits(1000, n_splits=5, holding_bars=21, embargo_bars=5, align_to=anchors)
+    assert [s.test_start % 21 for s in splits] == [0] * len(splits)
+    assert splits[-1].test_end == 1000
+    assert all(a.test_end == b.test_start for a, b in zip(splits, splits[1:]))

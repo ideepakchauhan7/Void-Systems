@@ -79,7 +79,9 @@ CAPITAL = 5_000_000.0
 TARGET = 500
 CELL = {"recent": 21, "baseline": 252, "min_recent": 15, "min_baseline": 180,
         "construction": "quintile", "leg": "longonly", "lag": 1}
-WARMUP_SESSIONS = CELL["recent"] + CELL["baseline"] + CELL["lag"] + 5
+# MFT-202: plus one monthly rebalance interval (21), because each aligned test window
+# opens on a rebalance date whose first day carries the previous rebalance's book.
+WARMUP_SESSIONS = CELL["recent"] + CELL["baseline"] + CELL["lag"] + 21 + 5
 
 
 def declared_cell() -> dict:
@@ -227,6 +229,7 @@ def main(argv: list[str] | None = None) -> int:
         embargo_bars=EMBARGO_BARS, instrument_class=InstrumentClass.EQUITY_DELIVERY,
         slippage_bps=DEFAULT_SLIPPAGE_BPS, bars_per_year=TRADING_DAYS_PER_YEAR,
         warmup_bars=WARMUP_SESSIONS, per_instrument_trades=True,
+        align_test_starts_to=rebalances,
     )
     positions = delivery_positions(closes, membership, rebalances, args.capital, traded, delivered)
     a2mom = raw_positions(closes, membership, rebalances, args.capital)

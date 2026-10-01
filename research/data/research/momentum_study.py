@@ -119,7 +119,11 @@ N_SPLITS = 5
 # first year of every test window would be flat. The boundary-cost concern that
 # ruled warmup out there is immaterial here, because the book rebalances monthly
 # rather than every bar.
-WARMUP_SESSIONS = (12 + 1) * SESSIONS_PER_MONTH + 5
+# MFT-202: a test window opens on a rebalance date (`align_test_starts_to`), and
+# that first day's P&L is the PREVIOUS rebalance's book, so the warmup must reach a
+# full formation + skip before that earlier rebalance. Formation + 5 sessions left
+# fold starts flat until the next month-end while the benchmark was charged.
+WARMUP_SESSIONS = (12 + 1 + 1) * SESSIONS_PER_MONTH + 5
 
 
 def load_closes(lake_root: Path, min_names_per_date: int = 20) -> tuple[pd.DataFrame, dict[str, Any]]:
@@ -435,6 +439,7 @@ def run_cell(
         bars_per_year=TRADING_DAYS_PER_YEAR,
         warmup_bars=WARMUP_SESSIONS,
         per_instrument_trades=True,
+        align_test_starts_to=rebalances,
     )
     excess = (oos_selection_excess(outcome, capital, closes, membership)
               if params.leg == "longonly" else None)
