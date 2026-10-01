@@ -535,10 +535,10 @@ def build(
     *,
     bhavcopy_root: Path = BHAVCOPY_ROOT,
     actions_root: Path = ACTIONS_ROOT,
-    series: tuple[str, ...] = DEFAULT_SERIES,
-    implied_actions: bool = False,
-    abbreviated_split_rows: bool = False,
-    etf_splits: bool = False,
+    series: tuple[str, ...] = TRADABLE_SERIES,
+    implied_actions: bool = True,
+    abbreviated_split_rows: bool = True,
+    etf_splits: bool = True,
 ) -> tuple[pd.DataFrame, pd.DataFrame, list[Entity], dict[str, list[tuple[date, float]]]]:
     frame = load_frame(bhavcopy_root, series)
     mapping, entities = build_identity_chains(frame)
@@ -586,22 +586,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lake-root", type=Path, default=Path("research/data/lake/normalized/market_data"))
     parser.add_argument("--out", type=Path, default=Path("research/data/lake/reference/pit_panel"))
     parser.add_argument("--no-write", action="store_true")
+    # MFT-202 (2026-10-01): the approved package is the default, so the nightly
+    # refresh keeps it. The pre-package panel: --series EQ --no-implied-actions
+    # --no-abbreviated-splits --no-etf-splits.
     parser.add_argument(
-        "--series", default=",".join(DEFAULT_SERIES),
-        help="comma-separated bhavcopy series, highest priority first. Default EQ "
-             f"(the panel as built to date); {','.join(TRADABLE_SERIES)} adds the "
-             "trade-to-trade series a delivery book can hold (MFT-199, applied "
-             "with the MFT-202 package).")
+        "--series", default=",".join(TRADABLE_SERIES),
+        help="comma-separated bhavcopy series, highest priority first (MFT-199). "
+             f"Default {','.join(TRADABLE_SERIES)}; {','.join(DEFAULT_SERIES)} is the pre-MFT-202 panel.")
     parser.add_argument(
-        "--implied-actions", action="store_true",
+        "--implied-actions", action=argparse.BooleanOptionalAction, default=True,
         help="adjust demergers, schemes of arrangement and rights issues from the "
-             "ex-date price (MFT-200, applied with the MFT-202 package). Off by default.")
+             "ex-date price (MFT-200).")
     parser.add_argument(
-        "--abbreviated-splits", action="store_true",
-        help="read NSE's 'Fv Splt Frm Rs X To Rs Y' rows as splits (MFT-211). Off by default.")
+        "--abbreviated-splits", action=argparse.BooleanOptionalAction, default=True,
+        help="read NSE's 'Fv Splt Frm Rs X To Rs Y' rows as splits (MFT-211).")
     parser.add_argument(
-        "--etf-splits", action="store_true",
-        help="adjust ETF/MF unit splits read from the bhavcopy (MFT-201). Off by default.")
+        "--etf-splits", action=argparse.BooleanOptionalAction, default=True,
+        help="adjust ETF/MF unit splits read from the bhavcopy (MFT-201).")
     args = parser.parse_args(argv)
     series = tuple(s.strip() for s in args.series.split(",") if s.strip())
 

@@ -15,7 +15,7 @@
     "research/data/research/momentum_signal.py": "72ca223a6ce3b8eabaea9088087eab0736a6c9b6191f63ec494913b48aeae58f",
     "research/data/research/momentum_study.py": "db3a77c4ba9960bdc79f4db44699feb923b8942d772c14bf057472e6d8f5498d",
     "research/data/research/liquid_universe.py": "2a1f24d3d113a1ed711d88dd68566ebe4b243f7e30de4d331492c650b9e6bcda",
-    "research/data/research/pit_panel.py": "f9d582abef04cce012665d63c7c1101b650fc94efdd8104b092128987646cfa6"
+    "research/data/research/pit_panel.py": "abd46fbff3648883227a069c3aeee21b23b5d5c6eb54e443bf89f0f36c0566eb"
   },
   "limitations": "The current verified PIT panel ends before the cutoff, so initialization can only prove the freeze and waiting state. This observer does not fetch data, place orders, or claim performance.",
   "amendments": [
@@ -156,6 +156,38 @@
       },
       "reason": {
         "research/data/research/momentum_study.py": "MFT-202 step 1 (2026-10-01): WARMUP_SESSIONS (12+1)*21+5 -> (12+1+1)*21+5 and run_cell passes align_test_starts_to=rebalances, for the approved re-score. The observer imports only PIT_PANEL_ROOT, load_closes_pit and pit_notional_panel, all unchanged, so its behaviour is unchanged; this records the hash only. The panel-data change is a separate amendment at promotion."
+      }
+    },
+    {
+      "date": "2026-10-01",
+      "approved_by": {
+        "name": "Deepak Chauhan",
+        "role": "Head of Trading",
+        "record": "docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md"
+      },
+      "decisions_recorded_at_amendment": 0,
+      "source_hash_changes": {
+        "research/data/research/pit_panel.py": {
+          "from": "f9d582abef04cce012665d63c7c1101b650fc94efdd8104b092128987646cfa6",
+          "to": "abd46fbff3648883227a069c3aeee21b23b5d5c6eb54e443bf89f0f36c0566eb"
+        }
+      },
+      "panel_data_change": {
+        "adjusted_close.npz": {
+          "from": "267049d4f83c54d4430dd1dbe67295ea0fa6aac6c28ce17fcc5db9212fde7125",
+          "to": "a773190cb883c5ce84b476ca2e01f823cd3b15f00a3477638433562c1fad516c"
+        },
+        "turnover.npz": {
+          "from": "60d060da01d6e87ff51628f2b20c33859d2f050efb81af417a6b633fa91bc301",
+          "to": "6df9ab2d840165cbb383c9b58f81c3a7c7f7f5af676318dd49d1661dccf49ee7"
+        },
+        "entities.jsonl": {
+          "from": "9dce0738ee2b0615302e4a77a75150c184dec4c490b6c3fcd1de1073afe3a55a",
+          "to": "65a5069bf0fd4fc5cf7f438d03985c08722eac8455c85d44337a9ab4d482ad91"
+        }
+      },
+      "reason": {
+        "research/data/research/pit_panel.py": "MFT-202 promotion (2026-10-01): the approved package becomes pit_panel's default (EQ,BE,BZ series; demerger/arrangement/rights, abbreviated-split and ETF-split factors; MFT-199/200/201/211), so the nightly refresh keeps it. The live panel was rebuilt; NOT hash-only: the observer reads a different panel from tonight. The previous panel is in runtime/mft202_panel_backup_20261001/ and rebuilds with --series EQ --no-implied-actions --no-abbreviated-splits --no-etf-splits. 0 forward decisions exist, so no recorded decision is re-marked."
       }
     }
   ]
