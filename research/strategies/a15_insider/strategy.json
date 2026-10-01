@@ -6,5 +6,9 @@
   ],
   "studies": [
     "research/data/research/insider_study.py"
-  ]
+  ],
+  "signal": {
+    "input": "insider trading disclosures",
+    "transform": "disclosed net buying"
+  }
 }

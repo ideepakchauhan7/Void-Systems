@@ -6,5 +6,9 @@
   ],
   "studies": [
     "research/data/research/delivery_study.py"
-  ]
+  ],
+  "signal": {
+    "input": "NSE security-wise delivery files",
+    "transform": "abnormal delivery share"
+  }
 }

@@ -8,5 +8,9 @@
   "studies": [
     "research/data/research/pairs_study.py",
     "research/data/research/pairs_confirmation_study.py"
-  ]
+  ],
+  "signal": {
+    "input": "daily close of a same-sector pair",
+    "transform": "spread z-score"
+  }
 }

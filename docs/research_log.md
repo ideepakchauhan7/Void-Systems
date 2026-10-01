@@ -3252,3 +3252,13 @@ Record: `docs/mft_readiness/evidence/mft-201-2026-10-01.md`. Code only, off by d
 *2026-10-01 · Decision · Data lake · status: Current*
 
 **Approved by the Head of Trading (Deepak Chauhan) in session chat, 2026-10-01.** Record: addendum to `docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md`. `pit_panel --abbreviated-splits` (log 131) is applied in the single MFT-202 rebuild and re-score with MFT-199–201, under the same kill criterion. The package panel build is `pit_panel --series EQ,BE,BZ --implied-actions --abbreviated-splits --etf-splits`.
+
+## 134 · MFT-204: pools key on the strategy folder; signal families declared and unique; effective trial count; A2b → A2, A3b → A3
+
+*2026-10-01 · Gate change · Gates · status: Current*
+
+Approved within MFT-199–204 (log 129). Record: `docs/mft_readiness/evidence/mft-204-2026-10-01.md`.
+- **Pools key on the folder.** Each folder declares a `signal` input and transform, and a test fails on duplicates. A2b joins A2 (approved). A3b joins A3: it is the same gap-fade signal.
+- **Registration:** signal rank correlation ≥ 0.5 means a shared pool.
+- **The benchmark counts effective trials**, N / (1 + (N − 1)ρ̄), from the trials' own series. Studies now emit `periods`; until a pool's trials all carry them, the raw N stands.
+- **Effect:** 0 of 121 verdicts or failed gates move. 55 P values move in the merged pools; a2mom goes 0.9334 → 0.9351 (A2 pool 17 → 29 trials).

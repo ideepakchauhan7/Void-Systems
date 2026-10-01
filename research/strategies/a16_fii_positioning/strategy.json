@@ -6,5 +6,9 @@
   ],
   "studies": [
     "research/data/research/fii_positioning_study.py"
-  ]
+  ],
+  "signal": {
+    "input": "participant-wise index futures OI",
+    "transform": "FII net positioning"
+  }
 }

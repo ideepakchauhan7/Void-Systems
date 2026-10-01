@@ -92,3 +92,36 @@ def test_ranking_one_cell_gives_its_row_from_the_full_ranking(tmp_path, monkeypa
     assert [r["alpha_name"] for r in one] == [name]
     assert one[0]["deflated_sharpe"]["deflated_probability"] == full[name]["deflated_sharpe"]["deflated_probability"]
     assert one[0]["recommendation"] == full[name]["recommendation"]
+
+
+def test_one_signal_family_is_one_pool_and_every_folder_declares_its_family() -> None:
+    """MFT-204: a cousin (same input and transform) cannot escape its family's
+    benchmark by registering as a new strategy; it must join the family's folder."""
+    families = {}
+    for slug, manifest in load().items():
+        signal = manifest.get("signal") or {}
+        assert signal.get("input") and signal.get("transform"), f"{slug} declares no signal family"
+        key = (signal["input"].lower(), signal["transform"].lower())
+        assert key not in families, f"{slug} and {families.get(key)} are one family: merge their folders"
+        families[key] = slug
+
+
+def test_a2b_and_a2h_pool_with_a2_and_a3b_with_a3() -> None:
+    """MFT-204 (approved 2026-10-01): pools key on the folder, not the study label."""
+    assert ranker.pool_key("A2b beta-hedged cross-sectional momentum, monthly rebalance") == "a2_momentum"
+    assert ranker.pool_key("A2 cross-sectional momentum, monthly rebalance") == "a2_momentum"
+    assert ranker.pool_key("A3b entry-timing test for the overnight gap fade") == "a3_gap_fade"
+    assert ranker.pool_key("an unclaimed label") == "an unclaimed label"
+
+
+def test_a_signal_ranking_names_alike_must_share_a_pool() -> None:
+    import numpy as np
+    import pandas as pd
+    from strategies import must_share_pool, signal_rank_correlation
+
+    rng = np.random.default_rng(3)
+    base = pd.DataFrame(rng.normal(size=(12, 60)), index=pd.bdate_range("2024-01-31", periods=12))
+    cousin = base + rng.normal(scale=0.3, size=base.shape)    # a near-copy of the same ranking
+    stranger = pd.DataFrame(rng.normal(size=base.shape), index=base.index)
+    assert must_share_pool(signal_rank_correlation(base, cousin))
+    assert not must_share_pool(signal_rank_correlation(base, stranger))

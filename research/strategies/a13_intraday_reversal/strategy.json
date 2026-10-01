@@ -6,5 +6,9 @@
   ],
   "studies": [
     "research/data/research/intraday_reversal_study.py"
-  ]
+  ],
+  "signal": {
+    "input": "1-minute close",
+    "transform": "intraday bucket return reversal"
+  }
 }

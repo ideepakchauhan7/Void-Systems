@@ -2,9 +2,15 @@
   "slug": "a3_gap_fade",
   "name": "A3 cross-sectional intraday reversal (overnight gap fade)",
   "pools": [
-    "A3 cross-sectional intraday reversal"
+    "A3 cross-sectional intraday reversal",
+    "A3b entry-timing test for the overnight gap fade"
   ],
   "studies": [
-    "research/data/research/reversal_study.py"
-  ]
+    "research/data/research/reversal_study.py",
+    "research/data/research/entry_timing_study.py"
+  ],
+  "signal": {
+    "input": "open vs previous close",
+    "transform": "overnight gap reversal"
+  }
 }

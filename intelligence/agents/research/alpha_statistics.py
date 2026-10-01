@@ -67,7 +67,37 @@ def norm_ppf(p: float) -> float:
     return x - u / (1.0 + x * u / 2.0)
 
 
-def expected_max_sharpe(n_trials: int, sharpe_variance: float) -> float:
+def effective_trials(series: list[dict[str, float] | None], min_overlap: int = 24) -> float:
+    """MFT-204: how many independent trials a pool of CORRELATED trials is worth,
+    N / (1 + (N - 1) * rho), rho the mean pairwise correlation of the trials' own
+    per-period series (dicts of date -> value) over dates they share. The
+    expected-maximum benchmark assumes independent trials; ten near-copies of one
+    signal are not ten chances. Returns the raw N, the conservative side, when any
+    trial lacks a series or no pair overlaps `min_overlap` periods. rho < 0 is
+    taken as 0, so diversity never inflates N beyond the count."""
+    n = len(series)
+    if n <= 1 or any(not s for s in series):
+        return float(n)
+    correlations = []
+    for i in range(n):
+        for j in range(i + 1, n):
+            shared = sorted(set(series[i]) & set(series[j]))
+            if len(shared) < min_overlap:
+                continue
+            a = [series[i][d] for d in shared]
+            b = [series[j][d] for d in shared]
+            ma, mb = sum(a) / len(a), sum(b) / len(b)
+            sa = math.sqrt(sum((x - ma) ** 2 for x in a))
+            sb = math.sqrt(sum((y - mb) ** 2 for y in b))
+            if sa > 0.0 and sb > 0.0:
+                correlations.append(sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (sa * sb))
+    if not correlations:
+        return float(n)
+    rho = max(0.0, sum(correlations) / len(correlations))
+    return min(float(n), max(1.0, n / (1.0 + (n - 1) * rho)))
+
+
+def expected_max_sharpe(n_trials: float, sharpe_variance: float) -> float:
     """Expected MAXIMUM Sharpe across `n_trials` independent strategies whose true
     Sharpe is zero. This is the bar a candidate must clear to be distinguishable
     from the best of N coin flips -- it rises with the number of things tried.
@@ -172,9 +202,11 @@ class DeflatedSharpeResult:
     n_observations: int
     skewness: float
     kurtosis: float
+    n_effective: float | None = None
 
     def as_dict(self) -> dict:
-        return {
+        extra = {} if self.n_effective is None else {"n_trials_effective": round(self.n_effective, 3)}
+        return extra | {
             "observed_sharpe": round(self.observed_sharpe, 4),
             "benchmark_sharpe_from_selection_bias": round(self.benchmark_sharpe, 4),
             "deflated_probability": round(self.deflated_probability, 4),
@@ -191,10 +223,13 @@ def evaluate_deflated_sharpe(
     n_observations: int,
     skewness: float = 0.0,
     kurtosis: float = 3.0,
+    n_effective: float | None = None,
 ) -> DeflatedSharpeResult:
     n_trials = len(all_trial_sharpes)
     variance = sharpe_variance_across_trials(all_trial_sharpes)
-    benchmark = expected_max_sharpe(n_trials, variance)
+    # The dispersion comes from every trial; the count of chances from the
+    # effective number when the pool's series show them correlated (MFT-204).
+    benchmark = expected_max_sharpe(n_effective if n_effective is not None else n_trials, variance)
     probability = deflated_sharpe_ratio(observed_sharpe, benchmark, n_observations, skewness, kurtosis)
     return DeflatedSharpeResult(
         observed_sharpe=float(observed_sharpe),
@@ -204,6 +239,7 @@ def evaluate_deflated_sharpe(
         n_observations=int(n_observations),
         skewness=float(skewness),
         kurtosis=float(kurtosis),
+        n_effective=n_effective,
     )
 
 

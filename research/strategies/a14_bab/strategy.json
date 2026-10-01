@@ -6,5 +6,9 @@
   ],
   "studies": [
     "research/data/research/bab_study.py"
-  ]
+  ],
+  "signal": {
+    "input": "PIT daily close",
+    "transform": "rolling market beta"
+  }
 }

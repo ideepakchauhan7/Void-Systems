@@ -39,6 +39,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 sys.path.append(str(Path(__file__).resolve().parents[3] / "research"))  # research/strategies (MFT-185)
 
 from agents.research.alpha_statistics import (  # noqa: E402
+    effective_trials,
     evaluate_deflated_sharpe,
     sample_kurtosis,
     sample_skewness,
@@ -513,9 +514,11 @@ def _deflation_series(block) -> dict | None:
     skew, kurt = _opt_float(block.get("skewness")), _opt_float(block.get("kurtosis"))
     if None in (sharpe, n, skew, kurt) or n < 2 or not all(map(math.isfinite, (sharpe, skew, kurt))):
         return None
+    periods = block.get("periods")
     return {"basis": str(block.get("basis") or "not named"), "sharpe": sharpe, "n": n,
             "skewness": skew, "kurtosis": kurt,
-            "std_per_observation": _opt_float(block.get("std_per_observation"))}
+            "std_per_observation": _opt_float(block.get("std_per_observation")),
+            "periods": periods if isinstance(periods, dict) and periods else None}
 
 
 def deflation_observations(evidence: CandidateEvidence) -> int:
@@ -1068,6 +1071,16 @@ class _TrialPool:
     pooled_with_parent: str | None = None
 
 
+def pool_key(label: str) -> str:
+    """MFT-204: trials pool by STRATEGY FOLDER, not by the label a study writes.
+    A folder lists every label of one signal family (research/strategies/), so a
+    relabelled cousin cannot escape its family's benchmark. A label no folder
+    claims pools alone (test_strategies.py fails on such a document)."""
+    from strategies import slug_for_pool  # research/ is on the path in tests and ops scripts
+
+    return slug_for_pool(label) or label
+
+
 def _resolve_trial_pool(
     evidence: CandidateEvidence,
     strategies: dict[str, list[float]],
@@ -1091,12 +1104,13 @@ def _resolve_trial_pool(
     `research/data/analytics/*.json` corpus on disk.
     """
     if not evidence.confirms:
-        return _TrialPool(pool_sharpes=strategies.get(evidence.strategy, [evidence.sharpe]))
+        return _TrialPool(pool_sharpes=strategies.get(pool_key(evidence.strategy), [evidence.sharpe]))
 
     parent_strategy = strategy_of.get(evidence.confirms)
+    parent_strategy = pool_key(parent_strategy) if parent_strategy is not None else None
     if parent_strategy is None:
         return _TrialPool(
-            pool_sharpes=strategies.get(evidence.strategy, [evidence.sharpe]),
+            pool_sharpes=strategies.get(pool_key(evidence.strategy), [evidence.sharpe]),
             lineage_error=(
                 f"declares confirms={evidence.confirms!r}, but no document with that "
                 f"alpha_name is in the corpus, so the parent's trial pool cannot be "
@@ -1106,7 +1120,7 @@ def _resolve_trial_pool(
         )
 
     parent_sharpes = list(strategies.get(parent_strategy, []))
-    if evidence.strategy == parent_strategy:
+    if pool_key(evidence.strategy) == parent_strategy:
         pool_sharpes = parent_sharpes
     else:
         # Concatenated, never de-duplicated across genuinely different
@@ -1519,12 +1533,17 @@ def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = T
     # The same trials on the directly measured per-observation basis (gate
     # defects #16/#17), NaN where a document predates `deflation_series`.
     strategies_direct: dict[str, list[float]] = {}
+    # MFT-204: each trial's own per-period series, for the pool's effective count.
+    strategies_periods: dict[str, list[dict | None]] = {}
     for candidate in evidence_list:
         if candidate.portfolio_study is not None:
             continue  # MFT-171: combining cannot create an independent strategy.
-        strategies.setdefault(candidate.strategy, []).append(candidate.sharpe)
-        strategies_direct.setdefault(candidate.strategy, []).append(
+        key = pool_key(candidate.strategy)
+        strategies.setdefault(key, []).append(candidate.sharpe)
+        strategies_direct.setdefault(key, []).append(
             candidate.deflation_series["sharpe"] if candidate.deflation_series else math.nan)
+        strategies_periods.setdefault(key, []).append(
+            candidate.deflation_series.get("periods") if candidate.deflation_series else None)
 
     # LINEAGE. Within a strategy the benchmark is an expected maximum over that
     # strategy's trials, so a strategy of ONE has a benchmark of exactly 0.0 and any
@@ -1612,12 +1631,18 @@ def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = T
             # not the result.
             observed, n_obs = evidence.sharpe / k, deflation_observations(evidence)
             skewness, kurtosis = evidence.skewness, evidence.kurtosis
+        # MFT-204: the expected maximum counts EFFECTIVE trials, from the pool's
+        # own series, only on the plain path where the pool is exactly its trials.
+        own_periods = strategies_periods.get(pool_key(evidence.strategy), [])
+        n_effective = (effective_trials(own_periods)
+                       if portfolio_members is None and len(own_periods) == len(trial_sharpes) else None)
         deflated = evaluate_deflated_sharpe(
             observed_sharpe=observed,
             all_trial_sharpes=trial_sharpes,
             n_observations=n_obs,
             skewness=skewness,
             kurtosis=kurtosis,
+            n_effective=n_effective,
         ).as_dict()
         deflated.update({
             "strategy": evidence.strategy,

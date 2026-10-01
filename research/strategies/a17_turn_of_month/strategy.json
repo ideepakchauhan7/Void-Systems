@@ -6,5 +6,9 @@
   ],
   "studies": [
     "research/data/research/turn_of_month_study.py"
-  ]
+  ],
+  "signal": {
+    "input": "trading calendar",
+    "transform": "turn-of-month window"
+  }
 }

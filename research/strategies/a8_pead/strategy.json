@@ -9,5 +9,9 @@
   "studies": [
     "research/data/research/earnings_study.py",
     "research/data/research/earnings_confirmation_study.py"
-  ]
+  ],
+  "signal": {
+    "input": "results announcement dates",
+    "transform": "announcement-session return"
+  }
 }

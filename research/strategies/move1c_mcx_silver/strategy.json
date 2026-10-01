@@ -6,5 +6,9 @@
   ],
   "studies": [
     "research/data/research/silver_segment_study.py"
-  ]
+  ],
+  "signal": {
+    "input": "MCX silver futures bars",
+    "transform": "overnight return"
+  }
 }

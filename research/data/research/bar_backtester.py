@@ -795,7 +795,14 @@ def period_returns(net_pnl: pd.Series, capital: float, starts: Sequence[pd.Times
 def deflation_block(series: pd.Series | np.ndarray, basis: str) -> dict[str, Any] | None:
     """The one series the deflated Sharpe is scored on: its per-observation
     Sharpe, count and higher moments all measured on the same draws (gate
-    defects #16/#17). None when there are too few observations to measure."""
+    defects #16/#17). None when there are too few observations to measure.
+
+    A dated series also records its draws as `periods` (ISO date -> value), so the
+    ranker can measure how correlated a pool's trials are (MFT-204)."""
+    periods = None
+    if isinstance(series, pd.Series) and isinstance(series.index, pd.DatetimeIndex):
+        finite = series[np.isfinite(series.to_numpy(dtype=float))]
+        periods = {str(day.date()): float(value) for day, value in finite.items()}
     values = np.asarray(series, dtype=float)
     values = values[np.isfinite(values)]
     if values.size < 4:
@@ -803,7 +810,7 @@ def deflation_block(series: pd.Series | np.ndarray, basis: str) -> dict[str, Any
     spread = float(values.std(ddof=1))
     if not np.isfinite(spread) or spread <= 1e-12 * max(float(np.abs(values).max()), 1e-300):
         return None
-    return {
+    block = {
         "basis": basis,
         "n": int(values.size),
         "mean_bps": round(float(values.mean()) * 1e4, 3),
@@ -812,6 +819,9 @@ def deflation_block(series: pd.Series | np.ndarray, basis: str) -> dict[str, Any
         "skewness": sample_skewness(values),
         "kurtosis": sample_kurtosis(values),
     }
+    if periods:
+        block["periods"] = periods
+    return block
 
 
 # ---------------------------------------------------------------------------

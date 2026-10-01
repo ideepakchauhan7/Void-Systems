@@ -8,5 +8,9 @@
   ],
   "studies": [
     "research/data/research/overnight_study.py"
-  ]
+  ],
+  "signal": {
+    "input": "daily open and close",
+    "transform": "overnight vs intraday return"
+  }
 }

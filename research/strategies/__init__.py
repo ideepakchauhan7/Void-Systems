@@ -27,12 +27,14 @@ a2mom forward holdout hashes them by path.
 from __future__ import annotations
 
 import json
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA_QUALITY_ROUTES = {"candidate_scoped_pit", "historical_lake"}
 
 
+@cache
 def load() -> dict[str, dict]:
     return {p.parent.name: json.loads(p.read_text()) for p in sorted(ROOT.glob("*/strategy.json"))}
 
@@ -55,3 +57,30 @@ def cell_manifests() -> dict[str, dict]:
         assert manifest["alpha_name"] == path.stem, path
         out[path.stem] = {**manifest, "slug": path.parent.parent.name}
     return out
+
+
+# MFT-204 (approved 2026-10-01): a new cell shares an existing pool when its signal
+# ranks names like a registered cell's (mean cross-sectional rank correlation at or
+# above this, over shared rebalance dates), or when it declares the same `signal`
+# input and transform (tests/unit/test_strategies.py). Measured on signals before
+# any outcome exists, so the choice of pool cannot follow the result.
+SHARED_POOL_RANK_CORRELATION = 0.5
+
+
+def signal_rank_correlation(a, b, min_names: int = 20) -> float:
+    """Mean cross-sectional Spearman correlation of two signal panels (dates x names,
+    pandas DataFrames) over the dates and names both score; NaN if none qualify."""
+    import pandas as pd
+
+    dates = a.index.intersection(b.index)
+    names = a.columns.intersection(b.columns)
+    values = []
+    for day in dates:
+        pair = pd.concat([a.loc[day, names], b.loc[day, names]], axis=1).dropna()
+        if len(pair) >= min_names:
+            values.append(pair.rank().corr().iloc[0, 1])
+    return float(pd.Series(values).mean()) if values else float("nan")
+
+
+def must_share_pool(rank_correlation: float) -> bool:
+    return rank_correlation >= SHARED_POOL_RANK_CORRELATION

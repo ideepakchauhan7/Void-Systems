@@ -6,5 +6,9 @@
   ],
   "studies": [
     "research/data/research/expiry_cycle_study.py"
-  ]
+  ],
+  "signal": {
+    "input": "trading calendar",
+    "transform": "derivatives expiry cycle"
+  }
 }
