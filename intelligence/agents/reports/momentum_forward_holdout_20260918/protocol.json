@@ -15,7 +15,7 @@
     "research/data/research/momentum_signal.py": "72ca223a6ce3b8eabaea9088087eab0736a6c9b6191f63ec494913b48aeae58f",
     "research/data/research/momentum_study.py": "b22a5669ec070cae265fcc3d8166310690235ff26200eb92a1942951056ec0d8",
     "research/data/research/liquid_universe.py": "2a1f24d3d113a1ed711d88dd68566ebe4b243f7e30de4d331492c650b9e6bcda",
-    "research/data/research/pit_panel.py": "5a415cfea5778c177f5802461162f448ac3a65fac2b959e80de0c05c47eed9d5"
+    "research/data/research/pit_panel.py": "e90f158e063d46579b29b5a8fe9fd2d143a771f919ccaba44a9224452d0bf02c"
   },
   "limitations": "The current verified PIT panel ends before the cutoff, so initialization can only prove the freeze and waiting state. This observer does not fetch data, place orders, or claim performance.",
   "amendments": [
@@ -102,6 +102,24 @@
       },
       "reason": {
         "research/data/research/pit_panel.py": "MFT-199 (2026-10-01) adds a `series` argument to load_frame/build and a --series CLI flag; the default stays EQ, and a default rebuild is byte-identical to the live panel (adjusted_close.npz, turnover.npz, entities.jsonl). The observer calls only momentum_study's PIT_PANEL_ROOT, load_closes_pit and pit_notional_panel, which read the unchanged panel files, so its behaviour is unchanged; this records the hash only. Building with EQ,BE,BZ is part of the approved MFT-199-202 package and is applied with its one re-score, under its own amendment."
+      }
+    },
+    {
+      "date": "2026-10-01",
+      "approved_by": {
+        "name": "Deepak Chauhan",
+        "role": "Head of Trading",
+        "record": "docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md"
+      },
+      "decisions_recorded_at_amendment": 0,
+      "source_hash_changes": {
+        "research/data/research/pit_panel.py": {
+          "from": "5a415cfea5778c177f5802461162f448ac3a65fac2b959e80de0c05c47eed9d5",
+          "to": "e90f158e063d46579b29b5a8fe9fd2d143a771f919ccaba44a9224452d0bf02c"
+        }
+      },
+      "reason": {
+        "research/data/research/pit_panel.py": "MFT-200 (2026-10-01) adds implied demerger/arrangement/rights factors behind --implied-actions, and MFT-211 reads abbreviated 'Fv Splt Frm' splits behind --abbreviated-splits; both off by default. A default rebuild is byte-identical to the live panel, and the nightly refresh runs the defaults, so the observer's inputs are unchanged; this records the hash only. The flags apply with the MFT-202 package's single re-score."
       }
     }
   ]

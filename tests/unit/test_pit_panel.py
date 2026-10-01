@@ -261,3 +261,64 @@ def test_load_closes_pit_relabels_entities_and_folds_isins(tmp_path) -> None:
     notional = pit_notional_panel(tmp_path, min_names_per_date=1)
     assert set(notional.columns) == {"NSE_EQ_INE_OLD", "NSE_EQ_INE_P"}
     assert notional["NSE_EQ_INE_OLD"].iloc[0] == pytest.approx(9e7)
+
+
+# --------------------------------------------------------------------------
+# MFT-200 implied factors; MFT-211 abbreviated splits
+# --------------------------------------------------------------------------
+
+
+def _implied(prices: list[float], action: CorporateAction, existing=None):
+    from data.research.pit_panel import implied_action_factors
+    days = sessions("2024-01-01", len(prices))
+    frame = rows([(d, "X", "INE_X", p, 1e7) for d, p in zip(days, prices)])
+    mapping, entities = build_identity_chains(frame)
+    labelled = frame.assign(entity=[mapping[(s, i)] for s, i in zip(frame["symbol"], frame["isin"])])
+    return frame, mapping, implied_action_factors(labelled, [action], entities, existing or {})
+
+
+def test_a_demerger_is_adjusted_on_its_ex_date_close() -> None:
+    """The ex-day close over the last close before it: the ex-day return becomes
+    zero, rather than inheriting the special pre-open's mispriced open."""
+    action = CorporateAction("INE_X", "X", date(2024, 1, 3), "demerger", None, "Demerger")
+    frame, mapping, factors = _implied([100.0, 100.0, 57.0, 58.0], action)
+    assert factors == {"X:INE_X": [(date(2024, 1, 3), pytest.approx(0.57))]}
+    panel = adjusted_close_panel(frame, mapping, factors)
+    assert panel.iloc[:, 0].pct_change().iloc[2] == pytest.approx(0.0)
+
+
+def test_a_small_spin_off_or_merger_is_left_alone() -> None:
+    """Above 0.90 a drop is inside ordinary overnight moves; adjusting it would erase
+    a real return. Arrangements are read from their subject, not classify()."""
+    arrangement = CorporateAction("INE_X", "X", date(2024, 1, 3), "other", None, "Scheme Of Arrangement")
+    assert _implied([100.0, 100.0, 95.0], arrangement)[2] == {}
+    assert _implied([100.0, 100.0, 60.0], arrangement)[2]["X:INE_X"][0][1] == pytest.approx(0.60)
+
+
+def test_a_rights_factor_is_clipped_to_its_theoretical_range() -> None:
+    """1:1 at premium 40 on a 100 close: ex-rights 70.5-75 (face value Rs 1-10)."""
+    from data.research.pit_panel import rights_terms
+    rights = CorporateAction("INE_X", "X", date(2024, 1, 3), "rights", None, "Rights 1:1 @ Premium Rs 40/-")
+    assert rights_terms(rights.subject) == (1, 1, 40.0)
+    assert _implied([100.0, 100.0, 50.0], rights)[2]["X:INE_X"][0][1] == pytest.approx(0.705)
+    assert _implied([100.0, 100.0, 73.0], rights)[2]["X:INE_X"][0][1] == pytest.approx(0.73)
+    assert _implied([100.0, 100.0, 99.0], rights)[2]["X:INE_X"][0][1] == pytest.approx(0.75)
+    no_price = CorporateAction("INE_X", "X", date(2024, 1, 3), "rights", None, "Rights 2:7")
+    assert _implied([100.0, 100.0, 50.0], no_price)[2] == {}
+    assert rights_terms("Rights 1:50 @ Premium Rs 175 With 6 Warrants For 50 Equity Shares") is None
+
+
+def test_no_implied_factor_on_an_ex_date_that_already_has_a_split() -> None:
+    action = CorporateAction("INE_X", "X", date(2024, 1, 3), "demerger", None, "Demerger")
+    existing = {"X:INE_X": [(date(2024, 1, 3), 0.5)]}
+    assert _implied([100.0, 100.0, 30.0], action, existing)[2] == {}
+
+
+def test_an_abbreviated_face_value_split_is_read_as_a_split() -> None:
+    """MFT-211: "Fv Splt Frm Rs 10 To Re 1" (JSWSTEEL 2017-01-04) classified as other."""
+    from data.research.pit_panel import abbreviated_splits
+    raw = CorporateAction("INE019A01020", "JSWSTEEL", date(2017, 1, 4), "other", None, "Fv Splt Frm Rs 10 To Re 1")
+    agm = CorporateAction("INE019A01020", "JSWSTEEL", date(2017, 7, 4), "other", None, "Annual General Meeting")
+    fixed, untouched = abbreviated_splits([raw, agm])
+    assert (fixed.kind, fixed.factor) == ("split", pytest.approx(0.1)) and fixed.adjustable
+    assert untouched is agm

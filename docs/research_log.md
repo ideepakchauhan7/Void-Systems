@@ -3227,3 +3227,12 @@ On the Head of Trading's instruction in session chat: four agents (data integrit
 Record: `docs/mft_readiness/evidence/mft-199-2026-10-01.md`. Code only; the live panel is unchanged. A default rebuild is byte-identical, so the holdout gets a hash-only amendment (0 decisions).
 - `pit_panel --series EQ,BE,BZ` (prefers EQ on a double print) prices 66 of a2mom's 73 previously unpriced held periods. Lake validation is unchanged. 50 entities now chain their pre-split ISIN through a BE period.
 - Inside the liquid-500 it adds 14 extreme days. **Every one is a demerger or scheme-of-arrangement ex-date** on which NSE moved the parent to BE (RAYMOND 2025-05-14, QUESS, NIITLTD, THOMASCOOK…). The EQ-only panel hid them behind a gap. So the all-series panel is promoted only with MFT-200's demerger factors, inside the MFT-202 package's single re-score.
+
+## 131 · MFT-200: demerger, arrangement and rights factors (gated); 14 abbreviated splits never adjusted (MFT-211)
+
+*2026-10-01 · Data & infrastructure · Data lake · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-200-2026-10-01.md`. Code only, all off by default. A default build is byte-identical; holdout hash-only amendment.
+- **`--implied-actions`:** the factor is the ex-date close over the last close before it. Demergers and arrangements are adjusted at or below 0.90 (the 0.1% tail of liquid overnight gaps). Rights are clipped to their theoretical ex-rights range. The ex-date open was rejected: NSE's special pre-open misprices it (demerger median |close/open| 4.9% against 1.2% on ordinary days).
+- **Effect:** liquid-500 extreme days 21 → 12 with MFT-199 + 200, and → 8 with MFT-211. The remainder is 6 ETF splits (MFT-201) plus real events. Upstox does not adjust demergers or rights, so lake validation reports the adjusted ex-dates (4 → 7 names).
+- **MFT-211 (new defect):** 14 "Fv Splt Frm Rs 10 To Rs 2" splits from 2016–19 are unparsed, so the live panel carries false −50% to −90% days, including JSWSTEEL 2017-01-04 (−90%) and three other liquid-500 names. The fix is gated (`--abbreviated-splits`) and needs Head of Trading approval to join the MFT-202 rebuild.

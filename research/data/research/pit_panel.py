@@ -51,9 +51,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Iterable
@@ -66,7 +67,8 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 from data.research.bhavcopy_backfill import DEFAULT_ROOT as BHAVCOPY_ROOT  # noqa: E402
 from data.research.bhavcopy_backfill import DEFAULT_SERIES, TRADABLE_SERIES, iter_rows  # noqa: E402
 from data.research.corporate_actions import DEFAULT_ROOT as ACTIONS_ROOT  # noqa: E402
-from data.research.corporate_actions import CorporateAction, load_actions  # noqa: E402
+from data.research.corporate_actions import (  # noqa: E402
+    _FACE, ADJUSTABLE, CorporateAction, is_non_equity_issue, load_actions)
 from data.research.liquid_universe import save_panel  # noqa: E402
 
 # Two ISIN runs under one symbol are the same company if they are contiguous.
@@ -92,6 +94,30 @@ MAX_ADJUSTMENT_FACTOR = 100.0
 # so applying it books a false +18.6% day. Excluded 2026-09-28 by the Head of
 # Trading (Deepak Chauhan), MFT-173 option (b).
 EXCLUDED_ACTIONS = frozenset({("INE224E01028", date(2017, 1, 10), "GATECH")})
+
+# MFT-200: demergers, schemes of arrangement and rights issues carry no share-count
+# factor in NSE's feed, so each left its ex-date drop in the panel (demerger median
+# open/previous close 0.71). Their factor is the first close on or after the
+# ex-date over the last close before it, which sets the ex-day return to zero: its
+# error is that day's real move (liquid median |close/open| 1.2%). The ex-date OPEN
+# is worse: NSE's special pre-open misprices it (demerger median |close/open| 4.9%;
+# SIEMENS 2025-04-07 opened 2,450 and closed 2,812). A demerger or arrangement is
+# adjusted only at or below 0.90, the 0.1%
+# tail of ordinary liquid overnight gaps (MFT-200 evidence), so a small spin-off
+# is left alone rather than erasing a real overnight move. A rights issue's factor
+# is clipped to its theoretical ex-rights range: the subject gives the ratio and
+# premium but not the face value, so the subscription price is premium + Rs 1..10.
+IMPLIED_MAX_FACTOR = 0.90
+
+# MFT-211: NSE's 2016-19 feed abbreviates 14 face-value splits as "Fv Splt Frm Rs 10
+# To Rs 2", which corporate_actions.classify reads as "other", so each left a false
+# -50% to -90% day (JSWSTEEL 2017-01-04, KARURVYSYA, ICIL, KPRMILL in the liquid
+# 500). Read here, behind a flag, because the nightly refresh rebuilds the live panel
+# with the defaults; the fix applies only with the approved re-score.
+_ABBREVIATED_SPLIT = re.compile(r"fv\s*splt\s*frm\s*" + _FACE, re.IGNORECASE)
+RIGHTS_FACE_VALUE_RANGE = (1.0, 10.0)
+_RIGHTS_RATIO = re.compile(r"rights(?:\s*issue)?\W*(\d+)\s*:\s*(\d+)", re.IGNORECASE)
+_RIGHTS_PREMIUM = re.compile(r"pre?m(?:ium)?\s*(?:of\s*)?(?:rs|re)?\.?\s*([\d.]+)", re.IGNORECASE)
 
 
 @dataclass
@@ -252,6 +278,94 @@ def adjustment_factors(
             for entity_id, events in out.items()}
 
 
+def abbreviated_splits(actions: Iterable[CorporateAction]) -> list[CorporateAction]:
+    """`actions` with each "Fv Splt Frm Rs X To Rs Y" row re-read as the split it is."""
+    out = []
+    for action in actions:
+        match = _ABBREVIATED_SPLIT.search(action.subject or "") if action.kind == "other" else None
+        if match and float(match.group(1)) > 0.0 and float(match.group(2)) > 0.0:
+            action = replace(action, kind="split", factor=float(match.group(2)) / float(match.group(1)))
+        out.append(action)
+    return out
+
+
+def rights_terms(subject: str) -> tuple[int, int, float] | None:
+    """(new, held, premium) from "Rights 23:49 @ Premium Rs 45/-" (or "@ Prem Rs 40",
+    "At Par"), or None when the ratio or price is absent or the issue is not equity."""
+    if is_non_equity_issue(subject):
+        return None
+    ratio, premium = _RIGHTS_RATIO.search(subject or ""), _RIGHTS_PREMIUM.search(subject or "")
+    at_par = "at par" in (subject or "").lower()
+    if not ratio or not (premium or at_par):
+        return None
+    new, held = int(ratio.group(1)), int(ratio.group(2))
+    try:
+        value = float(premium.group(1).rstrip(".")) if premium else 0.0
+    except ValueError:
+        return None
+    return (new, held, value) if new > 0 and held > 0 and value >= 0.0 else None
+
+
+def implied_action_factors(
+    frame: pd.DataFrame,
+    actions: Iterable[CorporateAction],
+    entities: list[Entity],
+    existing: dict[str, list[tuple[date, float]]],
+) -> dict[str, list[tuple[date, float]]]:
+    """MFT-200 factors for demergers, schemes of arrangement and rights issues,
+    from `frame` rows labelled with their `entity`. One factor per entity and
+    ex-date; never on an ex-date that already carries a bonus/split factor."""
+    closes = frame.pivot_table(index="date", columns="entity", values="close", aggfunc="last").sort_index()
+    by_isin: dict[str, list[Entity]] = defaultdict(list)
+    by_symbol: dict[str, list[Entity]] = defaultdict(list)
+    for entity in entities:
+        for isin in entity.isins:
+            by_isin[isin].append(entity)
+        by_symbol[entity.symbol].append(entity)
+
+    out: dict[str, dict[date, float]] = defaultdict(dict)
+    for action in actions:
+        arrangement = "scheme of arrangement" in (action.subject or "").lower()
+        if action.kind not in ("demerger", "rights") and not arrangement:
+            continue
+        if action.kind in ADJUSTABLE or (action.isin, action.ex_date, action.symbol) in EXCLUDED_ACTIONS:
+            continue
+        terms = rights_terms(action.subject) if action.kind == "rights" else None
+        if action.kind == "rights" and terms is None:
+            continue
+        owners = [e for e in by_isin.get(action.isin, []) if trades_across(e, action.ex_date)]
+        if not owners:
+            owners = [e for e in by_symbol.get(action.symbol, []) if trades_across(e, action.ex_date)]
+        for entity in owners:
+            eid = entity.entity_id
+            if eid not in closes.columns or action.ex_date in out[eid]:
+                continue
+            if any(ex == action.ex_date for ex, _ in existing.get(eid, [])):
+                continue
+            before = closes[eid][closes.index < action.ex_date].dropna()
+            after = closes[eid][closes.index >= action.ex_date].dropna()
+            if before.empty or after.empty or before.iloc[-1] <= 0.0:
+                continue
+            previous = float(before.iloc[-1])
+            implied = float(after.iloc[0]) / previous
+            if not np.isfinite(implied) or implied <= 0.0:
+                continue
+            if terms is not None:
+                new, held, premium = terms
+                low, high = (min(1.0, (held * previous + new * (premium + face)) / ((held + new) * previous))
+                             for face in RIGHTS_FACE_VALUE_RANGE)
+                factor = min(max(implied, low), high)
+                if factor >= 1.0:
+                    continue
+            elif implied <= IMPLIED_MAX_FACTOR:
+                factor = implied
+            else:
+                continue
+            if factor >= MIN_ADJUSTMENT_FACTOR:
+                out[eid][action.ex_date] = factor
+    return {eid: sorted(events.items()) for eid, events in out.items() if events}
+
+
 def adjusted_close_panel(
     frame: pd.DataFrame,
     mapping: dict[tuple[str, str], str],
@@ -397,6 +511,8 @@ def build(
     bhavcopy_root: Path = BHAVCOPY_ROOT,
     actions_root: Path = ACTIONS_ROOT,
     series: tuple[str, ...] = DEFAULT_SERIES,
+    implied_actions: bool = False,
+    abbreviated_split_rows: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame, list[Entity], dict[str, list[tuple[date, float]]]]:
     frame = load_frame(bhavcopy_root, series)
     mapping, entities = build_identity_chains(frame)
@@ -419,7 +535,15 @@ def build(
             surviving.pop(old, None)
         entities = list(surviving.values())
 
-    factors = adjustment_factors(load_actions(actions_root), entities)
+    actions = load_actions(actions_root)
+    if abbreviated_split_rows:
+        actions = abbreviated_splits(actions)
+    factors = adjustment_factors(actions, entities)
+    if implied_actions:
+        labelled = frame.assign(entity=[mapping.get(k, f"{k[0]}:{k[1]}") for k in
+                                        zip(frame["symbol"].astype(str), frame["isin"].astype(str))])
+        for entity_id, events in implied_action_factors(labelled, actions, entities, factors).items():
+            factors[entity_id] = sorted(factors.get(entity_id, []) + events)
     closes = adjusted_close_panel(frame, mapping, factors)
     turnover = turnover_panel(frame, mapping)
     return closes, turnover, entities, factors
@@ -439,11 +563,19 @@ def main(argv: list[str] | None = None) -> int:
              f"(the panel as built to date); {','.join(TRADABLE_SERIES)} adds the "
              "trade-to-trade series a delivery book can hold (MFT-199, applied "
              "with the MFT-202 package).")
+    parser.add_argument(
+        "--implied-actions", action="store_true",
+        help="adjust demergers, schemes of arrangement and rights issues from the "
+             "ex-date price (MFT-200, applied with the MFT-202 package). Off by default.")
+    parser.add_argument(
+        "--abbreviated-splits", action="store_true",
+        help="read NSE's 'Fv Splt Frm Rs X To Rs Y' rows as splits (MFT-211). Off by default.")
     args = parser.parse_args(argv)
     series = tuple(s.strip() for s in args.series.split(",") if s.strip())
 
     closes, turnover, entities, factors = build(
-        bhavcopy_root=args.bhavcopy_root, actions_root=args.actions_root, series=series)
+        bhavcopy_root=args.bhavcopy_root, actions_root=args.actions_root, series=series,
+        implied_actions=args.implied_actions, abbreviated_split_rows=args.abbreviated_splits)
 
     multi_isin = [e for e in entities if len(e.isins) > 1]
     print(f"entities: {len(entities):,}  ({len(multi_isin)} span more than one ISIN)")
