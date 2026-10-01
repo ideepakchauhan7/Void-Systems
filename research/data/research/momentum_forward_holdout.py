@@ -15,6 +15,7 @@ from agents.shared.utils import read_json, write_json
 from data.research.liquid_universe import UniverseParams, rebalance_dates, select_universe
 from data.research.momentum_signal import MomentumParams, momentum_positions
 from data.research.momentum_study import PIT_PANEL_ROOT, load_closes_pit, pit_notional_panel
+from data.research.forward_ledger import payload_hash, read_rows
 
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -36,28 +37,16 @@ def complete_forward_decisions(index: pd.DatetimeIndex, cutoff: pd.Timestamp) ->
 
 
 def _record_hash(record: dict) -> str:
-    payload = json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
-    return hashlib.sha256(payload).hexdigest()
+    return payload_hash(record)
 
 
 def _load_ledger(path: Path) -> dict[str, dict]:
-    if not path.exists():
-        return {}
-    rows = {}
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
-        try:
-            row = json.loads(line)
-        except json.JSONDecodeError as error:
-            raise ValueError(f"Malformed forward ledger line {number}") from error
-        day = str(row.get("decision_date", ""))
-        if not day or day in rows:
-            raise ValueError("Forward ledger requires unique decision dates")
-        expected = row.pop("payload_sha256", "")
-        if expected != _record_hash(row):
-            raise ValueError(f"Forward ledger hash mismatch: {day}")
-        row["payload_sha256"] = expected
-        rows[day] = row
-    return rows
+    # Preserve the MFT-154 row format; newly approved MFT-181 captures use the
+    # shared module's chained rows and timing/accounting contract.
+    try:
+        return read_rows(path, "decision_date", chained=False)
+    except KeyError as error:
+        raise ValueError("Malformed forward decision ledger") from error
 
 
 def run(out_dir: Path = DEFAULT_OUT) -> dict:
@@ -90,6 +79,7 @@ def run(out_dir: Path = DEFAULT_OUT) -> dict:
         )
         positions = momentum_positions(closes, membership, decisions, params)
         for decision in decisions:
+            prior = existing.get(str(decision.date()))
             weights = positions.loc[decision] / capital
             holdings = [
                 {"instrument": str(name), "target_weight": float(weight)}
@@ -98,7 +88,11 @@ def run(out_dir: Path = DEFAULT_OUT) -> dict:
             record = {
                 "alpha_name": protocol["alpha_name"],
                 "decision_date": str(decision.date()),
-                "panel_latest_date_at_observation": str(closes.index[-1].date()),
+                # A decision is made from data through that completed month-end.
+                # The panel keeps growing daily; hashing its later endpoint here
+                # would make an unchanged historical decision fail on refresh.
+                "panel_latest_date_at_observation": str(decision.date()),
+                "recorded_at": (prior.get("recorded_at") if prior else datetime.now(IST).isoformat()),
                 "holdings_count": len(holdings),
                 "gross_target_weight": float(sum(row["target_weight"] for row in holdings)),
                 "holdings": holdings,
@@ -106,7 +100,6 @@ def run(out_dir: Path = DEFAULT_OUT) -> dict:
                 "orders_emitted": 0,
             }
             payload_hash = _record_hash(record)
-            prior = existing.get(record["decision_date"])
             if prior is not None:
                 if prior.get("payload_sha256") != payload_hash:
                     raise ValueError(f"Frozen forward decision changed: {record['decision_date']}")

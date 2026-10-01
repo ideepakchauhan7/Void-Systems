@@ -74,6 +74,15 @@ def evaluate_candidate(spec: dict, protocol: dict) -> dict:
     panel = validation.get("panel", {})
     validation_archive_hash = raw_audit.get("archive_content_sha256")
     execution_archive_hash = execution.get("evidence", {}).get("archive_content_sha256")
+    execution_root = Path(protocol["execution_results_path"]).resolve().parent
+    verified_ledgers = execution_verification.get("ledgers")
+    ledger_hashes_match = bool(verified_ledgers) and all(
+        isinstance(row, dict)
+        and Path(str(row.get("ledger", ""))).resolve().parent == execution_root
+        and Path(str(row.get("ledger", ""))).is_file()
+        and row.get("sha256") == sha256(Path(row["ledger"]))
+        for row in verified_ledgers
+    )
     residual, residual_detail = _residual_resolution(protocol, spec)
     missing_days = (residual.get("unresolved_held_missing_price_name_days")
                     if residual is not None else audit.get("held_missing_price_name_days"))
@@ -102,6 +111,8 @@ def evaluate_candidate(spec: dict, protocol: dict) -> dict:
                f"complete={execution.get('complete')!r}"),
         _check("execution_inputs_verified", execution_verification.get("input_hashes_match") is True,
                f"input_hashes_match={execution_verification.get('input_hashes_match')!r}"),
+        _check("execution_ledgers_verified_now", ledger_hashes_match,
+               f"current ledger hashes match stored verifier={ledger_hashes_match}"),
         _check("archive_lineage_matches", bool(validation_archive_hash)
                and validation_archive_hash == execution_archive_hash,
                f"validation={validation_archive_hash!r}, execution={execution_archive_hash!r}"),

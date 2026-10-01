@@ -32,7 +32,7 @@ import os
 import statistics
 import sys
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
@@ -945,6 +945,56 @@ def forward_holdout_dir(alpha_name: str, root: Path = FORWARD_HOLDOUT_ROOT) -> P
     return None
 
 
+def forward_screen(evidence: CandidateEvidence, gates: list[Gate]) -> dict:
+    """MFT-181: honesty and tradability decide whether forward capture may start."""
+    scored = {g.name: g.passed for g in gates}
+    checks = {name: scored.get(name, False) for name in (
+        "point_in_time", "net_edge_bps", "capacity", "position_granularity", "sample_size")}
+    benchmark = evidence.universe_benchmark or {}
+    excess = _opt_float(benchmark.get("excess_annual_bps_while_exposed"
+                                    if benchmark.get("excess_annual_bps_while_exposed") is not None
+                                    else "excess_annual_bps"))
+    checks["positive_universe_estimate"] = (
+        bool(benchmark.get("reason")) if benchmark.get("applicable") is False
+        else excess is not None and math.isfinite(excess) and excess > 0)
+    era = evidence.era_stability or {}
+    for half in ("early", "late"):
+        mean = _opt_float((era.get(half) or {}).get("mean_bps"))
+        checks[f"positive_{half}_era_estimate"] = mean is not None and math.isfinite(mean) and mean > 0
+    # The approved forward rule does not waive MFT-168 safety/cost checks.
+    checks.update({name: scored[name] for name in ("drawdown", "cost_stress") if name in scored})
+    return {"passed": all(checks.values()), "checks": checks,
+            "failed_checks": [name for name, passed in checks.items() if not passed],
+            "advisory_failed_gates": [g.name for g in gates if not g.passed and g.name not in checks]}
+
+
+def forward_assessment(evidence: CandidateEvidence, gates: list[Gate], manifest: dict | None = None,
+                       *, judgements: Path | None = None, now: datetime | None = None) -> dict:
+    from data.research.forward_ledger import JUDGEMENTS, assess
+    screen = forward_screen(evidence, gates)
+    base = {"screen": screen, "paper_eligible": False, "orders_emitted": 0,
+            "requires_your_approval": True}
+    if not manifest or not manifest.get("forward_ledger"):
+        return {**base, "status": "REGISTRATION_REQUIRED" if screen["passed"] else "SCREEN_FAILED"}
+    out = Path(manifest["forward_ledger"])
+    if not (out / "promotion_protocol.json").is_file():
+        return {**base, "status": "ACCUMULATING", "mode": "legacy_observation_only",
+                "completed_decisions": 0, "promotion_evidence_complete": False,
+                "reason": "MFT-181 timing, cost and named protocol amendment are not recorded"}
+    try:
+        result = assess(out, judgements=judgements or JUDGEMENTS, now=now)
+        if result["alpha_name"] != evidence.name:
+            raise ValueError("Forward protocol belongs to another candidate")
+        if result["paper_eligible"]:
+            from data.research.forward_ledger import timestamp
+            age = timestamp(now or datetime.now(timezone.utc)) - timestamp(result["latest_mark_at"])
+            if age.total_seconds() < 0 or age > timedelta(days=FORWARD_STATUS_MAX_AGE_DAYS):
+                return {**base, **result, "status": "STALE_FORWARD_EVIDENCE", "paper_eligible": False}
+        return {**base, **result}
+    except (ValueError, KeyError, TypeError, OSError, OverflowError) as error:
+        return {**base, "status": "BLOCKED_FORWARD_EVIDENCE", "reason": str(error)}
+
+
 def pilot_assessment(evidence: CandidateEvidence, deflated: dict, failed_gates: list[str],
                      root: Path = FORWARD_HOLDOUT_ROOT, now: datetime | None = None) -> dict:
     probability = float(deflated.get("deflated_probability", 0.0))
@@ -1617,7 +1667,11 @@ def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = T
             ineligible=set(scored_gates) - eligible_names)
         if contradiction is not None:
             gates = gates + [contradiction]
-        recommendation = recommend(gates)
+        backtest_recommendation = recommend(gates)
+        forward = forward_assessment(evidence, gates, manifests.get(evidence.name))
+        recommendation = ("PAPER_TRADE" if forward["paper_eligible"] else
+                          "REJECT" if forward["status"] == "REJECT" else
+                          "MORE_RESEARCH" if backtest_recommendation == "PAPER_TRADE" else backtest_recommendation)
         if evidence.portfolio_study is not None and any(
                 gate.name == "portfolio_forward" and not gate.passed for gate in gates):
             recommendation = "REJECT"
@@ -1625,6 +1679,8 @@ def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = T
         ranked.append({
             "alpha_name": evidence.name,
             "recommendation": recommendation,
+            "backtest_recommendation": backtest_recommendation,
+            "forward": forward,
             "pilot": pilot_assessment(evidence, deflated, failed),
             "deflated_sharpe": deflated,
             "gates": [gate.as_dict() for gate in gates],

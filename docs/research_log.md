@@ -3173,6 +3173,17 @@ Record: `docs/mft_readiness/evidence/mft-195-2026-10-01.md`. The one cell regist
 - **Unpredicted:** correlation of its per-rebalance excess with a2mom's **−0.46** (predicted 0.0 to 0.3); name overlap 11.5%. Recorded as an observation only. A combination would be a post-hoc slice unless declared as a portfolio first and judged forward (MFT-171).
 - **The delivery-% sleeve does not exist in this form.** a2mom unaffected (own pool).
 
+## 126 · MFT-182 forward assessment engine implemented; no cell is paper-ready
+
+*2026-10-01 · Research tooling · MFT-181 forward promotion · status: Current*
+
+The shared MFT-181 assessment engine, ranker integration, and per-cell timer template are implemented. The timer is staged but not installed or enabled. Legacy a2mom monitoring remains advisory until an approved capture producer and protocol amendment provide the frozen accounting, publication/calendar receipts, and named approval required by MFT-181. No strategy was registered or promoted by this work.
+
+- **a2mom:** `MORE_RESEARCH` (11/12 current gates), MFT-153 `PILOT_ELIGIBLE` on the existing backtest evidence, but forward status is `ACCUMULATING`: zero qualifying decisions and zero completed returns; `paper_eligible: false`. MFT-141 still requires five qualifying basket-replay sessions before final pack signature; no qualifying manifests exist, and the broker-ack threshold remains unset.
+- **Implementation:** `research/data/research/forward_ledger.py` captures immutable decisions/marks and evaluates a one-time horizon with the approved t/BH rule. The ranker no longer treats a backtest-only pass as `PAPER_TRADE`. The old momentum observer now requires actual capture timestamps and verified source hashes; it remains a legacy observer, not a registered MFT-181 producer.
+- **Verification:** 167 focused tests passed. The full Python run had 1,142 passes, one unrelated dashboard footer failure, and five sandbox loopback failures; the affected HTTP-client tests passed when rerun outside the sandbox. See `docs/mft_readiness/evidence/mft-182-2026-09-30.md` for detailed scope and limits.
+- **Next:** validate and approve a real producer/protocol per cell, collect forward observations, complete the five basket replays, resolve the broker-ack gate, and obtain the named MFT-022 pack approval. No configuration or execution control was changed.
+
 ## 127 · a2mom fragility (MFT-197): the end-date swing is mostly fold placement; the approved relative stop would have ended the pilot in 2021
 
 *2026-10-01 · Study · A2 Momentum · status: Current*

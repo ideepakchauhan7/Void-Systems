@@ -590,9 +590,11 @@ Decide it now, while no candidate sits on either line. If approved, the approval
 
 ---
 
-## Proposed gate: promotion on a pre-registered forward holdout (MFT-181: APPROVED 2026-09-30, Head of Trading, in session chat; not implemented)
+## Proposed gate: promotion on a pre-registered forward holdout (MFT-181: APPROVED 2026-09-30; MFT-182 implementation in progress)
 
 **Approved** by Deepak Chauhan, Head of Trading, 2026-09-30, in session chat: "approve MFT-181 with the pilot tier for slow books". Open question 1 is settled as recommended: a book that cannot reach 30 forward decisions within 12 months (rebalanced monthly or slower) keeps the MFT-153 pilot tier, unchanged, as its deployment route, and its forward ledger still runs and is judged at 30 decisions. Questions 2 and 3 are taken as drafted (q = 0.05; the family count becomes the register of approved forward strategies). Record: `docs/mft_readiness/evidence/mft-181-2026-09-30.md`. Implementation: MFT-182, a separate session. The proposal follows.
+
+**Implementation status (2026-10-01, MFT-182):** the shared ledger/assessment engine and ranker gate are implemented; a per-cell timer template is staged, not enabled. No strategy has been registered. Existing a2mom monitoring remains advisory pending an approved producer and protocol amendment. Details and validation: `docs/mft_readiness/evidence/mft-182-2026-09-30.md` and research-log entry 125.
 
 **Why.** The desk wants to run many strategies (the 2026-09-30 review of an HFT strategy list left ~15 that can be tested here). Today each new family raises the cross-family bar for every other candidate, so adding ideas makes promoting any one of them harder. That charge is real and cannot simply be dropped: 38 strategies with **zero** edge, each tested at the 5% level, give ~2 passes by luck, and **at least one pass 86% of the time** (1 − 0.95³⁸). What can change is *where* the evidence comes from. A single rule fixed before the data exists, then tested on that new data, owes nothing for the trials that produced it. The backtest pool stops mattering; only the strategies being forward-tested at the same time compete.
 

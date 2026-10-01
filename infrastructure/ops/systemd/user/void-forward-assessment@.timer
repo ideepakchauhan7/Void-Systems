@@ -1,0 +1,10 @@
+[Unit]
+Description=VOID SYSTEMS %i daily shadow assessment (MFT-182)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 21:15:00 Asia/Kolkata
+Persistent=true
+Unit=void-forward-assessment@%i.service
+
+[Install]
+WantedBy=timers.target

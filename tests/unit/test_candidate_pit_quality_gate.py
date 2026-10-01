@@ -11,6 +11,14 @@ def _write(path, value):
     return str(path)
 
 
+def _verified_execution_ledger(tmp_path):
+    import hashlib
+
+    ledger = tmp_path / "ledger.csv"
+    ledger.write_text("synthetic,verified\n", encoding="utf-8")
+    return {"ledger": str(ledger), "sha256": hashlib.sha256(ledger.read_bytes()).hexdigest()}
+
+
 def test_candidate_scope_fails_closed_on_unpriced_holdings(tmp_path) -> None:
     evidence = tmp_path / "backtest_x.json"
     validation = tmp_path / "validation.json"
@@ -31,7 +39,8 @@ def test_candidate_scope_fails_closed_on_unpriced_holdings(tmp_path) -> None:
             "held_missing_price_name_days": 1, "final_unliquidated_mark_inr": 0,
         }}}},
     })
-    _write(execution_check, {"input_hashes_match": True})
+    _write(execution_check, {"input_hashes_match": True,
+                             "ledgers": [_verified_execution_ledger(tmp_path)]})
     protocol = {
         "scope": "test",
         "validation_path": str(validation),
@@ -67,7 +76,8 @@ def test_candidate_scope_uses_only_hash_bound_residual_resolution(tmp_path) -> N
                        "scenarios": {"s": {"raw": {"audit": {
                            "held_missing_price_name_days": 1, "final_unliquidated_mark_inr": 100,
                        }}}}})
-    _write(execution_check, {"input_hashes_match": True})
+    _write(execution_check, {"input_hashes_match": True,
+                             "ledgers": [_verified_execution_ledger(tmp_path)]})
     _write(successor, {})
     _write(residual_protocol, {})
     import hashlib
@@ -88,5 +98,11 @@ def test_candidate_scope_uses_only_hash_bound_residual_resolution(tmp_path) -> N
             "scenario": "s", "book": "raw"}
 
     assert evaluate_candidate(spec, protocol)["classification"] == "RESEARCH_CLEAN"
+    result = evaluate_candidate(spec, protocol)
+    assert next(c for c in result["checks"] if c["check"] == "execution_ledgers_verified_now")["passed"]
+    (tmp_path / "ledger.csv").write_text("mutated after verification\n", encoding="utf-8")
+    result = evaluate_candidate(spec, protocol)
+    assert result["classification"] == "PARTIAL"
+    assert not next(c for c in result["checks"] if c["check"] == "execution_ledgers_verified_now")["passed"]
     successor.write_text('{"changed": true}', encoding="utf-8")
     assert evaluate_candidate(spec, protocol)["classification"] == "PARTIAL"

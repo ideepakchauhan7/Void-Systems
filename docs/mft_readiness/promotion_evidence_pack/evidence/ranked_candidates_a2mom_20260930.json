@@ -1,6 +1,7 @@
 [
   {
     "alpha_name": "a2mom_12m1_quintile_longonly",
+    "backtest_recommendation": "MORE_RESEARCH",
     "concerns": [
       "P(true Sharpe > selection-bias benchmark 0.144) = 0.9334, required >=0.95000, across 17 trials of strategy 'A2 cross-sectional momentum, monthly rebalance'; Sharpe basis: per observation, measured directly on net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample (gate defects #16/#17)"
     ],
@@ -123,6 +124,35 @@
     "failed_gates": [
       "deflated_sharpe"
     ],
+    "forward": {
+      "completed_decisions": 0,
+      "mode": "legacy_observation_only",
+      "orders_emitted": 0,
+      "paper_eligible": false,
+      "promotion_evidence_complete": false,
+      "reason": "MFT-181 timing, cost and named protocol amendment are not recorded",
+      "requires_your_approval": true,
+      "screen": {
+        "advisory_failed_gates": [
+          "deflated_sharpe"
+        ],
+        "checks": {
+          "capacity": true,
+          "cost_stress": true,
+          "drawdown": true,
+          "net_edge_bps": true,
+          "point_in_time": true,
+          "position_granularity": true,
+          "positive_early_era_estimate": true,
+          "positive_late_era_estimate": true,
+          "positive_universe_estimate": true,
+          "sample_size": true
+        },
+        "failed_checks": [],
+        "passed": true
+      },
+      "status": "ACCUMULATING"
+    },
     "gates": [
       {
         "detail": "843.30 bps vs required >178.83 (69.3-session hold at 6.5%/yr risk-free = 178.83 bps, which binds above the 10 bps design rule)",

@@ -1,5 +1,93 @@
 # Promotion evidence pack — a2mom_12m1_quintile_longonly
 
+## Current readiness — 2026-09-30 (supersedes all historical verdicts below)
+
+**DRAFT — NOT READY FOR SIGNATURE.** This pack is prepared for the **MFT-153 pilot
+route at INR5M**, not full promotion. The approval table below remains unsigned.
+No strategy registration, session start, capital allocation or configuration
+change is authorized by this update.
+
+The current document is
+`research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260930.json`, SHA-256
+`32116925ab9eb0e71a1e8a23b9c4d289be1f98c4d59ee46c87125e26bdc07a90`.
+It is pinned to **2026-09-04**, priced at the approved Flattrade rates including DP.
+Current ranking: **MORE_RESEARCH, 11/12**, only `deflated_sharpe` fails;
+P = **0.9334** versus 0.95. At the 10 bps/side stress the pilot probability is
+**0.9108**, above 0.90 with little margin. The ranker reads **PILOT_ELIGIBLE**.
+The MFT-181 screen passes, but forward assessment is **ACCUMULATING**, with
+**zero completed return periods**, and no forward promotion eligibility.
+
+Current evidence is preserved in `evidence/ranked_candidates_a2mom_20260930.json`
+and `evidence/a2mom_readiness_20260930.json`; the latter records the document,
+ranking and quality-signal hashes and the exact blockers. The superseded
+September-21 ranking and the historical sections below are not approval evidence.
+
+### Governing order
+
+**MFT-141's approved basket-replay exception resolves the old circular dependency:**
+the five qualifying `basket_replay` sessions occur **before this pack is signed**.
+The diagnostic is already implemented under MFT-143. It registers no alpha.
+After the sessions and other prerequisites pass, the Head of Trading may sign
+this pack against the pilot route. Registration and deployment follow that
+signature; live activation remains separately gated.
+
+| Requirement | Current evidence | Status / owner / closing action |
+|---|---|---|
+| Research data quality | MFT-179 exact scoped PIT approval, a2mom 16/16 RESEARCH_CLEAN | Passed for this document only; global platform remains PARTIAL. Research preserves the hash binding |
+| Backtest and pilot gates | 11/12; P 0.9334, stressed P 0.9108; screen passes | Conditional pilot eligibility only. Head of Trading reviews end-date sensitivity and the small stress margin |
+| Frozen strategy source | All four legacy source hashes verified; panel through Sep 30, 8 post-cutoff sessions | Passed on refresh; do not edit pinned signal/PIT sources without an approved amendment |
+| First campaign basket | No decision rows yet | Blocked. Research must capture the actual first target; never substitute an in-sample basket or reconstruct a capture time |
+| Ack threshold / broker evidence | `paper_validation_broker_ack_us` absent, effective default **0** | Blocked. Head of Trading sets the measured threshold under MFT-140 and resolves the evidence path after the Flattrade decision / MFT-190. Old Upstox evidence proves only its own path |
+| Five qualifying sessions | `runtime/upstox_paper_validation_sessions.jsonl` absent | **0/5 evidenced.** Trading Ops runs the approved MFT-142 sequence through `basket_replay`; smoke sessions do not count |
+| Basket sizing, scope and cost | MFT-142: 95% of INR5M; MFT-158: delivery share caps 50,000; frozen weights, scope fingerprint 03fd1c3ebf16 | Verify on the actual captured basket and current fills. Do not reuse historical sizing/fee estimates as session passes |
+| Held-basket reconciliation | No held-basket campaign exists | Blocked. Ops/Risk prove shares, products, average costs, restored fees, cash and P&L at every session, including restart and liquidation; MFT-051/MFT-155 |
+| Feed, drills and monitoring | Historical infrastructure evidence exists | Basket-session proof still required: capture DQ, broker ack, reconnect/token drills, lock/kill behaviour, alert delivery, named duty and backup; MFT-012/043/066/067/076/077 |
+| Forward-promotion protocol | MFT-182 engine and tests implemented; legacy protocol remains advisory | Amendment draft at `evidence/a2mom_mft181_protocol_draft_20260930.json`. Research must validate the immutable input producer/calendar, cash headroom and structural-event handling, then obtain named approval before qualifying captures |
+| Final pack signature | Blank | Head of Trading only, after the preceding requirements; MFT-022/MFT-153/MFT-046 |
+
+### The five sessions, as approved in MFT-142
+
+1. Enter the frozen basket through RiskGate and OMS, with delivery product and pacing.
+2. Restart and hold; prove the journal restores the complete position and fee state.
+3. Run the explicitly authorized portfolio-lock drill; prove delivery is frozen without accidental sales.
+4. Re-emit the target or a genuine rebalance delta; prove idempotence.
+5. Explicitly liquidate in paper; reconcile the flat book and all costs.
+
+Each session must satisfy the complete MFT-142 pass criteria, duration, sandbox
+ack threshold, feed quality, risk and monitoring checks. Controls and order
+actions require their exact operator authorization; this pack starts nothing.
+
+### Residual risks the approver must see
+
+- The same study ended Sep 16 reads P 0.7950 (log 121); do not retune the cutoff to qualify it.
+- Historical `risk` reports **7 book-lock events** and a worst session of
+  **−11.31%**. The forward book must obey its 25% drawdown, 7% day-loss and
+  −12.5% relative stops. The historical model is not proof of returns after those freezes.
+- The legacy observer now records actual capture timestamps. The stop monitor
+  enters only at a later close, rejects missing held prices, and counts completed
+  return periods rather than accumulated target rows. Late catch-up targets are
+  not historical forward trades. The current forward performance remains zero.
+- The new shared ledger supports fixed-capital fractional target weights,
+  next-close delta accounting and one order per name. Whole-share paper fills,
+  corporate-action handling and real execution tracking require their own
+  reconciliation. An unresolved held structural event blocks forward evidence.
+
+### Current approval
+
+| Field | Value |
+|---|---|
+| Route / capital | MFT-153 pilot, INR5,000,000; no scaling authorized |
+| Head of Trading | **Unsigned** |
+| Date / evidence hashes | **Pending completion and review of this current pack** |
+| Sessions | **0/5 evidenced** |
+
+---
+
+## Historical pack (September 21 onward; retained as an audit trail)
+
+All readiness, gate-pass and approval claims below are historical and are
+superseded by the current section above. They must not be used to sign this pack.
+
 **Candidate:** `a2mom_12m1_quintile_longonly` (`study.study` family: `A2 cross-sectional momentum, monthly rebalance`)
 **Backtest document(s):** `research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20260916.json`
 (sha256 `e9fac14c0d7dcbad10bf9ae67cf188ad2359facff798a06f6cb2c01ead265ea5`)
