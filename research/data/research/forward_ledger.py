@@ -26,6 +26,9 @@ COST_SOURCES = ("research/data/research/india_costs.py",
                 "markets/strategies/costs/india_transaction_costs.h",
                 "research/data/research/bar_backtester.py",
                 "research/data/research/forward_ledger.py")
+# MFT-203: slow books are judged at looks of (decisions, futility below, efficacy at or above).
+SLOW_CALENDARS = {"monthly", "quarterly", "annual"}
+SEQUENTIAL_LOOKS = ((12, -1.0, None), (24, 0.0, None), (36, 0.5, 2.7), (60, None, 2.0))
 
 
 def digest(path: Path) -> str:
@@ -132,7 +135,7 @@ def load_protocol(out: Path) -> dict:
         raise ValueError(f"Forward screen failed: {screen['failed_checks']}")
     from agents.research.alpha_statistics import deflated_gate_power
     power = protocol["gate_power"]
-    required = .90 if protocol["leg"] == "longonly" and rule["rebalance_calendar"] in {"monthly", "quarterly", "annual"} else .95
+    required = .90 if protocol["leg"] == "longonly" and rule["rebalance_calendar"] in SLOW_CALENDARS else .95
     if deflated_gate_power(number(power["plausible_net_ir"]), int(power["n_observations"]),
                            number(power["observations_per_year"]), number(power["benchmark_sharpe"]), required) < .20:
         raise ValueError("MFT-193 gate power is below 20%")
@@ -308,6 +311,30 @@ def replay(out: Path, protocol: dict) -> tuple[list[dict], pd.DataFrame]:
     return completed, pd.DataFrame(daily).set_index("date") if daily else pd.DataFrame()
 
 
+def t_statistic(values: list[float]) -> float:
+    series = pd.Series(values, dtype=float)
+    spread = series.std(ddof=1)
+    return float(series.mean() / spread * math.sqrt(len(series))) if len(series) >= 2 and spread > 0 else 0.0
+
+
+def sequential_look(values: list[float], completed: list[dict], horizon: pd.Timestamp):
+    """MFT-203: the first look that ends the test, as (n, reason, required t), or None.
+
+    Each look reads only the first n decisions of an append-only chain, so judging
+    late gives the same answer as judging on the day. Efficacy never precedes the
+    MFT-181 six-month horizon; 60 decisions without efficacy is a final fail.
+    """
+    for n, futility, efficacy in SEQUENTIAL_LOOKS:
+        if len(values) < n:
+            return None
+        t_stat = t_statistic(values[:n])
+        if efficacy is not None and t_stat >= efficacy and timestamp(completed[n - 1]["completed_at"]) >= horizon:
+            return n, "efficacy", efficacy
+        if futility is not None and t_stat < futility:
+            return n, "futility", math.inf
+    return n, "final_look", math.inf
+
+
 def bh_passes(p_values: dict[str, float]) -> set[str]:
     ordered = sorted(p_values, key=p_values.get)
     limit = max((i for i, name in enumerate(ordered, 1) if p_values[name] <= .05 * i / len(ordered)), default=0)
@@ -358,24 +385,30 @@ def assess(out: Path, *, judgements: Path = JUDGEMENTS, write: bool = False, now
             if prior[anchor] not in {r["payload_sha256"] for r in rows.values()}:
                 raise ValueError("Judged evidence was truncated or rewritten")
     horizon = timestamp(protocol["forward_start"]) + pd.DateOffset(months=6)
-    terminal = next((r["completed_at"] for i, r in enumerate(completed, 1)
-                     if i >= 30 and timestamp(r["completed_at"]) >= horizon), None)
+    excess = [r["net_return"] - (r["benchmark_return"] if protocol["book_class"] == "relative" else 0.)
+              for r in completed]
+    sequential = protocol["frozen_rule"]["rebalance_calendar"] in SLOW_CALENDARS
+    if sequential:
+        look = sequential_look(excess, completed, horizon)
+        terminal = completed[look[0] - 1]["completed_at"] if look else None
+        reason, required_t = (look[1], look[2]) if look else (None, math.inf)
+    else:
+        terminal = next((r["completed_at"] for i, r in enumerate(completed, 1)
+                         if i >= 30 and timestamp(r["completed_at"]) >= horizon), None)
+        reason, required_t = "fixed_horizon", 2.0
     breach = risk_breach(daily, protocol)
     checkpoint = min([t for t in (timestamp(terminal) if terminal else None, breach) if t is not None], default=None)
     result = {"alpha_name": name, "protocol_sha256": seal, "completed_decisions": len(completed),
               "horizon_not_before": horizon.isoformat(), "orders_emitted": 0, "activation_allowed": False,
               "accounting_verified": True, "requires_your_approval": True,
+              "forward_rule": "group_sequential_MFT-203" if sequential else "fixed_horizon_MFT-181",
               "latest_mark_at": daily.index.max().isoformat() if not daily.empty else None}
     if prior is None and checkpoint is not None:
-        selected = [r for r in completed if timestamp(r["completed_at"]) <= checkpoint]
-        values = [r["net_return"] - (r["benchmark_return"] if protocol["book_class"] == "relative" else 0.)
-                  for r in selected]
-        series = pd.Series(values, dtype=float)
-        spread = series.std(ddof=1)
-        t_stat = float(series.mean() / spread * math.sqrt(len(series))) if len(series) >= 2 and spread > 0 else 0.0
-        p_value = float(student_t.sf(t_stat, len(series) - 1)) if len(series) >= 2 else 1.0
+        values = [v for v, r in zip(excess, completed) if timestamp(r["completed_at"]) <= checkpoint]
+        t_stat = t_statistic(values)
+        p_value = float(student_t.sf(t_stat, len(values) - 1)) if len(values) >= 2 else 1.0
         stopped = breach is not None and breach <= checkpoint
-        raw = t_stat >= 2.0 and not stopped
+        raw = t_stat >= required_t and not stopped
         cohort = {k: r["p_value"] for k, r in history.items()
                   if now - pd.DateOffset(months=12) <= timestamp(r["judged_at"]) <= now}
         cohort[name] = p_value if not stopped else 1.0
@@ -383,7 +416,7 @@ def assess(out: Path, *, judgements: Path = JUDGEMENTS, write: bool = False, now
                  "checkpoint_at": checkpoint.isoformat(),
                  "n_decisions": len(values), "t_stat": t_stat, "p_value": cohort[name],
                  "status": "PASS" if raw and name in bh_passes(cohort) else "REJECT",
-                 "reason": "risk_stop" if stopped else "fixed_horizon",
+                 "reason": "risk_stop" if stopped else reason, "forward_rule": result["forward_rule"],
                  "cohort_p_values": cohort, "decisions_sha256": digest(out / "decisions.jsonl"),
                  "marks_sha256": digest(out / "marks.jsonl"),
                  "decision_anchor": next(reversed(read_rows(out / "decisions.jsonl", "decision_at").values()))["payload_sha256"],
@@ -392,7 +425,7 @@ def assess(out: Path, *, judgements: Path = JUDGEMENTS, write: bool = False, now
                 "paper_eligible": False}
     if prior is None:
         return {**result, "status": "ACCUMULATING", "paper_eligible": False}
-    # The horizon and its BH test are judged once. Later looks can only stop.
+    # The terminal look and its BH test are judged once. Later looks can only stop.
     passed = prior["status"] == "PASS" and breach is None
     return {**result, "status": "PASS" if passed else "REJECT", "judgement": prior,
             "bh_cohort_size": len(prior["cohort_p_values"]), "paper_eligible": passed}

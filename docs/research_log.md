@@ -3288,3 +3288,12 @@ Record: `docs/mft_readiness/evidence/mft-213-2026-10-01.md`; simulation `intelli
 - **Retired:** `effective_trials` and its ranker path. Dated `periods` stay; the default rebalance series is now dated too.
 - No published reading changes.
 - Side finding: with independent trials the gate is far stricter than nominal (0.05–0.2%), consistent with MFT-193's power result.
+
+## 137 · MFT-203: group-sequential forward looks for slow books, implemented after a block-bootstrap check
+
+*2026-10-01 · Gate change · Gates · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-203-2026-10-01.md`; bootstrap `intelligence/agents/reports/mft203_sequential_20261001/`. **Approved by the Head of Trading (Deepak Chauhan), in session chat 2026-10-01** (MFT-199–204, item 3).
+- **Adoption check:** a block bootstrap of a2mom's own per-rebalance excess (blocks 1, 6, 12). False pass at IR 0 is 1.9–2.3% (single test 2.0–2.6%); pass at IR 1.1 is 67–68% (single test ~40%).
+- **Rule:** monthly-or-slower books are judged at 12/24/36/60 decisions: futility below t −1.0/0/0.5; efficacy t ≥ 2.7 at 36 or ≥ 2.0 at 60; 60 without efficacy fails. BH across forward strategies is unchanged. No efficacy before 6 months.
+- Faster books keep MFT-181's single test. No cell is registered, so no judgement moves.

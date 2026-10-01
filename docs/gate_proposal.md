@@ -647,7 +647,7 @@ It needs a frozen-holdout protocol amendment in the same change, because `moment
 
 **Who may approve.** It moves a2mom's own score, so it cannot be approved by the session that proposed it. **APPROVED 2026-10-01 by Deepak Chauhan, Head of Trading, in session chat** (`docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md`).
 
-## Proposed: group-sequential forward boundaries for monthly books (MFT-203; APPROVED 2026-10-01; not yet implemented)
+## Proposed: group-sequential forward boundaries for monthly books (MFT-203; APPROVED 2026-10-01; implemented 2026-10-01 after the block-bootstrap check, log 137)
 
 **Why.** Under MFT-181's single test (t ≥ 2.0 at ≥ 30 decisions), a true IR-1.1 monthly book passes 40.7% of the time and IR 0.7 19.8%, after 2.5 years (MFT-198, `process_agent/fwd.py`).
 

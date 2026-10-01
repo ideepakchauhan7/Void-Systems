@@ -12,7 +12,8 @@ from data.research import forward_ledger as forward
 from data.research.india_costs import InstrumentClass, one_side
 
 
-def protocol(tmp_path):
+def protocol(tmp_path, calendar="weekly"):
+    """Weekly books keep the MFT-181 fixed horizon; monthly ones take MFT-203's looks."""
     evidence = {
         "alpha_name": "synthetic_forward", "generated_at": "2026-09-01T00:00:00Z",
         "net_edge_bps": 500, "n_observations": 60, "test_span_years": 5,
@@ -34,7 +35,7 @@ def protocol(tmp_path):
         "capital_inr": 100_000, "leg": "longonly", "book_class": "relative",
         "product": "delivery", "cost_class": "equity_delivery",
         "frozen_rule": {"signal": source, "universe": "synthetic A/B", "sizing": "fixed_capital_target_weights",
-                        "rebalance_calendar": "monthly", "cost_basis": "next_close_delta_one_order_per_name",
+                        "rebalance_calendar": calendar, "cost_basis": "next_close_delta_one_order_per_name",
                         "calendar_root": str(tmp_path / "calendars")},
         "frozen_source_sha256": {p: forward.digest(Path(p)) for p in (*forward.COST_SOURCES, source)},
         "backtest": {"path": str(backtest), "sha256": forward.digest(backtest),
@@ -68,11 +69,12 @@ def capture(root, kind, when, **values):
     return forward.capture(root, kind, payload, now=when)
 
 
-def growing_ledger(root, decisions=31, end="2027-08-01"):
+def growing_ledger(root, decisions=31, end="2027-08-01", step=1.02, wobble=1.0):
     dates = pd.date_range("2027-01-02", end, periods=decisions, tz="UTC")
     for i, date in enumerate(dates):
         capture(root, "decision", date, weights={"A": .90}, universe=["A", "B"])
-        capture(root, "mark", date + pd.Timedelta(hours=1), prices={"A": 100 * (1.02 ** i), "B": 100.})
+        price = 100 * step ** i * (wobble if i % 2 else 1.)
+        capture(root, "mark", date + pd.Timedelta(hours=1), prices={"A": price, "B": 100.})
     return dates[-1] + pd.Timedelta(days=1)
 
 
@@ -246,3 +248,39 @@ def test_missing_session_and_held_structural_event_are_not_priced_through(tmp_pa
     (tmp_path / "marks.jsonl").write_text("\n".join(json.dumps(r) for r in rows.values()) + "\n")
     with pytest.raises(ValueError, match="Missing daily mark"):
         forward.replay(tmp_path, rule)
+
+
+def test_monthly_book_passes_only_at_the_36_decision_look(tmp_path):
+    protocol(tmp_path, "monthly")
+    judgements = tmp_path / "j.jsonl"
+    # Clears t >= 2.0 at 30 decisions, the old rule's pass, but 24 is not an efficacy look.
+    now = growing_ledger(tmp_path, decisions=31, end="2029-08-01", wobble=1.01)
+    assert forward.assess(tmp_path, judgements=judgements, now=now)["status"] == "ACCUMULATING"
+    for i, date in enumerate(pd.date_range(now, periods=6, freq="30D"), 31):
+        capture(tmp_path, "decision", date, weights={"A": .90}, universe=["A", "B"])
+        capture(tmp_path, "mark", date + pd.Timedelta(hours=1),
+                prices={"A": 100 * 1.02 ** i * (1.01 if i % 2 else 1.), "B": 100.})
+    result = forward.assess(tmp_path, judgements=judgements, write=True, now=date + pd.Timedelta(days=1))
+    assert result["status"] == "PASS" and result["forward_rule"] == "group_sequential_MFT-203"
+    assert result["judgement"]["n_decisions"] == 36 and result["judgement"]["reason"] == "efficacy"
+    assert result["judgement"]["t_stat"] >= 2.7
+
+
+def test_monthly_book_stops_for_futility_at_12_decisions(tmp_path):
+    protocol(tmp_path, "monthly")
+    now = growing_ledger(tmp_path, decisions=13, end="2028-01-01", step=.995, wobble=1.01)
+    result = forward.assess(tmp_path, judgements=tmp_path / "j.jsonl", write=True, now=now)
+    assert result["status"] == "REJECT" and result["judgement"]["reason"] == "futility"
+    assert result["judgement"]["n_decisions"] == 12 and result["judgement"]["t_stat"] < -1.0
+
+
+def test_sequential_looks_end_at_60_and_need_the_horizon():
+    completed = [{"completed_at": f"2027-{1 + i // 28:02d}-{1 + i % 28:02d}T00:00:00Z"} for i in range(60)]
+    early, late = forward.timestamp("2026-01-01T00:00:00Z"), forward.timestamp("2030-01-01T00:00:00Z")
+    noise = [.0015 + (-1) ** i * .01 for i in range(60)]  # t 0.9 at 36, 1.16 at 60
+    assert forward.sequential_look(noise[:59], completed, early) is None
+    assert forward.sequential_look(noise, completed, early)[:2] == (60, "final_look")
+    strong = [.02 + v for v in noise]
+    assert forward.sequential_look(strong, completed, early)[:2] == (36, "efficacy")
+    # Before the six-month horizon no look can pass, however strong.
+    assert forward.sequential_look(strong, completed, late)[:2] == (60, "final_look")

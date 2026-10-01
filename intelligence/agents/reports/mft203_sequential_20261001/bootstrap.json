@@ -1,0 +1,106 @@
+{
+ "source": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20261001.json",
+ "n": 68,
+ "skewness": 0.30341755464485093,
+ "excess_kurtosis": 0.6758430186726887,
+ "paths": 100000,
+ "seed": 203,
+ "rows": [
+  {
+   "paths": "gaussian",
+   "true_ir": 0.0,
+   "single_test_pass": 0.0279,
+   "sequential_pass": 0.0252,
+   "sequential_futility_stop": 0.7236,
+   "sequential_mean_decisions": 34.3
+  },
+  {
+   "paths": "gaussian",
+   "true_ir": 0.7,
+   "single_test_pass": 0.1979,
+   "sequential_pass": 0.3304,
+   "sequential_futility_stop": 0.2846,
+   "sequential_mean_decisions": 48.5
+  },
+  {
+   "paths": "gaussian",
+   "true_ir": 1.1,
+   "single_test_pass": 0.4051,
+   "sequential_pass": 0.663,
+   "sequential_futility_stop": 0.1115,
+   "sequential_mean_decisions": 50.7
+  },
+  {
+   "paths": "bootstrap_block1",
+   "true_ir": 0.0,
+   "single_test_pass": 0.0228,
+   "sequential_pass": 0.0222,
+   "sequential_futility_stop": 0.73,
+   "sequential_mean_decisions": 33.8
+  },
+  {
+   "paths": "bootstrap_block1",
+   "true_ir": 0.7,
+   "single_test_pass": 0.1914,
+   "sequential_pass": 0.3307,
+   "sequential_futility_stop": 0.2796,
+   "sequential_mean_decisions": 48.8
+  },
+  {
+   "paths": "bootstrap_block1",
+   "true_ir": 1.1,
+   "single_test_pass": 0.4087,
+   "sequential_pass": 0.6807,
+   "sequential_futility_stop": 0.1047,
+   "sequential_mean_decisions": 51.0
+  },
+  {
+   "paths": "bootstrap_block6",
+   "true_ir": 0.0,
+   "single_test_pass": 0.0256,
+   "sequential_pass": 0.0231,
+   "sequential_futility_stop": 0.7261,
+   "sequential_mean_decisions": 34.2
+  },
+  {
+   "paths": "bootstrap_block6",
+   "true_ir": 0.7,
+   "single_test_pass": 0.1927,
+   "sequential_pass": 0.327,
+   "sequential_futility_stop": 0.2779,
+   "sequential_mean_decisions": 48.7
+  },
+  {
+   "paths": "bootstrap_block6",
+   "true_ir": 1.1,
+   "single_test_pass": 0.4021,
+   "sequential_pass": 0.6716,
+   "sequential_futility_stop": 0.1027,
+   "sequential_mean_decisions": 51.1
+  },
+  {
+   "paths": "bootstrap_block12",
+   "true_ir": 0.0,
+   "single_test_pass": 0.0199,
+   "sequential_pass": 0.0188,
+   "sequential_futility_stop": 0.7205,
+   "sequential_mean_decisions": 34.0
+  },
+  {
+   "paths": "bootstrap_block12",
+   "true_ir": 0.7,
+   "single_test_pass": 0.1905,
+   "sequential_pass": 0.3291,
+   "sequential_futility_stop": 0.2616,
+   "sequential_mean_decisions": 49.9
+  },
+  {
+   "paths": "bootstrap_block12",
+   "true_ir": 1.1,
+   "single_test_pass": 0.4048,
+   "sequential_pass": 0.6762,
+   "sequential_futility_stop": 0.105,
+   "sequential_mean_decisions": 51.2
+  }
+ ]
+}
