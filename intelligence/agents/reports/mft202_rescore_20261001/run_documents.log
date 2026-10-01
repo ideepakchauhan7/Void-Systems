@@ -1,0 +1,179 @@
+=== 2026-10-01T22:50:29+05:30 data.research.momentum_study --price-source pit --capital 5000000 --end-date 2026-09-04
+A2 declared grid: 12 cells, all charged at equity_delivery
+  12-1m  zscore    neutral
+  12-1m  zscore    longonly
+  12-1m  quintile  neutral
+  12-1m  quintile  longonly
+  6-1m  zscore    neutral
+  6-1m  zscore    longonly
+  6-1m  quintile  neutral
+  6-1m  quintile  longonly
+  3-1m  zscore    neutral
+  3-1m  zscore    longonly
+  3-1m  quintile  neutral
+  3-1m  quintile  longonly
+
+panel: 3630 instruments, 2783 sessions (2015-06-01 -> 2026-09-04)
+universe: 1279 names ever a member, 132 rebalances, book INR 5,000,000, prices=pit
+  ran a2mom_12m1_zscore_neutral          IC(lag 0)=+0.0387 t=+2.75  half-life=115
+  ran a2mom_12m1_zscore_longonly         IC(lag 0)=+0.0387 t=+2.75  half-life=115
+  ran a2mom_12m1_quintile_neutral        IC(lag 0)=+0.0387 t=+2.75  half-life=115
+  ran a2mom_12m1_quintile_longonly       IC(lag 0)=+0.0387 t=+2.75  half-life=115
+  ran a2mom_6m1_zscore_neutral           IC(lag 0)=+0.0330 t=+2.76  half-life=126+
+  ran a2mom_6m1_zscore_longonly          IC(lag 0)=+0.0330 t=+2.76  half-life=126+
+  ran a2mom_6m1_quintile_neutral         IC(lag 0)=+0.0330 t=+2.76  half-life=126+
+  ran a2mom_6m1_quintile_longonly        IC(lag 0)=+0.0330 t=+2.76  half-life=126+
+  ran a2mom_3m1_zscore_neutral           IC(lag 0)=+0.0239 t=+2.13  half-life=126+
+  ran a2mom_3m1_zscore_longonly          IC(lag 0)=+0.0239 t=+2.13  half-life=126+
+  ran a2mom_3m1_quintile_neutral         IC(lag 0)=+0.0239 t=+2.13  half-life=126+
+  ran a2mom_3m1_quintile_longonly        IC(lag 0)=+0.0239 t=+2.13  half-life=126+
+
+cell                                rebal   trips   edge bps   test SR  train SR   retain
+-----------------------------------------------------------------------------------------
+a2mom_12m1_zscore_neutral              69    6821     263.01      0.72      1.06     0.68
+a2mom_12m1_zscore_longonly             69    3083    1490.36      1.15      0.78     1.47
+a2mom_12m1_quintile_neutral            69    4084     244.89      1.45      1.33     1.09
+a2mom_12m1_quintile_longonly           69    1961     927.30      1.35      0.85     1.59
+a2mom_6m1_zscore_neutral               69    8905      73.76      0.27      1.09     0.25
+a2mom_6m1_zscore_longonly              69    4208     962.95      1.02      0.81     1.26
+a2mom_6m1_quintile_neutral             69    5513      94.94      0.75      1.24     0.61
+a2mom_6m1_quintile_longonly            69    2611     629.77      1.21      0.86     1.40
+a2mom_3m1_zscore_neutral               69   11803      26.59      0.15      0.89     0.16
+a2mom_3m1_zscore_longonly              69    5654     683.57      1.02      0.68     1.49
+a2mom_3m1_quintile_neutral             69    7505      44.64      0.49      0.96     0.51
+a2mom_3m1_quintile_longonly            69    3558     434.44      1.16      0.76     1.52
+
+per-name capacity INR 8,239 (thinnest of the 563 current members)
+=== 2026-10-01T22:53:12+05:30 data.research.momentum_confirmation_study --end-date 2026-09-04
+confirming a2mom_12m1_quintile_longonly on names A2 never searched
+prediction on record: excess positive but weaker, era stability FAILING
+confirmation universe: 1430 names never in A2's top 500, 132 rebalances, book INR 5,000,000
+
+cell                 a2conf_a2mom_12m1_quintile_longonly (confirms A2d's 10/10 cell)
+universe             1430 names NEVER in A2's top 500
+round trips          2363   rebalances 69
+net edge             +839.20 bps per round trip
+
+SELECTION EXCESS over an equal-weighted hold of its OWN universe:
+  confirmation       +9.15%/yr  t = 2.46
+  parent (A2d)       +10.06%/yr  t = 3.243
+
+ERA SPLIT of the monthly selection excess -- THE DISCRIMINATOR:
+  early              61.2 bps/month  t = 1.496
+  late               61.4 bps/month  t = 2.128
+  gate 9             FAIL  (both same sign, weaker |t| >= 2.0)
+=== 2026-10-01T22:53:41+05:30 data.research.momentum_riskadjusted_study --end-date 2026-09-04
+a2rav_12m1_quintile_longonly: 12-1m formation / trailing volatility, quintile, longonly, INR 5,000,000
+PREDICTION ON RECORD (written before any data was read):
+  1. selection excess lands in the SAME +8.5 to +10 %/yr band as A2d/A2e/A2f
+  2. era stability ~40% -- IF the instability is the high-vol tilt, removing
+     it helps; IF it is momentum selection itself, gate 9 fails a fourth time
+  3. book overlap with A2d must be below 80%, or the
+     transform is inert and this cell is not independent evidence
+
+universe: 1279 names ever a member, 132 rebalances
+
+net edge +826.68 bps, 2088 trips, 69 rebalances
+sharpe 1.393
+selection excess +10.80%/yr, t = 3.339
+era: early 84.7 bps/mo t=2.27  late 63.2 bps/mo t=2.619
+gate 9: PASS
+name overlap with A2d's book: 75.0% -- informative
+=== 2026-10-01T22:54:04+05:30 data.research.momentum_riskadjusted_study --end-date 2026-09-04 --confirm
+a2conf_a2rav_12m1_quintile_longonly: 12-1m formation / trailing volatility, quintile, longonly, INR 5,000,000
+PREDICTION ON RECORD (written before any data was read):
+  1. the excess REPLICATES, in the +7 to +10 %/yr band. A2e replicated the raw
+     signal's excess (+8.64 %/yr, t=2.55) on these same names, and three
+     measurements agree the effect is not confined to the liquid band.
+  2. era stability ~45%, and this is the whole test. A2e FAILED it (early
+     t=1.63). If the high-vol tilt is what destabilises momentum, removing it
+     should hold here too. Cutting the other way: these 1,480 names are
+     illiquid, so their volatility estimates -- the denominator of this very
+     signal -- are noisier, which should weaken the transform exactly where
+     it is being asked to work hardest. I do not know which dominates.
+  3. a FAILURE here demotes the parent via gate defect #13, as A2e demoted A2d.
+
+universe: 1430 names never in the top 500 (target 1500), 132 rebalances
+
+net edge +743.18 bps, 2419 trips, 69 rebalances
+sharpe 1.392
+selection excess +8.78%/yr, t = 2.614
+era: early 78.3 bps/mo t=2.417  late 35.7 bps/mo t=1.222
+gate 9: FAIL
+name overlap with A2d's book: 76.3% -- informative
+=== 2026-10-01T22:54:38+05:30 data.research.momentum_ensemble_study --end-date 2026-09-04
+a2ens_longonly_equal: equal-weight ensemble of 6 A2 long-only cells
+prediction on record: era stability STILL FAILS -- the early/late pattern in five of six member cells looks like a common factor, and diversification does not remove a common factor
+universe: 1279 names ever a member, 132 rebalances, book INR 5,000,000
+
+net edge +1367.85 bps, 5312 trips, 69 rebalances
+selection excess +8.32%/yr, t = 3.14
+era: early 80.5 bps/mo t=2.755  late 46.0 bps/mo t=1.661
+gate 9: FAIL
+=== 2026-10-01T22:55:07+05:30 data.research.residual_momentum_study --end-date 2026-09-04
+a2res_12m1_quintile_longonly: 12-1m residual momentum (36m one-factor regression on the EW universe), quintile, longonly, INR 5,000,000
+PREDICTION ON RECORD (written before any data was read):
+  1. selection excess +5 to +9 %/yr (central +7), t 2 to 3 -- below a2mom's +10.0
+  2. era stability (gate 10, defect #14 rule) ~65% pass
+  3. OOS selection-excess Sharpe/obs 0.15..0.35 (central 0.25), deflated P 0.55..0.90;
+     deflated_sharpe FAILS (>95% confident): a pass needs ~0.50/obs
+  4. median name overlap with A2d's book 30..55%, below 80%
+  5. 9/10 MORE_RESEARCH most likely if eligible; 8/10 if gate 10 fails
+
+universe: 1279 names ever a member, 132 rebalances, panel 2015-06-01 .. 2026-09-04
+
+first signal 2018-07-31
+net edge +687.89 bps, 2138 trips, 69 rebalances
+sharpe 1.316; OOS excess sharpe/obs 0.1928175775889728 over n = 68
+selection excess +5.67%/yr, t = 1.775
+era: early 44.8 bps/mo t=1.237 n=49  late 31.4 bps/mo t=1.339 n=49
+half-life None sessions (lower bound: False)
+name overlap with A2d's book: 39.0% -- informative
+=== 2026-10-01T22:55:28+05:30 data.research.beta_hedged_momentum_study --end-date 2026-09-04
+A2b declared grid: 12 cells; cash leg equity_delivery, hedge leg equity_futures
+  12-1m  zscore    hedge=beta
+  12-1m  zscore    hedge=unit
+  12-1m  quintile  hedge=beta
+  12-1m  quintile  hedge=unit
+  6-1m  zscore    hedge=beta
+  6-1m  zscore    hedge=unit
+  6-1m  quintile  hedge=beta
+  6-1m  quintile  hedge=unit
+  3-1m  zscore    hedge=beta
+  3-1m  zscore    hedge=unit
+  3-1m  quintile  hedge=beta
+  3-1m  quintile  hedge=unit
+
+panel: 2442 cash names + 2 hedge columns, 2725 sessions (2015-09-01 -> 2026-09-01)
+universe: 1162 names ever a member, 128 rebalances, book INR 50,000,000
+betas: 126-session trailing vs NSE_INDEX|Nifty 50, 59.8% of the panel estimable
+  ran a2bhedge_12m1_zscore_beta            net alpha  +1412.2 bps/yr  test SR +0.81
+  ran a2bhedge_12m1_zscore_unit            net alpha  +1572.8 bps/yr  test SR +0.90
+  ran a2bhedge_12m1_quintile_beta          net alpha  +1713.3 bps/yr  test SR +1.04
+  ran a2bhedge_12m1_quintile_unit          net alpha  +1850.4 bps/yr  test SR +1.12
+  ran a2bhedge_6m1_zscore_beta             net alpha   +937.6 bps/yr  test SR +0.55
+  ran a2bhedge_6m1_zscore_unit             net alpha  +1123.1 bps/yr  test SR +0.66
+  ran a2bhedge_6m1_quintile_beta           net alpha  +1282.8 bps/yr  test SR +0.80
+  ran a2bhedge_6m1_quintile_unit           net alpha  +1453.5 bps/yr  test SR +0.90
+  ran a2bhedge_3m1_zscore_beta             net alpha   +977.9 bps/yr  test SR +0.59
+  ran a2bhedge_3m1_zscore_unit             net alpha  +1018.5 bps/yr  test SR +0.62
+  ran a2bhedge_3m1_quintile_beta           net alpha  +1135.3 bps/yr  test SR +0.74
+  ran a2bhedge_3m1_quintile_unit           net alpha  +1164.8 bps/yr  test SR +0.75
+
+cell                                  rebal   trips  alpha bps/y   test SR  train SR   retain
+---------------------------------------------------------------------------------------------
+a2bhedge_12m1_zscore_beta                67    3024       1412.2      0.81      0.40     2.00
+a2bhedge_12m1_zscore_unit                67    3024       1572.8      0.90      0.44     2.07
+a2bhedge_12m1_quintile_beta              67    1946       1713.3      1.04      0.49     2.15
+a2bhedge_12m1_quintile_unit              67    1946       1850.4      1.12      0.54     2.08
+a2bhedge_6m1_zscore_beta                 67    4177        937.6      0.55      0.39     1.41
+a2bhedge_6m1_zscore_unit                 67    4177       1123.1      0.66      0.40     1.62
+a2bhedge_6m1_quintile_beta               67    2613       1282.8      0.80      0.61     1.31
+a2bhedge_6m1_quintile_unit               67    2613       1453.5      0.90      0.69     1.31
+a2bhedge_3m1_zscore_beta                 67    5619        977.9      0.59      0.08     7.30
+a2bhedge_3m1_zscore_unit                 67    5619       1018.5      0.62      0.17     3.68
+a2bhedge_3m1_quintile_beta               67    3527       1135.3      0.74      0.56     1.31
+a2bhedge_3m1_quintile_unit               67    3527       1164.8      0.75      0.58     1.31
+
+cash-leg capacity INR 7,242 (thinnest of the 566 current members; the futures hedge is not the bind)
+=== 2026-10-01T22:57:42+05:30 done

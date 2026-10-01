@@ -1071,6 +1071,10 @@ class _TrialPool:
     pooled_with_parent: str | None = None
 
 
+# MFT-204 effective trials: suspended 2026-10-01 by the Head of Trading (MFT-213).
+EFFECTIVE_TRIALS_ENABLED = False
+
+
 def pool_key(label: str) -> str:
     """MFT-204: trials pool by STRATEGY FOLDER, not by the label a study writes.
     A folder lists every label of one signal family (research/strategies/), so a
@@ -1631,11 +1635,14 @@ def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = T
             # not the result.
             observed, n_obs = evidence.sharpe / k, deflation_observations(evidence)
             skewness, kurtosis = evidence.skewness, evidence.kurtosis
-        # MFT-204: the expected maximum counts EFFECTIVE trials, from the pool's
-        # own series, only on the plain path where the pool is exactly its trials.
+        # MFT-204's effective trial count is SUSPENDED (Head of Trading, 2026-10-01): at
+        # a2mom's pool, N / (1 + (N - 1) rho) turned 29 trials into ~1.6 and nearly
+        # removed the selection-bias correction. The raw count stands until a more
+        # conservative rule is proposed and approved (MFT-213).
         own_periods = strategies_periods.get(pool_key(evidence.strategy), [])
         n_effective = (effective_trials(own_periods)
-                       if portfolio_members is None and len(own_periods) == len(trial_sharpes) else None)
+                       if EFFECTIVE_TRIALS_ENABLED and portfolio_members is None
+                       and len(own_periods) == len(trial_sharpes) else None)
         deflated = evaluate_deflated_sharpe(
             observed_sharpe=observed,
             all_trial_sharpes=trial_sharpes,

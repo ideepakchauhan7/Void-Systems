@@ -1,5 +1,9 @@
 # Promotion evidence pack — a2mom_12m1_quintile_longonly
 
+## 2026-10-01 — The MFT-153 pilot route has ENDED (MFT-202, log 135)
+
+The pre-declared re-score read P 0.8723, and stressed P at the executing broker's (Upstox) rates **0.8194**: below 0.90 at 2026-09-04 and below 0.87 at 10 of 10 end dates. The kill criterion fixed in the MFT-199–204 approval fired. **This pack cannot be approved for the pilot tier.** a2mom remains MORE_RESEARCH 11/12; any future route is forward evidence under MFT-181. Record: `docs/mft_readiness/evidence/mft-202-2026-10-01.md`. Everything below is history.
+
 ## Current readiness — 2026-09-30 (supersedes all historical verdicts below)
 
 **DRAFT — NOT READY FOR SIGNATURE.** This pack is prepared for the **MFT-153 pilot

@@ -125,3 +125,9 @@ def test_a_signal_ranking_names_alike_must_share_a_pool() -> None:
     stranger = pd.DataFrame(rng.normal(size=base.shape), index=base.index)
     assert must_share_pool(signal_rank_correlation(base, cousin))
     assert not must_share_pool(signal_rank_correlation(base, stranger))
+
+
+def test_effective_trials_stay_suspended_until_a_new_rule_is_approved() -> None:
+    """Head of Trading, 2026-10-01: N_eff = N / (1 + (N-1) rho) nearly removed the
+    deflation at a2mom's pool (29 -> ~1.6). Re-enabling it needs MFT-213's approval."""
+    assert ranker.EFFECTIVE_TRIALS_ENABLED is False

@@ -3262,3 +3262,17 @@ Approved within MFT-199–204 (log 129). Record: `docs/mft_readiness/evidence/mf
 - **Registration:** signal rank correlation ≥ 0.5 means a shared pool.
 - **The benchmark counts effective trials**, N / (1 + (N − 1)ρ̄), from the trials' own series. Studies now emit `periods`; until a pool's trials all carry them, the raw N stands.
 - **Effect:** 0 of 121 verdicts or failed gates move. 55 P values move in the merged pools; a2mom goes 0.9334 → 0.9351 (A2 pool 17 → 29 trials).
+
+## 135 · MFT-202 re-score: a2mom P 0.8723 (stressed at Upstox 0.8194); the kill criterion fires and the pilot route ends; effective trials suspended
+
+*2026-10-01 · Study · A2 Momentum · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-202-2026-10-01.md`; protocol fixed before any run, `mft-202-rescore-protocol-2026-10-01.md`.
+- **What the re-score includes:** the package panel (MFT-199/200/201/211), aligned folds and longer warmups, and the A2 pool keyed on its folder (A2b joins: 29 trials). 29 documents at 2026-09-04.
+- **a2mom:** Sharpe per observation 0.3296 (n 68). SR0 rises 0.1445 → 0.1925, from A2b's dispersion. **P 0.8723**, stressed 0.8415 at Flattrade rates, **0.8194 at Upstox rates**. MORE_RESEARCH 11/12, pilot NOT_ELIGIBLE.
+- **Ten end dates:** stressed P at Upstox runs 0.577–0.833, so **10 of 10 are below 0.87**. The MFT-197 swing is gone (09-04 0.872, 09-16 0.883).
+- **Kill criterion (fixed in advance): fires on both conditions. The a2mom pilot route (MFT-153) ends.** No further re-scoring. The forward holdout continues (MFT-181).
+- **Effective trials (MFT-204), suspended by the Head of Trading, in session chat 2026-10-01.**
+  - 18 of 29 documents lacked dated series (an implementation gap found after the result), so raw N applied.
+  - The approved formula would have given N_eff ≈ 1.6 and P ≈ 0.99, nearly removing the deflation.
+  - Re-review: MFT-213.

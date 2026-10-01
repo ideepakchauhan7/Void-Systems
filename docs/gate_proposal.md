@@ -622,7 +622,7 @@ Decide it now, while no candidate sits on either line. If approved, the approval
 
 **Implementation (a separate session, after approval).** One shared forward-ledger module generalising `momentum_forward_holdout.py` and `tom_shadow_ledger.py`; a `forward_assessment` in the ranker next to `pilot_assessment`; one systemd user timer per registered strategy (the MFT-154 pattern).
 
-## Proposed: one measurement package for the A2 pool and its sibling studies (MFT-199–202; APPROVED 2026-10-01; implementation in progress)
+## Proposed: one measurement package for the A2 pool and its sibling studies (MFT-199–202; APPROVED and IMPLEMENTED 2026-10-01; re-score log 135: the kill criterion fired)
 
 **Why.** The MFT-198 research debate (log 128, `docs/mft_readiness/evidence/mft-198-2026-10-01.md`) measured four defects. Each moves a2mom's deflated P by about ±0.02, which is the size of its margin over the pilot floor. They are not independent of each other's direction, so fixing one at a time would let the order of fixes choose the verdict.
 
@@ -647,7 +647,7 @@ It needs a frozen-holdout protocol amendment in the same change, because `moment
 
 **Who may approve.** It moves a2mom's own score, so it cannot be approved by the session that proposed it. **APPROVED 2026-10-01 by Deepak Chauhan, Head of Trading, in session chat** (`docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md`).
 
-## Proposed: group-sequential forward boundaries for monthly books (MFT-203; APPROVED 2026-10-01; implementation in progress)
+## Proposed: group-sequential forward boundaries for monthly books (MFT-203; APPROVED 2026-10-01; not yet implemented)
 
 **Why.** Under MFT-181's single test (t ≥ 2.0 at ≥ 30 decisions), a true IR-1.1 monthly book passes 40.7% of the time and IR 0.7 19.8%, after 2.5 years (MFT-198, `process_agent/fwd.py`).
 
@@ -672,7 +672,7 @@ Fat tails are not modelled. Re-run with a block bootstrap of a2mom's own series 
 
 **APPROVED 2026-10-01 by Deepak Chauhan, Head of Trading, in session chat** (`docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md`).
 
-## Proposed: pool membership checked in code (MFT-204; APPROVED 2026-10-01; implementation in progress)
+## Proposed: pool membership checked in code (MFT-204; APPROVED 2026-10-01; implemented `90b6528bb`; effective-trial count SUSPENDED 2026-10-01, see MFT-213 and log 135)
 
 **Why.** Under MFT-185 a cell is deflated only against its own pool. A variant of an existing signal registered as a new strategy escapes that benchmark (the defect-#11 pattern). `test_strategies.py` checks only that every document has an owning strategy.
 - Measured: pooling A2b into A2 moves SR0 0.1445 → 0.1429.
