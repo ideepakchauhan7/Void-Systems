@@ -672,7 +672,7 @@ Fat tails are not modelled. Re-run with a block bootstrap of a2mom's own series 
 
 **APPROVED 2026-10-01 by Deepak Chauhan, Head of Trading, in session chat** (`docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md`).
 
-## Proposed: pool membership checked in code (MFT-204; APPROVED 2026-10-01; implemented `90b6528bb`; effective-trial count SUSPENDED 2026-10-01, see MFT-213 and log 135)
+## Proposed: pool membership checked in code (MFT-204; APPROVED 2026-10-01; implemented `90b6528bb`; effective-trial count RETIRED 2026-10-01 after simulation, MFT-213, log 136)
 
 **Why.** Under MFT-185 a cell is deflated only against its own pool. A variant of an existing signal registered as a new strategy escapes that benchmark (the defect-#11 pattern). `test_strategies.py` checks only that every document has an owning strategy.
 - Measured: pooling A2b into A2 moves SR0 0.1445 → 0.1429.

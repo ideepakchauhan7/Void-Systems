@@ -3276,3 +3276,15 @@ Record: `docs/mft_readiness/evidence/mft-202-2026-10-01.md`; protocol fixed befo
   - 18 of 29 documents lacked dated series (an implementation gap found after the result), so raw N applied.
   - The approved formula would have given N_eff ≈ 1.6 and P ≈ 0.99, nearly removing the deflation.
   - Re-review: MFT-213.
+
+## 136 · MFT-213: the effective-trial count is retired; the raw count stays (simulation)
+
+*2026-10-01 · Gate change · Gates · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-213-2026-10-01.md`; simulation `intelligence/agents/reports/mft213_effective_trials_20261001/`. **Approved by the Head of Trading (Deepak Chauhan), in session chat 2026-10-01.**
+- **The test:** null pools (true Sharpe 0, n 70, 12 or 29 trials, ρ 0–0.9, equicorrelated or A2-shaped clusters), scored with the ranker's own arithmetic.
+- **Kish N/(1+(N−1)ρ̄) is anti-conservative:** it passes the 0.95 gate up to **24%** of the time.
+- **Raw N never exceeds 5%:** the benchmark already scales with the trials' Sharpe dispersion, which shrinks when trials correlate.
+- **Retired:** `effective_trials` and its ranker path. Dated `periods` stay; the default rebalance series is now dated too.
+- No published reading changes.
+- Side finding: with independent trials the gate is far stricter than nominal (0.05–0.2%), consistent with MFT-193's power result.

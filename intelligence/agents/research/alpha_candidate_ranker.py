@@ -39,7 +39,6 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 sys.path.append(str(Path(__file__).resolve().parents[3] / "research"))  # research/strategies (MFT-185)
 
 from agents.research.alpha_statistics import (  # noqa: E402
-    effective_trials,
     evaluate_deflated_sharpe,
     sample_kurtosis,
     sample_skewness,
@@ -1071,10 +1070,6 @@ class _TrialPool:
     pooled_with_parent: str | None = None
 
 
-# MFT-204 effective trials: suspended 2026-10-01 by the Head of Trading (MFT-213).
-EFFECTIVE_TRIALS_ENABLED = False
-
-
 def pool_key(label: str) -> str:
     """MFT-204: trials pool by STRATEGY FOLDER, not by the label a study writes.
     A folder lists every label of one signal family (research/strategies/), so a
@@ -1537,8 +1532,6 @@ def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = T
     # The same trials on the directly measured per-observation basis (gate
     # defects #16/#17), NaN where a document predates `deflation_series`.
     strategies_direct: dict[str, list[float]] = {}
-    # MFT-204: each trial's own per-period series, for the pool's effective count.
-    strategies_periods: dict[str, list[dict | None]] = {}
     for candidate in evidence_list:
         if candidate.portfolio_study is not None:
             continue  # MFT-171: combining cannot create an independent strategy.
@@ -1546,8 +1539,6 @@ def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = T
         strategies.setdefault(key, []).append(candidate.sharpe)
         strategies_direct.setdefault(key, []).append(
             candidate.deflation_series["sharpe"] if candidate.deflation_series else math.nan)
-        strategies_periods.setdefault(key, []).append(
-            candidate.deflation_series.get("periods") if candidate.deflation_series else None)
 
     # LINEAGE. Within a strategy the benchmark is an expected maximum over that
     # strategy's trials, so a strategy of ONE has a benchmark of exactly 0.0 and any
@@ -1635,21 +1626,12 @@ def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = T
             # not the result.
             observed, n_obs = evidence.sharpe / k, deflation_observations(evidence)
             skewness, kurtosis = evidence.skewness, evidence.kurtosis
-        # MFT-204's effective trial count is SUSPENDED (Head of Trading, 2026-10-01): at
-        # a2mom's pool, N / (1 + (N - 1) rho) turned 29 trials into ~1.6 and nearly
-        # removed the selection-bias correction. The raw count stands until a more
-        # conservative rule is proposed and approved (MFT-213).
-        own_periods = strategies_periods.get(pool_key(evidence.strategy), [])
-        n_effective = (effective_trials(own_periods)
-                       if EFFECTIVE_TRIALS_ENABLED and portfolio_members is None
-                       and len(own_periods) == len(trial_sharpes) else None)
         deflated = evaluate_deflated_sharpe(
             observed_sharpe=observed,
             all_trial_sharpes=trial_sharpes,
             n_observations=n_obs,
             skewness=skewness,
             kurtosis=kurtosis,
-            n_effective=n_effective,
         ).as_dict()
         deflated.update({
             "strategy": evidence.strategy,

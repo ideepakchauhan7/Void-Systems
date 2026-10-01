@@ -181,23 +181,3 @@ def test_gate_power_is_a_coin_flip_at_the_cutoff_and_rises_with_the_edge() -> No
     # a2mom's measured IR at its own shape: about one pass in twenty.
     assert 0.03 < powers[1] < 0.07
 
-
-def test_correlated_trials_count_as_fewer_chances() -> None:
-    """MFT-204: N / (1 + (N - 1) rho) from the trials' own series; the raw N when
-    any trial has no series (the conservative side)."""
-    import numpy as np
-    from agents.research.alpha_statistics import effective_trials, evaluate_deflated_sharpe
-
-    days = [f"2020-{m:02d}-28" for m in range(1, 13)] + [f"2021-{m:02d}-28" for m in range(1, 13)]
-    rng = np.random.default_rng(5)
-    common = rng.normal(size=len(days))
-    copies = [{d: float(c + 0.01 * rng.normal()) for d, c in zip(days, common)} for _ in range(5)]
-    independent = [{d: float(rng.normal()) for d in days} for _ in range(5)]
-    assert effective_trials(copies) < 1.1
-    assert effective_trials(independent) > 3.5
-    assert effective_trials(copies[:4] + [None]) == 5.0
-    trials = [0.1, 0.2, 0.3, 0.25, 0.15]
-    fewer = evaluate_deflated_sharpe(0.3, trials, 70, n_effective=effective_trials(copies))
-    full = evaluate_deflated_sharpe(0.3, trials, 70)
-    assert fewer.benchmark_sharpe < full.benchmark_sharpe
-    assert fewer.as_dict()["n_trials_effective"] < 1.1 and "n_trials_effective" not in full.as_dict()

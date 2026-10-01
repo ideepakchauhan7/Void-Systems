@@ -127,7 +127,12 @@ def test_a_signal_ranking_names_alike_must_share_a_pool() -> None:
     assert not must_share_pool(signal_rank_correlation(base, stranger))
 
 
-def test_effective_trials_stay_suspended_until_a_new_rule_is_approved() -> None:
-    """Head of Trading, 2026-10-01: N_eff = N / (1 + (N-1) rho) nearly removed the
-    deflation at a2mom's pool (29 -> ~1.6). Re-enabling it needs MFT-213's approval."""
-    assert ranker.EFFECTIVE_TRIALS_ENABLED is False
+
+def test_the_benchmark_counts_raw_trials() -> None:
+    """MFT-213 (Head of Trading, 2026-10-01): the effective-trial count is retired.
+    With true Sharpe 0, Kish N_eff let null pools pass the 0.95 gate up to 24% of
+    the time; the raw count never exceeded 5% (intelligence/agents/reports/
+    mft213_effective_trials_20261001/). Re-adding one needs a new approval."""
+    import agents.research.alpha_statistics as stats
+    assert not hasattr(stats, "effective_trials")
+    assert not hasattr(ranker, "EFFECTIVE_TRIALS_ENABLED")
