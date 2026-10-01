@@ -269,4 +269,6 @@ def test_schemes_of_arrangement_are_their_own_kind_and_abbreviated_splits_stay_o
     """MFT-212. pit_panel (hash-pinned) re-reads "Fv Splt Frm" by its "other" label."""
     assert classify("Scheme Of Arrangement") == "arrangement"
     assert classify("Demerger / Scheme Of Arrangement") == "demerger"
+    # Labels the hash-pinned panel reads do not move (RADIOCITY 2023-01-13).
+    assert classify("Scheme Of Arrangement - Bonus Ncrps 1:10") == "bonus"
     assert classify("Fv Splt Frm Rs 10 To Rs 2") == "other"

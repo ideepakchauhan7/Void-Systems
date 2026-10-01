@@ -49,7 +49,8 @@ def write_panel_factors(root: Path, pit_root: Path) -> dict:
     closes, _, _, factors = build()
     stored = load_panel(pit_root / "adjusted_close.npz")
     pd.testing.assert_frame_equal(closes.sort_index(axis=1), stored.sort_index(axis=1),
-                                  check_exact=True, check_freq=False, check_names=False)
+                                  check_exact=True, check_freq=False, check_names=False,
+                                  check_index_type=False)  # the npz round trip stores us, not s
     report = {"pit_root": str(pit_root), "rebuild_matches_stored_panel": True,
               "input_sha256": {str(p): digest(p) for p in sorted(pit_root.iterdir()) if p.is_file()},
               "factors": {entity: [[str(day), factor] for day, factor in events]

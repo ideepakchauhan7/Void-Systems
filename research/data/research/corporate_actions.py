@@ -147,12 +147,6 @@ def classify(subject: str) -> str:
     text = (subject or "").lower()
     if "demerger" in text:
         return "demerger"
-    # MFT-212: a scheme of arrangement moves value between companies like a
-    # demerger, so it is its own kind, never "other". "Fv Splt Frm" rows stay
-    # "other" here: pit_panel (hash-pinned by the a2mom holdout) re-reads them as
-    # splits by that label, so consumers use pit_panel.abbreviated_splits.
-    if "scheme of arrangement" in text:
-        return "arrangement"
     if "rights" in text:
         return "rights"
     if "bonus" in text:
@@ -161,6 +155,14 @@ def classify(subject: str) -> str:
         return "split"
     if "dividend" in text:
         return "dividend"
+    # MFT-212: a scheme of arrangement moves value between companies like a
+    # demerger, so it is its own kind, never "other". It is checked last because
+    # pit_panel (hash-pinned by the a2mom holdout) reads every label above:
+    # "Scheme Of Arrangement - Bonus Ncrps 1:10" (RADIOCITY 2023-01-13) stays a
+    # bonus, which the panel leaves unadjusted. "Fv Splt Frm" rows stay "other"
+    # for the same reason; consumers use pit_panel.abbreviated_splits.
+    if "scheme of arrangement" in text:
+        return "arrangement"
     return "other"
 
 
