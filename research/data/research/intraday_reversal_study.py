@@ -92,8 +92,11 @@ DECLARED CONFIGURATION -- nothing here may be tuned after seeing a result
                      honest: a z-scored book stakes rupees on names near the mean
                      that no desk would trade.
     direction        -1.0 (reversal: buy what fell, sell what rose).
-    universe         the minute lake's own names, which are the 875 point-in-time
-                     liquid names in `research/data/universe/intraday_backfill_universe.txt`.
+    universe         the minute lake's own names, the 875 in
+                     `research/data/universe/intraday_backfill_universe.txt`. That list is a
+                     static recent snapshot, NOT point-in-time: 870 of 875 still print, and
+                     127 PIT liquid-500 members since 2022 are missing (MFT-198). Survivorship
+                     cannot rescue a gross edge of ~1 bps against a 10 bps hurdle.
     min names        200 live in the cross-section, or the bar is skipped. A
                      cross-sectional signal over a handful of names is not a
                      cross-section, whatever the arithmetic returns.

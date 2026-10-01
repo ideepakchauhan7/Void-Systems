@@ -619,3 +619,69 @@ Decide it now, while no candidate sits on either line. If approved, the approval
 3. **The family freeze.** `FROZEN_HYPOTHESIS_FAMILY_COUNT` becomes the register of approved forward strategies: each approval raises it by one, and the backtest ranker keeps scoring as today, for information.
 
 **Implementation (a separate session, after approval).** One shared forward-ledger module generalising `momentum_forward_holdout.py` and `tom_shadow_ledger.py`; a `forward_assessment` in the ranker next to `pilot_assessment`; one systemd user timer per registered strategy (the MFT-154 pattern).
+
+## Proposed: one measurement package for the A2 pool and its sibling studies (MFT-199–202; PROPOSED 2026-10-01, not approved, not implemented)
+
+**Why.** The MFT-198 research debate (log 128, `docs/mft_readiness/evidence/mft-198-2026-10-01.md`) measured four defects. Each moves a2mom's deflated P by about ±0.02, which is the size of its margin over the pilot floor. They are not independent of each other's direction, so fixing one at a time would let the order of fixes choose the verdict.
+
+1. **Warmup and fold placement (gate defect #18, revised).** `WARMUP_SESSIONS` is formation + 5 in `momentum_study.py`, `beta_hedged_momentum_study.py`, `residual_momentum_study.py` and `delivery_study.py`, and in the studies that import the constant. `purged_walk_forward_splits` (`bar_backtester.py:440`) places fold edges at equal session counts. A test window starting more than 5 sessions after a month-end leaves the book in cash until the next month-end while the benchmark is charged. This biases P **down**. It explains most of MFT-197's end-date swing; the fold-free reading in MFT-197 overstated, because it held SR0 fixed.
+2. **`EQ`-only PIT panel (MFT-199).** Names moved to `BE` book 0%. Biases P **up**, by about 0.45%/yr of a2mom's excess.
+3. **Demergers, rights issues and arrangements unadjusted (MFT-200).** Net about 0 on a2mom; it mis-ranks parents for 12 months.
+4. **ETF unit splits unadjusted (MFT-201).** No effect on a2mom; it blocks any ETF cell.
+
+**Proposal.** One change, approved once, applied together and prospectively:
+- the panel rebuilt with every tradable series, demerger/rights/arrangement factors and ETF-split factors;
+- warmup ≥ formation + skip + one rebalance interval, with every test window starting on a rebalance date;
+- a new invariant test: for a parameter-free rule, the walk-forward P&L equals the continuous P&L;
+- **one** whole-pool re-score of A2 (and the sibling studies' pools) at the 10 end dates MFT-197 pre-declared, reported as median and range, not one pinned reading.
+
+It needs a frozen-holdout protocol amendment in the same change, because `momentum_study.py` and `pit_panel.py` are pinned.
+
+**Scratch reading, post hoc and not applied:** both main fixes give a2mom P 0.934–0.936 and stressed 0.909–0.911 at 2026-09-04. The band across end dates is 0.90–0.94, and 0.87–0.92 stressed.
+
+**Kill criterion, stated before the re-score.** If the stressed P at the executing broker's rates is below 0.90 at the pinned end date, or below 0.87 at most of the 10 end dates, the a2mom pilot route ends. No further re-scoring.
+
+**Universe decision taken first (Head of Trading, session chat, 2026-10-01):** ETF/MF units stay in a2mom's universe. The metals ETFs are declared and counted as one position for concentration (MFT-210). Excluding them would have been a new cell.
+
+**Who may approve.** It moves a2mom's own score, so it cannot be approved by the session that proposed it (this one). Approver: ____________ (Head of Trading), date ________.
+
+## Proposed: group-sequential forward boundaries for monthly books (MFT-203; PROPOSED 2026-10-01, not approved)
+
+**Why.** Under MFT-181's single test (t ≥ 2.0 at ≥ 30 decisions), a true IR-1.1 monthly book passes 40.7% of the time and IR 0.7 19.8%, after 2.5 years (MFT-198, `process_agent/fwd.py`).
+
+**Proposal**, for slow (monthly or slower) books only. Look at 12, 24, 36 and 60 decisions:
+
+| Decisions | Stop for futility if | Pass if |
+|---|---|---|
+| 12 | t < −1.0 | never at 12 |
+| 24 | t < 0 | never at 24 |
+| 36 | t < 0.5 | t ≥ 2.7 |
+| 60 | — | t ≥ 2.0 |
+
+**Simulated** (200k Gaussian paths, `process_agent/gsd.py`):
+- false pass at true IR 0: 2.6%, against 2.8% today;
+- 72% of null books stop early, at about 34 decisions on average;
+- pass at true IR 1.1: 66.7% (11% wrongly stopped for futility), against 40.7% today;
+- pass at true IR 0.7: 33%.
+
+Fat tails are not modelled. Re-run with a block bootstrap of a2mom's own series before adoption. BH across forward strategies (MFT-181) is unchanged.
+
+**The −12.5% relative stop stays a risk brake, not evidence.** Its block-bootstrap false-fire rate is 4–8% over 30 months at IR 1.1, and it catches a zero-edge book only 11–12% of the time within 12 months.
+
+Approver: ____________ (Head of Trading), date ________.
+
+## Proposed: pool membership checked in code (MFT-204; PROPOSED 2026-10-01, not approved)
+
+**Why.** Under MFT-185 a cell is deflated only against its own pool. A variant of an existing signal registered as a new strategy escapes that benchmark (the defect-#11 pattern). `test_strategies.py` checks only that every document has an owning strategy.
+- Measured: pooling A2b into A2 moves SR0 0.1445 → 0.1429.
+- A failing or big-winning cousin can push a2mom's stressed P below 0.90.
+- The expected-max benchmark treats correlated trials as independent.
+
+**Proposal**, checked at registration, before any outcome exists:
+- a new cell joins an existing pool if its mean cross-sectional rank correlation with any registered cell's signal is ≥ 0.5 over shared rebalance dates;
+- or if it uses the same input series and the same transform family (for example, any trailing-return window);
+- the pool's trial count becomes an effective number of trials from the signal correlation matrix.
+
+A2b and A2h belong in A2. Applies prospectively; existing verdicts are re-scored only under MFT-202.
+
+Approver: ____________ (Head of Trading), date ________.

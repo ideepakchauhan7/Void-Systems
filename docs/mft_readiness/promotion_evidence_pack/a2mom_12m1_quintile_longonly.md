@@ -305,7 +305,9 @@ actually did.
 
 - **`universe_fingerprint`:** `03fd1c3ebf16`. Two results are comparable only when
   this matches; any re-run reporting a different fingerprint invalidates Section 1.
-- **Segment:** `NSE_EQ` (cash equity, delivery). **No F&O, no MCX/NCD, no index.**
+- **Segment:** `NSE_EQ` (cash delivery). **No F&O, no MCX/NCD, no index.** The `EQ` series includes
+  ETF and MF units (INF ISINs), and `liquid_universe.py` does not filter them out, so the
+  universe is not equity-only. See §5a (corrected 2026-10-01, MFT-210).
 - **Universe construction:** point-in-time liquid universe from
   `data.research.liquid_universe`, **target size 500**, **monthly** rebalance,
   index-style hysteresis (enter at rank ≤ target, leave past target×1.20).
@@ -326,6 +328,33 @@ actually did.
   it is **long-only in cash equity**. No SLB borrow is needed (`study.short_leg_requires_slb: False`),
   so the 46-name SLB / 210-name SSF wall from A8e does not apply; and shares are
   divisible, so gate defect #12's ₹303k lot floor does not apply.
+
+### 5a. Disclosures added 2026-10-01 (MFT-210, from the MFT-198 research debate)
+
+- **Metals ETFs are held, and count as one position.** a2mom's book holds ETF/MF units when they rank
+  in the top quintile: 0% of the book in 2016–18 and 2021–22, 0.2–0.3% in 2023–24, 3.5% in 2025 and
+  **14.8% in 2026**, mostly gold and silver ETFs (GOLDBEES, SILVERBEES and their duplicates). The 2021–24
+  out-of-sample result is not a metals bet; the current book and the forward holdout partly are.
+  **Decision (Head of Trading, session chat, 2026-10-01): keep them in the universe, with no new cell.
+  For concentration, all gold and silver ETF legs count as one position.** Excluding them changes the
+  excess by about 1 bp a period (post hoc, `research_debate_20261001/data_agent/probe7.py`).
+- **The deflated P is a band, not a point.** Two measured study defects push in opposite directions:
+  the 12-1 warmup gap (biases P down) and the `EQ`-only panel, where names moved to `BE` book 0%
+  (biases P up). With both fixed, a2mom reads **P ≈ 0.934, stressed ≈ 0.911** at 2026-09-04, and
+  **0.90–0.94 / 0.87–0.92 stressed** across end dates, at Flattrade rates. The published 0.9334 / 0.9108
+  is unchanged until the MFT-202 package is approved and run once. Its kill criterion is stated in
+  advance: stressed P below 0.90 at the executing broker's rates ends the pilot route.
+- **Score the pilot at the executing broker's rates.** The pilot executes through Upstox until the
+  Flattrade gateway (MFT-190) ships. Upstox rates cost about 0.018 of P against Flattrade's, which puts
+  the stressed P at about 0.89–0.90, on the floor.
+- **The −12.5% relative stop is a risk brake, not a test of the edge.** Block bootstrap on full-history
+  volatility: 4–8% false fires over 30 months at IR 1.1, and only 11–12% detection of a zero-edge book
+  within 12 months (`research_debate_20261001/exec_agent/stop_boot.py`).
+- **Operational:** a held name moved to `BE` has no price in the panel. The relative-stop monitor then
+  writes `BLOCKED_UNPRICED` and exits non-zero (MFT-209); it does not report "within limit". The engine
+  and the replay do not handle `BE`/ASM names yet (MFT-206).
+
+Record: `docs/mft_readiness/evidence/mft-198-2026-10-01.md`. **This pack remains NOT READY FOR APPROVAL.**
 
 ---
 
