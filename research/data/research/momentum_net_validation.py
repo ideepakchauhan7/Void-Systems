@@ -232,11 +232,17 @@ def replay(
                 raise ValueError(f"Duplicate successor group id: {group_id}")
             source_units = float(units[source_j])
             source_shares = source_units * float(group["source_scale"])
-            if abs(source_shares - round(source_shares)) > 1e-5:
-                raise ValueError(f"Non-integer source entitlement for {group_id}")
+            # MFT-212 (Head of Trading, 2026-10-02): across a demerger or rights
+            # issue the package panel prices by an implied factor, the replay's
+            # share count is synthetic (the entitlement valued as reinvested in
+            # the parent). Only whole shares convert; the fraction is unvalued,
+            # as successor fractions are.
+            whole_source = (round(source_shares) if abs(source_shares - round(source_shares)) <= 1e-5
+                            else math.floor(source_shares))
             pending_successors[group_id] = {
                 "source_index": source_j,
-                "source_units": source_units, "source_shares": int(round(source_shares)),
+                "source_units": source_units, "source_shares": int(whole_source),
+                "fractional_source_shares_unvalued": round(float(source_shares - whole_source), 12),
                 "carried_source_mark_inr": float(source_units * marks[source_j]),
                 "remaining_event_ids": set(group["event_ids"]),
             }

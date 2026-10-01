@@ -86,6 +86,23 @@ def test_successor_conversion_locks_source_and_values_only_whole_shares():
     assert audit["pending_successor_events_at_end"] == []
 
 
+
+def test_a_synthetic_source_fraction_converts_whole_shares_only():
+    """MFT-212: a share count scaled by an implied demerger factor is not whole."""
+    days = pd.bdate_range("2020-01-01", periods=5)
+    close = pd.DataFrame({"OLD": [100., 101., np.nan, np.nan, np.nan],
+                          "NEW": [np.nan, np.nan, 80., 82., 84.]}, index=days)
+    weights = pd.DataFrame({"OLD": [1., 0.], "NEW": [0., 0.]}, index=days[:2])
+    event = {"event_id": "old_to_new", "source_index": 0, "successor_index": 1,
+             "record_index": 1, "release_index": 2, "ratio_numerator": 1,
+             "ratio_denominator": 2, "source_scale": 1.5, "successor_scale": 1.}
+    _, audit = replay(close, close, weights, start=0, capital=10000, delay=0,
+                      slip_bps=2, fees=FEES, successor_events=[event])
+    entitlement = audit["successor_entitlements"][0]
+    assert entitlement["source_shares"] == 148  # 99 units x 1.5
+    assert entitlement["fractional_source_shares_unvalued"] == .5
+    assert entitlement["whole_successor_shares"] == 74
+
 def test_one_source_snapshot_can_release_multiple_successor_legs():
     days = pd.bdate_range("2020-01-01", periods=4)
     close = pd.DataFrame({"OLD": [100., 101., np.nan, np.nan],
