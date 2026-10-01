@@ -1494,7 +1494,9 @@ def build_evidence_document(
     # a2mom stored skew +1.66 where its monthly book returns read -0.41.
     if deflation_series is None and observation_basis == "rebalances" and outcome.test_rebalance_dates:
         periods = period_returns(outcome.test_net_pnl, capital, outcome.test_rebalance_dates)
-        deflation_series = periods["ret"]
+        # Dated by period start, as the long-only excess series is, so the pool's
+        # trials can be aligned for their correlation (MFT-213).
+        deflation_series = periods.set_index("start")["ret"]
         deflation_basis = "net book return per rebalance period, out of sample"
     deflation = (deflation_block(deflation_series, deflation_basis or "declared by the study")
                  if deflation_series is not None else None)

@@ -1072,3 +1072,15 @@ def test_aligned_fold_starts_land_on_the_anchors_and_never_move_the_end() -> Non
     assert [s.test_start % 21 for s in splits] == [0] * len(splits)
     assert splits[-1].test_end == 1000
     assert all(a.test_end == b.test_start for a, b in zip(splits, splits[1:]))
+
+
+def test_a_rebalance_book_deflation_series_is_dated_by_period_start() -> None:
+    """MFT-213: the default per-rebalance series is keyed by period start, like the
+    long-only excess series, so the block carries dated `periods` for alignment."""
+    from data.research.bar_backtester import deflation_block, period_returns
+    index = pd.bdate_range("2024-01-01", periods=100)
+    pnl = pd.Series(np.sin(np.arange(100)) * 100.0, index=index)
+    starts = list(index[::20])
+    series = period_returns(pnl, 1e5, starts).set_index("start")["ret"]
+    block = deflation_block(series, "net book return per rebalance period, out of sample")
+    assert list(block["periods"]) == [str(d.date()) for d in starts]

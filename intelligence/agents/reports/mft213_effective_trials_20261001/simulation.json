@@ -1,0 +1,152 @@
+{
+ "n_obs": 70,
+ "required": 0.95,
+ "sims_per_cell": 4000,
+ "seed": 213,
+ "rows": [
+  {
+   "structure": "equi",
+   "n_trials": 12,
+   "rho": 0.0,
+   "raw_N": 0.0005,
+   "kish": 0.0005,
+   "nyholt": 0.0005,
+   "kish_floor_half": 0.0005
+  },
+  {
+   "structure": "equi",
+   "n_trials": 12,
+   "rho": 0.3,
+   "raw_N": 0.0083,
+   "kish": 0.0865,
+   "nyholt": 0.0095,
+   "kish_floor_half": 0.0248
+  },
+  {
+   "structure": "equi",
+   "n_trials": 12,
+   "rho": 0.6,
+   "raw_N": 0.022,
+   "kish": 0.1727,
+   "nyholt": 0.0338,
+   "kish_floor_half": 0.0437
+  },
+  {
+   "structure": "equi",
+   "n_trials": 12,
+   "rho": 0.9,
+   "raw_N": 0.0413,
+   "kish": 0.1522,
+   "nyholt": 0.066,
+   "kish_floor_half": 0.0508
+  },
+  {
+   "structure": "equi",
+   "n_trials": 29,
+   "rho": 0.0,
+   "raw_N": 0.0005,
+   "kish": 0.0005,
+   "nyholt": 0.0005,
+   "kish_floor_half": 0.0005
+  },
+  {
+   "structure": "equi",
+   "n_trials": 29,
+   "rho": 0.3,
+   "raw_N": 0.0088,
+   "kish": 0.157,
+   "nyholt": 0.0103,
+   "kish_floor_half": 0.022
+  },
+  {
+   "structure": "equi",
+   "n_trials": 29,
+   "rho": 0.6,
+   "raw_N": 0.026,
+   "kish": 0.241,
+   "nyholt": 0.034,
+   "kish_floor_half": 0.04
+  },
+  {
+   "structure": "equi",
+   "n_trials": 29,
+   "rho": 0.9,
+   "raw_N": 0.0457,
+   "kish": 0.1742,
+   "nyholt": 0.072,
+   "kish_floor_half": 0.0568
+  },
+  {
+   "structure": "clusters",
+   "n_trials": 12,
+   "rho": 0.0,
+   "raw_N": 0.0008,
+   "kish": 0.0013,
+   "nyholt": 0.0008,
+   "kish_floor_half": 0.0013
+  },
+  {
+   "structure": "clusters",
+   "n_trials": 12,
+   "rho": 0.3,
+   "raw_N": 0.0037,
+   "kish": 0.0415,
+   "nyholt": 0.0043,
+   "kish_floor_half": 0.0143
+  },
+  {
+   "structure": "clusters",
+   "n_trials": 12,
+   "rho": 0.6,
+   "raw_N": 0.01,
+   "kish": 0.109,
+   "nyholt": 0.0118,
+   "kish_floor_half": 0.0253
+  },
+  {
+   "structure": "clusters",
+   "n_trials": 12,
+   "rho": 0.9,
+   "raw_N": 0.0135,
+   "kish": 0.1237,
+   "nyholt": 0.0232,
+   "kish_floor_half": 0.0262
+  },
+  {
+   "structure": "clusters",
+   "n_trials": 29,
+   "rho": 0.0,
+   "raw_N": 0.002,
+   "kish": 0.002,
+   "nyholt": 0.002,
+   "kish_floor_half": 0.002
+  },
+  {
+   "structure": "clusters",
+   "n_trials": 29,
+   "rho": 0.3,
+   "raw_N": 0.0022,
+   "kish": 0.08,
+   "nyholt": 0.0025,
+   "kish_floor_half": 0.0107
+  },
+  {
+   "structure": "clusters",
+   "n_trials": 29,
+   "rho": 0.6,
+   "raw_N": 0.0067,
+   "kish": 0.1782,
+   "nyholt": 0.01,
+   "kish_floor_half": 0.0198
+  },
+  {
+   "structure": "clusters",
+   "n_trials": 29,
+   "rho": 0.9,
+   "raw_N": 0.0112,
+   "kish": 0.1517,
+   "nyholt": 0.0158,
+   "kish_floor_half": 0.0177
+  }
+ ]
+}
