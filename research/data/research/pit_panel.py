@@ -64,7 +64,7 @@ import pandas as pd
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from data.research.bhavcopy_backfill import DEFAULT_ROOT as BHAVCOPY_ROOT  # noqa: E402
-from data.research.bhavcopy_backfill import iter_rows  # noqa: E402
+from data.research.bhavcopy_backfill import DEFAULT_SERIES, TRADABLE_SERIES, iter_rows  # noqa: E402
 from data.research.corporate_actions import DEFAULT_ROOT as ACTIONS_ROOT  # noqa: E402
 from data.research.corporate_actions import CorporateAction, load_actions  # noqa: E402
 from data.research.liquid_universe import save_panel  # noqa: E402
@@ -376,16 +376,29 @@ def validate_against_lake(
     }
 
 
-def load_frame(root: Path) -> pd.DataFrame:
-    return pd.DataFrame(list(iter_rows(root)))
+def load_frame(root: Path, series: tuple[str, ...] = DEFAULT_SERIES) -> pd.DataFrame:
+    """Bhavcopy rows for `series`, one row per (date, isin).
+
+    A name prints in one series a day; on the rare day it prints in two, the row
+    from the earliest series in `series` (EQ first) wins, so the panel never
+    depends on file order."""
+    frame = pd.DataFrame(list(iter_rows(root, series)))
+    if len(series) > 1 and not frame.empty:
+        rank = {s: i for i, s in enumerate(series)}
+        frame = (frame.assign(_rank=frame["series"].map(rank))
+                 .sort_values(["date", "isin", "_rank"], kind="stable")
+                 .drop_duplicates(["date", "isin"], keep="first")
+                 .drop(columns="_rank").reset_index(drop=True))
+    return frame
 
 
 def build(
     *,
     bhavcopy_root: Path = BHAVCOPY_ROOT,
     actions_root: Path = ACTIONS_ROOT,
+    series: tuple[str, ...] = DEFAULT_SERIES,
 ) -> tuple[pd.DataFrame, pd.DataFrame, list[Entity], dict[str, list[tuple[date, float]]]]:
-    frame = load_frame(bhavcopy_root)
+    frame = load_frame(bhavcopy_root, series)
     mapping, entities = build_identity_chains(frame)
 
     # Fold renames into the canonical identity BEFORE anything is panelled, so no
@@ -420,10 +433,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lake-root", type=Path, default=Path("research/data/lake/normalized/market_data"))
     parser.add_argument("--out", type=Path, default=Path("research/data/lake/reference/pit_panel"))
     parser.add_argument("--no-write", action="store_true")
+    parser.add_argument(
+        "--series", default=",".join(DEFAULT_SERIES),
+        help="comma-separated bhavcopy series, highest priority first. Default EQ "
+             f"(the panel as built to date); {','.join(TRADABLE_SERIES)} adds the "
+             "trade-to-trade series a delivery book can hold (MFT-199, applied "
+             "with the MFT-202 package).")
     args = parser.parse_args(argv)
+    series = tuple(s.strip() for s in args.series.split(",") if s.strip())
 
     closes, turnover, entities, factors = build(
-        bhavcopy_root=args.bhavcopy_root, actions_root=args.actions_root)
+        bhavcopy_root=args.bhavcopy_root, actions_root=args.actions_root, series=series)
 
     multi_isin = [e for e in entities if len(e.isins) > 1]
     print(f"entities: {len(entities):,}  ({len(multi_isin)} span more than one ISIN)")

@@ -303,3 +303,23 @@ def test_announced_holidays_extend_the_calendar_past_the_archive(tmp_path) -> No
     assert all(date.fromisoformat(h).weekday() < 5 for h in real["holidays"])
     engine_file = json.loads(DEFAULT_CALENDAR_OUT.read_text())
     assert "2026-10-02" in engine_file["holidays"]  # the file the engine reads has it
+
+
+def test_each_row_names_its_series_and_the_panel_prefers_eq_on_a_double_print(tmp_path) -> None:
+    """MFT-199: a held name moved to BE keeps a price. The panel can load every
+    series a delivery book can hold; on a day a name prints in two, EQ wins, and
+    the default still loads EQ only, so the panel built to date is unchanged."""
+    from data.research.bhavcopy_backfill import TRADABLE_SERIES
+    from data.research.pit_panel import load_frame
+
+    be_only = LEGACY_ROW.replace("RELIANCE,EQ,", "SURVEIL,BE,").replace("INE002A01018", "INE999Z01011")
+    be_dup = LEGACY_ROW.replace(",EQ,", ",BE,").replace(",1005,", ",1.5,")
+    day = date(2016, 4, 1)
+    assert [r["series"] for r in parse(legacy_file([LEGACY_ROW, be_only]), day, TRADABLE_SERIES)] == ["EQ", "BE"]
+
+    write_day(tmp_path, day, [be_dup, LEGACY_ROW, be_only])
+    eq_only = load_frame(tmp_path)
+    assert list(eq_only["isin"]) == ["INE002A01018"]
+    every = load_frame(tmp_path, TRADABLE_SERIES).set_index("isin")
+    assert sorted(every.index) == ["INE002A01018", "INE999Z01011"]
+    assert every.loc["INE002A01018", "series"] == "EQ" and every.loc["INE002A01018", "close"] == 1005.0

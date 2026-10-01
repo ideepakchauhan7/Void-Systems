@@ -107,6 +107,12 @@ UDIFF_FROM = date(2024, 1, 1)
 # tradable" is a different question from "did it exist".
 DEFAULT_SERIES = ("EQ",)
 
+# Every main-board equity series a cash DELIVERY book can hold (MFT-199): EQ, BE
+# (trade-to-trade surveillance) and BZ (Z-category trade-to-trade). A held name
+# moved to BE still has a price; dropping the series booked it at 0% (MFT-198).
+# SME boards (SM/ST), bonds (GS/GB/N*) and InvITs/REITs (IV/RR) are not equity.
+TRADABLE_SERIES = ("EQ", "BE", "BZ")
+
 
 def legacy_url(day: date) -> str:
     month = MONTHS[day.month - 1]
@@ -193,6 +199,7 @@ def parse(payload: bytes, day: date, series: tuple[str, ...] = DEFAULT_SERIES) -
             if row.get("FinInstrmTp", "").strip() != "STK":
                 continue
             isin, symbol = row.get("ISIN", ""), row.get("TckrSymb", "")
+            row_series = row.get("SctySrs", "").strip()
             values = (row.get("OpnPric"), row.get("HghPric"), row.get("LwPric"),
                       row.get("ClsPric"), row.get("PrvsClsgPric"),
                       row.get("TtlTradgVol"), row.get("TtlTrfVal"))
@@ -200,6 +207,7 @@ def parse(payload: bytes, day: date, series: tuple[str, ...] = DEFAULT_SERIES) -
             if row.get("SERIES", "").strip() not in series:
                 continue
             isin, symbol = row.get("ISIN", ""), row.get("SYMBOL", "")
+            row_series = row.get("SERIES", "").strip()
             values = (row.get("OPEN"), row.get("HIGH"), row.get("LOW"),
                       row.get("CLOSE"), row.get("PREVCLOSE"),
                       row.get("TOTTRDQTY"), row.get("TOTTRDVAL"))
@@ -218,6 +226,7 @@ def parse(payload: bytes, day: date, series: tuple[str, ...] = DEFAULT_SERIES) -
             "date": day,
             "isin": isin,
             "symbol": (symbol or "").strip(),
+            "series": row_series,
             "open": number(values[0]), "high": number(values[1]),
             "low": number(values[2]), "close": number(values[3]),
             "prev_close": number(values[4]),

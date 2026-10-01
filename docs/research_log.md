@@ -3219,3 +3219,11 @@ On the Head of Trading's instruction in session chat: four agents (data integrit
 - **MFT-203:** futility at 12/24/36 decisions (t < −1.0/0/0.5); efficacy at 36 (t ≥ 2.7) or 60 (t ≥ 2.0), for slow books.
 - **MFT-204:** a new cell shares a pool at signal rank correlation ≥ 0.5, or with the same input and transform; the trial count becomes an effective count. A2b and A2h join A2.
 - No risk limit, DQ threshold or registration changes. MFT-022 and MFT-102 stand.
+
+## 130 · MFT-199: the PIT panel can load BE/BZ; the default panel is unchanged; BE exposes 14 hidden demerger crashes
+
+*2026-10-01 · Data & infrastructure · Data lake · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-199-2026-10-01.md`. Code only; the live panel is unchanged. A default rebuild is byte-identical, so the holdout gets a hash-only amendment (0 decisions).
+- `pit_panel --series EQ,BE,BZ` (prefers EQ on a double print) prices 66 of a2mom's 73 previously unpriced held periods. Lake validation is unchanged. 50 entities now chain their pre-split ISIN through a BE period.
+- Inside the liquid-500 it adds 14 extreme days. **Every one is a demerger or scheme-of-arrangement ex-date** on which NSE moved the parent to BE (RAYMOND 2025-05-14, QUESS, NIITLTD, THOMASCOOK…). The EQ-only panel hid them behind a gap. So the all-series panel is promoted only with MFT-200's demerger factors, inside the MFT-202 package's single re-score.
