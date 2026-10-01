@@ -92,7 +92,7 @@ def leg_remainders(journal_rows: list[dict], held: dict[str, int]) -> dict[str, 
 # only: no factor is applied here (MFT-173: the factor parser is wrong on combined actions).
 # Its own root, never pit_panel's: a future ex-date there would rescale the panel now.
 UPCOMING_ACTIONS = Path("research/data/lake/reference/corporate_actions_upcoming")
-BLOCKING_KINDS = ("bonus", "split", "rights", "demerger")  # the mark stops meaning the holding
+BLOCKING_KINDS = ("bonus", "split", "rights", "demerger", "arrangement")  # the mark stops meaning the holding
 LOOKAHEAD_DAYS = 45  # NSE lists announced actions about a month ahead (2026-09-28)
 
 

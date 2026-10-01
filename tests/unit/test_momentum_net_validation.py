@@ -105,3 +105,22 @@ def test_locked_asset_is_not_spent_again_at_next_rebalance():
     assert book.cash.iloc[1] > 50
     assert audit["final_unliquidated_positions"][0]["instrument"] == "A"
     assert audit["final_unliquidated_mark_inr"] == 4900
+
+
+def test_raw_panel_takes_the_earlier_series_as_the_panel_does(monkeypatch, tmp_path):
+    """MFT-212: an EQ and a BE print on one day is not a collision; two EQ prints are."""
+    from datetime import date as day_
+    from data.research import momentum_net_validation as nv
+    days = [day_(2026, 1, 1), day_(2026, 1, 2)]
+    rows = {days[0]: [("EQ", 10.0), ("BE", 11.0)], days[1]: [("BE", 12.0), ("EQ", 13.0), ("EQ", 14.0)]}
+    monkeypatch.setattr(nv, "stored_days", lambda root: days)
+    monkeypatch.setattr(nv, "raw_path", lambda root, d: type("P", (), {"read_bytes": lambda self: d.isoformat().encode()})())
+    monkeypatch.setattr(nv, "parse", lambda payload, d, series: [
+        {"isin": "X", "close": c, "series": s} for s, c in rows[d] if s in series])
+    monkeypatch.setattr(nv, "pit_isin_aliases", lambda root: {"NSE_EQ_X": "A"})
+    closes = pd.DataFrame({"A": [1.0, 1.0]}, index=pd.to_datetime(days))
+    raw, audit = nv.raw_panel(closes, series=("EQ", "BE"), pit_root=tmp_path)
+    assert raw["A"].iloc[0] == 10.0 and np.isnan(raw["A"].iloc[1])
+    assert audit["conflicting_cells"] == 1
+    raw, _ = nv.raw_panel(closes, series=("BE",), pit_root=tmp_path)
+    assert list(raw["A"]) == [11.0, 12.0]

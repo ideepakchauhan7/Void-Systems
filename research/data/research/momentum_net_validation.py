@@ -21,8 +21,8 @@ from agents.shared.utils import read_json, write_json
 from data.research.bar_backtester import (
     DEFAULT_LAKE_ROOT, purged_walk_forward_splits, run_purged_walk_forward,
 )
-from data.research.bhavcopy_backfill import DEFAULT_ROOT, parse, raw_path, stored_days
-from data.research.corporate_actions import load_actions
+from data.research.bhavcopy_backfill import DEFAULT_ROOT, TRADABLE_SERIES, parse, raw_path, stored_days
+from data.research.corporate_actions import ADJUSTABLE, UNADJUSTABLE, load_actions
 from data.research.india_costs import InstrumentClass, one_side, rates_for
 from data.research.liquid_universe import UniverseParams, load_panel, rebalance_dates, select_universe
 from data.research.momentum_riskadjusted_study import make_signal, raw_positions, risk_adjusted_positions
@@ -46,9 +46,20 @@ def add_archive_end_argument(parser: argparse.ArgumentParser) -> None:
                         help="last raw bhavcopy archive in the fingerprint (default: all stored)")
 
 
+def chain_actions():
+    """The corporate actions the panel applies, with NSE's abbreviated "Fv Splt Frm"
+    rows read as the splits they are (MFT-211/212)."""
+    from data.research.pit_panel import abbreviated_splits
+    return abbreviated_splits(load_actions())
+
+
 def raw_panel(closes: pd.DataFrame, series: tuple[str, ...] = ("EQ",),
               pit_root: Path = PIT_PANEL_ROOT, archive_end: date | None = None) -> tuple[pd.DataFrame, dict]:
     """Stream raw bhavcopies; collisions are missing, never silently averaged.
+
+    With several series a name printing in two on one day takes the earlier
+    series' row, as `pit_panel.load_frame` does (EQ first, MFT-212); only two
+    differing rows of one series are a collision.
 
     The fingerprint covers every stored archive, so it moves with each nightly
     refresh; `archive_end` pins it, which the candidate-PIT chain's lineage check
@@ -57,6 +68,8 @@ def raw_panel(closes: pd.DataFrame, series: tuple[str, ...] = ("EQ",),
     columns = {name: i for i, name in enumerate(closes.columns)}
     dates = {d.date(): i for i, d in enumerate(closes.index)}
     values = np.full(closes.shape, np.nan)
+    ranks = np.full(closes.shape, len(series))
+    priority = {s: r for r, s in enumerate(series)}
     conflicts: set[tuple[int, int]] = set()
     unmatched = 0
     fingerprint = hashlib.sha256()
@@ -72,12 +85,12 @@ def raw_panel(closes: pd.DataFrame, series: tuple[str, ...] = ("EQ",),
             if name not in columns:
                 unmatched += 1
                 continue
-            j, price = columns[name], row["close"]
-            if not np.isfinite(price) or price <= 0:
+            j, price, rank = columns[name], row["close"], priority[row["series"]]
+            if not np.isfinite(price) or price <= 0 or rank > ranks[i, j]:
                 continue
-            if np.isfinite(values[i, j]) and values[i, j] != price:
+            if rank == ranks[i, j] and values[i, j] != price:
                 conflicts.add((i, j))
-            values[i, j] = price
+            values[i, j], ranks[i, j] = price, rank
         if number % 500 == 0:
             print(f"Raw-price audit: {number}/{len(days)} archives", flush=True)
     for i, j in conflicts:
@@ -267,7 +280,10 @@ def replay(
         for j in np.flatnonzero(held):
             for kind in (action_kinds or {}).get((i, int(j)), []):
                 action_counts[kind] = action_counts.get(kind, 0) + 1
-                if kind in ("split", "bonus"):
+                # MFT-212: the package panel prices demergers, arrangements and
+                # rights by an implied factor, so the replay's share count across
+                # one is synthetic too, not a verified delivery.
+                if kind in ADJUSTABLE + UNADJUSTABLE:
                     delivery_unknown[j] = True
             day_events = (action_details or {}).get((i, int(j)), [])
             dividend_events = [event for event in day_events
@@ -470,6 +486,10 @@ def main() -> None:
     parser.add_argument("--pit-root", type=Path, default=PIT_PANEL_ROOT,
                         help="PIT panel to validate (default: production)")
     add_archive_end_argument(parser)
+    # MFT-212: the raw prices follow the panel's series (the package panel since
+    # MFT-202); --series EQ re-derives a pre-package chain.
+    parser.add_argument("--series", default=",".join(TRADABLE_SERIES),
+                        help="raw bhavcopy series, highest priority first, as the panel was built")
     args = parser.parse_args()
     pit_root = args.pit_root
     resource.setrlimit(resource.RLIMIT_AS, (3 * 1024**3, 3 * 1024**3))
@@ -521,7 +541,8 @@ def main() -> None:
     report["panel"]["native_entities"] = len(native.columns)
     report["panel"]["entities_merged_by_legacy_loader"] = len(native.columns) - len(closes.columns)
     del native
-    raw, report["raw_price_audit"] = raw_panel(closes, pit_root=pit_root, archive_end=args.archive_end)
+    raw, report["raw_price_audit"] = raw_panel(closes, series=tuple(args.series.split(",")),
+                                               pit_root=pit_root, archive_end=args.archive_end)
     report["raw_price_audit"]["archive_end"] = str(args.archive_end) if args.archive_end else None
     # Exclude the terminal partial month from new decision generation.
     decision_dates = dates[dates.to_period("M") < closes.index[-1].to_period("M")]
@@ -534,7 +555,7 @@ def main() -> None:
     weights["benchmark"] = bench.div(bench.sum(axis=1).replace(0, np.nan), axis=0).fillna(0)
     action_kinds = {}
     aliases = pit_isin_aliases(pit_root)
-    for action in load_actions():
+    for action in chain_actions():
         ex_day = pd.Timestamp(action.ex_date)
         name = aliases.get("NSE_EQ_" + action.isin)
         if ex_day in closes.index and name in closes.columns:

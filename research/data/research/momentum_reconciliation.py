@@ -23,15 +23,40 @@ import pandas as pd
 from agents.shared.utils import read_json, write_json
 from data.research.bar_backtester import load_bars, purged_walk_forward_splits
 from data.research.bhavcopy_backfill import DEFAULT_ROOT as BHAV_ROOT, raw_path
-from data.research.corporate_actions import DEFAULT_ROOT as ACTION_ROOT, load_actions
-from data.research.liquid_universe import UniverseParams, rebalance_dates, select_universe
+from data.research.corporate_actions import DEFAULT_ROOT as ACTION_ROOT
+from data.research.liquid_universe import UniverseParams, load_panel, rebalance_dates, select_universe
 from data.research.momentum_net_validation import (
     DEFAULT_OUT, DEFAULT_LAKE_ROOT, EMBARGO_BARS, HOLDING_BARS, N_SPLITS,
-    PIT_PANEL_ROOT, add_archive_end_argument, digest, load_closes_pit, paired_metrics, pit_isin_aliases,
+    PIT_PANEL_ROOT, add_archive_end_argument, chain_actions, digest, load_closes_pit, paired_metrics, pit_isin_aliases,
     pit_notional_panel, raw_panel, raw_positions, replay, risk_adjusted_positions,
 )
 from data.research.momentum_study import add_end_date_argument
 from data.research.pit_panel import Entity, adjustment_factors
+
+PANEL_FACTORS = "panel_factors.json"
+
+
+def write_panel_factors(root: Path, pit_root: Path) -> dict:
+    """MFT-212 stage 0: the factors that priced the panel, from a rebuild that must
+    reproduce it cell for cell.
+
+    The package panel adds implied demerger/arrangement/rights, abbreviated-split
+    and ETF-split factors that the action list alone does not give, so the
+    valuation basis would otherwise reject every name they touch. The rebuild
+    peaks near 6 GB, above the 3 GB cap of the other stages, so it runs alone.
+    """
+    from data.research.pit_panel import build
+    closes, _, _, factors = build()
+    stored = load_panel(pit_root / "adjusted_close.npz")
+    pd.testing.assert_frame_equal(closes.sort_index(axis=1), stored.sort_index(axis=1),
+                                  check_exact=True, check_freq=False, check_names=False)
+    report = {"pit_root": str(pit_root), "rebuild_matches_stored_panel": True,
+              "input_sha256": {str(p): digest(p) for p in sorted(pit_root.iterdir()) if p.is_file()},
+              "factors": {entity: [[str(day), factor] for day, factor in events]
+                          for entity, events in sorted(factors.items())}}
+    write_json(root / PANEL_FACTORS, report)
+    return report
+
 
 def dividend_rupees(subject: str) -> float | None:
     """Only explicit single rupee-per-share amounts; ambiguity is not a zero."""
@@ -159,7 +184,7 @@ def vendor_exceptions(closes, actions):
                         "exchange_close": float(row.get("CLOSE", row.get("ClsPric"))),
                         "exchange_last": float(row.get("LAST", row.get("LastPric"))),
                         "vendor_close": float(vendor.loc[observed_day])})
-            status = "ENTITLEMENT_BASIS_DIFFERENCE_REVIEW" if any(a.kind in ("rights", "demerger") for a in matches) else "UNEXPLAINED_SOURCE_DISAGREEMENT"
+            status = "ENTITLEMENT_BASIS_DIFFERENCE_REVIEW" if any(a.kind in ("rights", "demerger", "arrangement") for a in matches) else "UNEXPLAINED_SOURCE_DISAGREEMENT"
             if not matches and len(evidence) == 2 and all(math.isclose(e["exchange_last"], e["vendor_close"], abs_tol=1e-8) for e in evidence):
                 status = "VENDOR_LAST_VERSUS_EXCHANGE_CLOSE_CONFIRMED"
             out.append({"symbol": symbol, "instrument": name, "date": str(day.date()),
@@ -184,8 +209,14 @@ def main():
     add_archive_end_argument(parser)
     parser.add_argument("--write", action="store_true",
                         help="Write the valuation ledgers of a fresh directory instead of asserting saved ones")
+    parser.add_argument("--panel-factors", action="store_true",
+                        help="Stage 0 (MFT-212): write the panel's own factors; run before stage 1")
     args = parser.parse_args()
     root, pit_root = args.validation_dir, args.pit_root
+    if args.panel_factors:
+        report = write_panel_factors(root, pit_root)
+        print(f"{len(report['factors'])} entities with factors; rebuild matches the stored panel")
+        return
     out, successor_out = root / "reconciliation", root / "reconciliation" / "successors"
     resource.setrlimit(resource.RLIMIT_AS, (3 * 1024**3, 3 * 1024**3))
     protocol = read_json(out / "protocol.json")
@@ -199,17 +230,24 @@ def main():
     print("Loading unchanged signal panel and exchange series", flush=True)
     closes, frames = load_closes_pit(pit_root, end=args.end_date)
     del frames
-    raw, eq_audit = raw_panel(closes, pit_root=pit_root, archive_end=args.archive_end)
+    series = tuple(original["raw_price_audit"]["series"])  # as stage 1 read them (MFT-212)
+    raw, eq_audit = raw_panel(closes, series=series, pit_root=pit_root, archive_end=args.archive_end)
     be, be_audit = raw_panel(closes, series=("BE",), pit_root=pit_root, archive_end=args.archive_end)
     assert eq_audit["archive_content_sha256"] == original["raw_price_audit"]["archive_content_sha256"]
     assert eq_audit["archive_content_sha256"] == be_audit["archive_content_sha256"]
-    actions = load_actions()
+    actions = chain_actions()
     entities = []
     for line in (pit_root / "entities.jsonl").read_text().splitlines():
         row = json.loads(line)
         row["first_date"], row["last_date"] = date.fromisoformat(row["first_date"]), date.fromisoformat(row["last_date"])
         entities.append(Entity(**row))
-    native_factors = adjustment_factors(actions, entities)
+    if (root / PANEL_FACTORS).exists():
+        saved = read_json(root / PANEL_FACTORS)
+        assert saved["input_sha256"] == original["input_sha256"], "stage 0 read another panel"
+        native_factors = {entity: [(date.fromisoformat(day), factor) for day, factor in events]
+                          for entity, events in saved["factors"].items()}
+    else:  # a pre-package chain: the action list was the panel's whole factor set
+        native_factors = adjustment_factors(actions, entities)
     names = Counter("NSE_EQ_" + e.entity_id.split(":")[1] for e in entities)
     factors = {"NSE_EQ_" + e.entity_id.split(":")[1]: native_factors.get(e.entity_id, [])
                for e in entities if names["NSE_EQ_" + e.entity_id.split(":")[1]] == 1}

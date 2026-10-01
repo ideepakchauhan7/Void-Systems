@@ -262,4 +262,11 @@ def test_two_different_actions_on_one_name_both_survive(tmp_path) -> None:
 
 def test_adjustable_kinds_are_exactly_the_share_count_ones() -> None:
     assert set(ADJUSTABLE) == {"bonus", "split"}
-    assert set(UNADJUSTABLE) == {"rights", "demerger"}
+    assert set(UNADJUSTABLE) == {"rights", "demerger", "arrangement"}
+
+
+def test_schemes_of_arrangement_are_their_own_kind_and_abbreviated_splits_stay_other() -> None:
+    """MFT-212. pit_panel (hash-pinned) re-reads "Fv Splt Frm" by its "other" label."""
+    assert classify("Scheme Of Arrangement") == "arrangement"
+    assert classify("Demerger / Scheme Of Arrangement") == "demerger"
+    assert classify("Fv Splt Frm Rs 10 To Rs 2") == "other"

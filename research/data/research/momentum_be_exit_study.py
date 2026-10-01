@@ -90,7 +90,8 @@ def run_study(marked, raw, weights, basis, kinds, details, events, start, fees, 
                Path("research/data/research/momentum_reconciliation.py"), Path("research/data/research/india_costs.py")]
     inputs = protected + sources + list(parent.glob("*_daily.csv")) + [
         out / "protocol.json", root / "protocol.json", parent / "successor_reconciliation.json",
-        root / "reconciliation/successor_protocol.json"]
+        root / "reconciliation/successor_protocol.json"] + [
+        p for p in (root / "panel_factors.json",) if p.exists()]
     if dividend_delay_calendar_days is not None:
         inputs += sorted((ACTION_ROOT / "raw").glob("actions_*.jsonl"))
     fingerprints = {str(p): digest(p) for p in inputs}

@@ -71,7 +71,7 @@ DEFAULT_START = date(2015, 6, 1)
 # Actions that change the share count without changing what a holder owns.
 ADJUSTABLE = ("bonus", "split")
 # Actions that make a series discontinuous in a way no single factor repairs.
-UNADJUSTABLE = ("rights", "demerger")
+UNADJUSTABLE = ("rights", "demerger", "arrangement")
 
 
 @dataclass(frozen=True)
@@ -147,6 +147,12 @@ def classify(subject: str) -> str:
     text = (subject or "").lower()
     if "demerger" in text:
         return "demerger"
+    # MFT-212: a scheme of arrangement moves value between companies like a
+    # demerger, so it is its own kind, never "other". "Fv Splt Frm" rows stay
+    # "other" here: pit_panel (hash-pinned by the a2mom holdout) re-reads them as
+    # splits by that label, so consumers use pit_panel.abbreviated_splits.
+    if "scheme of arrangement" in text:
+        return "arrangement"
     if "rights" in text:
         return "rights"
     if "bonus" in text:
