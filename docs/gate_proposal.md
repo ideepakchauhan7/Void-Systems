@@ -622,7 +622,7 @@ Decide it now, while no candidate sits on either line. If approved, the approval
 
 **Implementation (a separate session, after approval).** One shared forward-ledger module generalising `momentum_forward_holdout.py` and `tom_shadow_ledger.py`; a `forward_assessment` in the ranker next to `pilot_assessment`; one systemd user timer per registered strategy (the MFT-154 pattern).
 
-## Proposed: one measurement package for the A2 pool and its sibling studies (MFT-199–202; PROPOSED 2026-10-01, not approved, not implemented)
+## Proposed: one measurement package for the A2 pool and its sibling studies (MFT-199–202; APPROVED 2026-10-01; implementation in progress)
 
 **Why.** The MFT-198 research debate (log 128, `docs/mft_readiness/evidence/mft-198-2026-10-01.md`) measured four defects. Each moves a2mom's deflated P by about ±0.02, which is the size of its margin over the pilot floor. They are not independent of each other's direction, so fixing one at a time would let the order of fixes choose the verdict.
 
@@ -645,9 +645,9 @@ It needs a frozen-holdout protocol amendment in the same change, because `moment
 
 **Universe decision taken first (Head of Trading, session chat, 2026-10-01):** ETF/MF units stay in a2mom's universe. The metals ETFs are declared and counted as one position for concentration (MFT-210). Excluding them would have been a new cell.
 
-**Who may approve.** It moves a2mom's own score, so it cannot be approved by the session that proposed it (this one). Approver: ____________ (Head of Trading), date ________.
+**Who may approve.** It moves a2mom's own score, so it cannot be approved by the session that proposed it. **APPROVED 2026-10-01 by Deepak Chauhan, Head of Trading, in session chat** (`docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md`).
 
-## Proposed: group-sequential forward boundaries for monthly books (MFT-203; PROPOSED 2026-10-01, not approved)
+## Proposed: group-sequential forward boundaries for monthly books (MFT-203; APPROVED 2026-10-01; implementation in progress)
 
 **Why.** Under MFT-181's single test (t ≥ 2.0 at ≥ 30 decisions), a true IR-1.1 monthly book passes 40.7% of the time and IR 0.7 19.8%, after 2.5 years (MFT-198, `process_agent/fwd.py`).
 
@@ -670,9 +670,9 @@ Fat tails are not modelled. Re-run with a block bootstrap of a2mom's own series 
 
 **The −12.5% relative stop stays a risk brake, not evidence.** Its block-bootstrap false-fire rate is 4–8% over 30 months at IR 1.1, and it catches a zero-edge book only 11–12% of the time within 12 months.
 
-Approver: ____________ (Head of Trading), date ________.
+**APPROVED 2026-10-01 by Deepak Chauhan, Head of Trading, in session chat** (`docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md`).
 
-## Proposed: pool membership checked in code (MFT-204; PROPOSED 2026-10-01, not approved)
+## Proposed: pool membership checked in code (MFT-204; APPROVED 2026-10-01; implementation in progress)
 
 **Why.** Under MFT-185 a cell is deflated only against its own pool. A variant of an existing signal registered as a new strategy escapes that benchmark (the defect-#11 pattern). `test_strategies.py` checks only that every document has an owning strategy.
 - Measured: pooling A2b into A2 moves SR0 0.1445 → 0.1429.
@@ -686,4 +686,4 @@ Approver: ____________ (Head of Trading), date ________.
 
 A2b and A2h belong in A2. Applies prospectively; existing verdicts are re-scored only under MFT-202.
 
-Approver: ____________ (Head of Trading), date ________.
+**APPROVED 2026-10-01 by Deepak Chauhan, Head of Trading, in session chat** (`docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md`).

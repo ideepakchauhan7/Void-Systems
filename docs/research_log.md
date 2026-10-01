@@ -3208,3 +3208,14 @@ On the Head of Trading's instruction in session chat: four agents (data integrit
 - **New cells:** R1 ETF momentum, E1 results reaction, 52-week high and the NIFTY iron condor are all cousins of existing pools, under 20% power once honestly pooled. None recommended.
 - **Kill criterion, stated before any fix:** after one approved whole-pool re-score with every fix (MFT-202), a stressed P below 0.90 at the executing broker's rates, or below 0.87 at most end dates, ends the a2mom pilot route.
 - **Decision (Head of Trading, session chat):** keep ETF/MF units in a2mom's universe and declare the metals exposure as one position (MFT-210). Follow-ups: MFT-199–210.
+
+## 129 · MFT-199–204 approved: one measurement package, a group-sequential forward rule, pool membership in code
+
+*2026-10-01 · Decision · Gates · status: Current*
+
+**Approved by the Head of Trading (Deepak Chauhan) in session chat, 2026-10-01.** Record: `docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md`; proposal text in `docs/gate_proposal.md` (the three sections dated 2026-10-01).
+- **Measurement package (MFT-199–202), applied together and once:** all tradable series in the PIT panel; demerger, rights and ETF-split factors; warmup ≥ formation + skip + one rebalance with folds starting on rebalance dates; a walk-forward = continuous invariant test; one whole-pool re-score at the 10 MFT-197 end dates; a frozen-holdout amendment.
+- **Kill criterion, fixed before the re-score:** a2mom stressed P < 0.90 at the executing broker's rates at the pinned end date, or < 0.87 at most end dates, ends the pilot route. No re-scoring afterwards.
+- **MFT-203:** futility at 12/24/36 decisions (t < −1.0/0/0.5); efficacy at 36 (t ≥ 2.7) or 60 (t ≥ 2.0), for slow books.
+- **MFT-204:** a new cell shares a pool at signal rank correlation ≥ 0.5, or with the same input and transform; the trial count becomes an effective count. A2b and A2h join A2.
+- No risk limit, DQ threshold or registration changes. MFT-022 and MFT-102 stand.
