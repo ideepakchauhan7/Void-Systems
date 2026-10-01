@@ -322,3 +322,22 @@ def test_an_abbreviated_face_value_split_is_read_as_a_split() -> None:
     fixed, untouched = abbreviated_splits([raw, agm])
     assert (fixed.kind, fixed.factor) == ("split", pytest.approx(0.1)) and fixed.adjustable
     assert untouched is agm
+
+
+def test_an_etf_unit_split_is_read_from_price_and_volume() -> None:
+    """MFT-201: NSE files no split rows for ETF units. A 1:100 split (GOLDBEES
+    2019-12-19, 0.00998) is a fall to <= 0.6 with traded units at least doubling;
+    a real ETF crash on thin volume (EBANK 2020-03-27, 0.27x) is not a split, and
+    neither is an equity's drop."""
+    from data.research.pit_panel import etf_split_factors
+    days = sessions("2019-12-17", 3)
+    frame = pd.DataFrame([
+        {"date": date.fromisoformat(d), "isin": i, "entity": i, "close": c, "volume": v}
+        for i, closes, volumes in [
+            ("INF_GOLD", [3359.6, 3359.6, 33.53], [1e4, 1e4, 3.8e6]),
+            ("INF_EBANK", [3810.0, 3810.0, 2238.7], [100.0, 100.0, 27.0]),
+            ("INE_EQ", [100.0, 100.0, 10.0], [1e4, 1e4, 1e5]),
+        ] for d, c, v in zip(days, closes, volumes)])
+    factors = etf_split_factors(frame)
+    assert list(factors) == ["INF_GOLD"]
+    assert factors["INF_GOLD"] == [(date.fromisoformat(days[2]), pytest.approx(0.00998, abs=1e-4))]

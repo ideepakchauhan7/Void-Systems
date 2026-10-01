@@ -114,6 +114,17 @@ IMPLIED_MAX_FACTOR = 0.90
 # -50% to -90% day (JSWSTEEL 2017-01-04, KARURVYSYA, ICIL, KPRMILL in the liquid
 # 500). Read here, behind a flag, because the nightly refresh rebuilds the live panel
 # with the defaults; the fix applies only with the approved re-score.
+# MFT-201: NSE's action feed has no split rows for ETF units (INF ISINs), so 33
+# unit splits (NIFTYBEES/GOLDBEES/BANKBEES 2019-12-19, 1:10 to 1:100) left -90% to
+# -99% days. A split is read from the bhavcopy: the close falls to <= 0.6 of the
+# last close while traded units at least double (units multiply; a real crash, EBANK
+# 2020-03-27, traded 0.27x). The factor is the close ratio, as MFT-200, because AMC
+# split ratios are set from NAV and are not always round (AXISGOLD 1:83).
+ETF_SPLIT_MAX_RATIO = 0.6
+ETF_SPLIT_MIN_VOLUME_RATIO = 2.0
+# AMCs split gold ETFs 1:100 (GOLDBEES 2019-12-19 reads 0.00998), below the 0.01
+# floor that guards share-count parses; half of it still refuses a 1:200 misread.
+ETF_SPLIT_MIN_FACTOR = 0.005
 _ABBREVIATED_SPLIT = re.compile(r"fv\s*splt\s*frm\s*" + _FACE, re.IGNORECASE)
 RIGHTS_FACE_VALUE_RANGE = (1.0, 10.0)
 _RIGHTS_RATIO = re.compile(r"rights(?:\s*issue)?\W*(\d+)\s*:\s*(\d+)", re.IGNORECASE)
@@ -287,6 +298,20 @@ def abbreviated_splits(actions: Iterable[CorporateAction]) -> list[CorporateActi
             action = replace(action, kind="split", factor=float(match.group(2)) / float(match.group(1)))
         out.append(action)
     return out
+
+
+def etf_split_factors(frame: pd.DataFrame) -> dict[str, list[tuple[date, float]]]:
+    """MFT-201 factors for ETF/MF unit splits, from `frame` rows labelled `entity`."""
+    units = frame[frame["isin"].astype(str).str.startswith("INF")].sort_values(["entity", "date"])
+    previous = units.groupby("entity")[["close", "volume"]].shift()
+    ratio = units["close"] / previous["close"]
+    volume_ratio = units["volume"] / previous["volume"]
+    hits = units[(ratio <= ETF_SPLIT_MAX_RATIO) & (ratio > 0.0) & (volume_ratio >= ETF_SPLIT_MIN_VOLUME_RATIO)]
+    out: dict[str, list[tuple[date, float]]] = defaultdict(list)
+    for entity, day, factor in zip(hits["entity"], hits["date"], ratio[hits.index]):
+        if factor >= ETF_SPLIT_MIN_FACTOR:
+            out[entity].append((day, float(factor)))
+    return dict(out)
 
 
 def rights_terms(subject: str) -> tuple[int, int, float] | None:
@@ -513,6 +538,7 @@ def build(
     series: tuple[str, ...] = DEFAULT_SERIES,
     implied_actions: bool = False,
     abbreviated_split_rows: bool = False,
+    etf_splits: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame, list[Entity], dict[str, list[tuple[date, float]]]]:
     frame = load_frame(bhavcopy_root, series)
     mapping, entities = build_identity_chains(frame)
@@ -539,10 +565,13 @@ def build(
     if abbreviated_split_rows:
         actions = abbreviated_splits(actions)
     factors = adjustment_factors(actions, entities)
-    if implied_actions:
+    if implied_actions or etf_splits:
         labelled = frame.assign(entity=[mapping.get(k, f"{k[0]}:{k[1]}") for k in
                                         zip(frame["symbol"].astype(str), frame["isin"].astype(str))])
-        for entity_id, events in implied_action_factors(labelled, actions, entities, factors).items():
+        extra = implied_action_factors(labelled, actions, entities, factors) if implied_actions else {}
+        for entity_id, events in (etf_split_factors(labelled) if etf_splits else {}).items():
+            extra[entity_id] = extra.get(entity_id, []) + events
+        for entity_id, events in extra.items():
             factors[entity_id] = sorted(factors.get(entity_id, []) + events)
     closes = adjusted_close_panel(frame, mapping, factors)
     turnover = turnover_panel(frame, mapping)
@@ -570,12 +599,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--abbreviated-splits", action="store_true",
         help="read NSE's 'Fv Splt Frm Rs X To Rs Y' rows as splits (MFT-211). Off by default.")
+    parser.add_argument(
+        "--etf-splits", action="store_true",
+        help="adjust ETF/MF unit splits read from the bhavcopy (MFT-201). Off by default.")
     args = parser.parse_args(argv)
     series = tuple(s.strip() for s in args.series.split(",") if s.strip())
 
     closes, turnover, entities, factors = build(
         bhavcopy_root=args.bhavcopy_root, actions_root=args.actions_root, series=series,
-        implied_actions=args.implied_actions, abbreviated_split_rows=args.abbreviated_splits)
+        implied_actions=args.implied_actions, abbreviated_split_rows=args.abbreviated_splits,
+        etf_splits=args.etf_splits)
 
     multi_isin = [e for e in entities if len(e.isins) > 1]
     print(f"entities: {len(entities):,}  ({len(multi_isin)} span more than one ISIN)")

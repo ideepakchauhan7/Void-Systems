@@ -3236,3 +3236,13 @@ Record: `docs/mft_readiness/evidence/mft-200-2026-10-01.md`. Code only, all off 
 - **`--implied-actions`:** the factor is the ex-date close over the last close before it. Demergers and arrangements are adjusted at or below 0.90 (the 0.1% tail of liquid overnight gaps). Rights are clipped to their theoretical ex-rights range. The ex-date open was rejected: NSE's special pre-open misprices it (demerger median |close/open| 4.9% against 1.2% on ordinary days).
 - **Effect:** liquid-500 extreme days 21 → 12 with MFT-199 + 200, and → 8 with MFT-211. The remainder is 6 ETF splits (MFT-201) plus real events. Upstox does not adjust demergers or rights, so lake validation reports the adjusted ex-dates (4 → 7 names).
 - **MFT-211 (new defect):** 14 "Fv Splt Frm Rs 10 To Rs 2" splits from 2016–19 are unparsed, so the live panel carries false −50% to −90% days, including JSWSTEEL 2017-01-04 (−90%) and three other liquid-500 names. The fix is gated (`--abbreviated-splits`) and needs Head of Trading approval to join the MFT-202 rebuild.
+
+## 132 · MFT-201: 33 ETF unit splits read from price and volume (gated); the package panel leaves 3 real liquid-500 extremes
+
+*2026-10-01 · Data & infrastructure · Data lake · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-201-2026-10-01.md`. Code only, off by default (`--etf-splits`); a default build is byte-identical; holdout hash-only amendment.
+- **Detection:** an INF ISIN whose close falls to ≤ 0.6 of the last close while units at least double. **Factor:** the close ratio (AMC ratios are not always round).
+- **Result:** 33 of 34 raw INF jumps are splits. EBANK 2020-03-27 (−41%, 0.27× volume) is a real crash and is left alone. The floor is 0.005 for 1:100 gold-ETF splits.
+- **The full package build** (MFT-199 + 200 + 201 + 211) cuts liquid-500 extreme days from 21 to 3, all real: Infibeam 2018, YESBANK 2020, and AURUM's special dividend.
+- **MFT-202 must also change the nightly refresh to pass the package flags**, or it will rebuild the old panel.
