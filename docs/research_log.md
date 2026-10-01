@@ -3246,3 +3246,9 @@ Record: `docs/mft_readiness/evidence/mft-201-2026-10-01.md`. Code only, off by d
 - **Result:** 33 of 34 raw INF jumps are splits. EBANK 2020-03-27 (−41%, 0.27× volume) is a real crash and is left alone. The floor is 0.005 for 1:100 gold-ETF splits.
 - **The full package build** (MFT-199 + 200 + 201 + 211) cuts liquid-500 extreme days from 21 to 3, all real: Infibeam 2018, YESBANK 2020, and AURUM's special dividend.
 - **MFT-202 must also change the nightly refresh to pass the package flags**, or it will rebuild the old panel.
+
+## 133 · MFT-211 approved: the 14 abbreviated face-value splits join the MFT-202 package rebuild
+
+*2026-10-01 · Decision · Data lake · status: Current*
+
+**Approved by the Head of Trading (Deepak Chauhan) in session chat, 2026-10-01.** Record: addendum to `docs/mft_readiness/evidence/mft-199-204-approval-2026-10-01.md`. `pit_panel --abbreviated-splits` (log 131) is applied in the single MFT-202 rebuild and re-score with MFT-199–201, under the same kill criterion. The package panel build is `pit_panel --series EQ,BE,BZ --implied-actions --abbreviated-splits --etf-splits`.
