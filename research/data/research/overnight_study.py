@@ -143,6 +143,17 @@ def universe_fingerprint(names: Sequence[str]) -> str:
     return hashlib.sha256("\n".join(sorted(names)).encode("utf-8")).hexdigest()[:12]
 
 
+def priced_universe_fingerprint(panel: pd.DataFrame) -> str:
+    """The names priced at least once inside the study window (MFT-208).
+
+    Hashing every panel column instead (the old basis, still recorded as
+    `panel_columns_fingerprint`) counted names that only list after the end
+    date, so it moved with every new listing and missed nothing it should
+    have caught: a different universe could share it.
+    """
+    return universe_fingerprint(list(panel.columns[panel.notna().any()]))
+
+
 def instrument_class_for(venue: str, segment: str) -> InstrumentClass:
     if venue in ("indexproxy", "indexfut"):
         return InstrumentClass.EQUITY_FUTURES
@@ -232,7 +243,8 @@ def run_cell(
         "rule": rule,
         "instrument_class": instrument_class_for(venue, segment).value,
         "instruments": panel.shape[1],
-        "universe_fingerprint": universe_fingerprint(list(panel.columns)),
+        "universe_fingerprint": priced_universe_fingerprint(panel),
+        "panel_columns_fingerprint": universe_fingerprint(list(panel.columns)),
         "sessions": int(panel.shape[0] // 2),
         "first_session": str(panel.index[0].date()),
         "last_session": str(panel.index[-1].date()),

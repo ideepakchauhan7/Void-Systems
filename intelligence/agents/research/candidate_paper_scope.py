@@ -40,7 +40,7 @@ from agents.research.alpha_candidate_ranker import (
 )
 from data.research.liquid_universe import UniverseParams, rebalance_dates, select_universe
 from data.research.momentum_study import PIT_PANEL_ROOT, load_closes_pit, pit_notional_panel
-from data.research.overnight_study import universe_fingerprint
+from data.research.overnight_study import priced_universe_fingerprint
 
 IST = ZoneInfo("Asia/Kolkata")
 INSTRUMENT_MASTER_PATH = Path("research/data/reference_data/instruments.json")
@@ -117,11 +117,11 @@ def build_scope(
     params = UniverseParams()
     membership_date, members = last_completed_membership(pit_notional_panel(pit_root), as_of_ts, params)
 
-    # Fingerprinted exactly as momentum_study does: every entity the price panel
-    # held up to as_of. Equal to the candidate's only when as_of is its last_session.
+    # Fingerprinted exactly as momentum_study does: every entity priced up to
+    # as_of. Equal to the candidate's only when as_of is its last_session.
     closes, _ = load_closes_pit(pit_root)
     closes = closes.loc[:as_of_ts]
-    fingerprint = universe_fingerprint(list(closes.columns[closes.notna().any()]))
+    fingerprint = priced_universe_fingerprint(closes)
 
     entities = entity_isins(pit_root)
     live_isins, master_as_of = nse_eq_isins(master_path)

@@ -82,6 +82,7 @@ from data.research.overnight_signal import (  # noqa: E402
 from data.research.overnight_study import (  # noqa: E402
     load_universe_file,
     resolve_universe,
+    priced_universe_fingerprint,
     universe_fingerprint,
 )
 from data.research.reversal_signal import (  # noqa: E402
@@ -172,7 +173,8 @@ def run_cell(
         "construction": construction,
         "instrument_class": InstrumentClass.EQUITY_INTRADAY.value,
         "instruments": panel.shape[1],
-        "universe_fingerprint": universe_fingerprint(list(panel.columns)),
+        "universe_fingerprint": priced_universe_fingerprint(panel),
+        "panel_columns_fingerprint": universe_fingerprint(list(panel.columns)),
         "sessions": int(panel.shape[0] // 2),
         "first_session": str(panel.index[0].date()),
         "last_session": str(panel.index[-1].date()),

@@ -99,7 +99,7 @@ from data.research.momentum_signal import (  # noqa: E402
     make_momentum_signal,
     momentum_positions,
 )
-from data.research.overnight_study import universe_fingerprint  # noqa: E402
+from data.research.overnight_study import priced_universe_fingerprint, universe_fingerprint  # noqa: E402
 
 GRID: list[tuple[tuple[int, int], str, str]] = [
     (lookback, construction, leg)
@@ -488,7 +488,8 @@ def run_cell(
         "leg": params.leg,
         "instrument_class": InstrumentClass.EQUITY_DELIVERY.value,
         "universe_source": "data.research.liquid_universe (point-in-time)",
-        "universe_fingerprint": universe_fingerprint(list(closes.columns)),
+        "universe_fingerprint": priced_universe_fingerprint(closes),
+        "panel_columns_fingerprint": universe_fingerprint(list(closes.columns)),
         "universe_members_ever": int(membership.any(axis=0).sum()),
         "sessions": int(closes.shape[0]),
         "first_session": str(closes.index[0].date()),

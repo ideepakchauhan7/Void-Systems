@@ -150,7 +150,7 @@ from data.research.momentum_study import (  # noqa: E402
     pit_isin_aliases,
     pit_notional_panel,
 )
-from data.research.overnight_study import universe_fingerprint  # noqa: E402
+from data.research.overnight_study import priced_universe_fingerprint, universe_fingerprint  # noqa: E402
 
 GRID: list[tuple[int, str, str]] = [
     (holding, construction, leg)
@@ -476,7 +476,8 @@ def run_cell(
         ),
         "excluded_impossible_print_names": excluded_names,
         "impossible_print_threshold": MAX_SESSION_MOVE,
-        "universe_fingerprint": universe_fingerprint(list(closes.columns)),
+        "universe_fingerprint": priced_universe_fingerprint(closes),
+        "panel_columns_fingerprint": universe_fingerprint(list(closes.columns)),
         "universe_members_ever": int(membership.any(axis=0).sum()),
         "sessions": int(closes.shape[0]),
         "first_session": str(closes.index[0].date()),

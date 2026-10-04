@@ -3297,3 +3297,14 @@ Record: `docs/mft_readiness/evidence/mft-203-2026-10-01.md`; bootstrap `intellig
 - **Adoption check:** a block bootstrap of a2mom's own per-rebalance excess (blocks 1, 6, 12). False pass at IR 0 is 1.9–2.3% (single test 2.0–2.6%); pass at IR 1.1 is 67–68% (single test ~40%).
 - **Rule:** monthly-or-slower books are judged at 12/24/36/60 decisions: futility below t −1.0/0/0.5; efficacy t ≥ 2.7 at 36 or ≥ 2.0 at 60; 60 without efficacy fails. BH across forward strategies is unchanged. No efficacy before 6 months.
 - Faster books keep MFT-181's single test. No cell is registered, so no judgement moves.
+
+## 138 · MFT-208: the universe fingerprint hashes names priced in the window, not every panel column
+
+*2026-10-04 · Approval · Research infrastructure · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-208-2026-10-04.md`. **Hash-only holdout amendment approved by the Head of Trading (Deepak Chauhan), in session chat 2026-10-04.**
+- **Defect:** `universe_fingerprint(closes.columns)` counted names with no price before the end date. On today's panel it reads `88ec86c870f3` at both 2026-09-04 (30 unpriced columns) and 2026-09-16 (21), so it could not tell two windows apart.
+- **Fix:** `overnight_study.priced_universe_fingerprint` hashes only the names priced in the window (`5d8fdce4daf1` and `2bcaed06fb09` respectively). Eight study modules record it as `universe_fingerprint` and keep the old value as `panel_columns_fingerprint`. `candidate_paper_scope` uses the same helper.
+- **Holdout:** `momentum_study.py` re-pinned (`db3a77c4…` → `28b3f1e7…`) at 0 decisions. The observer never reads the fingerprint, and no signal, selection, cost or gate code changed.
+- **Compare rule:** results are comparable only when both documents carry `panel_columns_fingerprint` and their `universe_fingerprint` values match. Older documents are on the old basis.
+- No published reading changes.

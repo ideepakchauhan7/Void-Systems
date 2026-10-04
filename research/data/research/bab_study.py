@@ -79,7 +79,7 @@ from data.research.india_costs import InstrumentClass  # noqa: E402
 from data.research.liquid_universe import UniverseParams, rebalance_dates, select_universe  # noqa: E402
 from data.research.momentum_signal import SESSIONS_PER_MONTH, longonly_weights  # noqa: E402
 from data.research.momentum_study import load_closes_pit, pit_notional_panel  # noqa: E402
-from data.research.overnight_study import universe_fingerprint  # noqa: E402
+from data.research.overnight_study import priced_universe_fingerprint, universe_fingerprint  # noqa: E402
 
 HEDGE_INDEX_KEY = "NSE_INDEX|Nifty 50"
 
@@ -227,7 +227,8 @@ def run_cell(
         "beta_index": HEDGE_INDEX_KEY,
         "universe_source": "data.research.liquid_universe on pit_panel turnover (point-in-time)",
         "price_source": "pit_panel (survivorship-free, corporate-action-adjusted)",
-        "universe_fingerprint": universe_fingerprint(list(closes.columns)),
+        "universe_fingerprint": priced_universe_fingerprint(closes),
+        "panel_columns_fingerprint": universe_fingerprint(list(closes.columns)),
         "universe_members_ever": int(membership.any(axis=0).sum()),
         "sessions": int(closes.shape[0]),
         "first_session": str(closes.index[0].date()),

@@ -105,7 +105,7 @@ from data.research.momentum_signal import (  # noqa: E402
     momentum_positions,
 )
 from data.research.momentum_study import load_closes  # noqa: E402
-from data.research.overnight_study import universe_fingerprint  # noqa: E402
+from data.research.overnight_study import priced_universe_fingerprint, universe_fingerprint  # noqa: E402
 
 # The index the hedge is written against. NIFTY 50 futures are the deepest
 # equity-index contract on the exchange, so the hedge leg is the one part of this
@@ -261,7 +261,8 @@ def run_cell(
         "beta_min_sessions": MIN_BETA_SESSIONS,
         "beta_default_when_unestimable": DEFAULT_BETA,
         "universe_source": "data.research.liquid_universe (point-in-time)",
-        "universe_fingerprint": universe_fingerprint(cash_columns),
+        "universe_fingerprint": priced_universe_fingerprint(panel[cash_columns]),
+        "panel_columns_fingerprint": universe_fingerprint(cash_columns),
         "universe_members_ever": int(membership.any(axis=0).sum()),
         "sessions": int(panel.shape[0]),
         "first_session": str(panel.index[0].date()),

@@ -13,7 +13,7 @@
   "minimum_evidence": "At least 12 complete post-cutoff monthly decisions before an annual summary; profitability still requires the existing statistical, paper, approval, and operational gates.",
   "frozen_source_sha256": {
     "research/data/research/momentum_signal.py": "72ca223a6ce3b8eabaea9088087eab0736a6c9b6191f63ec494913b48aeae58f",
-    "research/data/research/momentum_study.py": "db3a77c4ba9960bdc79f4db44699feb923b8942d772c14bf057472e6d8f5498d",
+    "research/data/research/momentum_study.py": "28b3f1e792620cd722c3925cfcb9a11d822792825f8e3e1603e47a444f3e8b5f",
     "research/data/research/liquid_universe.py": "2a1f24d3d113a1ed711d88dd68566ebe4b243f7e30de4d331492c650b9e6bcda",
     "research/data/research/pit_panel.py": "abd46fbff3648883227a069c3aeee21b23b5d5c6eb54e443bf89f0f36c0566eb"
   },
@@ -188,6 +188,24 @@
       },
       "reason": {
         "research/data/research/pit_panel.py": "MFT-202 promotion (2026-10-01): the approved package becomes pit_panel's default (EQ,BE,BZ series; demerger/arrangement/rights, abbreviated-split and ETF-split factors; MFT-199/200/201/211), so the nightly refresh keeps it. The live panel was rebuilt; NOT hash-only: the observer reads a different panel from tonight. The previous panel is in runtime/mft202_panel_backup_20261001/ and rebuilds with --series EQ --no-implied-actions --no-abbreviated-splits --no-etf-splits. 0 forward decisions exist, so no recorded decision is re-marked."
+      }
+    },
+    {
+      "date": "2026-10-04",
+      "approved_by": {
+        "name": "Deepak Chauhan",
+        "role": "Head of Trading",
+        "record": "docs/mft_readiness/evidence/mft-208-2026-10-04.md"
+      },
+      "decisions_recorded_at_amendment": 0,
+      "source_hash_changes": {
+        "research/data/research/momentum_study.py": {
+          "from": "db3a77c4ba9960bdc79f4db44699feb923b8942d772c14bf057472e6d8f5498d",
+          "to": "28b3f1e792620cd722c3925cfcb9a11d822792825f8e3e1603e47a444f3e8b5f"
+        }
+      },
+      "reason": {
+        "research/data/research/momentum_study.py": "MFT-208 (2026-10-04): the evidence document's study.universe_fingerprint is hashed over names priced inside the window (overnight_study.priced_universe_fingerprint); the old all-columns value is kept as study.panel_columns_fingerprint. Metadata only and hash-only for the holdout: the observer never reads the fingerprint, and no signal, selection, cost or decision code changed."
       }
     }
   ]

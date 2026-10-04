@@ -142,7 +142,7 @@ from data.research.momentum_study import (  # noqa: E402
     load_closes_pit,
     pit_notional_panel,
 )
-from data.research.overnight_study import universe_fingerprint  # noqa: E402
+from data.research.overnight_study import priced_universe_fingerprint, universe_fingerprint  # noqa: E402
 
 # The literature's window is 90 calendar days. Fixed, not swept.
 HOLDING = 60
@@ -512,7 +512,8 @@ def run_cell(
                                 "corporate-action adjusted, validated return-for-return "
                                 "against the Upstox lake"),
         "excluded_impossible_print_names": excluded_names,
-        "universe_fingerprint": universe_fingerprint(list(closes.columns)),
+        "universe_fingerprint": priced_universe_fingerprint(closes),
+        "panel_columns_fingerprint": universe_fingerprint(list(closes.columns)),
         "universe_members_ever": int(membership.any(axis=0).sum()),
         "sessions": int(closes.shape[0]),
         "first_session": str(closes.index[0].date()),

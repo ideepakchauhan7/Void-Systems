@@ -67,6 +67,7 @@ from data.research.bar_backtester import (  # noqa: E402
 from data.research.india_costs import InstrumentClass  # noqa: E402
 from data.research.overnight_study import (  # noqa: E402
     load_universe_file,
+    priced_universe_fingerprint,
     universe_fingerprint,
 )
 from data.research.pairs_signal import (  # noqa: E402
@@ -213,7 +214,8 @@ def run_cell(
         "declared_pairs": len(pairs),
         "pairs_traded": len(traded),
         "sector_groups": {name: list(members) for name, members in SECTORS.items()},
-        "universe_fingerprint": universe_fingerprint(list(closes.columns)),
+        "universe_fingerprint": priced_universe_fingerprint(closes),
+        "panel_columns_fingerprint": universe_fingerprint(list(closes.columns)),
         "sessions": int(closes.shape[0]),
         "first_session": str(closes.index[0].date()),
         "last_session": str(closes.index[-1].date()),
