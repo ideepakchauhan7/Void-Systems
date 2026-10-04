@@ -1206,3 +1206,61 @@ def test_the_ranker_scores_the_declared_series_not_the_annualised_sharpe(tmp_pat
     assert deflated["deflated_probability"] == expected["deflated_probability"]
     assert deflated["n_observations"] == 69 and deflated["skewness"] == 0.9
     assert deflated["sharpe_basis"].startswith("per observation, measured directly on excess")
+
+
+# ---------------------------------------------------------------------------
+# MFT-221 P4: margined derivative books (Head of Trading, 2026-10-05)
+# ---------------------------------------------------------------------------
+
+MONTH = 21 * 375.0
+
+
+def _margined(**kw):
+    block = dict(instrument_class="equity_options", short_premium=True,
+                 margin_per_lot_inr=200_000.0, notional_per_lot_inr=1_700_000.0,
+                 lots_per_leg=20, sample_start="2019-01-01", sample_end="2025-12-31")
+    block.update(kw)
+    return block
+
+
+def test_a_margined_book_pays_the_time_term_on_margin_only() -> None:
+    from agents.research.alpha_candidate_ranker import required_net_edge_bps
+
+    assert 54.0 < required_net_edge_bps(MONTH)[0] < 55.0
+    assert required_net_edge_bps(MONTH, 0.5)[0] == required_net_edge_bps(MONTH)[0] / 2
+    assert required_net_edge_bps(MONTH, 200_000 / 1_700_000)[0] == 10.0   # design floor binds
+    assert _gate(_ev(net_edge_bps=21.4, holding_period_minutes=MONTH,
+                     margined_book=_margined()), "net_edge_bps").passed
+    assert not _gate(_ev(net_edge_bps=21.4, holding_period_minutes=MONTH), "net_edge_bps").passed
+
+
+def test_long_premium_and_malformed_blocks_keep_the_notional_hurdle() -> None:
+    for block in (_margined(short_premium=False), _margined(instrument_class="equity_delivery"),
+                  _margined(margin_per_lot_inr=2_000_000.0), _margined(margin_per_lot_inr=None)):
+        assert not _gate(_ev(net_edge_bps=21.4, holding_period_minutes=MONTH,
+                             margined_book=block), "net_edge_bps").passed
+
+
+def _granularity(block, risk=None):
+    return _gate(_ev(gross_notional=5_000_000.0, instruments_held=1, margined_book=block,
+                     risk={"capital_basis": "margin"} if risk is None else risk),
+                 "position_granularity")
+
+
+def test_lots_count_against_margin_only_with_every_guard() -> None:
+    gate = _granularity(_margined())
+    assert gate.passed and "margined book" in gate.detail          # 25 lots a leg on margin
+    futures = _granularity(_margined(instrument_class="equity_futures", short_premium=None))
+    assert futures.passed
+
+
+def test_a_failed_guard_falls_back_to_the_notional_rule() -> None:
+    cases = {
+        "crash": _granularity(_margined(sample_start="2021-01-01")),
+        "capital": _granularity(_margined(), risk={"capital_basis": "notional"}),
+        "overlevered": _granularity(_margined(lots_per_leg=30)),       # 30 x 2L > 5M
+        "too few": _granularity(_margined(lots_per_leg=5)),
+    }
+    for why, gate in cases.items():
+        assert not gate.passed, why                                  # 5M / 17L = 2.9 lots
+        assert "margined-book rule not applied" in gate.detail, why

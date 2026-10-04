@@ -61,7 +61,9 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 from data.research.black_scholes import (  # noqa: E402
     DEFAULT_RATE,
     implied_vol_from_straddle,
+    lot_quantised_delta,
     straddle_delta,
+    whole_lots,
 )
 from data.research.india_costs import InstrumentClass, one_side  # noqa: E402
 
@@ -95,6 +97,7 @@ class Straddle:
     # Session-by-session premium between entry and exit. A hedge has to be
     # recomputed as spot moves, so the whole path is needed, not the endpoints.
     path: tuple[tuple[str, float], ...] = ()
+    lot_size: int = 0
 
 
 def load_chain(root: Path = OPTIONS_ROOT) -> pd.DataFrame:
@@ -156,10 +159,11 @@ def build_straddles(chain: pd.DataFrame, entry_offset: int, strike_offset: int) 
             for ts, group_by_ts in held.groupby("ts")
             if set(group_by_ts["option_type"]) == {"CE", "PE"}
         )
+        lot = int(group["lot_size"].iloc[0]) if "lot_size" in group else 0
         straddles.append(Straddle(
             expiry=str(expiry), entry_date=str(entry_ts.date()), exit_date=str(exit_ts.date()),
             strike=float(strike), spot_at_entry=spot,
-            entry_premium=entry_premium, exit_premium=exit_premium, path=path))
+            entry_premium=entry_premium, exit_premium=exit_premium, path=path, lot_size=lot))
     return straddles
 
 
@@ -251,7 +255,14 @@ def evaluate_hedged(
     for s in straddles:
         if len(s.path) < 2:
             continue
-        units = gross_notional / s.spot_at_entry
+        # P3 (2026-10-05): the book is whole lots inside gross_notional and the
+        # hedge is whole lots too. A straddle with no recorded lot size is not
+        # traded rather than sized fractionally.
+        lots = whole_lots(gross_notional, s.spot_at_entry, s.lot_size)
+        if lots == 0:
+            continue
+        units = float(lots * s.lot_size)
+        book = units * s.spot_at_entry
         expiry_ts = pd.Timestamp(s.expiry)
 
         # The straddle's own P&L uses the full path and needs no model at all.
@@ -272,7 +283,8 @@ def evaluate_hedged(
             vol = implied_vol_from_straddle(premium, underlying, s.strike, years, rate)
             if vol is None:
                 continue
-            deltas[date] = straddle_delta(underlying, s.strike, years, vol, rate)
+            deltas[date] = lot_quantised_delta(
+                straddle_delta(underlying, s.strike, years, vol, rate), units, s.lot_size)
         if not deltas:
             continue
 
@@ -317,12 +329,12 @@ def evaluate_hedged(
             "expiry": s.expiry, "entry_date": s.entry_date, "strike": s.strike,
             "spot": s.spot_at_entry,
             "premium_pct_of_spot": premiums[0] / s.spot_at_entry,
-            "rehedges": len(deltas),
-            "straddle_bps": straddle_pnl / gross_notional * 1e4,
-            "hedge_bps": hedge_pnl / gross_notional * 1e4,
-            "gross_bps": gross / gross_notional * 1e4,
-            "cost_bps": cost / gross_notional * 1e4,
-            "net_bps": (gross - cost) / gross_notional * 1e4,
+            "rehedges": len(deltas), "lots": lots,
+            "straddle_bps": straddle_pnl / book * 1e4,
+            "hedge_bps": hedge_pnl / book * 1e4,
+            "gross_bps": gross / book * 1e4,
+            "cost_bps": cost / book * 1e4,
+            "net_bps": (gross - cost) / book * 1e4,
         })
     if not rows:
         return pd.DataFrame(columns=["expiry", "entry_date", "net_bps"])

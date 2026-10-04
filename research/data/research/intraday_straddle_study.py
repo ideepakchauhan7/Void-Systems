@@ -95,7 +95,9 @@ from data.research.bar_backtester import load_bars  # noqa: E402
 from data.research.black_scholes import (  # noqa: E402
     DEFAULT_RATE,
     implied_vol_from_straddle,
+    lot_quantised_delta,
     straddle_delta,
+    whole_lots,
 )
 from data.research.india_costs import InstrumentClass, one_side  # noqa: E402
 
@@ -136,6 +138,7 @@ class SessionTrade:
     hedge_bps: float
     gross_bps: float
     rehedges: int
+    notional: float = GROSS_NOTIONAL
 
 
 def load_option_minutes(lake: Path) -> pd.DataFrame:
@@ -154,8 +157,8 @@ def load_option_minutes(lake: Path) -> pd.DataFrame:
                     continue
                 rows.append((stamp, row["expiry"], float(row["strike"]),
                              row["option_type"], float(row["close"]),
-                             float(row["spot_at_entry"])))
-    frame = pd.DataFrame(rows, columns=["ts", "expiry", "strike", "type", "close", "spot_ref"])
+                             float(row["spot_at_entry"]), int(row["lot_size"])))
+    frame = pd.DataFrame(rows, columns=["ts", "expiry", "strike", "type", "close", "spot_ref", "lot_size"])
     return frame.sort_values("ts").reset_index(drop=True)
 
 
@@ -167,7 +170,8 @@ def load_spot_minutes(lake_root: Path) -> pd.Series:
 
 
 def build_session_trades(options: pd.DataFrame, spot: pd.Series, *,
-                         entry_time: str = ENTRY_TIME, exit_time: str = EXIT_TIME) -> list[SessionTrade]:
+                         entry_time: str = ENTRY_TIME, exit_time: str = EXIT_TIME,
+                         notional: float = GROSS_NOTIONAL) -> list[SessionTrade]:
     """One short delta-hedged ATM straddle per session, 11:00 to 15:29.
 
     The strike is chosen from the spot at ENTRY, never from where the session
@@ -218,7 +222,13 @@ def build_session_trades(options: pd.DataFrame, spot: pd.Series, *,
         if len(window) < 2:
             continue
 
-        units = GROSS_NOTIONAL / spot_in
+        # P3 (2026-10-05): whole lots inside the declared book, hedged in whole lots.
+        lot = int(chain["lot_size"].iloc[0])
+        lots = whole_lots(notional, spot_in, lot)
+        if lots == 0:
+            continue
+        units = float(lots * lot)
+        book = units * spot_in
         premium_in = float(window.iloc[0])
         premium_out = float(window.iloc[-1])
         straddle_pnl = -(premium_out - premium_in) * units
@@ -245,7 +255,8 @@ def build_session_trades(options: pd.DataFrame, spot: pd.Series, *,
             # The short straddle carries -straddle_delta (the LONG straddle's
             # delta, black_scholes.py), so the hedge holds +straddle_delta. Until
             # 2026-10-05 this read -straddle_delta and doubled the exposure.
-            delta = previous_delta if vol is None else straddle_delta(level, strike, years, vol, DEFAULT_RATE)
+            delta = previous_delta if vol is None else lot_quantised_delta(
+                straddle_delta(level, strike, years, vol, DEFAULT_RATE), units, lot)
             if i + 1 < len(marks):
                 nxt = float(spot.loc[marks[i + 1]])
                 hedge_pnl += delta * units * (nxt - level)
@@ -264,10 +275,10 @@ def build_session_trades(options: pd.DataFrame, spot: pd.Series, *,
         trades.append(SessionTrade(
             session=session, expiry=expiry, strike=strike, spot_at_entry=spot_in,
             premium_in=premium_in * units, premium_out=premium_out * units,
-            straddle_bps=straddle_pnl / GROSS_NOTIONAL * 1e4,
-            hedge_bps=hedge_pnl / GROSS_NOTIONAL * 1e4,
-            gross_bps=gross / GROSS_NOTIONAL * 1e4,
-            rehedges=rehedges,
+            straddle_bps=straddle_pnl / book * 1e4,
+            hedge_bps=hedge_pnl / book * 1e4,
+            gross_bps=gross / book * 1e4,
+            rehedges=rehedges, notional=book,
         ))
         trades[-1].__dict__["hedge_orders"] = hedge_orders
     return trades
@@ -293,7 +304,7 @@ def cost_bps(trade: SessionTrade, option_slippage_bps: float) -> float:
         hedge += (one_side(traded, sell_side=is_sell,
                            instrument_class=InstrumentClass.EQUITY_FUTURES).total
                   + traded * FUTURES_SLIPPAGE_BPS / 10000.0)
-    return (option + hedge) / GROSS_NOTIONAL * 1e4
+    return (option + hedge) / trade.notional * 1e4
 
 
 def t_stat(values: np.ndarray) -> float:

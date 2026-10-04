@@ -87,6 +87,30 @@ def straddle_delta(spot: float, strike: float, years: float, vol: float, rate: f
     return 2.0 * call_delta(spot, strike, years, vol, rate) - 1.0
 
 
+def whole_lots(notional: float, spot: float, lot_size: int) -> int:
+    """Whole contracts a book of `notional` can hold, rounded DOWN (P3, 2026-10-05).
+
+    A futures-hedged study states its book in rupees; the exchange trades lots.
+    Rounding down keeps the position inside the declared book.
+    """
+    if lot_size <= 0 or spot <= 0.0:
+        return 0
+    return int(notional // (spot * lot_size))
+
+
+def lot_quantised_delta(delta: float, option_units: float, lot_size: int) -> float:
+    """The hedge ratio a futures hedge can actually hold (P3, 2026-10-05).
+
+    `delta` is the hedge as a fraction of the option position; the exchange only
+    trades whole lots, so the hedge is rounded to the nearest lot and returned
+    as a fraction again. At INR 5M on NIFTY (~3 lots) one lot is ~0.3 of delta,
+    which is the granularity a real book would hedge at.
+    """
+    if option_units <= 0.0 or lot_size <= 0:
+        return 0.0
+    return round(delta * option_units / lot_size) * lot_size / option_units
+
+
 def gamma(spot: float, strike: float, years: float, vol: float, rate: float = DEFAULT_RATE) -> float:
     """Identical for a call and a put (both share the same d1) -- the rate of
     change of delta per unit move in spot. Zero at/after expiry (or with zero

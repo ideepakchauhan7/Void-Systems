@@ -212,6 +212,16 @@ MIN_LEGS_FOR_TRIMMED_CAPACITY = 30
 # describing anything tradable" -- now enforced rather than remembered.
 MIN_POSITION_UNITS_PER_LEG = 10.0
 
+# MFT-221 P4 (Head of Trading, 2026-10-05) -- margined derivative books. A short
+# option or futures book posts margin, not notional, so (a) the risk-free time
+# term of the net-edge hurdle is charged on margin, and (b) granularity counts
+# lots against margin -- (b) only when the drawdown is declared on margin capital
+# at that leverage and the sample spans the 2020 crash. Opt-in by a
+# `margined_book` block; long-only cash, ETFs and long-premium options keep the
+# notional rules.
+MARGINED_CLASSES = frozenset({"equity_futures", "equity_options"})
+MARGINED_CRASH_WINDOW = ("2020-02-01", "2020-04-30")
+
 # A long-only book must beat an equal-weighted hold of its own universe by more
 # than noise. A2c measured the alternative: scored against NIFTY 50 instead, A2b
 # reported ~860 bps/yr of a size-and-breadth premium it merely inherited as
@@ -321,6 +331,7 @@ class CandidateEvidence:
     cost_sensitivity: dict | None = None
     portfolio_study: dict | None = None
     portfolio_evidence: dict | None = None
+    margined_book: dict | None = None
     max_drawdown: float = 0.0
     profit_factor: float = 0.0
     gates: list[Gate] = field(default_factory=list)
@@ -498,6 +509,7 @@ def load_evidence(data: dict, source: str) -> CandidateEvidence:
         portfolio_study=(data["study"] if isinstance(data.get("study"), dict)
                          and "portfolio_of" in data["study"] else None),
         portfolio_evidence=data.get("portfolio_evidence") if isinstance(data.get("portfolio_evidence"), dict) else None,
+        margined_book=data.get("margined_book") if isinstance(data.get("margined_book"), dict) else None,
         generated_at=str(data.get("generated_at") or ""),
         risk=data.get("risk") if isinstance(data.get("risk"), dict) else None,
         cost_sensitivity=data.get("cost_sensitivity") if isinstance(data.get("cost_sensitivity"), dict) else None,
@@ -558,22 +570,64 @@ def per_observation_scale(evidence: CandidateEvidence) -> float | None:
     return None
 
 
-def required_net_edge_bps(holding_period_minutes: float | None) -> tuple[float, str]:
+def margin_fraction(evidence: CandidateEvidence) -> float | None:
+    """MFT-221 P4 scope: margin / notional for an eligible margined book, else None.
+
+    Eligible means a `margined_book` block naming a futures book, or an options
+    book that is short premium, with 0 < margin <= notional per lot. Anything
+    malformed is not eligible and keeps the notional rules.
+    """
+    block = evidence.margined_book
+    if not isinstance(block, dict) or block.get("instrument_class") not in MARGINED_CLASSES:
+        return None
+    if block["instrument_class"] == "equity_options" and block.get("short_premium") is not True:
+        return None
+    margin, notional = _opt_float(block.get("margin_per_lot_inr")), _opt_float(block.get("notional_per_lot_inr"))
+    if margin is None or notional is None or not 0.0 < margin <= notional:
+        return None
+    return margin / notional
+
+
+def required_net_edge_bps(holding_period_minutes: float | None,
+                          margin_frac: float | None = None) -> tuple[float, str]:
     """The net-edge hurdle for a given holding period, and how it was arrived at.
 
     Whichever is larger: the desk's 10 bps design rule, or the risk-free return
     over the same holding period. A round trip held for a quarter must beat a
     quarter of T-bills, not a number written for a strategy that squares off by
-    the bell.
+    the bell. For a margined book (MFT-221 P4) only the posted margin forgoes
+    the risk-free rate, so the time term is scaled by margin / notional.
     """
     if not holding_period_minutes or holding_period_minutes <= 0.0:
         return MIN_NET_EDGE_BPS, "holding period not reported, so the flat design rule applies"
     years = holding_period_minutes / TRADING_MINUTES_PER_YEAR
-    hurdle = ANNUAL_RISK_FREE_RATE * years * 10000.0
+    scale = 1.0 if margin_frac is None else margin_frac
+    hurdle = ANNUAL_RISK_FREE_RATE * years * scale * 10000.0
+    on = "" if margin_frac is None else f" on margin ({margin_frac:.1%} of notional, MFT-221)"
     if hurdle <= MIN_NET_EDGE_BPS:
-        return MIN_NET_EDGE_BPS, f"{years * 252:.1f}-session hold; the 10 bps design rule binds"
-    return hurdle, (f"{years * 252:.1f}-session hold at {ANNUAL_RISK_FREE_RATE:.1%}/yr risk-free "
+        return MIN_NET_EDGE_BPS, f"{years * 252:.1f}-session hold{on}; the 10 bps design rule binds"
+    return hurdle, (f"{years * 252:.1f}-session hold at {ANNUAL_RISK_FREE_RATE:.1%}/yr risk-free{on} "
                     f"= {hurdle:.2f} bps, which binds above the 10 bps design rule")
+
+
+def margined_granularity(evidence: CandidateEvidence) -> tuple[float | None, str]:
+    """MFT-221 P4(b): lots a leg counted against margin, or None with the guard that failed."""
+    if margin_fraction(evidence) is None:
+        return None, "not an eligible margined book"
+    block, risk = evidence.margined_book, evidence.risk if isinstance(evidence.risk, dict) else {}
+    margin = float(block["margin_per_lot_inr"])
+    lots = _opt_float(block.get("lots_per_leg"))
+    legs, book = evidence.instruments_held, evidence.gross_notional
+    if not legs or not book:
+        return None, "gross_notional and instruments_held are needed"
+    if lots is None or lots < MIN_POSITION_UNITS_PER_LEG or lots * margin * legs > book * (1 + 1e-9):
+        return None, f"lots_per_leg {lots} must be >= {MIN_POSITION_UNITS_PER_LEG:.0f} and fit the book's margin"
+    if risk.get("capital_basis") != "margin":
+        return None, "drawdown not declared on margin capital (risk.capital_basis)"
+    start, end = str(block.get("sample_start") or ""), str(block.get("sample_end") or "")
+    if not (start and end and start <= MARGINED_CRASH_WINDOW[0] and end >= MARGINED_CRASH_WINDOW[1]):
+        return None, f"sample {start or '?'} -> {end or '?'} does not span {MARGINED_CRASH_WINDOW[0]} -> {MARGINED_CRASH_WINDOW[1]}"
+    return book / margin / legs, f"INR {margin:,.0f} margin a lot, {lots:.0f} lots a leg held"
 
 
 def era_difference_test(era: dict, early_t: float, late_t: float) -> tuple[bool, float, float] | None:
@@ -626,7 +680,7 @@ def evaluate_gates(evidence: CandidateEvidence, deflated: dict) -> list[Gate]:
     if evidence.net_edge_bps is None:
         gates.append(Gate("net_edge_bps", False, "backtest did not report net_edge_bps (net of the full cost stack)"))
     else:
-        required, basis = required_net_edge_bps(evidence.holding_period_minutes)
+        required, basis = required_net_edge_bps(evidence.holding_period_minutes, margin_fraction(evidence))
         ok = evidence.net_edge_bps > required
         gates.append(Gate("net_edge_bps", ok,
                           f"{evidence.net_edge_bps:.2f} bps vs required >{required:.2f} ({basis})"))
@@ -796,24 +850,37 @@ def evaluate_gates(evidence: CandidateEvidence, deflated: dict) -> list[Gate]:
     # without moving verdicts no one re-measured. `build_evidence_document` derives
     # it for every study that re-runs, so the omission is not a loophole a new
     # study can take on purpose.
-    if evidence.min_position_inr is not None and evidence.min_position_inr > 0.0:
+    margined_units, margined_basis = margined_granularity(evidence)
+    if margined_units is not None:
+        gates.append(Gate(
+            "position_granularity", margined_units >= MIN_POSITION_UNITS_PER_LEG,
+            f"margined book (MFT-221): the book's margin buys {margined_units:,.1f} lots a leg "
+            f"({margined_basis}); {MIN_POSITION_UNITS_PER_LEG:.0f} required; drawdown on margin "
+            "capital and the 2020 crash in sample"))
+    elif (minimum := evidence.min_position_inr or (
+            _opt_float(evidence.margined_book.get("notional_per_lot_inr"))
+            if isinstance(evidence.margined_book, dict) else None)) and minimum > 0.0:
+        # A margined book whose guards fail falls back to the notional rule, on
+        # its declared notional a lot when min_position_inr is absent.
+        note = ("" if evidence.margined_book is None
+                else f"; margined-book rule not applied: {margined_basis}")
         if evidence.gross_notional and evidence.instruments_held:
             per_leg = evidence.gross_notional / evidence.instruments_held
-            units = per_leg / evidence.min_position_inr
-            affordable = evidence.gross_notional / evidence.min_position_inr
+            units = per_leg / minimum
+            affordable = evidence.gross_notional / minimum
             gates.append(Gate(
                 "position_granularity",
                 units >= MIN_POSITION_UNITS_PER_LEG,
                 f"INR {per_leg:,.0f} per leg buys {units:,.1f} of the smallest position "
-                f"the instrument can express (INR {evidence.min_position_inr:,.0f}"
+                f"the instrument can express (INR {minimum:,.0f}"
                 + (f", {evidence.min_position_basis}" if evidence.min_position_basis else "")
                 + f"); {MIN_POSITION_UNITS_PER_LEG:.0f} required so whole-unit rounding stays "
                 f"under 10%. This book affords {affordable:,.0f} such positions against "
-                f"{evidence.instruments_held} legs"))
+                f"{evidence.instruments_held} legs{note}"))
         else:
             gates.append(Gate("position_granularity", False,
-                              f"min_position_inr INR {evidence.min_position_inr:,.0f} reported, but "
-                              "gross_notional and instruments_held are needed to judge it"))
+                              f"min_position_inr INR {minimum:,.0f} reported, but "
+                              f"gross_notional and instruments_held are needed to judge it{note}"))
 
     # 7. Point-in-time data.
     gates.append(Gate(

@@ -59,7 +59,8 @@ def stressed_deflated_probability(evidence, deflated: dict) -> float | None:
 
 
 def evaluate_risk_cost_gates(evidence, deflated: dict) -> list:
-    from agents.research.alpha_candidate_ranker import Gate, MIN_DEFLATED_PROBABILITY, required_net_edge_bps
+    from agents.research.alpha_candidate_ranker import (Gate, MIN_DEFLATED_PROBABILITY, margin_fraction,
+                                                       required_net_edge_bps)
 
     gates = []
     new = new_risk_cost_document(evidence)
@@ -104,7 +105,7 @@ def evaluate_risk_cost_gates(evidence, deflated: dict) -> list:
         gates.append(Gate("cost_stress", False, "missing or invalid exact fill ratios, slippage or deflation-series standard deviation"))
         return gates
     stressed_edge = evidence.net_edge_bps - max(0.0, STRESS_BPS - base) * fills
-    hurdle, _ = required_net_edge_bps(evidence.holding_period_minutes)
+    hurdle, _ = required_net_edge_bps(evidence.holding_period_minutes, margin_fraction(evidence))
     required = float(deflated.get("required_probability", MIN_DEFLATED_PROBABILITY))
     base_probability = float(deflated.get("deflated_probability", 0.0))
     no_flip = base_probability < required or probability >= required
