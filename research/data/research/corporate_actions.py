@@ -151,7 +151,8 @@ def classify(subject: str) -> str:
         return "rights"
     if "bonus" in text:
         return "bonus"
-    if "split" in text or "sub-division" in text or "consolidation" in text:
+    if ("split" in text or "sub-division" in text or "consolidation" in text
+            or re.search(r"\bfv\s+splt\s+frm\b", text)):
         return "split"
     if "dividend" in text:
         return "dividend"
@@ -159,8 +160,7 @@ def classify(subject: str) -> str:
     # demerger, so it is its own kind, never "other". It is checked last because
     # pit_panel (hash-pinned by the a2mom holdout) reads every label above:
     # "Scheme Of Arrangement - Bonus Ncrps 1:10" (RADIOCITY 2023-01-13) stays a
-    # bonus, which the panel leaves unadjusted. "Fv Splt Frm" rows stay "other"
-    # for the same reason; consumers use pit_panel.abbreviated_splits.
+    # bonus, which the panel leaves unadjusted.
     if "scheme of arrangement" in text:
         return "arrangement"
     return "other"

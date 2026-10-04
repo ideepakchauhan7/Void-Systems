@@ -1,0 +1,289 @@
+# Macro-shock NIFTY pipeline configuration (standalone).
+
+runtime_dir: runtime/macro_shock
+capital_inr: 500000             # trading capital; sizes compound with equity
+
+instrument:
+  name: NIFTY 50 index futures and options (the index itself is never bought)
+  lot_size: 65                  # current NIFTY lot (Upstox instrument master, 2026-09); used for all history
+  cost_class: equity_futures    # data.research.india_costs.InstrumentClass for futures; options use equity_options
+  slippage_bps: 2.0             # futures, per fill: an assumption, not a measurement
+  fill_ratio: 1.0               # fraction of requested lots that fill; stress below 1.0
+
+market:
+  nifty: "NSE_INDEX|Nifty 50"
+  vix: "NSE_INDEX|India VIX"
+  intraday_url: "https://api.upstox.com/v3/historical-candle/intraday/{key}/minutes/1"   # public, no token
+  # Diwali Muhurat: a one-hour evening session that would count as a full session.
+  # ponytail: hand list, add each year's date (NSE circular) until a session-length check replaces it.
+  muhurat: [2015-11-11, 2016-10-30, 2017-10-19, 2018-11-07, 2019-10-27, 2020-11-14,
+            2021-11-04, 2022-10-24, 2023-11-12, 2024-11-01, 2025-10-21]
+
+# FRED daily/weekly series (fredgraph.csv, no key). `avail: [days, "HH:MM"]` is when an
+# observation dated d was known, in IST: US closes (16:00 ET) are known by d+1 03:00 IST.
+# This is information time: a live desk needs a feed that meets it (see README, "Live inputs").
+global_series:
+  SP500:        {name: spx,       kind: price, avail: [1, "03:00"]}
+  NASDAQCOM:    {name: nasdaq,    kind: price, avail: [1, "03:00"]}
+  VIXCLS:       {name: us_vix,    kind: level, avail: [1, "03:00"]}
+  DCOILBRENTEU: {name: brent,     kind: price, avail: [1, "03:00"]}
+  DCOILWTICO:   {name: wti,       kind: price, avail: [1, "03:00"]}
+  DHHNGSP:      {name: natgas,    kind: price, avail: [1, "03:00"]}
+  DTWEXBGS:     {name: usd_broad, kind: price, avail: [1, "03:00"]}
+  DTWEXEMEGS:   {name: usd_em,    kind: price, avail: [1, "03:00"]}
+  DEXINUS:      {name: usdinr,    kind: price, avail: [1, "03:00"]}
+  DEXCHUS:      {name: usdcny,    kind: price, avail: [1, "03:00"]}
+  DEXJPUS:      {name: usdjpy,    kind: price, avail: [1, "03:00"]}
+  DGS10:        {name: ust10y,    kind: rate,  avail: [1, "03:00"]}
+  DGS2:         {name: ust2y,     kind: rate,  avail: [1, "03:00"]}
+  T10YIE:       {name: us_be10,   kind: rate,  avail: [1, "03:00"]}
+  DFF:          {name: fed_funds, kind: rate,  avail: [1, "03:00"]}
+  DFEDTARU:     {name: fed_target, kind: rate, avail: [0, "00:30"]}   # effective date; decided the evening before (IST)
+  NIKKEI225:    {name: nikkei,    kind: price, avail: [0, "12:30"]}
+  VXEEMCLS:     {name: em_vol,    kind: level, avail: [1, "03:00"]}
+  STLFSI4:      {name: stl_stress, kind: level, avail: [6, "21:00"]}  # dated Friday, released Thursday
+  NFCI:         {name: nfci,      kind: level, avail: [5, "20:00"]}   # dated Friday, released Wednesday
+max_age_days: 7                 # a series older than this at decision time reads NaN
+
+# Monthly/quarterly/weekly releases. `lag_days` counts from the END of the reference
+# period to a conservative release date; with FRED_API_KEY set, the first-release
+# value and its actual release date (ALFRED output_type=4) replace both.
+# `equity_sign`: which way a positive surprise is expected to push Indian equities.
+macro_series:
+  CPIAUCSL:         {name: us_cpi,       transform: yoy,   lag_days: 16, time: "18:00", equity_sign: -1, hot: inflation_hot, cold: inflation_cold}
+  PPIFIS:           {name: us_ppi,       transform: yoy,   lag_days: 16, time: "18:00", equity_sign: -1, hot: inflation_hot, cold: inflation_cold}
+  PAYEMS:           {name: us_payrolls,  transform: diff,  lag_days: 10, time: "18:00", equity_sign: 1,  hot: growth_beat, cold: growth_miss}
+  UNRATE:           {name: us_unemp,     transform: level, lag_days: 10, time: "18:00", equity_sign: -1, hot: growth_miss, cold: growth_beat}
+  GDPC1:            {name: us_gdp,       transform: qoq,   lag_days: 32, time: "18:00", equity_sign: 1,  hot: gdp_beat, cold: gdp_miss}
+  INDPRO:           {name: us_indpro,    transform: yoy,   lag_days: 18, time: "18:45", equity_sign: 1,  hot: growth_beat, cold: growth_miss}
+  ICSA:             {name: us_claims,    transform: level, lag_days: 5,  time: "18:00", equity_sign: -1, hot: growth_miss, cold: growth_beat}
+  # India from MoSPI (FRED's India CPI/IIP stopped updating). Lags are conservative: CPI is out
+  # on the 12th, IIP by the 28th of the next month (earlier the 12th of month+2), GDP ~60 days after the quarter.
+  mospi_cpi:        {name: in_cpi,       source: mospi, series: cpi,      transform: level, lag_days: 14, time: "16:00", equity_sign: -1, hot: inflation_hot, cold: inflation_cold}
+  mospi_cpi_food:   {name: in_cpi_food,  source: mospi, series: cpi_food, transform: level, lag_days: 14, time: "16:00", equity_sign: -1, hot: inflation_hot, cold: inflation_cold}
+  mospi_iip:        {name: in_iip,       source: mospi, series: iip,      transform: level, lag_days: 42, time: "17:30", equity_sign: 1,  hot: growth_beat, cold: growth_miss}
+  mospi_gdp:        {name: in_gdp,       source: mospi, series: gdp,      transform: level, lag_days: 62, time: "17:30", equity_sign: 1,  hot: gdp_beat, cold: gdp_miss}
+  XTEXVA01INM667S:  {name: in_exports,   transform: yoy,   lag_days: 17, time: "17:00", equity_sign: 1,  hot: trade_beat, cold: trade_miss}
+  XTIMVA01INM667S:  {name: in_imports,   transform: yoy,   lag_days: 17, time: "17:00", equity_sign: 0,  hot: trade_beat, cold: trade_miss}
+  IRSTCI01INM156N:  {name: in_call_rate, transform: level, lag_days: 3,  time: "18:00", equity_sign: -1, hot: rate_hike, cold: rate_cut}
+surprise:
+  expectation_obs: 3            # naive expectation: mean of the previous 3 prints (no consensus feed exists here)
+  scale_obs: 36                 # z-score scale: std of the previous 36 surprises
+
+# Market-detected shocks: |1-session change| / trailing std. PIT and outcome-blind.
+market_shocks:
+  lookback: 250
+  z_levels: [2.5, 3.5, 5.0]     # severity 1 / 2 / 3
+  rules:
+    - {series: brent,       theme: energy,          up: oil_supply_shock, down: oil_demand_shock, region: global, equity_sign: -1}
+    - {series: natgas,      theme: energy,          up: gas_supply_shock, down: gas_glut,         region: global, equity_sign: -1}
+    - {series: us_vix,      theme: forex_liquidity, up: risk_off,         down: risk_on,          region: us,     equity_sign: -1}
+    - {series: usd_broad,   theme: forex_liquidity, up: dollar_squeeze,   down: dollar_easing,    region: global, equity_sign: -1}
+    - {series: usdinr,      theme: forex_liquidity, up: inr_depreciation, down: inr_appreciation, region: india,  equity_sign: -1}
+    - {series: usdcny,      theme: trade,           up: cny_devaluation,  down: cny_strength,     region: china,  equity_sign: -1}
+    - {series: ust10y,      theme: macro_policy,    up: rates_shock_up,   down: rates_shock_down, region: us,     equity_sign: -1}
+    - {series: tech_spread, theme: ai_tech,         up: tech_rally,       down: tech_selloff,     region: us,     equity_sign: 1}
+    - {series: fed_target,  theme: macro_policy,    up: rate_hike,        down: rate_cut,         region: us,     equity_sign: -1, any_change: true}
+    - {series: india_vix,   theme: india_risk,      up: india_risk_off,   down: india_risk_on,    region: india,  equity_sign: -1}
+    - {series: fpi_equity,  theme: forex_liquidity, up: fii_buying,       down: fii_selling,      region: india,  equity_sign: 1}
+
+# Intraday shocks, declared 2026-09-30 BEFORE any run: a NIFTY 5-minute log return beyond
+# z_levels[0] trailing standard deviations (5-minute returns over the previous `lookback_sessions`,
+# strictly before the bar) is an event at the bar's close. Only 09:30-15:00 (the open's auction
+# noise and the last half hour are excluded), at most one event per `cooldown_minutes` in a
+# session. Tested with the i1_event_intraday scalp settings, unchanged: one trial.
+intraday_shocks:
+  enabled: true
+  window_minutes: 5
+  z_levels: [3.0, 4.0, 5.0]     # severity 1 / 2 / 3
+  lookback_sessions: 20
+  session_window: ["09:30", "15:00"]
+  cooldown_minutes: 30
+
+# GDELT 2.0 event files (15-minute, since 2015-02). Each rule tags an event row by
+# CAMEO quad class / root code, FIPS action-geo country, CAMEO actor country, and/or
+# phrases in the source URL slug. `url` is a list of groups; every group must match
+# at least one phrase.
+gdelt:
+  url: "https://data.gdeltproject.org/gdeltv2/{slot}.export.CSV.zip"
+  start: "2015-09-01"
+  backfill_every_minutes: 60    # ponytail: 1-in-4 slot sample for history; live polls every slot
+  workers: 16
+  spike_z: [3.0, 4.5, 6.0]      # theme coverage-share z vs trailing 60 days -> severity 1/2/3
+  cooldown_hours: 24
+news_themes:
+  - {name: war_middle_east,    theme: geopolitics, sub_theme: war_escalation, region: middle_east, quad: [4], root: [15, 17, 18, 19, 20],
+     geo: [IS, IR, IZ, SY, LE, YM, GZ, WE, SA, JO, KU, QA, AE, BA, MU]}
+  - {name: war_russia_ukraine, theme: geopolitics, sub_theme: war_escalation, region: europe, quad: [4], root: [15, 17, 18, 19, 20], geo: [UP, RS]}
+  - {name: war_india_pakistan, theme: geopolitics, sub_theme: war_escalation, region: south_asia, quad: [4], root: [15, 17, 18, 19, 20],
+     geo: [IN, PK], actors: [IND, PAK]}
+  - {name: us_china_tension,   theme: geopolitics, sub_theme: us_china_tension, region: asia_pacific, quad: [3, 4], actor_pair: [USA, CHN]}
+  - {name: taiwan_strait,      theme: geopolitics, sub_theme: war_escalation, region: asia_pacific, quad: [4], root: [15, 17, 18, 19, 20], geo: [TW]}
+  - {name: oil_supply,         theme: energy, sub_theme: oil_supply_shock, region: global,
+     url: [[oil, crude, opec, brent, refinery, pipeline, tanker, lng, natural gas],
+           [cut, cuts, outage, attack, attacks, sanctions, disruption, shortage, supply, output]]}
+  - {name: energy,             theme: energy, sub_theme: energy_news, region: global,
+     url: [[oil, crude, opec, brent, lng, natural gas, coal, renewable, renewables, solar]]}
+  - {name: ai_regulation,      theme: ai_tech, sub_theme: ai_regulation, region: global,
+     url: [[ai, artificial intelligence, chip, chips, semiconductor, semiconductors, nvidia],
+           [regulation, regulate, ban, bans, curbs, export controls, restrictions, antitrust, probe]]}
+  - {name: ai_tech,            theme: ai_tech, sub_theme: ai_news, region: global,
+     url: [[ai, artificial intelligence, openai, nvidia, deepseek, chatgpt, semiconductor, semiconductors, chips, data center, datacenter]]}
+  - {name: trade_tariff,       theme: trade, sub_theme: trade_tariff, region: global,
+     url: [[tariff, tariffs, trade war, anti dumping, retaliatory]]}
+  - {name: sanctions,          theme: trade, sub_theme: sanctions, region: global, url: [[sanction, sanctions, embargo]]}
+  - {name: shipping,           theme: trade, sub_theme: supply_chain_disruption, region: global,
+     url: [[shipping, freight, container, suez, red sea, hormuz, houthi, houthis, port strike]]}
+  - {name: central_banks,      theme: macro_policy, sub_theme: central_bank, region: global,
+     url: [[rbi, fed, fomc, ecb, federal reserve, repo rate, rate hike, rate cut, interest rate, interest rates]]}
+  - {name: india_election,     theme: macro_policy, sub_theme: election_uncertainty, region: india,
+     url: [[election, elections, exit poll, lok sabha, assembly polls], [india, indian, bjp, congress, modi]]}
+  - {name: india_budget,       theme: macro_policy, sub_theme: fiscal, region: india,
+     url: [[budget, fiscal deficit, gst, sitharaman], [india, indian, union, nirmala, sitharaman]]}
+  - {name: rupee,              theme: forex_liquidity, sub_theme: inr_pressure, region: india, url: [[rupee, rupees]]}
+
+# Live headline log (audit only; no history exists, so never a model input).
+rss_feeds:
+  - https://www.rbi.org.in/pressreleases_rss.xml
+  - https://www.federalreserve.gov/feeds/press_monetary.xml
+  - https://www.bls.gov/feed/cpi.rss
+  - https://www.bls.gov/feed/empsit.rss
+  - https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms
+  - https://feeds.bbci.co.uk/news/world/rss.xml
+  - https://www.aljazeera.com/xml/rss/all.xml
+
+events:
+  lookback_days: 5
+  decay_days: 1.0
+  use_curated_in_features: false  # curated events are chosen with hindsight: scenario analysis only
+  flags: [war_escalation, oil_supply_shock, ai_regulation, trade_tariff, gdp_miss, rate_hike, rate_cut,
+          election_uncertainty, risk_off, inr_depreciation, inflation_hot, sanctions, supply_chain_disruption,
+          fii_selling, fii_buying]
+
+# Flows and positioning (NSE archives already in the lake, 2019-01 -> 2025-12)
+flows:
+  fii_counts: intelligence/agents/reports/participant_oi_feasibility_20260925/continuous_2019_2025/index_futures_counts.csv
+  fii_lag_sessions: 2           # historical publication times are unrecorded; used two sessions late
+  futures_panel: research/data/analytics/fo_index_futures_contract_panel.csv
+  fo_bhavcopy: research/data/lake/reference/fo_bhavcopy/raw
+
+horizons:
+  m1:   {minutes: 1}
+  m5:   {minutes: 5}
+  m15:  {minutes: 15}
+  h1:   {minutes: 60}
+  h3:   {minutes: 180}
+  d1:   {sessions: 1}
+  d3:   {sessions: 3}
+  d5:   {sessions: 5}
+  d10:  {sessions: 10}
+  d21:  {sessions: 21}
+  d63:  {sessions: 63}
+  d126: {sessions: 126}
+buckets:
+  edges_sigma: [-1.0, -0.25, 0.25, 1.0]   # return / (60-session vol x sqrt(horizon))
+  names: [strong_down, mild_down, flat, mild_up, strong_up]
+vol_lookback: 60
+
+model:
+  # tabular: logit | ordinal | xgboost | lightgbm | catboost | ensemble (ordinal + the three boosters)
+  # sequence (session rows only): lstm | transformer
+  session_models: [logit, ordinal, xgboost, lightgbm, catboost, ensemble, lstm, transformer]
+  event_models: [logit, ordinal, xgboost, lightgbm, catboost, ensemble]
+  signal_model: ensemble        # whose predictions the strategy trades
+  session_horizons: [d1, d3, d5, d10, d21, d63, d126]
+  event_horizons: [m1, m5, m15, h1, h3, d1, d3, d5]
+  n_folds: 6
+  min_train_fraction: 0.4       # first 40% of history trains the first fold
+  val_fraction: 0.2             # early-stopping slice at the end of each training window
+  min_effective_obs: 60         # non-overlapping label windows; below this a horizon may confirm but not trade
+  params: {}                    # e.g. {logit: {C: 0.01}, ordinal: {l2: 300}}; unset = chosen per fold on the validation slice
+  sequence: {lookback: 20, hidden: 32, epochs: 60, dropout: 0.3, weight_decay: 0.001}
+
+latency_minutes: 1              # decision -> earliest fill
+
+styles:
+  scalp:
+    enabled: true               # expect the cost floor (~10 bps round trip with slippage) to bind here;
+                                # the backtest measures it rather than assuming it
+    rows: event
+    primary: m15
+    confirm: [m5]
+    intraday_only: true
+    min_prob_edge: 0.20
+    stop_sigma: 1.0
+    target_sigma: 1.5
+    max_lots: 5                 # cap per trade; size comes from the risk budget
+    entry_window: ["09:20", "15:05"]
+  tactical:
+    enabled: true
+    rows: event
+    primary: d1
+    confirm: [h3]
+    intraday_only: false
+    min_prob_edge: 0.15
+    stop_sigma: 1.5
+    target_sigma: 2.0
+    max_lots: 5                 # cap per trade; size comes from the risk budget
+    entry_window: ["09:15", "15:15"]
+  swing:
+    enabled: true
+    rows: session
+    primary: d5
+    confirm: [d3, d10]
+    intraday_only: false
+    min_prob_edge: 0.12
+    stop_sigma: 1.5
+    target_sigma: 2.5
+    max_lots: 5                 # cap per trade; size comes from the risk budget
+  positional:
+    enabled: true
+    rows: session
+    primary: d21
+    confirm: [d63]
+    intraday_only: false
+    min_prob_edge: 0.10
+    stop_sigma: 1.5
+    target_sigma: 3.0
+    max_lots: 5                 # cap per trade; size comes from the risk budget
+
+risk:
+  # adaptive per-trade risk (strategy/fno.py): base x (0.5 + strength) x vol x drawdown, clipped
+  base_risk_pct: 1.5
+  min_risk_pct: 0.5
+  max_risk_pct: 3.0
+  high_vix_pctile: 0.8          # India VIX in its top quintile of the last year...
+  high_vix_mult: 0.6            # ...cuts risk to 60%
+  max_open_risk_pct: 12.0       # open risk (futures: loss to stop; options: premium paid), % of equity
+  max_positions: 3
+  daily_loss_pct: 4.0           # no new entries once the day's realised loss reaches this % of equity
+  max_drawdown_pct: 25.0        # halt new entries at this drawdown from the equity peak
+  vix_max: 35.0                 # no new entries above this India VIX
+  hurdle_min_bps: 10.0          # minimum expected index move after costs, per round trip
+  hurdle_rf_annual: 0.065       # or the risk-free return over the hold, if larger
+
+fno:
+  prefer: {scalp: option, tactical: option, swing: auto, positional: auto}   # option | future | auto
+  otm_steps: {scalp: 0, tactical: 0, swing: 1, positional: 1}                # strikes out of the money (50 pts each)
+  futures_margin_pct: 12.0      # approximate SPAN + exposure margin, % of notional
+  futures_capital_buffer_x: 1.5 # equity must cover margin x this
+  max_otm_steps: 3              # try the preferred strike..3 out for the nearest one where a lot fits
+  option_premium_risk_pct: 5.0  # premium paid per option trade <= this % of equity (it is the whole risk; no stop)
+  min_premium: 5.0              # INR per unit; cheaper options are all theta and spread
+  option_slippage_pct: 0.5      # half-spread paid per side, % of premium
+  min_days_after_exit: 1        # expiry must fall at least this long after the planned exit
+  option_take_profit_pct: null  # e.g. 50: exit an option once it is up this % (off in the base config)
+  option_max_hold_sessions: {}  # per style, e.g. {swing: 3}: options leave early to cut time decay (off in base)
+
+live:
+  mode: sandbox                 # paper | sandbox | live  (live also needs the gates in live/broker.py)
+  interval_sec: 300
+  max_lots_per_order: 2
+  max_orders_per_day: 20
+  price_band_pct: 1.0           # a limit price further than this from the last price is refused
+  limit_offset_pct: 0.15        # marketable LIMIT: last price +/- this, never a bare MARKET order
+  required: [nifty, india_vix]  # stale -> signals are logged but trade_allowed=false
+  stale_days: 4
+  degradation_window: 40        # resolved predictions compared with the walk-forward log-loss
+  degradation_ratio: 1.10
+  drawdown_alert_pct: 5.0

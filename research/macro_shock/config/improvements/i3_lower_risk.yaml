@@ -1,0 +1,8 @@
+# Improvement 3, declared 2026-09-29 BEFORE running: smaller drawdown. Base max
+# drawdown was -32%. Premium per option trade 5% -> 2.5% of equity; drawdown halt
+# 25% -> 15%; total open risk 12% -> 8%.
+fno:
+  option_premium_risk_pct: 2.5
+risk:
+  max_drawdown_pct: 15.0
+  max_open_risk_pct: 8.0

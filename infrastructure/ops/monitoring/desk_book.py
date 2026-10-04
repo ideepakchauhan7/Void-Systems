@@ -178,17 +178,46 @@ def rebalance_progress(basket: dict[str, Any], positions: dict[str, dict[str, An
             "out_of_scope": len(basket.get("out_of_scope") or [])}
 
 
-def concentration(positions: dict[str, dict[str, Any]], capital_inr: float | None) -> dict[str, Any]:
+DISPLAY_INDUSTRY_MAP = Path(__file__).resolve().parents[3] / "research/data/reference_data/industry_map_display_20260928.json"
+
+
+def load_display_industry_map(path: Path) -> dict[str, Any]:
+    """Current classifications for the terminal only; never a research/PIT input."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if (isinstance(data, dict) and data.get("display_only") is True
+                and data.get("point_in_time") is False and isinstance(data.get("sectors"), dict)
+                and all(isinstance(k, str) and isinstance(v, str) and v.strip()
+                        for k, v in data["sectors"].items())):
+            return data
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def concentration(positions: dict[str, dict[str, Any]], capital_inr: float | None,
+                  industry_map: dict[str, Any] | None = None) -> dict[str, Any]:
+    if industry_map is None:
+        industry_map = load_display_industry_map(DISPLAY_INDUSTRY_MAP)
+    sectors = industry_map.get("sectors") or {}
     values = {k: abs(int(p.get("qty") or 0)) * float(p.get("mark_price") or 0.0)
               for k, p in positions.items() if p.get("product") == "DELIVERY" and int(p.get("qty") or 0)}
+    values = {k: v if math.isfinite(v) and v > 0 else 0.0 for k, v in values.items()}
     unmarked = sum(1 for v in values.values() if v <= 0)
     invested = sum(values.values())
     weights = sorted(((k, v / invested) for k, v in values.items() if v > 0), key=lambda kv: -kv[1]) if invested else []
     hhi = sum(w * w for _, w in weights)
+    sector_weights: dict[str, float] = {}
+    for key, weight in weights:
+        if sector := sectors.get(key):
+            sector_weights[sector] = sector_weights.get(sector, 0.0) + weight
     return {"names": len(values), "unmarked": unmarked, "invested_inr": invested,
             "cash_inr": capital_inr - invested if capital_inr else None,
             "top": weights[:5], "effective_names": 1 / hhi if hhi else None,
-            "sector": None}  # ponytail: no sector map in the repo; add one to research/data/reference_data first
+            "sector": sorted(sector_weights.items(), key=lambda kv: (-kv[1], kv[0])),
+            "sector_unmapped": sum(1 for key in values if not sectors.get(key)),
+            "sector_unmapped_weight": sum(w for key, w in weights if not sectors.get(key)) if invested else None,
+            "sector_map_date": industry_map.get("retrieved_on"), "sector_map_available": bool(industry_map)}
 
 
 def execution_quality(journal: list[dict[str, Any]], brokerage_rupees: float) -> dict[str, Any]:

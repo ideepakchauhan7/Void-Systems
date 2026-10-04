@@ -88,6 +88,41 @@ def test_forward_screen_does_not_require_backtest_significance_but_missing_hones
     assert not forward_screen(evidence, gates)["passed"]
 
 
+def test_ranker_requires_screen_and_registered_ledger_before_forward_eligibility(tmp_path):
+    _, evidence = protocol(tmp_path)
+    gates = evaluate_gates(evidence, {"deflated_probability": .2})
+
+    # A backtest that otherwise looks good can only request registration; it
+    # cannot infer a forward pass or paper eligibility from backtest gates.
+    unregistered = forward_assessment(evidence, gates)
+    assert unregistered["status"] == "REGISTRATION_REQUIRED"
+    assert unregistered["paper_eligible"] is False
+    assert unregistered["orders_emitted"] == 0
+
+    evidence.min_position_inr = None
+    blocked = forward_assessment(evidence, evaluate_gates(evidence, {}))
+    assert blocked["status"] == "SCREEN_FAILED"
+    assert "position_granularity" in blocked["screen"]["failed_checks"]
+    assert blocked["paper_eligible"] is False
+
+
+def test_ranker_missing_protocol_is_observation_only_and_malformed_protocol_blocks(tmp_path):
+    _, evidence = protocol(tmp_path)
+    gates = evaluate_gates(evidence, {"deflated_probability": .2})
+    (tmp_path / "promotion_protocol.json").unlink()
+
+    legacy = forward_assessment(evidence, gates, {"forward_ledger": str(tmp_path)})
+    assert legacy["status"] == "ACCUMULATING"
+    assert legacy["mode"] == "legacy_observation_only"
+    assert legacy["promotion_evidence_complete"] is False
+    assert legacy["paper_eligible"] is False
+
+    (tmp_path / "promotion_protocol.json").write_text("{malformed")
+    blocked = forward_assessment(evidence, gates, {"forward_ledger": str(tmp_path)})
+    assert blocked["status"] == "BLOCKED_FORWARD_EVIDENCE"
+    assert blocked["paper_eligible"] is False
+
+
 def test_next_bar_cost_delta_and_accounting_reconcile(tmp_path):
     rule, _ = protocol(tmp_path)
     capture(tmp_path, "decision", "2027-01-02T12:00:00Z", weights={"A": .9}, universe=["A", "B"])

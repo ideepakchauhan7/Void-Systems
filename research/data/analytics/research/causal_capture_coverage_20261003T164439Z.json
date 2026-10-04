@@ -1,0 +1,78 @@
+{
+  "created_at": "2026-10-03T16:44:39Z",
+  "schema_version": "void-causal-capture-coverage-v1",
+  "source_reports": {
+    "bse_filings": {
+      "blocked_reason": "approved capture root does not exist",
+      "causally_adapted_and_mapped_count": 0,
+      "causally_adapted_count": 0,
+      "explicit_processing_timestamp_count": 0,
+      "explicit_source_version_count": 0,
+      "instrument_mapping_count": 0,
+      "publication_timestamp_count": 0,
+      "receipt_timestamp_count": 0,
+      "record_count": 0,
+      "rejection_or_gap_counts": {},
+      "revision_link_count": 0,
+      "root": "research/data/lake/normalized/sentiment/bse_filings",
+      "root_exists": false,
+      "snapshot_file_count": 0
+    },
+    "news_rss": {
+      "blocked_reason": "approved capture root does not exist",
+      "causally_adapted_and_mapped_count": 0,
+      "causally_adapted_count": 0,
+      "explicit_processing_timestamp_count": 0,
+      "explicit_source_version_count": 0,
+      "instrument_mapping_count": 0,
+      "publication_timestamp_count": 0,
+      "receipt_timestamp_count": 0,
+      "record_count": 0,
+      "rejection_or_gap_counts": {},
+      "revision_link_count": 0,
+      "root": "research/data/lake/raw/alternative/news_rss",
+      "root_exists": false,
+      "snapshot_file_count": 0
+    },
+    "nse_announcements": {
+      "blocked_reason": "approved capture root does not exist",
+      "causally_adapted_and_mapped_count": 0,
+      "causally_adapted_count": 0,
+      "explicit_processing_timestamp_count": 0,
+      "explicit_source_version_count": 0,
+      "instrument_mapping_count": 0,
+      "publication_timestamp_count": 0,
+      "receipt_timestamp_count": 0,
+      "record_count": 0,
+      "rejection_or_gap_counts": {},
+      "revision_link_count": 0,
+      "root": "research/data/lake/normalized/corporate/announcements_raw",
+      "root_exists": false,
+      "snapshot_file_count": 0
+    },
+    "sebi_filings": {
+      "blocked_reason": "approved capture root does not exist",
+      "causally_adapted_and_mapped_count": 0,
+      "causally_adapted_count": 0,
+      "explicit_processing_timestamp_count": 0,
+      "explicit_source_version_count": 0,
+      "instrument_mapping_count": 0,
+      "publication_timestamp_count": 0,
+      "receipt_timestamp_count": 0,
+      "record_count": 0,
+      "rejection_or_gap_counts": {},
+      "revision_link_count": 0,
+      "root": "research/data/lake/normalized/sentiment/sebi_filings",
+      "root_exists": false,
+      "snapshot_file_count": 0
+    }
+  },
+  "status": "BLOCKED",
+  "summary": {
+    "approved_source_count": 4,
+    "causally_adapted_count": 0,
+    "mapped_causal_record_count": 0,
+    "record_count": 0,
+    "roots_present": 0
+  }
+}

@@ -1,0 +1,23 @@
+# Improvement 1, declared 2026-09-29 BEFORE running: trade the event-driven intraday
+# window, where walk-forward skill was positive (m1 +0.02, m5 +0.005, m15 +0.004 for
+# the tree models), in near-weekly ATM options, flat by the close.
+# Cost/hurdle override: an ATM weekly premium is ~0.6-0.8% of the index; a 0.5% half
+# spread each side plus statutory on premium is ~2 bps round trip in index terms at
+# delta 0.5, so 3 bps cost and a 3 bps hurdle replace the futures floor (10 + 10).
+styles:
+  scalp:
+    enabled: true
+    rows: event
+    primary: m5
+    confirm: [m1, m15]
+    intraday_only: true
+    min_prob_edge: 0.10
+    stop_sigma: 1.0
+    target_sigma: 1.5
+    max_lots: 5
+    cost_bps: 3.0
+    hurdle_bps: 3.0
+    entry_window: ["09:20", "15:00"]
+fno:
+  prefer: {scalp: option}
+  otm_steps: {scalp: 0}

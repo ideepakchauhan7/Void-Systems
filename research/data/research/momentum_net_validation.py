@@ -54,7 +54,8 @@ def chain_actions():
 
 
 def raw_panel(closes: pd.DataFrame, series: tuple[str, ...] = ("EQ",),
-              pit_root: Path = PIT_PANEL_ROOT, archive_end: date | None = None) -> tuple[pd.DataFrame, dict]:
+              pit_root: Path = PIT_PANEL_ROOT, archive_end: date | None = None,
+              execution_series: tuple[str, ...] | None = None) -> tuple[pd.DataFrame, dict]:
     """Stream raw bhavcopies; collisions are missing, never silently averaged.
 
     With several series a name printing in two on one day takes the earlier
@@ -95,10 +96,15 @@ def raw_panel(closes: pd.DataFrame, series: tuple[str, ...] = ("EQ",),
             print(f"Raw-price audit: {number}/{len(days)} archives", flush=True)
     for i, j in conflicts:
         values[i, j] = np.nan
+    audit_values = values.copy()
+    if execution_series is not None:
+        if not set(execution_series) <= set(series):
+            raise ValueError("Execution series must be included in audited series")
+        values[~np.isin(ranks, [priority[s] for s in execution_series])] = np.nan
     return pd.DataFrame(values, index=closes.index, columns=closes.columns), {
         "series": list(series), "archives": len(days), "archive_content_sha256": fingerprint.hexdigest(),
         "conflicting_cells": len(conflicts), "unmapped_rows": unmatched,
-        "adjusted_without_raw": int((closes.notna().to_numpy() & ~np.isfinite(values)).sum()),
+        "adjusted_without_raw": int((closes.notna().to_numpy() & ~np.isfinite(audit_values)).sum()),
     }
 
 
@@ -213,7 +219,7 @@ def replay(
     units = np.zeros(closes.shape[1])
     marks = np.zeros_like(units)
     cash, previous = capital, capital
-    records, missing_names, fractional_names = [], set(), set()
+    records, missing_names, fractional_names, missing_examples = [], set(), set(), []
     pending_successors: dict[str, dict] = {}
     successor_records = []
     action_counts: dict[str, int] = {}
@@ -283,6 +289,10 @@ def replay(
         gap = held & ~valid & ~blackout
         missing_days += int(gap.sum())
         missing_names.update(closes.columns[gap])
+        for j in np.flatnonzero(gap):
+            if len(missing_examples) < 64:
+                missing_examples.append({"date": str(closes.index[i].date()),
+                                         "instrument": str(closes.columns[j])})
         for j in np.flatnonzero(held):
             for kind in (action_kinds or {}).get((i, int(j)), []):
                 action_counts[kind] = action_counts.get(kind, 0) + 1
@@ -432,6 +442,7 @@ def replay(
     return frame, {
         "total_cost_inr": costs_total, "turnover_inr": turnover_total,
         "held_missing_price_name_days": missing_days, "missing_price_names": sorted(missing_names),
+        "held_missing_price_examples": missing_examples,
         "successor_blackout_name_days": successor_blackout_days,
         "blocked_sale_attempts": blocked_sales, "skipped_buy_attempts": skipped_buys,
         "fractional_entitlement_names": sorted(fractional_names),
@@ -548,7 +559,8 @@ def main() -> None:
     report["panel"]["entities_merged_by_legacy_loader"] = len(native.columns) - len(closes.columns)
     del native
     raw, report["raw_price_audit"] = raw_panel(closes, series=tuple(args.series.split(",")),
-                                               pit_root=pit_root, archive_end=args.archive_end)
+                                               pit_root=pit_root, archive_end=args.archive_end,
+                                               execution_series=("EQ",))
     report["raw_price_audit"]["archive_end"] = str(args.archive_end) if args.archive_end else None
     # Exclude the terminal partial month from new decision generation.
     decision_dates = dates[dates.to_period("M") < closes.index[-1].to_period("M")]

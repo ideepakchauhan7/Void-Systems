@@ -6,7 +6,7 @@
   "decisions_entered": 0,
   "decisions_used": 0,
   "first_breach_date": null,
-  "generated_at": "2026-09-30T23:49:34.575922+05:30",
+  "generated_at": "2026-10-04T16:09:48.517107+05:30",
   "on_breach": "Freeze the pilot and recommend exit (MFT-153): the ranker marks FROZEN_RECOMMEND_EXIT; the Head of Trading decides, and liquidation is only the explicit portfolio flatten.",
   "orders_emitted": 0,
   "pilot_tier_approved": true,

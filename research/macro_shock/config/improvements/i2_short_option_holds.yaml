@@ -1,0 +1,7 @@
+# Improvement 2, declared 2026-09-29 BEFORE running: cut option time decay. 70 of 73
+# base trades ended on the time exit, holding options up to 21 sessions.
+# Options take profit at +50% of premium and are held at most 2 / 3 / 5 sessions
+# (tactical / swing / positional); the shorter hold also selects a nearer expiry.
+fno:
+  option_take_profit_pct: 50.0
+  option_max_hold_sessions: {tactical: 2, swing: 3, positional: 5}

@@ -232,7 +232,8 @@ def main():
     closes, frames = load_closes_pit(pit_root, end=args.end_date)
     del frames
     series = tuple(original["raw_price_audit"]["series"])  # as stage 1 read them (MFT-212)
-    raw, eq_audit = raw_panel(closes, series=series, pit_root=pit_root, archive_end=args.archive_end)
+    raw, eq_audit = raw_panel(closes, series=series, pit_root=pit_root,
+                              archive_end=args.archive_end, execution_series=("EQ",))
     be, be_audit = raw_panel(closes, series=("BE",), pit_root=pit_root, archive_end=args.archive_end)
     assert eq_audit["archive_content_sha256"] == original["raw_price_audit"]["archive_content_sha256"]
     assert eq_audit["archive_content_sha256"] == be_audit["archive_content_sha256"]

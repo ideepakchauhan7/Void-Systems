@@ -1,0 +1,126 @@
+{
+  "accounting_checks": "finite values, nonnegative cash, PnL/equity, total cost/turnover, terminal mark plus unsettled cash, completed successor grants",
+  "baseline_ledgers_reproduced": 9,
+  "generator": "research/data/research/momentum_chain_verify.py (MFT-179)",
+  "hash_mismatches": [],
+  "input_hashes_match": true,
+  "ledgers": [
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/next_close_2bps__cap025pct_extra100bps_benchmark_daily.csv",
+      "orders": 29407,
+      "sha256": "f048f813656203afa5156b2257ab906b4c4cbfb16cffead239f5b8535d3e96c3"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/next_close_2bps__cap025pct_extra100bps_raw_daily.csv",
+      "orders": 8730,
+      "sha256": "f0fb27c499fc96e19c10c1540c5aa88387972d14d50c34fa39beda0fcd78f19e"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/next_close_2bps__cap025pct_extra100bps_risk_adjusted_daily.csv",
+      "orders": 8765,
+      "sha256": "de50435a981d94dd8af36aba9fb7f4970bdafedf05c65a6be3cb10db5a58d638"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/next_close_2bps__cap1pct_extra25bps_benchmark_daily.csv",
+      "orders": 29407,
+      "sha256": "f048f813656203afa5156b2257ab906b4c4cbfb16cffead239f5b8535d3e96c3"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/next_close_2bps__cap1pct_extra25bps_raw_daily.csv",
+      "orders": 8730,
+      "sha256": "f0fb27c499fc96e19c10c1540c5aa88387972d14d50c34fa39beda0fcd78f19e"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/next_close_2bps__cap1pct_extra25bps_risk_adjusted_daily.csv",
+      "orders": 8765,
+      "sha256": "de50435a981d94dd8af36aba9fb7f4970bdafedf05c65a6be3cb10db5a58d638"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/next_close_4bps__cap025pct_extra100bps_benchmark_daily.csv",
+      "orders": 29366,
+      "sha256": "5b023196776e190ec1bb02f59008b32f6753299c4385ddc25057d9ee16c32fa7"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/next_close_4bps__cap025pct_extra100bps_raw_daily.csv",
+      "orders": 8730,
+      "sha256": "ece1a290b815be483d99f050671076b5bbb943b8e779cf3cb3f5597bd749ca3e"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/next_close_4bps__cap025pct_extra100bps_risk_adjusted_daily.csv",
+      "orders": 8776,
+      "sha256": "8e9e849d4d3fe1570968e6d2fab892a5bdc30d4bec45bcb8164930c916112fcb"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/next_close_4bps__cap1pct_extra25bps_benchmark_daily.csv",
+      "orders": 29366,
+      "sha256": "5b023196776e190ec1bb02f59008b32f6753299c4385ddc25057d9ee16c32fa7"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/next_close_4bps__cap1pct_extra25bps_raw_daily.csv",
+      "orders": 8730,
+      "sha256": "ece1a290b815be483d99f050671076b5bbb943b8e779cf3cb3f5597bd749ca3e"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/next_close_4bps__cap1pct_extra25bps_risk_adjusted_daily.csv",
+      "orders": 8776,
+      "sha256": "8e9e849d4d3fe1570968e6d2fab892a5bdc30d4bec45bcb8164930c916112fcb"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/same_close_2bps__cap025pct_extra100bps_benchmark_daily.csv",
+      "orders": 29465,
+      "sha256": "a374add172caab5e051219c80a795a27028c2ae435fdf0ec4c7730e567ee0d94"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/same_close_2bps__cap025pct_extra100bps_raw_daily.csv",
+      "orders": 8716,
+      "sha256": "62fa4e2e3b8554da443a74b43bbe112a78a4703309970bcd2ee23149d962fbfc"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/same_close_2bps__cap025pct_extra100bps_risk_adjusted_daily.csv",
+      "orders": 8750,
+      "sha256": "30c861665b67271525ef04d3fae7733768f01602ec45edb0dd107741bcad4eb7"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/same_close_2bps__cap1pct_extra25bps_benchmark_daily.csv",
+      "orders": 29465,
+      "sha256": "a374add172caab5e051219c80a795a27028c2ae435fdf0ec4c7730e567ee0d94"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/same_close_2bps__cap1pct_extra25bps_raw_daily.csv",
+      "orders": 8716,
+      "sha256": "62fa4e2e3b8554da443a74b43bbe112a78a4703309970bcd2ee23149d962fbfc"
+    },
+    {
+      "BE_orders": 0,
+      "ledger": "intelligence/agents/reports/momentum_validation_20261002/reconciliation/be_exits_20260918/same_close_2bps__cap1pct_extra25bps_risk_adjusted_daily.csv",
+      "orders": 8750,
+      "sha256": "30c861665b67271525ef04d3fae7733768f01602ec45edb0dd107741bcad4eb7"
+    }
+  ],
+  "test_files": [
+    "tests/unit/test_momentum_net_validation.py",
+    "tests/unit/test_momentum_signal.py",
+    "tests/unit/test_momentum_reconciliation.py",
+    "tests/unit/test_candidate_pit_quality_gate.py",
+    "tests/unit/test_momentum_chain_verify.py"
+  ],
+  "tests_failed": 0,
+  "tests_passed": 49
+}

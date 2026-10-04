@@ -1,0 +1,133 @@
+{
+  "accounting_failures": {},
+  "daily_ledgers": {
+    "next_close_2bps_benchmark": {
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 370855.75031885615,
+      "sessions": 1392
+    },
+    "next_close_2bps_raw": {
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 89016.13446519358,
+      "sessions": 1392
+    },
+    "next_close_2bps_risk_adjusted": {
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 108943.6899354516,
+      "sessions": 1392
+    },
+    "next_close_4bps_benchmark": {
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 369931.2041908632,
+      "sessions": 1392
+    },
+    "next_close_4bps_raw": {
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 98062.86560829122,
+      "sessions": 1392
+    },
+    "next_close_4bps_risk_adjusted": {
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 106867.19451758308,
+      "sessions": 1392
+    },
+    "same_close_2bps_benchmark": {
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 367593.2896697738,
+      "sessions": 1392
+    },
+    "same_close_2bps_raw": {
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 99343.26089959416,
+      "sessions": 1392
+    },
+    "same_close_2bps_risk_adjusted": {
+      "accounting_checks": "PASS",
+      "minimum_cash_inr": 107532.01524837886,
+      "sessions": 1392
+    }
+  },
+  "generator": "research/data/research/momentum_chain_verify.py (MFT-179)",
+  "hash_mismatches": [],
+  "legacy_sharpe_pairs": {
+    "raw": {
+      "document": 1.3490267809201006,
+      "document_path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20261001.json",
+      "validation": 1.3490267809201006
+    },
+    "risk_adjusted": {
+      "document": 1.3929847337706687,
+      "document_path": "research/data/analytics/backtest_a2rav_12m1_quintile_longonly_20261001.json",
+      "validation": 1.3929847337706687
+    }
+  },
+  "legacy_sharpes": "EXACT_MATCH",
+  "protocol_hash": "MATCH",
+  "sensitivity_note": "Write off all residual marked holdings only at terminal date in both strategy and benchmark; excludes omitted distributions and does not establish executable returns.",
+  "source_and_input_hashes": "MATCH",
+  "status": "PASS",
+  "terminal_zero_recovery_sensitivity": {
+    "next_close_2bps_benchmark": {
+      "annualized_mean_monthly_net_excess_pct": 0.0,
+      "benchmark_cagr_pct": 17.582552936024133,
+      "book_cagr_pct": 17.582552936024133,
+      "max_drawdown_pct_peak_equity": 23.730204761504115
+    },
+    "next_close_2bps_raw": {
+      "annualized_mean_monthly_net_excess_pct": 10.095169172260281,
+      "benchmark_cagr_pct": 17.582552936024133,
+      "book_cagr_pct": 29.141428967027828,
+      "max_drawdown_pct_peak_equity": 28.428332944255974
+    },
+    "next_close_2bps_risk_adjusted": {
+      "annualized_mean_monthly_net_excess_pct": 8.548120488834309,
+      "benchmark_cagr_pct": 17.582552936024133,
+      "book_cagr_pct": 27.588455615694983,
+      "max_drawdown_pct_peak_equity": 25.91832444613309
+    },
+    "next_close_4bps_benchmark": {
+      "annualized_mean_monthly_net_excess_pct": 0.0,
+      "benchmark_cagr_pct": 17.53593664950288,
+      "book_cagr_pct": 17.53593664950288,
+      "max_drawdown_pct_peak_equity": 23.740759922684628
+    },
+    "next_close_4bps_raw": {
+      "annualized_mean_monthly_net_excess_pct": 10.013868154601823,
+      "benchmark_cagr_pct": 17.53593664950288,
+      "book_cagr_pct": 28.98425590574569,
+      "max_drawdown_pct_peak_equity": 28.484153863918273
+    },
+    "next_close_4bps_risk_adjusted": {
+      "annualized_mean_monthly_net_excess_pct": 8.46576852666748,
+      "benchmark_cagr_pct": 17.53593664950288,
+      "book_cagr_pct": 27.43362109707279,
+      "max_drawdown_pct_peak_equity": 25.93785854773838
+    },
+    "same_close_2bps_benchmark": {
+      "annualized_mean_monthly_net_excess_pct": 0.0,
+      "benchmark_cagr_pct": 17.702095107245896,
+      "book_cagr_pct": 17.702095107245896,
+      "max_drawdown_pct_peak_equity": 23.71332584599337
+    },
+    "same_close_2bps_raw": {
+      "annualized_mean_monthly_net_excess_pct": 10.671909336400189,
+      "benchmark_cagr_pct": 17.702095107245896,
+      "book_cagr_pct": 30.03119489668684,
+      "max_drawdown_pct_peak_equity": 28.166096639399118
+    },
+    "same_close_2bps_risk_adjusted": {
+      "annualized_mean_monthly_net_excess_pct": 9.123024624710657,
+      "benchmark_cagr_pct": 17.702095107245896,
+      "book_cagr_pct": 28.478469253611195,
+      "max_drawdown_pct_peak_equity": 25.264704862910904
+    }
+  },
+  "test_files": [
+    "tests/unit/test_momentum_net_validation.py",
+    "tests/unit/test_momentum_signal.py",
+    "tests/unit/test_momentum_reconciliation.py",
+    "tests/unit/test_candidate_pit_quality_gate.py",
+    "tests/unit/test_momentum_chain_verify.py"
+  ],
+  "tests": "49 passed"
+}

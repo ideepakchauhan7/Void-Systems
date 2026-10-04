@@ -324,6 +324,22 @@ def test_an_abbreviated_face_value_split_is_read_as_a_split() -> None:
     assert untouched is agm
 
 
+def test_an_abbreviated_face_value_split_with_split_kind_and_missing_factor_is_repaired() -> None:
+    """Repair historical rows already classified as split but lacking a parsed factor."""
+    from data.research.pit_panel import abbreviated_splits
+    raw = CorporateAction("INE040H01021", "SOLARINDS", date(2016, 7, 13),
+                          "split", None, "Fv Splt Frm Rs 10 To Rs 2")
+    unrelated = CorporateAction("INE040H01021", "SOLARINDS", date(2016, 7, 14),
+                                "split", None, "Face Value Split")
+
+    fixed, untouched = abbreviated_splits([raw, unrelated])
+
+    assert fixed.kind == "split"
+    assert fixed.factor == pytest.approx(0.2)
+    assert fixed.adjustable
+    assert untouched is unrelated
+
+
 def test_an_etf_unit_split_is_read_from_price_and_volume() -> None:
     """MFT-201: NSE files no split rows for ETF units. A 1:100 split (GOLDBEES
     2019-12-19, 0.00998) is a fall to <= 0.6 with traded units at least doubling;

@@ -1,0 +1,28 @@
+{
+  "result_count": 2,
+  "results": [
+    {
+      "dataset": "market_data/intraday_days_1/NSE_INDEX_India_VIX",
+      "path": "research/data/lake/normalized/market_data/intraday_days_1/NSE_INDEX_India_VIX/date=20260929/2015-09.parquet",
+      "reason": "",
+      "rows": 2474,
+      "status": "OK",
+      "window_end": "2025-08-31",
+      "window_start": "2015-09-01"
+    },
+    {
+      "dataset": "market_data/intraday_days_1/NSE_INDEX_India_VIX",
+      "path": "research/data/lake/normalized/market_data/intraday_days_1/NSE_INDEX_India_VIX/date=20260929/2025-09.parquet",
+      "reason": "",
+      "rows": 267,
+      "status": "OK",
+      "window_end": "2026-09-29",
+      "window_start": "2025-09-01"
+    }
+  ],
+  "status_counts": {
+    "OK": 2
+  },
+  "ts_ist": "2026-09-29T15:46:47.980953+05:30",
+  "ts_ns": 1790677007980952996
+}

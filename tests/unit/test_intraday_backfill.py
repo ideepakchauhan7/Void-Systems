@@ -199,6 +199,40 @@ def test_backfill_instrument_writes_and_records_state(tmp_path: Path) -> None:
     asyncio.run(run())
 
 
+def test_overlapping_backfill_skips_identical_candles_but_keeps_vendor_revisions(tmp_path: Path) -> None:
+    class RevisedClient(_FakeClient):
+        def __init__(self):
+            super().__init__()
+            self.close = 100.5
+
+        async def historical_candles_v3(self, instrument_key, unit, interval, from_date, to_date):
+            candles, reason = await super().historical_candles_v3(instrument_key, unit, interval, from_date, to_date)
+            if candles:
+                candles[0]["close"] = self.close
+            return candles, reason
+
+    async def run():
+        lake = DataLakeWriter(tmp_path / "lake")
+        state = BackfillState(tmp_path / "backfill.sqlite")
+        client = RevisedClient()
+        runner = IntradayCandleBackfill(lake, state, client, unit="minutes", interval=1, rps=1000.0)
+        start, end = date(2022, 1, 1), date(2022, 1, 31)
+
+        first = await runner.backfill_instrument("NSE_EQ|X", start, end, resume=False)
+        second = await runner.backfill_instrument("NSE_EQ|X", start, end, resume=False)
+        assert first[0].rows == 1
+        assert second[0].rows == 0
+        assert second[0].reason == "all_candles_already_present_exactly"
+
+        client.close = 101.0
+        revised = await runner.backfill_instrument("NSE_EQ|X", start, end, resume=False)
+        assert revised[0].rows == 1
+        files = list((lake.normalized_root / runner.dataset_for("NSE_EQ|X")).rglob("*.parquet"))
+        assert len(files) == 2
+
+    asyncio.run(run())
+
+
 def test_backfill_starts_at_independent_first_trade_date(tmp_path: Path) -> None:
     async def run():
         lake = DataLakeWriter(tmp_path / "lake")

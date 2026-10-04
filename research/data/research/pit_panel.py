@@ -293,7 +293,8 @@ def abbreviated_splits(actions: Iterable[CorporateAction]) -> list[CorporateActi
     """`actions` with each "Fv Splt Frm Rs X To Rs Y" row re-read as the split it is."""
     out = []
     for action in actions:
-        match = _ABBREVIATED_SPLIT.search(action.subject or "") if action.kind == "other" else None
+        match = (_ABBREVIATED_SPLIT.search(action.subject or "")
+                 if action.kind in ("other", "split") and action.factor is None else None)
         if match and float(match.group(1)) > 0.0 and float(match.group(2)) > 0.0:
             action = replace(action, kind="split", factor=float(match.group(2)) / float(match.group(1)))
         out.append(action)

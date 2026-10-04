@@ -1185,7 +1185,9 @@ def contradicting_confirmations(
                   "confirmation inverted, and only prose recorded the contradiction")
 
 
-def load_deduped_evidence_corpus(directory: str = "research/data/analytics") -> tuple[list[CandidateEvidence], int]:
+def load_deduped_evidence_corpus(
+    directory: str = "research/data/analytics", *, extra_directory: str | Path | None = None,
+) -> tuple[list[CandidateEvidence], int]:
     """Load every `backtest_*.json` candidate document, newest-per-`alpha_name`
     only. Extracted from `rank_candidates()` so this is the ONE place the corpus
     is assembled -- the strategy-registry test calls this directly rather
@@ -1197,6 +1199,10 @@ def load_deduped_evidence_corpus(directory: str = "research/data/analytics") -> 
     # Every document, never a tail: a cap would drop the alphabetically first
     # strategies from the trial pools once the corpus grew past it (MFT-165).
     paths = sorted(Path(directory).glob("backtest_*.json"))
+    if extra_directory is not None:
+        # A run-local remeasurement replaces the canonical document for the
+        # same alpha_name, while the full historical trial pool stays present.
+        paths.extend(sorted(Path(extra_directory).glob("backtest_*.json")))
     loaded: list[CandidateEvidence] = []
     for path in paths:
         data = read_json(path, {})
@@ -1221,7 +1227,7 @@ def load_deduped_evidence_corpus(directory: str = "research/data/analytics") -> 
 
 def portfolio_trial_members(evidence: CandidateEvidence,
                             corpus: dict[str, CandidateEvidence]) -> tuple[list[CandidateEvidence], str | None]:
-    """Union the selected components' whole strategy pools, including confirmations."""
+    """Union the selected components' effective pools under confirmation lineage."""
     names = (evidence.portfolio_study or {}).get("portfolio_of")
     if (not isinstance(names, list) or len(names) < 2
             or any(not isinstance(name, str) or not name.strip() for name in names)
@@ -1237,6 +1243,10 @@ def portfolio_trial_members(evidence: CandidateEvidence,
             if parent is None or parent.portfolio_study is not None:
                 return [], f"portfolio component {name!r} has an unresolved confirmation parent"
             pools.add(parent.strategy)
+            # The individual confirmation is one additional trial only when
+            # it uses a distinct label. Other documents carrying that label
+            # are not automatically a searched family; `_resolve_trial_pool`
+            # assigns this confirmation only its parent's family plus itself.
         else:
             pools.add(member.strategy)
     pool = [member for member in corpus.values()
@@ -1264,6 +1274,38 @@ def _portfolio_returns(raw: object) -> dict[str, float] | None:
     return values
 
 
+def _portfolio_era_gate(days: list[str], excess: list[float]) -> Gate:
+    """Test equal-length chronological halves of the combined forward excess.
+
+    This is intentionally calculated from the portfolio's reconciled return
+    series, never copied from a component's backtest metadata. Daily excesses
+    are expressed in bps for the existing era-stability test helper.
+    """
+    if len(days) != len(excess) or len(excess) < 4:
+        return Gate("era_stability", False,
+                    "combined forward excess needs at least four aligned daily observations")
+    split = len(excess) // 2
+    halves = (excess[:split], excess[split:])
+    era: dict[str, dict] = {}
+    for name, values in zip(("early", "late"), halves):
+        if len(values) < 2:
+            return Gate("era_stability", False, "each combined era needs at least two observations")
+        mean_bps = statistics.mean(values) * 10_000
+        spread_bps = statistics.stdev(values) * 10_000
+        if not math.isfinite(spread_bps) or spread_bps <= 0:
+            return Gate("era_stability", False, f"{name} combined era has no measurable variation")
+        t_stat = mean_bps * math.sqrt(len(values)) / spread_bps
+        era[name] = {"mean_bps": mean_bps, "n_periods": len(values), "t_stat": t_stat}
+    stable = era_difference_test(era, era["early"]["t_stat"], era["late"]["t_stat"])
+    if stable is None:
+        return Gate("era_stability", False, "combined forward era statistics are incomplete")
+    ok, pooled_t, diff_t = stable
+    return Gate("era_stability", ok,
+                f"combined forward excess early/late t={era['early']['t_stat']:+.2f}/"
+                f"{era['late']['t_stat']:+.2f}; pooled t={pooled_t:+.2f}, "
+                f"|Welch t|={abs(diff_t):.2f}; each half positive and stable required")
+
+
 def evaluate_portfolio_gates(evidence: CandidateEvidence, gates: list[Gate],
                              corpus: dict[str, CandidateEvidence],
                              scored: dict[str, list[Gate]], eligible: set[str]) -> list[Gate]:
@@ -1277,10 +1319,19 @@ def evaluate_portfolio_gates(evidence: CandidateEvidence, gates: list[Gate],
     _, error = portfolio_trial_members(evidence, corpus)
     # These gates are judged at component allocation, not at the combined book.
     gates = [gate for gate in gates if gate.name not in {
-        "net_edge_bps", "capacity", "signal_half_life", "position_granularity", "universe_benchmark"}]
+        "net_edge_bps", "capacity", "signal_half_life", "position_granularity",
+        "universe_benchmark", "era_stability", "portfolio_correlation"}]
     if error:
-        return gates + [Gate("portfolio_components", False, error),
-                        Gate("portfolio_forward", False, "no valid component declaration")]
+        return gates + [
+            Gate("portfolio_declaration", False, error),
+            Gate("portfolio_components", False, error),
+            Gate("portfolio_forward", False, "no valid component declaration"),
+            Gate("universe_benchmark", False, "no valid component declaration"),
+            Gate("era_stability", False, "no combined forward series to test"),
+            Gate("signal_half_life", False, "no valid component declaration"),
+            Gate("position_granularity", False, "no valid component declaration"),
+            Gate("portfolio_correlation", True, "diagnostic only; no valid component declaration"),
+        ]
 
     weights = study.get("capital_weights")
     holds = study.get("holding_period_minutes")
@@ -1308,7 +1359,7 @@ def evaluate_portfolio_gates(evidence: CandidateEvidence, gates: list[Gate],
                       "fixed target weights, positive declared holds, daily/monthly rebalance calendar, "
                       "book size and timezone-aware pre-return declaration required"))
 
-    honesty = {"point_in_time", "net_edge_bps", "capacity", "sample_size"}
+    honesty = {"point_in_time", "net_edge_bps", "capacity", "sample_size", "era_stability"}
     broken: list[str] = []
     half_life_broken: list[str] = []
     granularity_broken: list[str] = []
@@ -1317,11 +1368,6 @@ def evaluate_portfolio_gates(evidence: CandidateEvidence, gates: list[Gate],
         member_gates = {gate.name: gate for gate in scored.get(name, [])}
         missing = sorted(key for key in honesty
                          if key not in member_gates or not member_gates[key].passed)
-        era = member.era_stability or {}
-        early = _opt_float((era.get("early") or {}).get("t_stat"))
-        late = _opt_float((era.get("late") or {}).get("t_stat"))
-        if early is None or late is None or early <= 0 or late <= 0:
-            missing.append("both_era_halves_positive")
         if name not in eligible:
             missing.append("candidate_data_quality")
         if missing:
@@ -1365,8 +1411,8 @@ def evaluate_portfolio_gates(evidence: CandidateEvidence, gates: list[Gate],
                                                             declaration.astimezone(timezone.utc).date())
                              for day in days)
                      and evidence.n_observations == len(days)
-                     and evidence.deflation_series is not None
-                     and evidence.deflation_series["n"] == len(days))
+                     and isinstance(evidence.deflation_series, dict)
+                     and evidence.deflation_series.get("n") == len(days))
         if series_ok:
             active = dict(allocations)
             weighted_benchmarks: dict[str, float] = {}
@@ -1387,19 +1433,24 @@ def evaluate_portfolio_gates(evidence: CandidateEvidence, gates: list[Gate],
             observations = [combined[day] for day in days]
             spread = statistics.stdev(observations)
             series = evidence.deflation_series
-            series_ok = (spread > 0 and series["basis"] == "portfolio daily returns"
-                         and all(math.isclose(actual, reported, rel_tol=1e-6, abs_tol=1e-8)
-                                 for actual, reported in (
-                                     (statistics.mean(observations) / spread, series["sharpe"]),
-                                     (spread, series.get("std_per_observation") or math.nan),
-                                     (sample_skewness(observations), series["skewness"]),
-                                     (sample_kurtosis(observations), series["kurtosis"]))))
+            moments = (
+                (statistics.mean(observations) / spread, _opt_float(series.get("sharpe"))),
+                (spread, _opt_float(series.get("std_per_observation"))),
+                (sample_skewness(observations), _opt_float(series.get("skewness"))),
+                (sample_kurtosis(observations), _opt_float(series.get("kurtosis"))),
+            )
+            series_ok = (spread > 0 and series.get("basis") == "portfolio daily returns"
+                         and all(reported is not None and math.isfinite(reported)
+                                 and math.isclose(actual, reported, rel_tol=1e-6, abs_tol=1e-8)
+                                 for actual, reported in moments))
     gates.append(Gate("portfolio_forward", series_ok,
                       "aligned daily returns must follow the declaration and reconcile to "
                       "the declared rebalance calendar; counts and moments must match the deflation series"))
     if not series_ok:
         gates.append(Gate("universe_benchmark", False, "weighted component benchmark cannot be verified"))
-        gates.append(Gate("portfolio_correlation", False, "aligned component returns unavailable"))
+        gates.append(Gate("era_stability", False, "combined forward series unavailable for era stability"))
+        gates.append(Gate("portfolio_correlation", True,
+                          "diagnostic only; correlation unavailable because aligned component returns failed validation"))
         return gates
 
     excess = [combined[day] - weighted_benchmarks[day] for day in days]
@@ -1410,6 +1461,7 @@ def evaluate_portfolio_gates(evidence: CandidateEvidence, gates: list[Gate],
     gates.append(Gate("universe_benchmark", benchmark_ok,
                       f"weighted own-universe excess {annual_bps:+.1f} bps/year, "
                       f"t={t_stat}; required positive and t>={MIN_BENCHMARK_T}"))
+    gates.append(_portfolio_era_gate(days, excess))
     correlations: dict[str, float | None] = {}
     for index, left in enumerate(names):
         for right in names[index + 1:]:
@@ -1420,8 +1472,9 @@ def evaluate_portfolio_gates(evidence: CandidateEvidence, gates: list[Gate],
                                                 else None)
     record["pairwise_correlation"] = correlations
     record["weighted_benchmark"] = {"excess_annual_bps": round(annual_bps, 3), "t_stat": t_stat}
-    gates.append(Gate("portfolio_correlation", all(value is not None for value in correlations.values()),
-                      f"pairwise overlapping-return correlations: {correlations}"))
+    gates.append(Gate("portfolio_correlation", True,
+                      f"diagnostic only; pairwise overlapping-return correlations: {correlations}; "
+                      "no diversification credit is assumed"))
     return gates
 
 
@@ -1446,7 +1499,8 @@ def cell_data_quality(evidence: CandidateEvidence, manifest: dict, scoped_qualit
 
 
 def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = True,
-                    strategy: str | None = None, cell: str | None = None) -> list[dict]:
+                    strategy: str | None = None, cell: str | None = None,
+                    extra_evidence_dir: str | Path | None = None) -> list[dict]:
     """`strategy` (a slug from research/strategies/) ranks only that strategy's
     documents. Nothing crosses strategies, so its rows equal the same rows of the
     full ranking (tests/unit/test_strategies.py); it just writes its own report.
@@ -1456,7 +1510,7 @@ def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = T
         report_path = ("intelligence/agents/proposals/ranked_candidates.json" if strategy is None
                        else f"intelligence/agents/proposals/ranked_{cell or strategy}.json")
     data_quality = current_data_quality()
-    evidence_list, superseded = load_deduped_evidence_corpus()
+    evidence_list, superseded = load_deduped_evidence_corpus(extra_directory=extra_evidence_dir)
     if strategy is not None:
         from strategies import pools_for  # research/ is on the path in tests and ops scripts
 

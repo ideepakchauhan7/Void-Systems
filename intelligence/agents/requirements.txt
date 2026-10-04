@@ -73,6 +73,15 @@ pytest==9.0.3
 # CI ("async def functions are not natively supported").
 pytest-asyncio==1.4.0
 
+# CPU-only PPO budget challenger. PyTorch's CPU wheel is hosted on its official
+# index; install with uv/pip using PyPI plus this index. Exact pins were resolved
+# together with the full requirement set against Python 3.12.3 and the existing
+# numpy==2.4.4 / pandas==3.0.5 pins.
+--extra-index-url https://download.pytorch.org/whl/cpu
+gymnasium==1.1.1
+stable-baselines3==2.6.0
+torch==2.6.0+cpu
+
 # Python 3.12 standard library modules used by the agents:
 # sqlite3
 # asyncio

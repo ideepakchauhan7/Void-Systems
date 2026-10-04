@@ -77,6 +77,7 @@ class UniverseManager:
         output_dir: str | Path = "research/data/universe",
         lake_root: str | Path = "research/data/lake",
         signal_dir: str | Path = "intelligence/agents/signals",
+        market_stats_path: str | Path = "research/data/market_data/stats.json",
     ) -> None:
         self.instruments_path = Path(instruments_path)
         self.output_dir = Path(output_dir)
@@ -84,6 +85,7 @@ class UniverseManager:
         self.sqlite_path = self.output_dir / "instrument_catalog.sqlite"
         self.lake = DataLakeWriter(lake_root)
         self.signal_dir = Path(signal_dir)
+        self.market_stats_path = Path(market_stats_path)
 
     def build(
         self,
@@ -494,7 +496,7 @@ class UniverseManager:
         return dict(sorted(grouped.items()))
 
     def _load_market_stats(self) -> dict[str, Any]:
-        path = Path("research/data/market_data/stats.json")
+        path = self.market_stats_path
         if not path.exists():
             return {}
         try:

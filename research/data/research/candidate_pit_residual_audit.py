@@ -99,11 +99,12 @@ def resolve_audit(audit: dict, *, book: str, protocol: dict, successor: dict, fe
             positions.append(position)
 
     jp = protocol["jpassociat"]
-    jp_sales = [sale for sale in audit.get("BE_sales", []) if sale.get("instrument") == jp["instrument"]]
-    if not jp_sales:
-        raise ValueError(f"Frozen replay does not contain the required {jp['instrument']} exit")
-    resolutions.append({"status": "ALREADY_RESOLVED_BE_EXIT", "instrument": jp["instrument"],
-                        "sales": jp_sales})
+    if book in jp.get("books", protocol["books"]):
+        jp_sales = [sale for sale in audit.get("BE_sales", []) if sale.get("instrument") == jp["instrument"]]
+        if not jp_sales:
+            raise ValueError(f"Frozen replay does not contain the required {jp['instrument']} exit")
+        resolutions.append({"status": "ALREADY_RESOLVED_BE_EXIT", "instrument": jp["instrument"],
+                            "sales": jp_sales})
     return {
         "status": "COMPLETE", "book": book,
         "unresolved_held_missing_price_name_days": missing_days,

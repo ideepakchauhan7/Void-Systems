@@ -749,6 +749,26 @@ The latency budget is `floor(0.01 × stage sample count)` events per process; us
 
 Availability, fill rate, reject rate, and broker acknowledgement latency have **no approved SLO or error budget yet**. The two available sessions do not provide an archived minute-by-minute availability denominator; their one order per session is too small for a fill or reject baseline, and `fills / orders` can exceed 100% when an order fills in parts. The 25-order sandbox probe (`docs/mft_readiness/evidence/mft-059-2026-09-25.md`) measured acknowledgement time, not fills or production availability. Record several complete, clean paper sessions with health samples and order-level outcomes, then set those targets and regenerate alert rules from that evidence. Until then, COD-80 remains open as a live gate.
 
+For the next baseline, archive one health sample per minute during each complete paper session, and count distinct client order IDs by terminal outcome (filled, rejected, or still open at session end). Report availability as healthy sampled minutes / expected sampled minutes; fill and reject rates use submitted order IDs as the denominator, with partial fills counted once per order. Record the broker acknowledgement distribution separately from engine latency. Keep a missing sample or an unresolved order explicit in the evidence; do not turn it into a successful outcome. Trading Ops must review the resulting targets before changing `rules.json`.
+
+### Alert routing and escalation (COD-81)
+
+Deepak Chauhan, Head of Trading, is the approved duty operator. Before a paper session, record a separate named backup and reachable Telegram/email destinations in that session's evidence pack. If either person or either remote route is unavailable, record the coverage gap and do not count the session toward live readiness. The dashboard's `a` key records acknowledgement locally; it does not acknowledge delivery to a person.
+
+| Severity | Trigger examples | Delivery | First responder | Escalation |
+|---|---|---|---|---|
+| CRITICAL | Risk lock, drawdown breach, engine health loss | Local alert log plus Telegram and email | Trading Ops duty operator, acknowledge within 2 minutes | Call the named backup at 2 minutes without acknowledgement; at 5 minutes or if unreachable, stop counting the session and use the incident procedure below. |
+| WARN | Latency SLO warning, dropped message, reconnect or book gap | Local alert log plus configured Telegram and email | Trading Ops duty operator, acknowledge within 10 minutes | Notify the named backup at 10 minutes; open an incident if the condition persists for 15 minutes or makes validation evidence untrustworthy. |
+| INFO | Recovery or scheduled status | Local alert log plus configured Telegram and email | Trading Ops duty operator reviews during session | Include unresolved items in the session handoff. |
+
+The source of truth for local alerts is `logs/alerts.log`; `infrastructure/ops/monitoring/alerts/send_alert.sh` sends Telegram when its bot/chat settings exist and email when an SMTP or sendmail route exists. Configure and verify both remote destinations before relying on this policy. A local log entry alone proves emission, not delivery. Keep the escalation clock from the alert timestamp, and record acknowledgement time, responder, action, and resolution in the incident log. Never treat a WARN about data quality as permission to promote a session.
+
+The synthetic route check for this policy uses a fake local `curl` executable and dummy destination values, so it exercises the Telegram invocation without contacting an external service. Run it before the first counted session and after routing changes. A separate operator-confirmed receipt check is required for the real Telegram and email destinations; record the recipient and timestamp in the session pack. Until that check and the named rota are filed, COD-81 remains an open live gate.
+
+### Incident log and postmortem (COD-82)
+
+Create one file per incident in `intelligence/agents/reports/incidents/` using [the template](../intelligence/agents/reports/incidents/TEMPLATE.md). Start the timeline from the first alert or observed symptom. Include the alert ID, affected session, response and escalation times, evidence paths, impact, root cause, corrective action owner, and closure evidence. Keep tokens and account secrets out of the record. Incident 000 retro-files the 2026-08-11 kill-switch drill discovery; it was a planned test, not a market-session outage. Review open actions at the next paper-session handoff.
+
 ### a2mom forward holdout refresh timer (MFT-154)
 
 The weekday 20:45 IST refresh (`infrastructure/ops/scripts/momentum_forward_refresh.sh`: bhavcopy → corporate actions → PIT panel → observer → relative-stop monitor) runs as a systemd user timer, not cron. The cron entry never fired, because the machine was off at 20:45 (2026-09-26/28). `Persistent=true` runs one missed trigger at the next boot. A failed run retries every 10 minutes, at most 4 starts in 2 hours. It places no orders.

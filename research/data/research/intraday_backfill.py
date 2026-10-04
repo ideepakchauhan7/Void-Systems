@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import math
 import time
 from dataclasses import asdict
 from datetime import date, datetime, timedelta
@@ -287,6 +288,56 @@ class IntradayCandleBackfill:
     def dataset_for(self, instrument_key: str) -> str:
         return f"market_data/intraday_{self.unit}_{self.interval}/{safe_key(instrument_key)}"
 
+    @staticmethod
+    def _candle_signature(candle: dict[str, Any]) -> tuple[Any, ...]:
+        """Identity for an unchanged OHLCV observation in an overlapping snapshot.
+
+        Keep the timestamp and all economic fields in the signature: a vendor
+        correction at an existing timestamp remains a distinct observation and
+        is left for the quality gate to flag/review.
+        """
+        values: list[Any] = [str(candle.get("instrument_key", "")), str(candle.get("ts", ""))]
+        for field in ("open", "high", "low", "close", "volume", "oi"):
+            value = candle.get(field)
+            try:
+                value = float(value) if value is not None else None
+                if value is not None and not math.isfinite(value):
+                    value = None
+            except (TypeError, ValueError):
+                value = str(value)
+            values.append(value)
+        return tuple(values)
+
+    def _exclude_existing_exact_candles(
+        self, dataset: str, month_name: str, candles: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        """Avoid re-writing identical bars already present in monthly snapshots."""
+        base = self.lake.normalized_root / dataset
+        existing: set[tuple[Any, ...]] = set()
+        if base.exists():
+            for path in base.rglob("*"):
+                if path.suffix not in {".parquet", ".jsonl"} or path.stem.split("_", 1)[0] != month_name:
+                    continue
+                try:
+                    if path.suffix == ".parquet":
+                        import pandas as pd
+
+                        records = pd.read_parquet(path).to_dict(orient="records")
+                    else:
+                        with path.open(encoding="utf-8") as handle:
+                            records = [json.loads(line) for line in handle if line.strip()]
+                except Exception as error:
+                    raise RuntimeError(f"cannot check existing backfill snapshot {path}: {error}") from error
+                existing.update(self._candle_signature(row) for row in records)
+
+        unseen: list[dict[str, Any]] = []
+        for candle in candles:
+            signature = self._candle_signature(candle)
+            if signature not in existing:
+                unseen.append(candle)
+                existing.add(signature)
+        return unseen
+
     async def backfill_instrument(
         self, instrument_key: str, start: date, end: date, *, resume: bool = True, limit_windows: int = 0
     ) -> list[BackfillResult]:
@@ -326,11 +377,19 @@ class IntradayCandleBackfill:
                         dataset, window_start.isoformat(), window_end.isoformat(), "BLOCKED", 0, "", reason
                     )
                 else:
-                    write = self.lake.write_parquet_or_jsonl(dataset, candles, name=f"{window_start:%Y-%m}")
-                    status = "OK" if candles else "EMPTY"
-                    result = BackfillResult(
-                        dataset, window_start.isoformat(), window_end.isoformat(), status, write.rows, str(write.path)
-                    )
+                    month_name = f"{window_start:%Y-%m}"
+                    novel_candles = self._exclude_existing_exact_candles(dataset, month_name, candles)
+                    if novel_candles:
+                        write = self.lake.write_parquet_or_jsonl(dataset, novel_candles, name=month_name)
+                        result = BackfillResult(
+                            dataset, window_start.isoformat(), window_end.isoformat(), "OK", write.rows, str(write.path)
+                        )
+                    else:
+                        status = "OK" if candles else "EMPTY"
+                        detail = "all_candles_already_present_exactly" if candles else ""
+                        result = BackfillResult(
+                            dataset, window_start.isoformat(), window_end.isoformat(), status, 0, "", detail
+                        )
             self.state.record(result)
             results.append(result)
         return results

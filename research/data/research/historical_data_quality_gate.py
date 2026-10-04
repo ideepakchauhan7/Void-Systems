@@ -26,6 +26,7 @@ Two design choices worth knowing:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 from bisect import bisect_right
@@ -336,6 +337,7 @@ def identify_short_session_dates(stats: dict[tuple[str, str], DayStats], expecte
 def summarize_lake(
     stats: dict[tuple[str, str], DayStats], *, expected_bars: int, unit: str = "minutes",
     calendar: dict[str, list[str]] | None = None,
+    expected_sessions_by_instrument: dict[str, set[str]] | None = None,
 ) -> dict[str, Any]:
     """`calendar` (MFT-185, scoped audits): the full lake's `calendar_dates` and
     `short_session_dates`. A few instruments cannot define the market calendar --
@@ -370,7 +372,10 @@ def summarize_lake(
     else:
         short_dates = set(calendar["short_session_dates"])
         all_dates = set(calendar["calendar_dates"])
-    instruments = sorted({instrument for (instrument, _) in stats})
+    instruments = sorted(
+        {instrument for (instrument, _) in stats}
+        | (set(expected_sessions_by_instrument) if expected_sessions_by_instrument is not None else set())
+    )
     # Full-session dates are the universe's trading calendar for coverage scoring.
     full_dates = all_dates - short_dates
 
@@ -393,14 +398,22 @@ def summarize_lake(
     zero_volume = sum(day.zero_volume for (inst, _), day in stats.items() if not is_index_instrument(inst))
     traded_bars = sum(day.bars for (inst, _), day in stats.items() if not is_index_instrument(inst))
 
-    # Completeness: bars present vs expected, over full sessions only.
+    # Completeness: use documented instrument lifecycle intervals when supplied;
+    # otherwise preserve the established observed-universe calendar behavior.
     completeness_num = 0
     completeness_den = 0
-    for (_, date_key), day in stats.items():
-        if date_key in short_dates:
-            continue
-        completeness_num += min(day.bars, expected_bars)
-        completeness_den += expected_bars
+    if expected_sessions_by_instrument is None:
+        for (_, date_key), day in stats.items():
+            if date_key in short_dates:
+                continue
+            completeness_num += min(day.bars, expected_bars)
+            completeness_den += expected_bars
+    else:
+        for instrument, sessions in expected_sessions_by_instrument.items():
+            for date_key in sessions:
+                day = stats.get((instrument, date_key))
+                completeness_num += min(day.bars, expected_bars) if day is not None else 0
+                completeness_den += expected_bars
 
     # Coverage: does each instrument have every full-session trading date?
     per_instrument: list[dict[str, Any]] = []
@@ -423,7 +436,9 @@ def summarize_lake(
         # observation still counts: a live name whose data stops partway through,
         # or ends early, is a fetch failure far more often than a delisting, and
         # exempting the tail as well would hide exactly that.
-        if present_full:
+        if expected_sessions_by_instrument is not None:
+            expected = set(expected_sessions_by_instrument.get(instrument, set()))
+        elif present_full:
             first_seen = min(present_full)
             expected = {d for d in full_dates if d >= first_seen}
             pre_listing_total += len(full_dates) - len(expected)
@@ -451,6 +466,7 @@ def summarize_lake(
             "days": len(days),
             "bars": instrument_bars,
             "missing_full_session_days": len(missing),
+            "expected_lifecycle_sessions": len(expected),
             "first_observed": min(present_full) if present_full else None,
             "missing_sample": missing[:10],
             "invalid_ohlc": sum(day.invalid_ohlc for day in days.values()),
@@ -473,6 +489,10 @@ def summarize_lake(
         "observed_last_date": max((d for (_, d) in stats), default=""),
         "day_completeness": rate(completeness_num, completeness_den),
         "day_coverage": rate(coverage_present, coverage_expected),
+        "expected_lifecycle_sessions": coverage_expected if expected_sessions_by_instrument is not None else None,
+        "missing_verified_active_session_candles": (
+            coverage_expected - coverage_present if expected_sessions_by_instrument is not None else None
+        ),
         "pre_listing_absent_days": pre_listing_total,
         "invalid_ohlc_bars": invalid,
         "invalid_ohlc_rate": rate(invalid, total_bars),
@@ -604,6 +624,7 @@ def audit_historical_lake(
     start_date: str | None = None,
     end_date: str | None = None,
     calendar: dict[str, list[str]] | None = None,
+    lifecycle_manifest: Path | None = None,
 ) -> dict[str, Any]:
     """MFT-185 scoped audit: `instruments` (keys such as NSE_EQ|INE002A01018) and
     an inclusive YYYYMMDD window restrict the audit to one cell's own data, with
@@ -649,15 +670,105 @@ def audit_historical_lake(
         for path in iter_dataset_files(lake_root, dataset):
             accumulate_day_stats(in_window(iter_lake_records(path)), stats)
             files_read += 1
+    lifecycle_expected: dict[str, set[str]] | None = None
+    lifecycle_issues: list[dict[str, str]] = []
+    lifecycle_status = "NOT_PROVIDED"
+    lifecycle_manifest_sha256 = None
+    lifecycle_error = None
+    lifecycle_exclusion_causes: dict[str, int] = {}
+    if lifecycle_manifest is not None:
+        from data.research.instrument_lifecycle import (
+            LifecycleEvidenceError,
+            build_expected_sessions,
+            load_lifecycle_manifest,
+        )
+
+        try:
+            if unit != "days":
+                raise LifecycleEvidenceError("instrument lifecycle coverage is supported only for daily bars")
+            manifest = load_lifecycle_manifest(lifecycle_manifest)
+            lifecycle_manifest_sha256 = hashlib.sha256(lifecycle_manifest.read_bytes()).hexdigest()
+            requested_keys = instruments if instruments is not None else set(manifest["universe_instrument_keys"])
+            lifecycle_expected, lifecycle_issues = build_expected_sessions(
+                manifest, requested_keys, start_date=start_date, end_date=end_date,
+            )
+            lifecycle_lo = max(start_date or manifest["coverage"]["start_date"], manifest["coverage"]["start_date"])
+            lifecycle_hi = min(end_date or manifest["coverage"]["through_date"], manifest["coverage"]["through_date"])
+            lifecycle_exclusion_causes = {
+                "pre_listing_sessions": 0,
+                "between_active_intervals": 0,
+                "after_last_active_interval": 0,
+                "documented_suspension_sessions": 0,
+            }
+            lifecycle_rows = {row["instrument_key"]: row for row in manifest["instruments"]}
+            for key in requested_keys:
+                row = lifecycle_rows.get(key)
+                if row is None:
+                    continue
+                active = row["active_intervals"]
+                suspensions = row.get("suspensions", [])
+                for day in manifest["sessions_by_segment"][row["segment"]]:
+                    if not lifecycle_lo <= day <= lifecycle_hi:
+                        continue
+                    in_active = any(interval["start_date"] <= day <= interval["end_date"] for interval in active)
+                    if in_active:
+                        if any(span["start_date"] <= day <= span["end_date"] for span in suspensions):
+                            lifecycle_exclusion_causes["documented_suspension_sessions"] += 1
+                        continue
+                    if day < min(interval["start_date"] for interval in active):
+                        lifecycle_exclusion_causes["pre_listing_sessions"] += 1
+                    elif day > max(interval["end_date"] for interval in active):
+                        lifecycle_exclusion_causes["after_last_active_interval"] += 1
+                    else:
+                        lifecycle_exclusion_causes["between_active_intervals"] += 1
+            session_dates = sorted({
+                day for dates in manifest["sessions_by_segment"].values() for day in dates
+                if lifecycle_lo <= day <= lifecycle_hi
+            })
+            calendar = {"calendar_dates": session_dates, "short_session_dates": []}
+            lifecycle_status = "VERIFIED" if not lifecycle_issues else "INCOMPLETE"
+        except (LifecycleEvidenceError, OSError) as exc:
+            lifecycle_status = "REJECTED"
+            lifecycle_error = str(exc)
+
     if calendar is not None:
         calendar = {key: [d for d in dates if lo <= d <= hi] for key, dates in calendar.items()}
 
     expected_bars = expected_bars_for(unit, interval)
-    metrics = summarize_lake(stats, expected_bars=expected_bars, unit=unit, calendar=calendar)
+    metrics = summarize_lake(
+        stats, expected_bars=expected_bars, unit=unit, calendar=calendar,
+        expected_sessions_by_instrument=lifecycle_expected,
+    )
+    if lifecycle_manifest is not None:
+        metrics["lifecycle_status"] = lifecycle_status
+        metrics["lifecycle_manifest"] = str(lifecycle_manifest)
+        metrics["lifecycle_manifest_sha256"] = lifecycle_manifest_sha256
+        metrics["lifecycle_unresolved_count"] = len(lifecycle_issues)
+        metrics["lifecycle_unresolved_sample"] = lifecycle_issues[:50]
+        metrics["coverage_by_cause"] = {
+            "missing_candle_on_verified_active_session": metrics.get("missing_verified_active_session_candles"),
+            **lifecycle_exclusion_causes,
+            "unknown_or_unmapped_instruments": sum(
+                issue["reason"] == "unknown_lifecycle_or_missing_mapping" for issue in lifecycle_issues
+            ),
+            "source_coverage_gaps": sum(
+                issue["reason"] == "source_coverage_does_not_cover_audit_window" for issue in lifecycle_issues
+            ),
+        }
+        if lifecycle_error:
+            metrics["lifecycle_validation_error"] = lifecycle_error
     metrics["files_read"] = files_read
     metrics["datasets"] = len(datasets)
     metrics["session_timings"] = str(session_timings) if _SESSION_CHANGES else "constant 09:15-15:29"
     quality = classify_historical_quality(metrics)
+    if lifecycle_status == "REJECTED":
+        quality = {"classification": REJECTED,
+                   "reason": f"Lifecycle evidence was rejected: {lifecycle_error}",
+                   "notes": ["Lifecycle evidence is required to change active-session expectations."]}
+    elif lifecycle_status == "INCOMPLETE" and quality["classification"] != REJECTED:
+        quality = {"classification": PARTIAL,
+                   "reason": "Lifecycle coverage is incomplete; unknown instruments or source dates remain fail-closed.",
+                   "notes": [f"lifecycle_unresolved_count={len(lifecycle_issues)}", *quality["notes"]]}
     return {
         "generated_at": datetime.now(IST).isoformat(),
         "scope": "historical_intraday_candles" if instruments is None else "cell",
@@ -677,6 +788,7 @@ def audit_historical_lake(
             "clean_max_zero_volume_rate": CLEAN_MAX_ZERO_VOLUME_RATE,
             "clean_max_suspect_jump_rate": CLEAN_MAX_JUMP_RATE,
             "expected_bars_per_day": expected_bars,
+            "lifecycle_required_when_supplied": True,
         },
         "notes": quality["notes"],
     }
@@ -742,6 +854,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--unit", default="minutes")
     parser.add_argument("--interval", type=int, default=1)
     parser.add_argument("--session-timings", type=Path, default=DEFAULT_SESSION_TIMINGS)
+    parser.add_argument("--lifecycle-manifest", type=Path,
+                        help="verified daily instrument lifecycle and session calendar manifest")
     parser.add_argument("--analytics-root", type=Path, default=DEFAULT_ANALYTICS_ROOT)
     parser.add_argument("--signal-path", type=Path, default=DEFAULT_SIGNAL_PATH)
     parser.add_argument("--no-write", action="store_true", help="Print the report without writing artifacts.")
@@ -761,7 +875,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.cell_out:
         return _scoped_main(args)
     payload = audit_historical_lake(lake_root=args.lake_root, unit=args.unit, interval=args.interval,
-                                    session_timings=args.session_timings)
+                                    session_timings=args.session_timings,
+                                    lifecycle_manifest=args.lifecycle_manifest)
     payload["unit"] = args.unit
     payload["interval"] = args.interval
     if not args.no_write:
@@ -799,7 +914,8 @@ def _scoped_main(args: argparse.Namespace) -> int:
     calendar = {k: full_metrics[k] for k in ("calendar_dates", "short_session_dates")}
     payload = audit_historical_lake(lake_root=args.lake_root, unit=args.unit, interval=args.interval,
                                     session_timings=args.session_timings, instruments=keys,
-                                    start_date=args.start_date, end_date=args.end_date, calendar=calendar)
+                                    start_date=args.start_date, end_date=args.end_date, calendar=calendar,
+                                    lifecycle_manifest=args.lifecycle_manifest)
     if payload["metrics"].get("observed_last_date", "") > max(calendar["calendar_dates"], default=""):
         payload.update(classification=REJECTED, alpha_allowed=False,
                        reason=f"cell data runs past the full audit's calendar ({full_path}); rerun the full audit")

@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 from data.research.backfill import write_atomic_json
 from data.research.data_lake import DataLakeWriter, LakeWriteResult
+from intelligence.agents.shared.strategy_capability import DIAGNOSTIC_STRATEGIES, NON_TRADING_STRATEGIES, is_constructible
 
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -154,6 +155,11 @@ def preflight_command(command: list[str]) -> str:
         return "empty_command"
     if command[0] not in {"./build/backtest_runner", "build/backtest_runner"}:
         return "unsupported_runner"
+    strategy = strategy_arg(command)
+    if not strategy or not is_constructible(strategy, paper_trade=True):
+        return "unsupported_alpha_strategy"
+    if strategy in NON_TRADING_STRATEGIES or strategy in DIAGNOSTIC_STRATEGIES:
+        return "diagnostic_not_alpha"
     runner = Path(command[0].removeprefix("./"))
     if not runner.exists():
         return "backtest_runner_missing"

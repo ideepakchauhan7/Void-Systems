@@ -1,0 +1,70 @@
+# Hand-curated major shocks, for scenario analysis and event-study labels ONLY.
+#
+# These were chosen BECAUSE they mattered, which is selection on the outcome, and
+# severity is assigned with hindsight. Training on them leaks the answer, so
+# events.use_curated_in_features is false by default. Dates are from general
+# knowledge and are UNVERIFIED against a primary source; times are the IST moment
+# the news was public, to the precision stated. Verify before relying on any row.
+# ts later than 15:30 IST, or on a non-session day, is acted on at the next open.
+events:
+  # --- geopolitics & war
+  - {date: 2016-09-29, time: "11:30", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 3, region: south_asia, description: "India announces cross-LoC 'surgical strikes'"}
+  - {date: 2019-02-14, time: "16:00", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 2, region: south_asia, description: "Pulwama attack"}
+  - {date: 2019-02-26, time: "09:00", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 3, region: south_asia, description: "Balakot airstrikes"}
+  - {date: 2019-02-27, time: "11:00", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 3, region: south_asia, description: "Pakistan air strikes, aerial engagement"}
+  - {date: 2020-01-03, time: "07:00", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 3, region: middle_east, description: "US strike kills Qassem Soleimani"}
+  - {date: 2020-01-08, time: "06:00", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 3, region: middle_east, description: "Iran missiles on US bases in Iraq"}
+  - {date: 2022-02-24, time: "08:30", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 3, region: europe, description: "Russia invades Ukraine"}
+  - {date: 2022-08-02, time: "20:30", precision: hour, theme: geopolitics, sub_theme: us_china_tension, severity: 2, region: asia_pacific, description: "Pelosi lands in Taipei"}
+  - {date: 2023-10-07, time: "12:00", precision: day, theme: geopolitics, sub_theme: war_escalation, severity: 3, region: middle_east, description: "Hamas attack on Israel (Saturday)"}
+  - {date: 2024-04-14, time: "03:00", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 3, region: middle_east, description: "Iran drone and missile attack on Israel (weekend)"}
+  - {date: 2024-04-19, time: "07:00", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 2, region: middle_east, description: "Israeli strike near Isfahan"}
+  - {date: 2024-10-01, time: "22:00", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 3, region: middle_east, description: "Iran ballistic missile attack on Israel"}
+  - {date: 2025-04-22, time: "16:00", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 2, region: south_asia, description: "Pahalgam attack"}
+  - {date: 2025-05-07, time: "02:00", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 3, region: south_asia, description: "Operation Sindoor strikes"}
+  - {date: 2025-05-10, time: "17:00", precision: hour, theme: geopolitics, sub_theme: de_escalation, severity: 3, region: south_asia, description: "India-Pakistan ceasefire announced (Saturday)"}
+  - {date: 2025-06-13, time: "06:00", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 3, region: middle_east, description: "Israel strikes Iran"}
+  - {date: 2025-06-22, time: "05:00", precision: hour, theme: geopolitics, sub_theme: war_escalation, severity: 3, region: middle_east, description: "US strikes Iranian nuclear sites (Sunday)"}
+  - {date: 2025-06-24, time: "04:00", precision: hour, theme: geopolitics, sub_theme: de_escalation, severity: 2, region: middle_east, description: "Israel-Iran ceasefire announced"}
+  # --- energy
+  - {date: 2016-11-30, time: "20:00", precision: day, theme: energy, sub_theme: oil_supply_shock, severity: 2, region: global, description: "OPEC agrees first output cut since 2008"}
+  - {date: 2019-09-14, time: "12:00", precision: day, theme: energy, sub_theme: oil_supply_shock, severity: 3, region: middle_east, description: "Abqaiq attack (Saturday)"}
+  - {date: 2020-03-09, time: "04:00", precision: hour, theme: energy, sub_theme: oil_demand_shock, severity: 3, region: global, description: "Saudi-Russia price war, Brent -24%"}
+  - {date: 2020-04-21, time: "01:30", precision: hour, theme: energy, sub_theme: oil_demand_shock, severity: 2, region: us, description: "WTI May contract settles negative"}
+  - {date: 2022-03-07, time: "06:00", precision: hour, theme: energy, sub_theme: oil_supply_shock, severity: 3, region: global, description: "Brent near $139 on Russian oil ban talk"}
+  - {date: 2023-04-02, time: "20:00", precision: day, theme: energy, sub_theme: oil_supply_shock, severity: 2, region: global, description: "OPEC+ surprise cut (Sunday)"}
+  # --- technology & AI
+  - {date: 2022-10-08, time: "01:00", precision: hour, theme: ai_tech, sub_theme: ai_regulation, severity: 2, region: us, description: "US semiconductor export controls on China"}
+  - {date: 2023-05-25, time: "02:30", precision: hour, theme: ai_tech, sub_theme: ai_breakthrough, severity: 2, region: us, description: "Nvidia AI-driven guidance beat"}
+  - {date: 2025-01-27, time: "19:00", precision: hour, theme: ai_tech, sub_theme: tech_selloff, severity: 3, region: us, description: "DeepSeek selloff in US tech"}
+  # --- trade & flows
+  - {date: 2015-08-11, time: "07:00", precision: hour, theme: trade, sub_theme: cny_devaluation, severity: 3, region: china, description: "PBoC devalues the yuan"}
+  - {date: 2018-03-23, time: "00:30", precision: hour, theme: trade, sub_theme: trade_tariff, severity: 2, region: us, description: "US announces tariffs on Chinese goods"}
+  - {date: 2019-05-06, time: "00:00", precision: day, theme: trade, sub_theme: trade_tariff, severity: 2, region: us, description: "Trump tweets China tariff hike (Sunday)"}
+  - {date: 2019-08-05, time: "08:00", precision: hour, theme: trade, sub_theme: cny_devaluation, severity: 3, region: china, description: "CNY breaks 7; US names China a manipulator"}
+  - {date: 2025-04-03, time: "01:30", precision: hour, theme: trade, sub_theme: trade_tariff, severity: 3, region: us, description: "US 'Liberation Day' reciprocal tariffs"}
+  - {date: 2025-04-09, time: "22:50", precision: hour, theme: trade, sub_theme: tariff_relief, severity: 3, region: us, description: "US 90-day tariff pause"}
+  - {date: 2025-08-06, time: "22:00", precision: day, theme: trade, sub_theme: trade_tariff, severity: 3, region: india, description: "Additional 25% US tariff on India"}
+  # --- macro & policy
+  - {date: 2016-06-24, time: "08:00", precision: hour, theme: macro_policy, sub_theme: referendum_shock, severity: 3, region: europe, description: "Brexit vote result"}
+  - {date: 2016-11-08, time: "20:00", precision: hour, theme: macro_policy, sub_theme: demonetisation, severity: 3, region: india, description: "Demonetisation announced"}
+  - {date: 2016-11-09, time: "11:00", precision: hour, theme: macro_policy, sub_theme: election_uncertainty, severity: 3, region: us, description: "US election result"}
+  - {date: 2019-05-19, time: "18:30", precision: hour, theme: macro_policy, sub_theme: election_uncertainty, severity: 2, region: india, description: "Lok Sabha exit polls (Sunday)"}
+  - {date: 2019-09-20, time: "10:30", precision: hour, theme: macro_policy, sub_theme: fiscal, severity: 3, region: india, description: "Corporate tax cut"}
+  - {date: 2020-02-01, time: "11:00", precision: hour, theme: macro_policy, sub_theme: fiscal, severity: 2, region: india, description: "Union Budget 2020 (Saturday session)"}
+  - {date: 2020-03-24, time: "20:00", precision: hour, theme: macro_policy, sub_theme: lockdown, severity: 3, region: india, description: "National COVID lockdown announced"}
+  - {date: 2020-03-27, time: "10:00", precision: hour, theme: macro_policy, sub_theme: rate_cut, severity: 3, region: india, description: "RBI emergency 75 bp cut"}
+  - {date: 2020-11-09, time: "17:30", precision: hour, theme: macro_policy, sub_theme: vaccine, severity: 2, region: global, description: "Pfizer vaccine efficacy result"}
+  - {date: 2022-05-04, time: "14:00", precision: hour, theme: macro_policy, sub_theme: rate_hike, severity: 3, region: india, description: "RBI off-cycle 40 bp hike"}
+  - {date: 2022-06-15, time: "23:30", precision: hour, theme: macro_policy, sub_theme: rate_hike, severity: 2, region: us, description: "Fed 75 bp hike"}
+  - {date: 2022-08-26, time: "19:30", precision: hour, theme: macro_policy, sub_theme: hawkish, severity: 2, region: us, description: "Powell Jackson Hole speech"}
+  - {date: 2023-01-25, time: "07:00", precision: hour, theme: macro_policy, sub_theme: governance_shock, severity: 2, region: india, description: "Hindenburg report on Adani"}
+  - {date: 2023-03-11, time: "02:00", precision: day, theme: forex_liquidity, sub_theme: funding_stress, severity: 3, region: us, description: "SVB fails"}
+  - {date: 2023-08-02, time: "02:30", precision: hour, theme: macro_policy, sub_theme: sovereign_downgrade, severity: 2, region: us, description: "Fitch downgrades US"}
+  - {date: 2024-06-01, time: "18:30", precision: hour, theme: macro_policy, sub_theme: election_uncertainty, severity: 2, region: india, description: "Lok Sabha exit polls (Saturday)"}
+  - {date: 2024-06-04, time: "09:00", precision: hour, theme: macro_policy, sub_theme: election_uncertainty, severity: 3, region: india, description: "Lok Sabha counting day"}
+  - {date: 2024-07-23, time: "12:00", precision: hour, theme: macro_policy, sub_theme: fiscal, severity: 2, region: india, description: "Budget raises capital gains tax"}
+  - {date: 2025-02-01, time: "11:00", precision: hour, theme: macro_policy, sub_theme: fiscal, severity: 2, region: india, description: "Union Budget 2025 (Saturday session)"}
+  # --- forex & liquidity
+  - {date: 2018-09-21, time: "13:00", precision: hour, theme: forex_liquidity, sub_theme: funding_stress, severity: 3, region: india, description: "IL&FS/DHFL credit scare, intraday crash"}
+  - {date: 2024-08-05, time: "08:00", precision: hour, theme: forex_liquidity, sub_theme: carry_unwind, severity: 3, region: japan, description: "Yen carry-trade unwind"}

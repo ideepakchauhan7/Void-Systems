@@ -332,8 +332,7 @@ def parse_metrics(text: str) -> dict[str, float]:
 
 
 def read_engine_logs(log_dir: Path, n: int = 60) -> list[dict[str, Any]]:
-    """Newest n lines PER FILE, merged: a flood of INFO in system.log must not
-    push errors.log out before the level filter sees it."""
+    """Newest n lines and n WARN+ lines per file, merged from a bounded tail."""
     rows = []
     for name in ENGINE_LOGS:
         # MFT-175: TRACE (a websocket ping every 5 s) filled the whole tail, 165/165 rows on
@@ -341,7 +340,11 @@ def read_engine_logs(log_dir: Path, n: int = 60) -> list[dict[str, Any]]:
         # already shows feed liveness.
         tail = [r for r in _tail_jsonl(log_dir / f"{name}.log", 5000)
                 if str(r.get("level") or "").upper() != "TRACE"]
-        for row in tail[-n:]:
+        # INFO in the same file must not evict a pause/error from STATUS or WARN+.
+        warning_indexes = [i for i, r in enumerate(tail)
+                           if str(r.get("level") or "").upper() in LOG_FILTERS[1][1]][-n:]
+        for i in sorted(set(range(max(0, len(tail) - n), len(tail))) | set(warning_indexes)):
+            row = tail[i]
             row["_log"] = name
             rows.append(row)
     rows.sort(key=lambda r: safe_int(r.get("ts_wall_ns")), reverse=True)
@@ -1383,7 +1386,16 @@ class LiveDashboard:
         grid.add_row("Effective names (1/HHI)", f"{eff:.0f}" if eff else NA)
         top = conc.get("top") or []
         grid.add_row("Top weights", ", ".join(f"{short_symbol(k)} {w:.1%}" for k, w in top) or NA)
-        grid.add_row("Sectors", Text(f"{NA}: no sector map in the repo", style="grey50"))
+        sectors = conc.get("sector") or []
+        grid.add_row("Top sectors", Text(", ".join(f"{s} {w:.1%}" for s, w in sectors[:5]) or NA))
+        unmapped = conc.get("sector_unmapped")
+        unmapped_weight = num(conc.get("sector_unmapped_weight"))
+        grid.add_row("Unmapped names", Text(str(unmapped) if unmapped is not None else NA,
+                                             style="yellow" if unmapped else "grey70"))
+        grid.add_row("Unmapped weight", f"{unmapped_weight:.1%}" if unmapped_weight is not None else NA)
+        grid.add_row("Sector map", Text(
+            f"{conc.get('sector_map_date') or NA} · display only, not PIT"
+            if conc.get("sector_map_available") else f"{NA}: map missing or invalid", style="grey50"))
         return grid
 
     @staticmethod
@@ -1603,26 +1615,46 @@ class LiveDashboard:
         else:
             item("engine", f"{NA} (no process)")
         errors = [f"{k}: {v}" for k, v in self.fetcher.errors.items() if v]
-        err = Text(" last error: ", style="grey62")
+        engine_alerts = filter_logs(d.get("engine_logs") or [], 1)
+        n_errors = len(filter_logs(engine_alerts, 2))
+        err = Text(" engine WARN/ERROR ", style="grey62")
+        err.append(f"{len(engine_alerts) - n_errors}/{n_errors} (session log tail)",
+                   style="red" if n_errors else "yellow" if engine_alerts else "grey50")
+        err.append("  poll error: ", style="grey62")
         err.append(errors[0][:150] if errors else "-", style="red" if errors else "grey50")
         lines = [line, err]
+        alerts = engine_alerts + [a for a in (d.get("alerts") or []) if isinstance(a, dict)]
+        alerts.sort(key=lambda a: safe_int(a.get("ts_wall_ns") if a.get("_log") else a.get("ts_ns"))
+                    or safe_float(a.get("_source_mtime_s")) * 1e9, reverse=True)
+        if as_dict(d.get("health")).get("paused") is True:
+            pause_events = {"trading_paused", "feed_staleness_pause", "write_ahead_journal_open_failed"}
+            pause = next((a for a in engine_alerts if a.get("event") in pause_events), None)
+            if pause:
+                alerts.remove(pause)
+                alerts.insert(0, pause)
+            else:
+                lines.append(Text(" PAUSED: reason unavailable in session log tail", style="yellow"))
         lines.extend(Text(f" {e}", style="cyan") for e in list(self.events)[:2])
-        alerts = d.get("alerts") if isinstance(d.get("alerts"), list) else []
         for alert in alerts:
-            if len(lines) >= 5 or not isinstance(alert, dict):
+            if len(lines) >= 5:
                 break
             level = str(alert.get("level") or "INFO").upper()
-            age = ns_age_seconds(alert.get("ts_ns"))
+            engine = bool(alert.get("_log"))
+            age = ns_age_seconds(alert.get("ts_wall_ns") if engine else alert.get("ts_ns"))
             if age is None and alert.get("_source_mtime_s"):
                 age = max(0.0, time.time() - safe_float(alert["_source_mtime_s"]))
             style = "red" if level in {"CRITICAL", "ERROR"} else ("yellow" if level.startswith("WARN") else "grey62")
-            lines.append(Text(f" {age_label(age):>6} ago {level:<8} {str(alert.get('message') or alert.get('event') or '')[:140]}", style=style))
+            source = f"engine/{alert['_log']}" if engine else "agent"
+            detail = f"{alert.get('event', '')} {log_detail(alert)}" if engine else str(alert.get("message") or alert.get("event") or "")
+            lines.append(Text(f" {age_label(age):>6} ago {level:<8} {source} {' '.join(detail.split())}", style=style))
+        for row in lines:
+            row.no_wrap, row.overflow = True, "ellipsis"
         return Panel(Group(*lines), title="STATUS · EVENTS", title_align="left", style=PANEL, border_style="grey35", box=box.SQUARE)
 
     @staticmethod
     def render_footer() -> Text:
-        text = Text(" q quit  1-7 views  j/k ↑/↓ select  [ ] symbol  f log filter  a ack alerts  r refresh  ? help   ", style="grey62")
-        text.append("p s c x K: disabled — read-only console, no command reaches the engine", style="grey50")
+        text = Text(" READ-ONLY · p/s/c/x/K disabled | q quit  1-7 views  j/k select  [ ] symbol  f filter  a ack  r refresh  ? help",
+                    style="grey62", no_wrap=True, overflow="ellipsis")
         return text
 
     def render_help(self) -> Any:

@@ -265,10 +265,10 @@ def test_adjustable_kinds_are_exactly_the_share_count_ones() -> None:
     assert set(UNADJUSTABLE) == {"rights", "demerger", "arrangement"}
 
 
-def test_schemes_of_arrangement_are_their_own_kind_and_abbreviated_splits_stay_other() -> None:
-    """MFT-212. pit_panel (hash-pinned) re-reads "Fv Splt Frm" by its "other" label."""
+def test_schemes_and_abbreviated_splits_are_labelled() -> None:
+    """MFT-212: preserve specific action labels ahead of a generic scheme."""
     assert classify("Scheme Of Arrangement") == "arrangement"
     assert classify("Demerger / Scheme Of Arrangement") == "demerger"
-    # Labels the hash-pinned panel reads do not move (RADIOCITY 2023-01-13).
+    # RADIOCITY 2023-01-13 remains a bonus.
     assert classify("Scheme Of Arrangement - Bonus Ncrps 1:10") == "bonus"
-    assert classify("Fv Splt Frm Rs 10 To Rs 2") == "other"
+    assert classify("Fv Splt Frm Rs 10 To Rs 2") == "split"

@@ -1,0 +1,82 @@
+{
+  "ts_ns": 1790678124472712872,
+  "manifest": {},
+  "checks": {
+    "trading_process_alive": false,
+    "engine_health_ok": false,
+    "paper_mode": false,
+    "paper_trade": false,
+    "not_paused": true,
+    "risk_not_locked": false,
+    "live_feed_active": false,
+    "feed_not_stale_under_15s": true,
+    "five_or_more_instruments": false,
+    "latency_feed_to_signal_p99_under_500us": true,
+    "latency_end_to_end_p99_under_1000us": true,
+    "metrics_endpoint_nonempty": false,
+    "logs_exist": true
+  },
+  "summary": {
+    "messages": 0,
+    "orders": 0,
+    "fills": 0,
+    "open_orders": 0,
+    "positions": 0,
+    "instrument_count": 0,
+    "stale_seconds": 0.0,
+    "daily_pnl_paise": 0,
+    "gross_exposure_paise": 0,
+    "feed_to_signal_p99_us": 0.0,
+    "signal_p99_us": 0.0,
+    "risk_p99_us": 0.0,
+    "gateway_p99_us": 0.0,
+    "fill_p99_us": 0.0,
+    "end_to_end_p99_us": 0.0,
+    "pre_close_or_later": true
+  },
+  "health": {},
+  "latency": {},
+  "risk": {},
+  "orders": {},
+  "positions": {},
+  "pnl": {},
+  "files": {
+    "system_log": {
+      "exists": true,
+      "size": 92324,
+      "mtime_ns": 1790677055876771079
+    },
+    "risk_log": {
+      "exists": true,
+      "size": 0,
+      "mtime_ns": 1789849263825008099
+    },
+    "trades_log": {
+      "exists": true,
+      "size": 0,
+      "mtime_ns": 1789849263825008099
+    },
+    "latency_log": {
+      "exists": true,
+      "size": 33173,
+      "mtime_ns": 1790677055848768184
+    },
+    "errors_log": {
+      "exists": true,
+      "size": 0,
+      "mtime_ns": 1789849263825008099
+    },
+    "agent_master_log": {
+      "exists": true,
+      "size": 648176,
+      "mtime_ns": 1790666724057635386
+    },
+    "latency_realtime": {
+      "exists": false
+    },
+    "healthcheck_state": {
+      "exists": false
+    }
+  },
+  "processes": {}
+}
