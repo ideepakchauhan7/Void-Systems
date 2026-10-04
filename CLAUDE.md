@@ -105,7 +105,7 @@ Names in brackets are research-log entries; search `docs/research_log.md` or the
 - **Upstox candles are back-adjusted, bhavcopy prices are raw.** Never mix them. Anything keyed to absolute price level has lookahead. Filter Diwali Muhurat before computing ADV.
 - **ISINs change on splits; symbols change on renames.** Neither alone measures delisting. `pit_panel` links both.
 - **The lake has corrupt prints the DQ gate passes** (209 bars in 4.3M wrecked two-thirds of A8's grid). Use `drop_impossible_names` for long-hold cross-sectional books.
-- **Pin the universe** with `--universe-file`; studies resolve it from the lake at runtime, and widening the lake silently redefined A1. Compare results only when `universe_fingerprint` matches.
+- **Pin the universe** with `--universe-file`; studies resolve it from the lake at runtime, and widening the lake silently redefined A1. Compare results only when `universe_fingerprint` matches and both documents carry `panel_columns_fingerprint` (MFT-208, 2026-10-04: names priced in the window; older documents hashed every panel column, which moved with new listings and could not tell windows apart).
 - **Count round trips per instrument for continuously held books**; feed decision dates, not pooled trips, as observations.
 - **Futures: never compute a return across a roll** (`continuous_series`, `continuous_minute_series`). Rolled levels are synthetic, so capacity needs the `scale.json` sidecar.
 - **Unbounded rolling betas produce nonsense**: need 100 of 126 sessions and discard |beta| > 3 (A2b).
