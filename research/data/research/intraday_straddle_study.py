@@ -43,6 +43,15 @@ Being wrong about this would be the interesting outcome, and it is why the
 prediction is in the source rather than added afterwards. A8b's prediction was
 wrong on its headline; that is exactly what made it worth having written down.
 
+CORRECTION, 2026-10-05 (P1, research log 139)
+
+The first run (log 43) hedged with the wrong sign, doubling the straddle's delta
+instead of cancelling it, never hedged expiry-day sessions (expiry was midnight),
+took strikes up to ~1,100 points from spot as "ATM", and charged futures sell
+orders no STT. All four are fixed; the declared cell is otherwise unchanged.
+Log 43's "~1 bps an hour earned intraday, ~18 bps given back overnight" came
+from the broken hedge and is superseded.
+
 DECLARED CONFIGURATION -- nothing below may be tuned after seeing a result
 
     entry            11:00   -- clear of the open, where A3b showed the gap-fade
@@ -107,6 +116,12 @@ FUTURES_SLIPPAGE_BPS = 2.0
 
 # Any bar at or after this is outside the cash session. See the docstring.
 CASH_SESSION_END = pd.Timestamp(EXIT_TIME).time()
+
+# P1 fixes (2026-10-05, Head of Trading approval in session chat), matching
+# day_night_straddle_study.py: an expiry ends at 15:30, not midnight, and a
+# strike more than 25 points from the entry spot is not at the money.
+EXPIRY_CLOSE = pd.Timedelta(hours=15, minutes=30)
+MAX_ATM_DISTANCE = 25.0
 
 
 @dataclass(frozen=True)
@@ -182,6 +197,8 @@ def build_session_trades(options: pd.DataFrame, spot: pd.Series, *,
         if not strikes:
             continue
         strike = min(strikes, key=lambda s: abs(s - spot_in))
+        if abs(strike - spot_in) > MAX_ATM_DISTANCE:
+            continue
 
         legs = {}
         for kind in ("CE", "PE"):
@@ -210,7 +227,7 @@ def build_session_trades(options: pd.DataFrame, spot: pd.Series, *,
         # previous hedge rather than guessing: a wrong delta turns a variance bet
         # into a directional one, which is worse than an unchanged one.
         grid = pd.date_range(entry_ts, exit_ts, freq=f"{REHEDGE_MINUTES}min")
-        expiry_ts = pd.Timestamp(expiry)
+        expiry_ts = pd.Timestamp(expiry) + EXPIRY_CLOSE
         hedge_pnl = 0.0
         previous_delta = 0.0
         rehedges = 0
@@ -218,27 +235,30 @@ def build_session_trades(options: pd.DataFrame, spot: pd.Series, *,
         # brokerage. Accumulating the notional and charging it once understates
         # the cost badly here: eighteen adjustments of a small delta pay eighteen
         # flat fees, and at this book size the flat fee is most of the cost.
-        hedge_orders: list[float] = []
+        hedge_orders: list[tuple[float, bool]] = []   # (notional, is_sell)
 
         marks = [g for g in grid if g in spot.index and g in premium.index]
         for i, stamp in enumerate(marks):
             level = float(spot.loc[stamp])
             years = max((expiry_ts - stamp).total_seconds(), 0.0) / (365.0 * 86400.0)
             vol = implied_vol_from_straddle(float(premium.loc[stamp]), level, strike, years, DEFAULT_RATE)
-            delta = previous_delta if vol is None else -straddle_delta(level, strike, years, vol, DEFAULT_RATE)
+            # The short straddle carries -straddle_delta (the LONG straddle's
+            # delta, black_scholes.py), so the hedge holds +straddle_delta. Until
+            # 2026-10-05 this read -straddle_delta and doubled the exposure.
+            delta = previous_delta if vol is None else straddle_delta(level, strike, years, vol, DEFAULT_RATE)
             if i + 1 < len(marks):
                 nxt = float(spot.loc[marks[i + 1]])
                 hedge_pnl += delta * units * (nxt - level)
             traded = abs(delta - previous_delta) * units * level
             if traded > 0:
-                hedge_orders.append(traded)
+                hedge_orders.append((traded, delta < previous_delta))
                 rehedges += 1
             previous_delta = delta
 
         # Unwind the final hedge at the close -- its own order too.
         final = abs(previous_delta) * units * float(spot.loc[exit_ts])
         if final > 0:
-            hedge_orders.append(final)
+            hedge_orders.append((final, previous_delta > 0))
 
         gross = straddle_pnl + hedge_pnl
         trades.append(SessionTrade(
@@ -269,8 +289,8 @@ def cost_bps(trade: SessionTrade, option_slippage_bps: float) -> float:
         + (trade.premium_in + trade.premium_out) * option_slippage_bps / 10000.0
     )
     hedge = 0.0
-    for traded in trade.__dict__.get("hedge_orders", []):
-        hedge += (one_side(traded, sell_side=False,
+    for traded, is_sell in trade.__dict__.get("hedge_orders", []):
+        hedge += (one_side(traded, sell_side=is_sell,
                            instrument_class=InstrumentClass.EQUITY_FUTURES).total
                   + traded * FUTURES_SLIPPAGE_BPS / 10000.0)
     return (option + hedge) / GROSS_NOTIONAL * 1e4

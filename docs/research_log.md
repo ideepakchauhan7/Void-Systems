@@ -1077,7 +1077,9 @@ Two things this does not say. It does not say the spread is 102.7 or 3.5 bps —
 
 ## 43 · A12: variance premium within a session
 
-*2026-09-05 · Study · A11 Straddles · status: Current*
+*2026-09-05 · Study · A11 Straddles · status: Superseded*
+
+> **Superseded 2026-10-05 by log 139.** The delta hedge had the wrong sign (it doubled the exposure), and three smaller defects; the corrected figures and verdict are there. The text below is kept as run.
 
 **2026-09-05 — A12, the variance premium harvested WITHIN a session (`intraday_straddle_study.py`). One pre-declared cell. The prediction was wrong on both of its reasons, and the correction explains A11b's number for the first time.**
 
@@ -2929,7 +2931,9 @@ First run, on the original lake: only 21 of 100 expiry sessions could be built. 
 
 ## 110 · M1: variance premium in the 09:30–11:00 morning (REJECT; the prediction held, and the A11b/A12 residual is read as noise)
 
-*2026-09-28 · Study · A11 Straddles · status: Current*
+*2026-09-28 · Study · A11 Straddles · status: Superseded*
+
+> **Superseded 2026-10-05 by log 139.** The delta hedge had the wrong sign (it doubled the exposure), and three smaller defects; the corrected figures and verdict are there. The text below is kept as run.
 
 **2026-09-28 — one cell inside the A11 straddle hypothesis (`morning_straddle_study.py`), declared and committed with its prediction (`a5d50996e`) before any 09:30–11:00 return was examined. Requested by the Head of Trading (Deepak Chauhan) in session chat. A measurement: no candidate document, for the same reason as log 109.**
 
@@ -3308,3 +3312,32 @@ Record: `docs/mft_readiness/evidence/mft-208-2026-10-04.md`. **Hash-only holdout
 - **Holdout:** `momentum_study.py` re-pinned (`db3a77c4…` → `28b3f1e7…`) at 0 decisions. The observer never reads the fingerprint, and no signal, selection, cost or gate code changed.
 - **Compare rule:** results are comparable only when both documents carry `panel_columns_fingerprint` and their `universe_fingerprint` values match. Older documents are on the old basis.
 - No published reading changes.
+
+## 139 · P1: A12 and M1 re-run after the hedge-sign fix (both still REJECT; log 43's mechanism superseded)
+
+*2026-10-05 · Study · A11 Straddles · status: Current*
+
+**Approved by the Head of Trading (Deepak Chauhan), in session chat 2026-10-05** (proposal P1 from a four-agent audit of the derivative studies). A measurement: no candidate document, for the reason in log 109.
+
+**Four defects in `intraday_straddle_study.py`, which M1 shares:**
+- **The delta hedge had the wrong sign.** It held `-straddle_delta`, and `straddle_delta` is the LONG straddle's delta (`black_scholes.py`), so it doubled the short straddle's exposure instead of cancelling it. Corr(leg, hedge) was +0.62, and the "hedged" gross sd (41.3) exceeded the unhedged leg's (29.3). Corrected, the correlation is −0.63 and the gross sd is 15.2 against 19.1.
+- Expiry was midnight, so expiry-day sessions were never hedged. It is now 15:30, as in `day_night_straddle_study.py`.
+- There was no ATM distance cap; a third of sessions sold strikes 25 to ~1,100 points from spot. The cap is now 25 points (H1's `MAX_ATM_DISTANCE`). **This drops 157 of 472 sessions** for the reason recorded in log 109: the lake's strike band is centred five sessions before expiry.
+- Futures sell orders were costed with no STT. Each order now carries its own side.
+
+**Corrected results** (costs at the current Flattrade rates, 102.7 bps of premium a side; before = the original code run today):
+
+| | A12 before | A12 after | M1 before | M1 after |
+|---|---|---|---|---|
+| sessions | 472 | 315 | 473 | 319 |
+| gross bps (t) | +4.63 (2.43) | **+3.20 (3.74)** | −0.91 (−0.87) | **+0.50 (0.94)** |
+| cost | 4.84 | 6.30 | 4.00 | 4.59 |
+| **net (t)** | −0.21 (−0.11) | **−3.10 (−3.46)** | −4.91 (−4.52) | **−4.09 (−7.00)** |
+| net at the tick floor (3.5 bps) | +2.01 | **−1.23** | −2.62 | **−2.08** |
+
+- **Both cells REJECT, now more decisively.** A12 is net negative at every spread in the sweep, including the tick floor. The cost rises because hedging expiry days and charging sell STT cost more than nil brokerage saves.
+- **The short-straddle premium is real inside the session** (A12 gross t 3.74), but it is not stable. Halves +4.88 (t 4.19) and +1.54 (t 1.23). The worst session is −88.2 bps, and 12 sessions are below −30 bps (₹15k on ₹5M).
+- **Superseded:** log 43's "~1 bps an hour intraday, ~18 bps given back overnight" came from the broken hedge. A12 and A11b reading the same +4.6 was a coincidence. H1 and M1 were motivated by that residual; their measurements stand, but the motivation does not.
+- A11b (`straddle_study.py`) and H1/H2 (`day_night_straddle_study.py`) hold the hedge sign correctly and are unaffected.
+- Not done: the window sensitivity table in log 43 was not re-run (a post-hoc slice); P2 (a hedge-variance test), P3 (lot-quantised hedges) and P4 (option-book hurdle policy) are proposals awaiting approval.
+
