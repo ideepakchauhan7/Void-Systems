@@ -1,0 +1,24 @@
+per observation: n=22 mean -0.071 sd 0.084 -> SR0(N=23) 0.1645
+per month: n=22 mean -0.206 sd 0.314 -> SR0(N=23) 0.6156
+  a11_e5_k+0       +0.011/obs  +0.022/month
+  a11b_e5_k+0      -0.030/obs  -0.062/month
+  a11_e5_k-1       +0.079/obs  +0.162/month
+  a11b_e5_k-1      -0.016/obs  -0.033/month
+  a11_e5_k+1       -0.054/obs  -0.111/month
+  a11b_e5_k+1      -0.078/obs  -0.159/month
+  a11_e3_k+0       -0.006/obs  -0.012/month
+  a11b_e3_k+0      -0.057/obs  -0.116/month
+  a11_e3_k-1       +0.047/obs  +0.096/month
+  a11b_e3_k-1      -0.051/obs  -0.104/month
+  a11_e3_k+1       -0.054/obs  -0.110/month
+  a11b_e3_k+1      -0.091/obs  -0.186/month
+  a11_e1_k+0       -0.090/obs  -0.184/month
+  a11b_e1_k+0      -0.132/obs  -0.270/month
+  a11_e1_k-1       -0.037/obs  -0.075/month
+  a11b_e1_k-1      -0.109/obs  -0.222/month
+  a11_e1_k+1       -0.129/obs  -0.263/month
+  a11b_e1_k+1      -0.176/obs  -0.359/month
+  a12              -0.107/obs  -0.481/month
+  m1               -0.273/obs  -1.234/month
+  h1 (log 109)     -0.225/obs  -0.860/month
+  h2 (log 109)     +0.012/obs  +0.024/month

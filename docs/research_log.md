@@ -3356,3 +3356,15 @@ Record: `docs/mft_readiness/evidence/mft-221-2026-10-05.md`. **Approved by the H
   - (a) The hurdle is `max(10 bps, 6.5%/yr × hold × margin/notional)`, used by gate 1 and the cost stress.
   - (b) position_granularity counts lots against margin, but only if the drawdown is declared on margin capital at that leverage and the sample spans the 2020 crash. Otherwise the notional rule stands.
   - No committed document carries the block, so no verdict moves.
+
+## 141 · MFT-222: monthly hedged NIFTY straddle not registered; the 22 prior straddle cells put power below the floor
+
+*2026-10-05 · Decision · A11 Straddles · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-222-2026-10-05.md`. **The Head of Trading (Deepak Chauhan) approved registration in session chat, and left the pool question to the session.**
+- **Pool question (MFT-204):** a new folder would read SR0 = 0, but 22 short-straddle cells were already measured without documents: A11 ×9, A11b ×9, A12, M1, H1 and H2.
+- **Measured** (`intelligence/agents/reports/mft222_straddle_family_sr0_20261005/`):
+  - SR0 is **0.1645** with all 22 counted, and **0.1202** with A11/A11b only.
+  - Power at n 48 and IR 0.65 is **6.2% / 11.0%**, against 35.2% with nothing counted.
+  - At IR 1.0 it is 19.9% / 29.7%.
+- **Not registered (MFT-193):** with the family counted, it passes the 20% floor only if its true IR is about 1.0 or higher, against about 0.65 in the screen. No folder, approval line or document was created.
