@@ -3341,3 +3341,18 @@ Record: `docs/mft_readiness/evidence/mft-208-2026-10-04.md`. **Hash-only holdout
 - A11b (`straddle_study.py`) and H1/H2 (`day_night_straddle_study.py`) hold the hedge sign correctly and are unaffected.
 - Not done: the window sensitivity table in log 43 was not re-run (a post-hoc slice); P2 (a hedge-variance test), P3 (lot-quantised hedges) and P4 (option-book hurdle policy) are proposals awaiting approval.
 
+
+## 140 · MFT-221: P2 hedge-variance test, P3 lot-quantised hedges, P4 margined-book gate rules (approved)
+
+*2026-10-05 · Gate change · Gates · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-221-2026-10-05.md`. **Approved by the Head of Trading (Deepak Chauhan), in session chat 2026-10-05.** P4's choices were his, from written options.
+- **P2:** `tests/unit/test_straddle_hedges.py`. On synthetic GBM paths a correct hedge must cut variance by half, for A12/M1 and A11b. Both tests fail with the sign reversed.
+- **P3:** whole lots inside the declared book, hedged in whole lots (`black_scholes.whole_lots`, `lot_quantised_delta`).
+  - **A12** (₹5M, ~2 lots): median rehedges 18 → 1. Net −3.10 → **−1.86** (t −1.89), and 0.00 at the tick floor. Still REJECT.
+  - **M1:** net −4.09 → −3.17. Still REJECT.
+  - **A11b** at its declared ₹50M: every cell within 0.2 bps of before, all net negative.
+- **P4 (risk posture):** applies to short-option and futures books that declare a `margined_book` block.
+  - (a) The hurdle is `max(10 bps, 6.5%/yr × hold × margin/notional)`, used by gate 1 and the cost stress.
+  - (b) position_granularity counts lots against margin, but only if the drawdown is declared on margin capital at that leverage and the sample spans the 2020 crash. Otherwise the notional rule stands.
+  - No committed document carries the block, so no verdict moves.
