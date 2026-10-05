@@ -3430,3 +3430,32 @@ Record: `docs/mft_readiness/evidence/mft-226-2026-10-05.md`. **Hash-only holdout
   - panel sha256 `a773190c…` is unchanged, and 0 decisions are recorded.
 - **Not reverted:** a revert would have dropped approved adjustments from the next nightly rebuild.
 - **Verified:** `test_frozen_holdout_sources` passes, and an observer dry-run into a scratch folder passed its source checks on the same panel.
+
+## 146 · MFT-227: NSE closing auction live since 2026-08-03; the historical DQ gate reports it, CLAUDE.md corrected
+
+*2026-10-05 · Measurement · Data lake · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-227-2026-10-05.md`.
+- **What changed at NSE.** From 2026-08-03, cash stocks with derivatives close by auction (SEBI HO/47/11/11(3)2025-MRD-POD2/I/2765/2026):
+  - continuous trading stops at 15:15;
+  - orders are taken 15:20–15:30, within ±3% of the 15:00–15:15 VWAP;
+  - matching runs 15:30–15:35.
+  Other stocks keep the 30-minute VWAP close.
+- **In the lake.** Names with zero volume across 15:15–15:27 went from 4 to 212 of 879 on 2026-08-03. Those bars are forward-filled, not tradable prices.
+- **What the DQ gate does now.** It reports the flat window as `metrics.closing_auction`. It does not fail on it, so no classification or threshold moved.
+- **Docs.** "Cash still ends 15:29" was wrong for these names and is corrected in CLAUDE.md and the runbook.
+- **Engine.** The 15:20 flatten and 15:25 square-off fall inside the auction phases. This is latent and tracked as MFT-228 (CORE-AUTH).
+
+## 147 · MFT-229 data scoping: ETF discount-to-NAV is obtainable point-in-time from 2015 and registrable on power; no effect size seen
+
+*2026-10-05 · Measurement · Data lake · status: Current*
+
+Data only; no study, document or registration. Record: `docs/mft_readiness/evidence/mft-229-2026-10-05.md`; probe `intelligence/agents/reports/mft229_etf_nav_20261005/etf_join.py`.
+- **NAV history.** AMFI publishes daily NAV history free, with the ISIN in force on each date, so it is point-in-time.
+- **Join to prices.** It joins to the raw NSE bhavcopy by ISIN: 344 of 350 listed units on 2026-09-30, and 23 of 40 on 2015-06-01. The bhavcopy has no ISIN before 2015.
+- **Rules a study must follow:**
+  - trade one session after the NAV date (NAV is published after the close);
+  - separate gold, silver and international ETFs, whose NAVs are struck on non-synchronous prices.
+- **Power** (one-trial pool, 5-year out-of-sample span): 29% / 54% / 83% at IR 0.5 / 0.8 / 1.2, above the 20% floor.
+  - Power depends on the length of the span, not the number of observations. This corrects a same-day claim in session that it would.
+- **Next.** One declared cell needs a Head of Trading registration approval before any bulk NAV backfill.
