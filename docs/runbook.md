@@ -793,7 +793,7 @@ Starting monitoring:
 PYTHONPATH=intelligence:research:infrastructure .venv/bin/python infrastructure/ops/monitoring/monitoring_main.py --mode paper
 ```
 
-Without `PYTHONPATH` it fails at import (`No module named 'agents'`). `--dashboard-only` opens the read-only desk terminal without starting the Telegram monitor.
+`PYTHONPATH` is no longer needed: since 2026-10-05 the entrypoint adds `intelligence/`, `research/` and `infrastructure/` itself, so `.venv/bin/python infrastructure/ops/monitoring/monitoring_main.py --dashboard-only` works from any directory. Before that it failed at import (`No module named 'agents'`). `--dashboard-only` opens the read-only desk terminal without starting the Telegram monitor.
 
 This is the single entrypoint for the full monitoring stack: it spawns
 `infrastructure/ops/monitoring/prometheus_exporter.py` (port from `VOID_SYSTEMS_EXPORTER_PORT`,

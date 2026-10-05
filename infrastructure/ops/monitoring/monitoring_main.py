@@ -10,6 +10,9 @@ from pathlib import Path
 from typing import Any
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
+# The same three roots pytest.ini uses, so the documented command needs no PYTHONPATH.
+for _root in ("intelligence", "research"):
+    sys.path.append(str(Path(__file__).resolve().parents[3] / _root))
 
 from agents.shared.firm_management import log_agent  # noqa: E402
 from ops.monitoring.live_dashboard import LiveDashboard  # noqa: E402
