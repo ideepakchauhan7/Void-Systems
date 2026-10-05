@@ -1,0 +1,14 @@
+{
+  "slug": "a20_etf_discount",
+  "name": "A20 ETF discount to NAV, daily rebalance",
+  "pools": [
+    "A20 ETF discount to NAV, daily rebalance"
+  ],
+  "studies": [
+    "research/data/research/etf_discount_study.py"
+  ],
+  "signal": {
+    "input": "AMFI daily NAV and NSE ETF closes",
+    "transform": "discount to NAV"
+  }
+}

@@ -3459,3 +3459,40 @@ Data only; no study, document or registration. Record: `docs/mft_readiness/evide
 - **Power** (one-trial pool, 5-year out-of-sample span): 29% / 54% / 83% at IR 0.5 / 0.8 / 1.2, above the 20% floor.
   - Power depends on the length of the span, not the number of observations. This corrects a same-day claim in session that it would.
 - **Next.** One declared cell needs a Head of Trading registration approval before any bulk NAV backfill.
+
+## 148 · A20 ETF discount to NAV registered (MFT-230): one declared cell and its prediction, before any NAV history is backfilled
+
+*2026-10-05 · Decision · Research tooling · status: Current*
+
+**Approved by the Head of Trading (Deepak Chauhan) in session chat, 2026-10-05** ("Approved, register the ETF discount cell"), after MFT-229 (log 147). Strategy folder `research/strategies/a20_etf_discount/`. Study `research/data/research/etf_discount_study.py`. Backfill `research/data/research/amfi_nav_backfill.py`.
+
+**Power (MFT-193).** One declared cell, so the pool benchmark is 0. Shape: n 1,750 daily at 250 per year, about 7 out-of-sample years.
+
+| True IR | P(pass) at 0.95 | P(pass) at the 0.90 floor |
+|---|---|---|
+| 0.5 | 37.3% | 51.6% |
+| 0.8 | 68.1% | 79.8% |
+| 1.2 | 93.7% | 97.1% |
+
+This is above the 20% floor.
+
+**The cell, `a20etf_navdisc_quintile_daily_longonly`, and nothing else:**
+- **Universe on day t−1:** NSE-listed domestic equity ETF units.
+  - The AMFI category or name says ETF, BeES or Exchange Traded.
+  - Category and name match none of the declared `EXCLUDE` pattern (gold, silver, foreign, debt, liquid).
+  - NAV and raw bhavcopy close are both present.
+  - |close/NAV − 1| ≤ 10%; a larger gap is a unit mismatch, not a price.
+  - Median traded value over 21 sessions ≥ ₹1 crore.
+- **Score at t:** NAV(t−1) / close(t−1) − 1. It is lagged a day because AMFI publishes NAV(t) the evening of t.
+- **Direction declared:** a deeper discount gives a higher next-session return than the equal-weighted ETF universe.
+- **Book:**
+  - top quintile, equal weight, long only, rebuilt every session; flat when fewer than 10 units are eligible;
+  - ₹5M, ETF delivery costs (MFT-183) at Flattrade rates + DP, 2 bps slippage;
+  - purged walk-forward with 5 folds and embargo 5;
+  - scored on net out-of-sample selection excess over the equal-weighted universe (gate defect #17), with the MFT-170 daily path.
+
+**Prediction, on record before the run:**
+1. Eligible units grow from about 10–20 in 2016 to 80–150 by 2026. The book is flat for part of 2015–17.
+2. Gross selection excess is positive, with `universe_benchmark` t ≥ 2.0 (55%).
+3. Daily churn is the risk. Net selection excess is −4 to +6 %/yr (central +1), deflated P 0.2 to 0.9, and **`deflated_sharpe` fails (60%)**.
+4. REJECT or MORE_RESEARCH is most likely. A pass would still need the MFT-181 forward screen and a separate approval.
