@@ -220,7 +220,14 @@ def provision() -> int:
     collections = mb.call("GET", "/collection")
     collection = next((c for c in collections if c.get("name") == COLLECTION and not c.get("archived")), None)
     if collection is None:
-        collection = mb.call("POST", "/collection", {"name": COLLECTION, "color": "#509EE3"})
+        try:
+            collection = mb.call("POST", "/collection", {"name": COLLECTION, "color": "#509EE3"})
+        except RuntimeError as error:
+            # Seen 2026-10-05 on Metabase 0.63.18.1: its app DB's PERMISSIONS id sequence lags the
+            # table, so every new collection fails with a primary-key clash. Never edit Metabase's
+            # app DB from here; fall back to the root collection ("Our analytics").
+            print(f"collection not created ({str(error)[:120]}...); using 'Our analytics'")
+            collection = {"id": "root"}
     items = mb.call("GET", f"/collection/{collection['id']}/items")
     items = items.get("data", items) if isinstance(items, dict) else items
     existing = {i["name"]: i for i in items}
@@ -228,7 +235,8 @@ def provision() -> int:
     placed, row = [], 0
     for index, card in enumerate(CARDS):
         body = {"name": card["name"], "description": card["description"], "display": card["display"],
-                "visualization_settings": card["settings"], "collection_id": collection["id"],
+                "visualization_settings": card["settings"],
+                "collection_id": None if collection["id"] == "root" else collection["id"],
                 "dataset_query": {"type": "native", "database": database["id"],
                                   "native": {"query": card["sql"], "template-tags": tags_for(card)}}}
         found = existing.get(card["name"])
@@ -244,7 +252,9 @@ def provision() -> int:
 
     dashboard = existing.get("Option order book")
     if not dashboard or dashboard.get("model") != "dashboard":
-        dashboard = mb.call("POST", "/dashboard", {"name": "Option order book", "collection_id": collection["id"],
+        dashboard = mb.call("POST", "/dashboard", {"name": "Option order book",
+                                                   "collection_id": None if collection["id"] == "root"
+                                                   else collection["id"],
                                                    "description": "MFT-223 recorder: spreads by live moneyness, "
                                                                   "through the day, fill cost vs size, health."})
     mb.call("PUT", f"/dashboard/{dashboard['id']}", {"dashcards": placed})
