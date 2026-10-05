@@ -90,6 +90,19 @@ def session_window(instrument_key: str, date_key: str) -> tuple[int, int]:
     return SESSION_START_MINUTE, SESSION_END_MINUTE
 
 
+# NSE Closing Auction Session (SEBI HO/47/11/11(3)2025-MRD-POD2/I/2765/2026, from
+# 2026-08-03, MFT-227): cash stocks with derivatives stop continuous trading at 15:15
+# and close by auction; the lake then holds forward-filled zero-volume bars for
+# 15:15-15:27 and the auction print in the 15:28/15:29 bar. Those bars are not
+# tradable prices. Which stocks are in CAS is read from the data (all 13 window bars
+# at zero volume), not from an F&O list that would go stale. Reported only: the
+# bars are real exchange output, so they do not fail the gate.
+CLOSING_AUCTION_START = "20260803"
+CLOSING_AUCTION_FIRST_MINUTE = 15 * 60 + 15
+CLOSING_AUCTION_LAST_MINUTE = 15 * 60 + 27
+CLOSING_AUCTION_BARS = CLOSING_AUCTION_LAST_MINUTE - CLOSING_AUCTION_FIRST_MINUTE + 1
+
+
 # A date whose median bar count across the universe falls below this fraction of
 # the expected count is treated as a short MARKET session (e.g. Muhurat), not as
 # per-instrument data loss.
@@ -130,6 +143,7 @@ class DayStats:
     duplicate_timestamps: int = 0
     out_of_session: int = 0
     zero_volume: int = 0
+    closing_auction_flat: int = 0
     bad_timestamps: int = 0
     first_close: float | None = None
     last_close: float | None = None
@@ -282,6 +296,7 @@ def accumulate_day_stats(records: Iterable[dict[str, Any]], stats: dict[tuple[st
 
         day.bars += 1
         minute = _minute_of_day(timestamp)
+        repeat = True
         if minute is None:
             day.bad_timestamps += 1
             if day.unparseable_timestamps_seen is None:
@@ -296,6 +311,7 @@ def accumulate_day_stats(records: Iterable[dict[str, Any]], stats: dict[tuple[st
                 day.duplicate_timestamps += 1
             else:
                 day.seen_minute_mask |= bit
+                repeat = False
             if key != window_key:
                 window_key = key
                 first_minute, last_minute = session_window(instrument, date_key)
@@ -311,6 +327,9 @@ def accumulate_day_stats(records: Iterable[dict[str, Any]], stats: dict[tuple[st
         volume = _finite(row.get("volume"))
         if volume is not None and volume <= 0.0:
             day.zero_volume += 1
+            if (not repeat and CLOSING_AUCTION_FIRST_MINUTE <= minute <= CLOSING_AUCTION_LAST_MINUTE
+                    and date_key >= CLOSING_AUCTION_START and instrument.startswith("NSE_EQ|")):
+                day.closing_auction_flat += 1
 
         if close is not None:
             if day.first_close is None:
@@ -478,6 +497,8 @@ def summarize_lake(
     def rate(numerator: int, denominator: int) -> float:
         return numerator / denominator if denominator else 0.0
 
+    auction_days = [key for key, day in stats.items() if day.closing_auction_flat >= CLOSING_AUCTION_BARS]
+
     return {
         "instruments": len(instruments),
         "instrument_days": len(stats),
@@ -503,6 +524,13 @@ def summarize_lake(
         "bad_timestamp_rate": rate(bad_timestamps, total_bars),
         "suspect_jump_rate": rate(suspect_jumps, jump_observations),
         "expected_bars_per_day": expected_bars,
+        "closing_auction": {
+            "start": CLOSING_AUCTION_START,
+            "flat_window": "15:15-15:27",
+            "instrument_days": len(auction_days),
+            "instruments": len({inst for inst, _ in auction_days}),
+            "flat_bars": sum(stats[key].closing_auction_flat for key in auction_days),
+        },
         "per_instrument": sorted(per_instrument, key=lambda row: row["instrument_key"])[:50],
         "worst_missing_instruments": sorted(
             per_instrument,

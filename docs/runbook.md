@@ -195,7 +195,7 @@ The engine classifies the current IST session on every book event when live mode
 
 - 09:00-09:08: pre-open order collection; strategies enter pre-open mode and cancels are blocked.
 - 09:08-09:15: pre-open matching; strategies stay non-quoting.
-- 09:15-15:30: normal market; order placement is allowed.
+- 09:15-15:30: normal market; order placement is allowed. **Since 2026-08-03 cash stocks with derivatives stop continuous trading at 15:15 and close by auction** (orders 15:20–15:30, limit-only from 15:25, within ±3% of the 15:00–15:15 VWAP; matching 15:30–15:35). The engine does not model this yet (MFT-228).
 - 15:20: EOD flatten cancels open orders and submits reduce-only flatten orders.
 - 15:25: intraday square-off repeats cancel and flatten.
 - 15:45: the feed sink refuses new messages so the Upstox stream exits cleanly.

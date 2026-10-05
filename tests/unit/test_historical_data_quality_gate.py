@@ -171,6 +171,23 @@ def test_zero_volume_bars_counted() -> None:
     assert stats[("A", "20240102")].zero_volume == 1
 
 
+def test_closing_auction_flat_window_is_reported_not_failed() -> None:
+    # MFT-227: from 2026-08-03 an F&O cash stock's 15:15-15:27 bars are forward-filled
+    # at zero volume (Closing Auction Session). Reported, never counted against the gate.
+    def cas_day(instrument: str, date: str) -> list[dict]:
+        return [bar(instrument, date, i, volume=0 if 360 <= i <= 372 else 1000)
+                for i in range(NORMAL_SESSION_MINUTES)]
+
+    stats: dict[tuple[str, str], DayStats] = {}
+    accumulate_day_stats(cas_day("NSE_EQ|A", "20260731"), stats)  # before CAS: ignored
+    accumulate_day_stats(cas_day("NSE_EQ|A", "20260803"), stats)
+    accumulate_day_stats(cas_day("NSE_EQ|A", "20260803"), stats)  # duplicate rows count once
+    accumulate_day_stats(cas_day("NSE_INDEX|N", "20260803"), stats)  # not cash equity
+    accumulate_day_stats(full_day("NSE_EQ|B", "20260803"), stats)  # not in CAS
+    cas = summarize_lake(stats, expected_bars=NORMAL_SESSION_MINUTES)["closing_auction"]
+    assert (cas["instrument_days"], cas["instruments"], cas["flat_bars"]) == (1, 1, 13)
+
+
 def test_short_market_session_is_detected_not_blamed_on_instruments() -> None:
     # Diwali Muhurat: every instrument has ~60 bars. That is a real short session,
     # not per-instrument data loss, and must not be scored as incompleteness.
