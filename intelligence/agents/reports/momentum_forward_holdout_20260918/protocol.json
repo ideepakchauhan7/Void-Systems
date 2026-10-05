@@ -15,7 +15,7 @@
     "research/data/research/momentum_signal.py": "72ca223a6ce3b8eabaea9088087eab0736a6c9b6191f63ec494913b48aeae58f",
     "research/data/research/momentum_study.py": "28b3f1e792620cd722c3925cfcb9a11d822792825f8e3e1603e47a444f3e8b5f",
     "research/data/research/liquid_universe.py": "2a1f24d3d113a1ed711d88dd68566ebe4b243f7e30de4d331492c650b9e6bcda",
-    "research/data/research/pit_panel.py": "abd46fbff3648883227a069c3aeee21b23b5d5c6eb54e443bf89f0f36c0566eb"
+    "research/data/research/pit_panel.py": "9e6b7f508a284a4768f520d5242aad8b81ff0d3c62f07788b3a3236cbbd24ed7"
   },
   "limitations": "The current verified PIT panel ends before the cutoff, so initialization can only prove the freeze and waiting state. This observer does not fetch data, place orders, or claim performance.",
   "amendments": [
@@ -206,6 +206,24 @@
       },
       "reason": {
         "research/data/research/momentum_study.py": "MFT-208 (2026-10-04): the evidence document's study.universe_fingerprint is hashed over names priced inside the window (overnight_study.priced_universe_fingerprint); the old all-columns value is kept as study.panel_columns_fingerprint. Metadata only and hash-only for the holdout: the observer never reads the fingerprint, and no signal, selection, cost or decision code changed."
+      }
+    },
+    {
+      "date": "2026-10-05",
+      "approved_by": {
+        "name": "Deepak Chauhan",
+        "role": "Head of Trading",
+        "record": "docs/mft_readiness/evidence/mft-226-2026-10-05.md"
+      },
+      "decisions_recorded_at_amendment": 0,
+      "source_hash_changes": {
+        "research/data/research/pit_panel.py": {
+          "from": "abd46fbff3648883227a069c3aeee21b23b5d5c6eb54e443bf89f0f36c0566eb",
+          "to": "9e6b7f508a284a4768f520d5242aad8b81ff0d3c62f07788b3a3236cbbd24ed7"
+        }
+      },
+      "reason": {
+        "research/data/research/pit_panel.py": "MFT-226 (2026-10-05): commit 6e01d3fb7 changed abbreviated_splits() to also re-read 'split' rows that carry no factor, so the 14 'Fv Splt Frm' splits approved by MFT-211 (2026-10-01) actually apply; the pinned code matched 0 rows. Hash-only for the holdout: the production panel it reads (sha256 a773190c..., its last status.json) equals a full rebuild with this code to the cell (0 of 2799 x 3630 differ) and differs from the pinned code in exactly those 14 entities. No observer, signal, selection, cost or decision code changed."
       }
     }
   ]

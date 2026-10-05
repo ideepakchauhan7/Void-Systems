@@ -3414,3 +3414,19 @@ Record: `docs/mft_readiness/evidence/mft-223-2026-10-05.md` § Live moneyness. *
   - `spreads` reports delta-first, with calls and puts separate;
   - each index chain's 30-level window moves to the live ATM (more than 2 strikes, at most once per 15 min), within the 50-key Plus budget.
 - **Verified:** a test where spot moves through the strike, plus 60 seconds live.
+
+## 145 · MFT-226: a2mom holdout re-pins `pit_panel.py` (hash-only); MFT-211's 14 splits were inert in the pinned code
+
+*2026-10-05 · Approval · A2 Momentum · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-226-2026-10-05.md`. **Hash-only holdout amendment approved by the Head of Trading (Deepak Chauhan), in session chat 2026-10-05.**
+- **Broken:** commit `6e01d3fb7` (2026-10-04) changed `pit_panel.py` without an amendment, so the 20:45 refresh would have failed closed.
+- **The change:** `abbreviated_splits()` now also re-reads `split` rows that have no factor.
+  - The pinned code matched **0** of 25,986 action rows; the new code matches **exactly the 14** MFT-211 approved (log 133).
+  - So MFT-211 was a no-op in the pinned code until this change.
+- **Measured** (both versions rebuilt in full):
+  - the production panel the holdout reads equals the **new** code to the cell (0 of 2,799 × 3,630 differ);
+  - it differs from the pinned code in exactly the 14 entities (4,637 cells);
+  - panel sha256 `a773190c…` is unchanged, and 0 decisions are recorded.
+- **Not reverted:** a revert would have dropped approved adjustments from the next nightly rebuild.
+- **Verified:** `test_frozen_holdout_sources` passes, and an observer dry-run into a scratch folder passed its source checks on the same panel.
