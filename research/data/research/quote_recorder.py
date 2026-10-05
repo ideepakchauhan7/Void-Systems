@@ -39,6 +39,8 @@ is untouched (two-plane rule); agents read ClickHouse, never the engine.
     .venv/bin/python research/data/research/quote_recorder.py correct --key K --from T1 --to T2 --reason R
     .venv/bin/python research/data/research/quote_recorder.py spreads --from D1 --to D2 [--lots 1 5 13]
     .venv/bin/python research/data/research/quote_recorder.py sql "SELECT ..."
+    .venv/bin/python research/data/research/quote_recorder.py watch [--key K] [--depth 30]
+Add --tsv to plan/status/spreads/sql for script-friendly output.
 """
 from __future__ import annotations
 
@@ -715,6 +717,36 @@ def _at(day: date, hhmmss: str) -> datetime:
     return datetime.combine(day, datetime.strptime(hhmmss, "%H:%M:%S").time(), IST)
 
 
+def _cell(value: Any) -> str:
+    """One readable cell: floats to 1 dp, a [p25, p50, p75] quantile list as 'p50 (p25-p75)'."""
+    if isinstance(value, (list, tuple)) and len(value) == 3 and all(isinstance(v, float) for v in value):
+        lo, mid, hi = value
+        return "-" if mid != mid else f"{mid:.1f} ({lo:.1f}-{hi:.1f})"
+    if isinstance(value, float):
+        return "-" if value != value else f"{value:,.1f}"
+    if isinstance(value, datetime):
+        return value.strftime("%Y-%m-%d %H:%M:%S")
+    return "" if value is None else str(value)
+
+
+def show(columns: list[str], rows: list[Any], title: str = "", tsv: bool = False) -> None:
+    """Rows as a rich table for people, or tab-separated (--tsv) for scripts."""
+    if tsv:
+        print("\t".join(columns))
+        for row in rows:
+            print("\t".join(str(v) for v in row))
+        return
+    from rich.console import Console
+    from rich.table import Table
+    table = Table(title=title or None, header_style="bold", show_lines=False)
+    for column in columns:
+        table.add_column(column, justify="left" if column in ("set_name", "option_type", "moneyness", "mode",
+                                                               "key", "event", "detail", "underlying") else "right")
+    for row in rows:
+        table.add_row(*(_cell(v) for v in row))
+    Console().print(table)
+
+
 def cmd_plan(args) -> int:
     day = args.date or datetime.now(IST).date()
     master, sha = load_master(day)
@@ -723,14 +755,13 @@ def cmd_plan(args) -> int:
     counts: dict[tuple[str, str], int] = defaultdict(int)
     for c in contracts:
         counts[(c.set_name, c.mode)] += 1
-    print(f"plan for {day}: master sha256 {sha[:12]}, previous session {session}, {len(contracts)} keys, "
-          f"{sum(c.mode == 'full_d30' for c in contracts)}/{D30_LIMIT} full_d30")
-    for (set_name, mode), n in sorted(counts.items()):
-        print(f"  {set_name:20s} {mode:9s} {n:4d}")
+    title = (f"plan for {day}: master {sha[:12]}, previous session {session}, {len(contracts)} keys, "
+             f"{sum(c.mode == 'full_d30' for c in contracts)}/{D30_LIMIT} full_d30")
+    show(["set_name", "mode", "keys"], [[k[0], k[1], n] for k, n in sorted(counts.items())], title, args.tsv)
     if args.verbose:
-        for c in contracts:
-            print(f"  {c.key:22s} {c.set_name:18s} {c.underlying:12s} {c.option_type:5s} {c.expiry or '':10s} "
-                  f"{c.strike or '':>9} {c.atm_offset if c.atm_offset is not None else '':>3} {c.mode}")
+        show(["key", "set_name", "underlying", "type", "expiry", "strike", "step", "atm_offset", "mode"],
+             [[c.key, c.set_name, c.underlying, c.option_type, c.expiry, c.strike, c.strike_step, c.atm_offset,
+               c.mode] for c in contracts], "contracts", args.tsv)
     return 0
 
 
@@ -753,7 +784,9 @@ def cmd_status(args) -> int:
     day = args.date or datetime.now(IST).date()
     status_path = RUNTIME / "status.json"
     if status_path.exists():
-        print(status_path.read_text())
+        heartbeat = json.loads(status_path.read_text())
+        show(["field", "value"], [[k, v if not isinstance(v, dict) else json.dumps(v)]
+                                  for k, v in sorted(heartbeat.items())], "recorder heartbeat", args.tsv)
     raw = DATA_ROOT / "raw" / f"date={day}"
     files = sorted(raw.glob("frames_*.bin.zst"))
     print(f"raw {raw}: {len(files)} files, {sum(f.stat().st_size for f in files) / 1e6:.1f} MB")
@@ -773,8 +806,7 @@ def cmd_status(args) -> int:
         print(f"minutes 09:15-15:40 with no ticks: {len(gaps)}" + (f" (first {gaps[0][0]})" if gaps else ""))
         events = client.query(f"SELECT at, event, detail FROM {CH_DB}.recorder_runs WHERE day = %(d)s ORDER BY at",
                               parameters={"d": day}).result_rows
-        for at, event, detail in events[-15:]:
-            print(f"  {at} {event} {detail}")
+        show(["at", "event", "detail"], events[-15:], "last events", args.tsv)
     except Exception as error:  # noqa: BLE001
         print(f"clickhouse unavailable: {type(error).__name__}: {error}")
     return 0
@@ -860,19 +892,115 @@ def cmd_spreads(args) -> int:
     for by in (["delta", "steps"] if args.by == "both" else [args.by]):
         result = client.query(spreads_sql(args.lots, by, args.by_hour),
                               parameters={"d1": args.date_from, "d2": args.date_to})
-        print(f"## by {'delta bucket (Upstox delta)' if by == 'delta' else 'strike steps from live ATM (<0 ITM, >0 OTM)'}")
-        print("\t".join(result.column_names))
-        for row in result.result_rows:
-            print("\t".join(str(v) for v in row))
-        print()
+        title = ("half-spread and N-lot buy cost, bps of mid: median (p25-p75), by "
+                 + ("Upstox delta bucket" if by == "delta" else "strike steps from the live ATM (<0 ITM, >0 OTM)"))
+        show(list(result.column_names), result.result_rows, title, args.tsv)
     return 0
 
 
 def cmd_sql(args) -> int:
     result = clickhouse().query(args.query, settings={"readonly": 2})   # read-only: corrections use `correct`
-    print("\t".join(result.column_names))
-    for row in result.result_rows:
-        print("\t".join(str(v) for v in row))
+    show(list(result.column_names), result.result_rows, tsv=args.tsv)
+    return 0
+
+
+def _watch_frame(client, key: str | None, depth: int):
+    """One refresh of `watch`: recorder health, a live book ladder, and ATM spreads now."""
+    from rich.console import Group
+    from rich.panel import Panel
+    from rich.table import Table
+
+    beat = {}
+    if (RUNTIME / "status.json").exists():
+        beat = json.loads((RUNTIME / "status.json").read_text())
+    health = client.query(f"""
+        SELECT count(), uniqExactIf(instrument_key, exch_ts > now64() - INTERVAL 60 SECOND),
+               countIf(exch_ts > now64() - INTERVAL 10 SECOND) / 10, max(exch_ts)
+        FROM {CH_DB}.book_ticks WHERE toDate(exch_ts) = today()""").result_rows[0]
+    subscribed = client.query(f"SELECT count() FROM {CH_DB}.subscriptions FINAL WHERE day = today()").result_rows[0][0]
+    ticks, live_keys, rate, last = health
+    age = (datetime.now(IST) - last).total_seconds() if ticks else None
+    head = Table.grid(padding=(0, 3))
+    for _ in range(4):
+        head.add_column()
+    head.add_row(f"state [bold]{beat.get('state', 'no heartbeat')}[/]",
+                 f"last tick {'-' if age is None else f'{age:.1f}s ago'}",
+                 f"keys live (60s) [bold]{live_keys}[/]/{subscribed}", f"ticks/s {rate:,.0f}")
+    head.add_row(f"rows today {ticks:,}", f"reconnects {beat.get('reconnects', '-')}",
+                 f"db errors {beat.get('db_errors', '-')}", f"disk free {beat.get('free_gb', '-')} GB")
+    health_panel = Panel(head, title="recorder health", border_style="red" if age is None or age > 30 else "green")
+
+    # ATM per index set, chosen from the live spot (never the opening label).
+    atm = client.query(f"""
+        WITH spot AS (SELECT underlying, argMax(ltp, exch_ts) AS s FROM {CH_DB}.book_ticks
+                      WHERE option_type = 'INDEX' AND exch_ts > now64() - INTERVAL 10 MINUTE GROUP BY underlying)
+        SELECT sub.set_name, sub.option_type, argMin(sub.instrument_key, abs(sub.strike - spot.s)) AS k,
+               argMin(sub.strike, abs(sub.strike - spot.s)) AS strike, any(spot.s)
+        FROM {CH_DB}.subscriptions AS sub FINAL JOIN spot ON spot.underlying = sub.underlying
+        WHERE sub.day = today() AND sub.set_name IN ('nifty_weekly', 'nifty_monthly', 'banknifty_monthly')
+        GROUP BY sub.set_name, sub.option_type ORDER BY sub.set_name, sub.option_type""").result_rows
+    keys = [r[2] for r in atm]
+    books = {}
+    if keys:
+        for row in client.query(f"""
+                SELECT instrument_key, argMax(bid_px, exch_ts), argMax(bid_qty, exch_ts), argMax(ask_px, exch_ts),
+                       argMax(ask_qty, exch_ts), argMax(lot_size, exch_ts), argMax(delta, exch_ts),
+                       argMax(iv, exch_ts), argMax(mode, exch_ts), argMax(ltp, exch_ts)
+                FROM {CH_DB}.book_ticks WHERE instrument_key IN %(k)s AND exch_ts > now64() - INTERVAL 10 MINUTE
+                GROUP BY instrument_key""", parameters={"k": keys}).result_rows:
+            books[row[0]] = row[1:]
+    spreads = Table(title="ATM now (live spot), bps of mid", header_style="bold")
+    for column in ("set", "type", "strike", "spot", "half-spread", "buy 1 lot", "buy 5 lots", "buy 13 lots", "depth"):
+        spreads.add_column(column, justify="right" if column not in ("set", "type") else "left")
+    for set_name, kind, k, strike, spot in atm:
+        book = books.get(k)
+        if not book or not book[0] or not book[2] or book[0][0] <= 0 or book[2][0] <= book[0][0]:
+            spreads.add_row(set_name, kind, f"{strike:,.0f}", f"{spot:,.1f}", "-", "-", "-", "-", "-")
+            continue
+        bid_px, _, ask_px, ask_qty, lot = book[0], book[1], book[2], book[3], book[4]
+        mid = (ask_px[0] + bid_px[0]) / 2
+        cost = [fill_cost_bps(ask_px, ask_qty, n * lot, mid) for n in (1, 5, 13)]
+        spreads.add_row(set_name, kind, f"{strike:,.0f}", f"{spot:,.1f}", f"{(ask_px[0] - bid_px[0]) / 2 / mid * 1e4:.1f}",
+                        *("thin" if c is None else f"{c:.1f}" for c in cost), str(len(bid_px)))
+
+    focus = key or (atm[0][2] if atm else None)
+    ladder_view: Any = Panel("no book yet", title="ladder")
+    if focus:
+        row = client.query(f"""
+            SELECT bid_px, bid_qty, ask_px, ask_qty, ltp, delta, iv, mode, exch_ts, lot_size
+            FROM {CH_DB}.book_ticks WHERE instrument_key = %(k)s AND exch_ts > now64() - INTERVAL 30 MINUTE
+            ORDER BY exch_ts DESC LIMIT 1""", parameters={"k": focus}).result_rows
+        label = client.query(f"""SELECT any(underlying), any(option_type), any(strike), any(expiry)
+                                 FROM {CH_DB}.subscriptions WHERE instrument_key = %(k)s""",
+                             parameters={"k": focus}).result_rows[0]
+        if row:
+            bid_px, bid_qty, ask_px, ask_qty, ltp, delta, iv, mode, ts, lot = row[0]
+            ladder = Table(min_width=96, title=f"{label[0]} {label[3]} {label[2]:,.0f} {label[1]}  ({focus}, {mode})  "
+                                 f"ltp {ltp:,.2f}  delta {delta:+.3f}  iv {iv:.3f}  @ {ts:%H:%M:%S}",
+                           header_style="bold")
+            for column in ("bid lots", "bid", "ask", "ask lots"):
+                ladder.add_column(column, justify="right")
+            for i in range(min(depth, max(len(bid_px), len(ask_px)))):
+                ladder.add_row(f"{bid_qty[i] / lot:,.1f}" if i < len(bid_qty) and lot else "",
+                               f"[green]{bid_px[i]:,.2f}[/]" if i < len(bid_px) else "",
+                               f"[red]{ask_px[i]:,.2f}[/]" if i < len(ask_px) else "",
+                               f"{ask_qty[i] / lot:,.1f}" if i < len(ask_qty) and lot else "")
+            ladder_view = ladder
+    return Group(health_panel, spreads, ladder_view)
+
+
+def cmd_watch(args) -> int:
+    """Live terminal view from ClickHouse (never a second WebSocket). Ctrl-C to quit."""
+    from rich.live import Live
+    client = clickhouse()
+    ensure_schema(client)
+    with Live(_watch_frame(client, args.key, args.depth), refresh_per_second=2, screen=False) as live:
+        try:
+            while True:
+                time.sleep(args.every)
+                live.update(_watch_frame(client, args.key, args.depth))
+        except KeyboardInterrupt:
+            pass
     return 0
 
 
@@ -963,10 +1091,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("plan", help="today's contracts and modes; no WebSocket")
     p.add_argument("--date", type=day)
     p.add_argument("--verbose", action="store_true")
+    p.add_argument("--tsv", action="store_true", help="tab-separated output for scripts")
     p = sub.add_parser("record", help="stream until --until, writing raw frames and ClickHouse")
     p.add_argument("--until", default=STOP)
     p = sub.add_parser("status", help="heartbeat, raw files, ClickHouse counts, gaps, events")
     p.add_argument("--date", type=day)
+    p.add_argument("--tsv", action="store_true")
     p = sub.add_parser("replay", help="rebuild one day in ClickHouse from its raw frames")
     p.add_argument("--date", type=day, required=True)
     p = sub.add_parser("correct", help="exclude a key's ticks over a time range (ticks are never edited)")
@@ -981,15 +1111,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--lots", type=int, nargs="+", default=[1, 5, 13])
     p.add_argument("--by", choices=["both", "delta", "steps"], default="both")
     p.add_argument("--by-hour", action="store_true")
+    p.add_argument("--tsv", action="store_true")
     p = sub.add_parser("sql", help="read-only SQL against ClickHouse")
     p.add_argument("query")
+    p.add_argument("--tsv", action="store_true")
+    p = sub.add_parser("watch", help="live terminal view: recorder health, ATM spreads now, a book ladder")
+    p.add_argument("--key", help="instrument key for the ladder (default: NIFTY weekly ATM call, live)")
+    p.add_argument("--depth", type=int, default=30, help="ladder levels to show")
+    p.add_argument("--every", type=float, default=1.0, help="seconds between refreshes")
     sub.add_parser("demo", help="offline self-check")
     args = parser.parse_args(argv)
     if args.command == "demo":
         demo()
         return 0
     return {"plan": cmd_plan, "record": cmd_record, "status": cmd_status, "replay": cmd_replay,
-            "correct": cmd_correct, "spreads": cmd_spreads, "sql": cmd_sql}[args.command](args)
+            "correct": cmd_correct, "spreads": cmd_spreads, "sql": cmd_sql, "watch": cmd_watch}[args.command](args)
 
 
 if __name__ == "__main__":

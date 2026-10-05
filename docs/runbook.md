@@ -704,6 +704,22 @@ A strike that was ATM at 09:15 reads ITM or OTM once spot moves. `subscriptions.
 records only the opening ATM. `spreads` reports by delta bucket, then by strike steps
 (`--by delta|steps|both`, `--by-hour`). Calls and puts are never pooled.
 
+**Seeing the data.**
+- **Terminal, live:** run `quote_recorder.py watch [--key K] [--depth 30]`. It reads ClickHouse, never a second WebSocket, and shows three things:
+  - recorder health: state, last-tick age, keys live in the last 60 s against those subscribed, ticks per second, reconnects, database errors and free disk;
+  - "ATM now": for each index set and for call and put, the strike nearest the live spot, its half-spread, and the cost of buying 1/5/13 lots through the book;
+  - a 30-level ladder in lots.
+- **Every other command:** `plan`, `status`, `spreads` and `sql` print tables; add `--tsv` for scripts.
+- **Metabase:** the dashboard "Option order book" (collection "Option order book (MFT-223)") has six cards:
+  - spread by delta bucket (with `{{set_name}}`);
+  - ATM spread through the day, in 5-minute buckets;
+  - fill cost against order size, 1–30 lots, for the ATM keys at 30 levels;
+  - ticks and live keys per minute;
+  - the latest ATM books;
+  - recorder events.
+
+  Use `#refresh=60` during the session. It is provisioned by `infrastructure/ops/scripts/metabase_option_book.py`, which is idempotent and uses an API key saved alone in `runtime/metabase/api_key`. `--check` runs every card's SQL against ClickHouse only. Metabase connects as the ClickHouse user `metabase` (`readonly=2`), so no dashboard query can write or drop anything.
+
 **Coverage follows spot.**
 - The 5-level strike set widens when spot moves more than 2 strikes, and nothing is unsubscribed.
 - Each index chain's 30-level window (NIFTY weekly ±5, NIFTY and BANKNIFTY monthly ±3) moves to the live ATM through `change_mode` when spot is more than 2 strikes from its centre, at most every 15 min per chain. It drops the far strikes to 5 levels first, so the 50-key Plus budget is never exceeded.
