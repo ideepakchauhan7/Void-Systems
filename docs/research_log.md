@@ -3400,3 +3400,17 @@ Record: `docs/mft_readiness/evidence/mft-223-2026-10-05.md` § Live verification
   - NIFTY weekly 12.9, NIFTY monthly 14.6, BANKNIFTY monthly 16.0, stocks 43.6;
   - every option study so far assumed 102.7.
 - **Not evidence:** 90 seconds at midday on one day. No study is re-costed until whole sessions over weeks are measured and checked.
+
+## 144 · MFT-223: moneyness is computed live per tick; the 30-level depth follows ATM
+
+*2026-10-05 · Data & infrastructure · Options · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-223-2026-10-05.md` § Live moneyness. **Head of Trading's choices, in session chat.**
+- **Fixed:**
+  - ATM was a label stamped at subscription;
+  - `spreads` pooled calls and puts at one strike (a 0.80-delta call with a −0.16-delta put).
+- **Now:**
+  - the view `book_moneyness` matches each tick to its underlying's price at that moment and derives signed strike steps and an Upstox-delta bucket;
+  - `spreads` reports delta-first, with calls and puts separate;
+  - each index chain's 30-level window moves to the live ATM (more than 2 strikes, at most once per 15 min), within the 50-key Plus budget.
+- **Verified:** a test where spot moves through the strike, plus 60 seconds live.

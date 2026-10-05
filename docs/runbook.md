@@ -692,6 +692,23 @@ Stops on its own:
 
 If ClickHouse is down, raw frames still record; run `replay` once it is back.
 
+**Moneyness is live, never a label.** ATM/ITM/OTM is computed per tick in the view
+`void_md.book_moneyness`. Each option tick is ASOF-joined to its underlying's print in
+the same feed message, giving:
+- `spot`;
+- `otm_steps`: (K − S)/step for a call and (S − K)/step for a put, so < 0 is ITM, 0 is ATM and > 0 is OTM;
+- `delta_bucket` from Upstox's delta: ITM 0.90/0.75, ATM 0.50, OTM 0.25/0.10, wing;
+- `log_moneyness`, `itm` and `days_to_expiry`.
+
+A strike that was ATM at 09:15 reads ITM or OTM once spot moves. `subscriptions.atm_offset`
+records only the opening ATM. `spreads` reports by delta bucket, then by strike steps
+(`--by delta|steps|both`, `--by-hour`). Calls and puts are never pooled.
+
+**Coverage follows spot.**
+- The 5-level strike set widens when spot moves more than 2 strikes, and nothing is unsubscribed.
+- Each index chain's 30-level window (NIFTY weekly ±5, NIFTY and BANKNIFTY monthly ±3) moves to the live ATM through `change_mode` when spot is more than 2 strikes from its centre, at most every 15 min per chain. It drops the far strikes to 5 levels first, so the 50-key Plus budget is never exceeded.
+- Every move is logged (`depth_follow` in `recorder_runs`), and every tick records its own `mode`.
+
 ## Daily Operations Scripts
 
 Morning startup:

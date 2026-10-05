@@ -84,6 +84,7 @@ INDEXES = {"NIFTY": "NSE_INDEX|Nifty 50", "BANKNIFTY": "NSE_INDEX|Nifty Bank"}
 INDEX_WIDTH, D30_WIDTH, STOCK_WIDTH, TOP_STOCKS = 5, 3, 2, 30
 D30_LIMIT = 50                              # Upstox Plus: 50 keys in full_d30
 RECENTER_STRIKES = 2
+DEPTH_FOLLOW_SECONDS = 900      # a 30-level window moves at most once per 15 min per chain
 MIN_FREE_BYTES = 5 * 1024**3
 MAX_RECONNECTS = 20
 OPEN_STATUSES = {"NORMAL_OPEN", "PRE_OPEN_START", "PRE_OPEN_END", "CLOSING_START"}
@@ -117,7 +118,7 @@ def schema() -> list[str]:
         action Enum8('exclude' = 1), reason String, corrected_by String,
         corrected_at DateTime('Asia/Kolkata') DEFAULT now()
     ) ENGINE = MergeTree ORDER BY (instrument_key, ts_from)""",
-    f"""CREATE VIEW IF NOT EXISTS {CH_DB}.book_clean AS
+    f"""CREATE OR REPLACE VIEW {CH_DB}.book_clean AS
         SELECT t.* FROM {CH_DB}.book_ticks AS t
         LEFT JOIN (SELECT instrument_key, groupArray((ts_from, ts_to)) AS ranges
                    FROM {CH_DB}.book_corrections WHERE action = 'exclude' GROUP BY instrument_key) AS c
@@ -128,8 +129,35 @@ def schema() -> list[str]:
         set_name LowCardinality(String), expiry Nullable(Date), strike Nullable(Float64),
         option_type LowCardinality(String), lot_size UInt32, mode LowCardinality(String),
         atm_offset Nullable(Int16), reason LowCardinality(String),
-        added_at DateTime64(3, 'Asia/Kolkata'), master_sha256 String
+        added_at DateTime64(3, 'Asia/Kolkata'), master_sha256 String, strike_step Nullable(Float64)
     ) ENGINE = ReplacingMergeTree ORDER BY (day, instrument_key)""",
+    f"ALTER TABLE {CH_DB}.subscriptions ADD COLUMN IF NOT EXISTS strike_step Nullable(Float64)",
+    # Moneyness is LIVE, never the subscription-time label: each option tick is
+    # matched to its underlying's last print at or before it (ASOF), so a strike
+    # that was ATM at 09:15 reads ITM or OTM once spot moves.
+    #   otm_steps   (K - S)/step for a call, (S - K)/step for a put: < 0 ITM, 0 ATM, > 0 OTM
+    #   delta_bucket  from Upstox's own delta, comparable across underlyings and expiries
+    f"""CREATE OR REPLACE VIEW {CH_DB}.book_moneyness AS
+        SELECT {", ".join(f"o.{c} AS {c}" for c in TICK_COLUMNS)}, u.spot AS spot, dateDiff('millisecond', u.spot_ts, o.exch_ts) AS spot_age_ms,
+               s.strike_step AS strike_step, s.set_name AS set_name,
+               if(o.option_type = 'CE', o.strike - u.spot, u.spot - o.strike) / s.strike_step AS otm_steps,
+               toInt32(round(otm_steps)) AS otm_step_bucket,
+               log(o.strike / u.spot) AS log_moneyness,
+               if(o.option_type = 'CE', u.spot > o.strike, o.strike > u.spot) AS itm,
+               abs(o.delta) AS abs_delta,
+               multiIf(abs_delta >= 0.85, '1_ITM_0.90', abs_delta >= 0.65, '2_ITM_0.75',
+                       abs_delta >= 0.375, '3_ATM_0.50', abs_delta >= 0.175, '4_OTM_0.25',
+                       abs_delta >= 0.05, '5_OTM_0.10', '6_WING') AS delta_bucket,
+               dateDiff('minute', o.exch_ts, toDateTime(o.expiry, 'Asia/Kolkata') + INTERVAL 930 MINUTE) / 1440.0
+                   AS days_to_expiry
+        FROM (SELECT * FROM {CH_DB}.book_clean WHERE option_type IN ('CE', 'PE')) AS o
+        ASOF LEFT JOIN (SELECT underlying, exch_ts AS spot_ts, ltp AS spot FROM {CH_DB}.book_clean
+                        WHERE option_type IN ('INDEX', 'EQ') AND ltp > 0) AS u
+          ON o.underlying = u.underlying AND o.exch_ts >= u.spot_ts
+        LEFT JOIN (SELECT day, instrument_key, argMax(strike_step, added_at) AS strike_step,
+                          argMax(set_name, added_at) AS set_name
+                   FROM {CH_DB}.subscriptions GROUP BY day, instrument_key) AS s
+          ON s.day = toDate(o.exch_ts) AND s.instrument_key = o.instrument_key""",
     f"""CREATE TABLE IF NOT EXISTS {CH_DB}.recorder_runs (
         day Date, at DateTime64(3, 'Asia/Kolkata'), event LowCardinality(String), detail String
     ) ENGINE = MergeTree ORDER BY (day, at)""",
@@ -148,8 +176,9 @@ class Contract:
     mode: str                  # full_d30 or full
     expiry: str | None = None
     strike: float | None = None
-    atm_offset: int | None = None
+    atm_offset: int | None = None       # steps from the OPENING ATM only; moneyness is live, see book_moneyness
     underlying_key: str | None = None
+    strike_step: float | None = None    # the chain's strike interval at this strike
 
 
 def load_master(day: date, root: Path = MASTER_ROOT) -> tuple[list[dict[str, Any]], str]:
@@ -196,6 +225,13 @@ def _expiry(row: dict[str, Any]) -> str:
     return datetime.fromtimestamp(row["expiry"] / 1000, IST).date().isoformat()
 
 
+def _step(strikes: list[float], strike: float) -> float | None:
+    """The strike interval at `strike`: the gap to its nearest neighbour in the chain."""
+    i = strikes.index(strike)
+    gaps = [abs(strikes[j] - strike) for j in (i - 1, i + 1) if 0 <= j < len(strikes)]
+    return min(gaps) if gaps else None
+
+
 def _strike_window(strikes: list[float], spot: float, width: int) -> list[tuple[float, int]]:
     """Strikes within `width` steps of the strike nearest `spot`, with their offset."""
     atm = min(range(len(strikes)), key=lambda i: abs(strikes[i] - spot))
@@ -233,7 +269,7 @@ def select_contracts(master: list[dict[str, Any]], bhav: list[dict[str, str]], d
                     if old is None or (old.mode == "full" and mode == "full_d30"):
                         chosen[r["instrument_key"]] = Contract(
                             r["instrument_key"], symbol, set_name, r["instrument_type"], int(r["lot_size"]),
-                            mode, _expiry(r), strike, offset, r.get("underlying_key"))
+                            mode, _expiry(r), strike, offset, r.get("underlying_key"), _step(strikes, strike))
 
     for symbol in ("NIFTY", "BANKNIFTY"):
         expiries = sorted(e for (s, e) in by_chain if s == symbol)
@@ -297,8 +333,25 @@ def recenter(contracts: list[Contract], chains: dict[tuple[str, str], list[dict[
                 if float(r["strike_price"]) == strike and r["instrument_key"] not in held:
                     held.add(r["instrument_key"])
                     added.append(Contract(r["instrument_key"], symbol, set_name, r["instrument_type"],
-                                          int(r["lot_size"]), "full", expiry, strike, None, r.get("underlying_key")))
+                                          int(r["lot_size"]), "full", expiry, strike, None, r.get("underlying_key"),
+                                          _step(strikes, strike)))
     return added
+
+
+def depth_follow(strikes: list[float], current: set[float], price: float, width: int
+                 ) -> tuple[set[float], set[float]] | None:
+    """Move a 30-level window to the live ATM: (strikes to drop to 5 levels, strikes
+    to raise to 30), or None while spot is within RECENTER_STRIKES of the window's
+    centre. The window keeps its size, so the 50-key Plus budget is never exceeded."""
+    if not current or not strikes:
+        return None
+    atm = strikes.index(min(strikes, key=lambda k: abs(k - price)))
+    window = sorted(current)
+    centre = strikes.index(min(strikes, key=lambda k: abs(k - window[len(window) // 2])))
+    if abs(atm - centre) <= RECENTER_STRIKES:
+        return None
+    new = set(strikes[max(0, atm - width):atm + width + 1])
+    return current - new, new - current
 
 
 # ---------------------------------------------------------------- frames
@@ -422,11 +475,11 @@ def ensure_schema(client) -> None:
 def subscription_rows(contracts: list[Contract], day: date, reason: str, sha: str) -> list[list[Any]]:
     now = datetime.now(IST)
     return [[day, c.key, c.underlying, c.set_name, date.fromisoformat(c.expiry) if c.expiry else None, c.strike,
-             c.option_type, c.lot_size, c.mode, c.atm_offset, reason, now, sha] for c in contracts]
+             c.option_type, c.lot_size, c.mode, c.atm_offset, reason, now, sha, c.strike_step] for c in contracts]
 
 
 SUBSCRIPTION_COLUMNS = ["day", "instrument_key", "underlying", "set_name", "expiry", "strike", "option_type",
-                        "lot_size", "mode", "atm_offset", "reason", "added_at", "master_sha256"]
+                        "lot_size", "mode", "atm_offset", "reason", "added_at", "master_sha256", "strike_step"]
 
 
 # ---------------------------------------------------------------- record
@@ -445,6 +498,14 @@ class Recorder:
         self.segments: dict[str, str] = {}
         self.spot: dict[str, float] = {}
         self.last_flush = self.last_status = self.last_recenter = time.monotonic()
+        # Each index chain's 30-level window: {(symbol, expiry, set): {"width", "strikes", "moved"}}
+        self.d30: dict[tuple[str, str, str], dict[str, Any]] = {}
+        for c in contracts:
+            if c.mode == "full_d30":
+                window = self.d30.setdefault((c.underlying, c.expiry, c.set_name),
+                                             {"width": INDEX_WIDTH if c.set_name == "nifty_weekly" else D30_WIDTH,
+                                              "strikes": set(), "moved": -DEPTH_FOLLOW_SECONDS})
+                window["strikes"].add(c.strike)
         RUNTIME.mkdir(parents=True, exist_ok=True)
         self.log_path = RUNTIME / f"{day}.log"
 
@@ -523,6 +584,50 @@ class Recorder:
                            "data": {"mode": mode, "instrumentKeys": keys[start:start + 200]}}
                 ws.send(json.dumps(request).encode(), opcode=websocket.ABNF.OPCODE_BINARY)
 
+    def follow_depth(self, ws, now: float) -> None:
+        """Keep the 30-level depth on the live ATM strikes (Head of Trading, 2026-10-05)."""
+        import dataclasses
+        import websocket
+        for (symbol, expiry, set_name), window in self.d30.items():
+            rows = self.chains.get((symbol, expiry), [])
+            price = self.spot.get(symbol)
+            if price is None or not rows or now - window["moved"] < DEPTH_FOLLOW_SECONDS:
+                continue
+            plan = depth_follow(sorted({float(r["strike_price"]) for r in rows}), window["strikes"], price,
+                                window["width"])
+            if plan is None:
+                continue
+            down, up = plan
+            keys_down = [r["instrument_key"] for r in rows if float(r["strike_price"]) in down]
+            keys_up = [r["instrument_key"] for r in rows if float(r["strike_price"]) in up]
+            d30_after = sum(c.mode == "full_d30" for c in self.meta.values()) - len(keys_down) + len(keys_up)
+            if d30_after > D30_LIMIT:
+                self.log("depth_follow_skipped", f"{set_name} would hold {d30_after} full_d30 keys")
+                continue
+            new = [r for r in rows if r["instrument_key"] in keys_up and r["instrument_key"] not in self.meta]
+            strikes = sorted({float(r["strike_price"]) for r in rows})
+            for r in new:
+                strike = float(r["strike_price"])
+                self.meta[r["instrument_key"]] = Contract(
+                    r["instrument_key"], symbol, set_name, r["instrument_type"], int(r["lot_size"]), "full_d30",
+                    expiry, strike, None, r.get("underlying_key"), _step(strikes, strike))
+            for key in keys_down:
+                self.meta[key] = dataclasses.replace(self.meta[key], mode="full")
+            for key in keys_up:
+                self.meta[key] = dataclasses.replace(self.meta[key], mode="full_d30")
+            # Drop first, then raise, so the Plus budget is never exceeded even for a moment.
+            for mode, keys in (("full", keys_down), ("full_d30", keys_up)):
+                if keys:
+                    request = {"guid": uuid.uuid4().hex, "method": "change_mode",
+                               "data": {"mode": mode, "instrumentKeys": keys}}
+                    ws.send(json.dumps(request).encode(), opcode=websocket.ABNF.OPCODE_BINARY)
+            self.contracts = list(self.meta.values())
+            self.subscribe_record([self.meta[k] for k in keys_down + keys_up], "depth_follow")
+            window["strikes"], window["moved"] = (window["strikes"] - down) | up, now
+            self.log("depth_follow", f"{set_name} {expiry}: spot {price}, 30 levels now "
+                                     f"{min(window['strikes'])}..{max(window['strikes'])} "
+                                     f"(-{len(keys_down)} +{len(keys_up)} keys)")
+
     def run(self, token: str, stop_at: datetime) -> int:
         import websocket
         self.subscribe_record(self.contracts, "open")
@@ -565,6 +670,7 @@ class Recorder:
                             self.subscribe_record(added, "recenter")
                             self.subscribe(ws, added)
                             self.log("recenter", f"+{len(added)} keys")
+                        self.follow_depth(ws, now)
                 ws.close()
                 break
             except StopIteration:
@@ -680,7 +786,7 @@ def cmd_replay(args) -> int:
     meta: dict[str, Contract] = {}
     for line in (raw / "subscriptions.jsonl").read_text().splitlines():
         record = json.loads(line)
-        meta[record["key"]] = Contract(**{k: record[k] for k in Contract.__dataclass_fields__})
+        meta[record["key"]] = Contract(**{k: record[k] for k in Contract.__dataclass_fields__ if k in record})
     client = clickhouse()
     ensure_schema(client)
     client.command(f"ALTER TABLE {CH_DB}.book_ticks DELETE WHERE toDate(exch_ts) = '{day}' "
@@ -713,38 +819,52 @@ def cmd_correct(args) -> int:
     return 0
 
 
-def spreads_sql(lots: list[int]) -> str:
-    """Per contract-minute (last book of each minute, so busy minutes are not
-    overweighted): quoted half-spread and the cost of buying N lots, in bps of mid."""
+def spreads_sql(lots: list[int], by: str = "delta", by_hour: bool = False) -> str:
+    """Quoted half-spread and the cost of buying N lots, in bps of mid, by LIVE
+    moneyness (book_moneyness): `by="delta"` groups on Upstox's delta bucket,
+    `by="steps"` on signed strike steps from the live ATM (< 0 ITM, > 0 OTM).
+    One book per contract-minute (its last), so busy minutes are not overweighted,
+    and calls and puts are never pooled. A tick whose underlying print is older
+    than 5 s has no trustworthy moneyness and is left out."""
+    bucket = "delta_bucket" if by == "delta" else "greatest(-6, least(6, otm_step_bucket))"
     fills = ", ".join(
         f"quantilesIf(0.25, 0.5, 0.75)(fill{n}, fill{n} IS NOT NULL) AS buy_{n}_lots_bps" for n in lots)
     fill_cols = ", ".join(
-        f"""if(arraySum(a_qty) >= {n} * lot, (arraySum(arrayMap((p, c, q) -> p * greatest(0, least(toInt64(q), {n} * toInt64(lot) - (toInt64(c) - toInt64(q)))),
-             a_px, arrayCumSum(a_qty), a_qty)) / ({n} * lot) - mid) / mid * 1e4, NULL) AS fill{n}""" for n in lots)
+        f"""if(arraySum(a_qty) >= {n} * lot, (arraySum(arrayMap((p, c, q) -> p * greatest(0, least(toInt64(q),
+             {n} * toInt64(lot) - (toInt64(c) - toInt64(q)))), a_px, arrayCumSum(a_qty), a_qty)) / ({n} * lot) - mid)
+             / mid * 1e4, NULL) AS fill{n}""" for n in lots)
+    hour = "hour, " if by_hour else ""
     return f"""
     WITH books AS (
-        SELECT b.instrument_key AS k, toDate(b.exch_ts) AS d, toHour(b.exch_ts) AS hour,
-               argMax(b.bid_px, b.exch_ts) AS b_px, argMax(b.ask_px, b.exch_ts) AS a_px,
-               argMax(b.ask_qty, b.exch_ts) AS a_qty, any(b.lot_size) AS lot
-        FROM {CH_DB}.book_clean AS b
-        WHERE b.option_type IN ('CE', 'PE') AND toDate(b.exch_ts) BETWEEN %(d1)s AND %(d2)s
-        GROUP BY k, d, hour, toStartOfMinute(b.exch_ts))
-    SELECT s.set_name, abs(s.atm_offset) AS strikes_from_atm, hour, count() AS minutes,
+        SELECT instrument_key AS k, toHour(exch_ts) AS hour, any(set_name) AS set_name,
+               any(option_type) AS option_type, any(lot_size) AS lot,
+               argMax(bid_px, exch_ts) AS b_px, argMax(ask_px, exch_ts) AS a_px, argMax(ask_qty, exch_ts) AS a_qty,
+               argMax(delta_bucket, exch_ts) AS delta_bucket, argMax(otm_step_bucket, exch_ts) AS otm_step_bucket,
+               argMax(spot_age_ms, exch_ts) AS spot_age_ms
+        FROM {CH_DB}.book_moneyness
+        WHERE toDate(exch_ts) BETWEEN %(d1)s AND %(d2)s
+        GROUP BY k, hour, toStartOfMinute(exch_ts))
+    SELECT set_name, option_type, {bucket} AS moneyness, {hour}count() AS minutes,
            quantiles(0.25, 0.5, 0.75)(half_spread_bps) AS half_spread_bps, {fills}
     FROM (SELECT *, (a_px[1] + b_px[1]) / 2 AS mid, (a_px[1] - b_px[1]) / 2 / mid * 1e4 AS half_spread_bps,
                  {fill_cols}
-          FROM books WHERE length(b_px) > 0 AND b_px[1] > 0 AND a_px[1] > b_px[1]) AS x
-    JOIN (SELECT day, instrument_key, any(set_name) AS set_name, any(atm_offset) AS atm_offset
-          FROM {CH_DB}.subscriptions GROUP BY day, instrument_key) AS s
-      ON s.day = x.d AND s.instrument_key = x.k
-    GROUP BY s.set_name, strikes_from_atm, hour ORDER BY s.set_name, strikes_from_atm, hour"""
+          FROM books WHERE length(b_px) > 0 AND b_px[1] > 0 AND a_px[1] > b_px[1]
+                           AND spot_age_ms BETWEEN 0 AND 5000) AS x
+    GROUP BY set_name, option_type, moneyness{", hour" if by_hour else ""}
+    ORDER BY set_name, option_type, moneyness{", hour" if by_hour else ""}"""
 
 
 def cmd_spreads(args) -> int:
-    result = clickhouse().query(spreads_sql(args.lots), parameters={"d1": args.date_from, "d2": args.date_to})
-    print("\t".join(result.column_names))
-    for row in result.result_rows:
-        print("\t".join(str(v) for v in row))
+    client = clickhouse()
+    ensure_schema(client)
+    for by in (["delta", "steps"] if args.by == "both" else [args.by]):
+        result = client.query(spreads_sql(args.lots, by, args.by_hour),
+                              parameters={"d1": args.date_from, "d2": args.date_to})
+        print(f"## by {'delta bucket (Upstox delta)' if by == 'delta' else 'strike steps from live ATM (<0 ITM, >0 OTM)'}")
+        print("\t".join(result.column_names))
+        for row in result.result_rows:
+            print("\t".join(str(v) for v in row))
+        print()
     return 0
 
 
@@ -796,6 +916,14 @@ def demo() -> None:
     added = recenter(contracts, option_chains(master, day), {"NIFTY": 25300.0})
     assert added and all(c.strike > 25250 for c in added) and all(c.mode == "full" for c in added)
 
+    strikes = [25000.0 + 50 * i for i in range(-12, 13)]
+    window = {25000.0 + 50 * i for i in range(-3, 4)}
+    assert depth_follow(strikes, window, 25090.0, 3) is None, "2 strikes or fewer: the window stays"
+    down, up = depth_follow(strikes, window, 25160.0, 3)
+    assert down == {24850.0, 24900.0, 24950.0} and up == {25200.0, 25250.0, 25300.0}, (down, up)
+    assert len((window - down) | up) == len(window), "the window keeps its size (Plus budget)"
+    assert all(c.strike_step == 50.0 for c in by_set["nifty_weekly"])
+
     meta = {c.key: c for c in contracts}
     key = by_set["nifty_weekly"][0].key
     message = pb.FeedResponse(type=pb.live_feed, currentTs=1_791_200_000_123)
@@ -825,7 +953,7 @@ def demo() -> None:
     two = fill_cost_bps(row["ask_px"], row["ask_qty"], 130, mid)
     assert abs(two - ((65 * 101.5 + 65 * 101.55) / 130 - mid) / mid * 1e4) < 1e-9
     assert fill_cost_bps([101.5], [65], 130, mid) is None, "too thin returns None"
-    print("quote_recorder demo: selection, recentering, frame round trip, decode and fill cost all passed")
+    print("quote_recorder demo: selection, recentering, depth follow, frame round trip, decode and fill cost all passed")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -851,6 +979,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--from", dest="date_from", type=day, required=True)
     p.add_argument("--to", dest="date_to", type=day, required=True)
     p.add_argument("--lots", type=int, nargs="+", default=[1, 5, 13])
+    p.add_argument("--by", choices=["both", "delta", "steps"], default="both")
+    p.add_argument("--by-hour", action="store_true")
     p = sub.add_parser("sql", help="read-only SQL against ClickHouse")
     p.add_argument("query")
     sub.add_parser("demo", help="offline self-check")
