@@ -1,0 +1,866 @@
+#!/usr/bin/env python3
+"""MFT-223 -- option order-book recorder: Upstox Market Data Feed V3 -> raw frames + ClickHouse.
+
+WHY. Every option study on this desk was judged at an ASSUMED spread (102.7 bps
+of premium a side, a Corwin-Schultz estimate that log 42 itself calls biased
+upward). This records the real order book so spreads and depth are measured.
+
+WHAT (design approved by the Head of Trading, 2026-10-05; MFT-223):
+  * contracts, chosen at the start of each session from a fresh Upstox
+    instrument master and the previous session's NSE F&O bhavcopy:
+      NIFTY current weekly ATM+-5, NIFTY monthly ATM+-5, BANKNIFTY monthly ATM+-5,
+      the 30 stocks with the most option turnover at current-month ATM+-2,
+      and the underlyings (NIFTY, BANKNIFTY, the 30 stocks, index futures);
+  * `full_d30` (30 levels, Upstox Plus, at most 50 keys) on NIFTY weekly +-5,
+    NIFTY monthly +-3 and BANKNIFTY monthly +-3; `full` (5 levels) on the rest;
+  * a strike set is widened (never narrowed) when spot moves more than
+    RECENTER_STRIKES strikes from its opening ATM.
+
+WHERE. Raw frames are the permanent truth; ClickHouse is a serving layer that
+`replay` rebuilds from them:
+  <root>/raw/date=D/frames_HHMM.bin.zst    every WebSocket message, as received
+  <root>/raw/date=D/subscriptions.jsonl    every key subscribed that day, and why
+  ClickHouse void_md.{book_ticks, book_corrections, book_clean, subscriptions, recorder_runs}
+  runtime/quote_recorder/status.json + D.log
+<root> is VOID_OPTION_FEED_ROOT, default research/data/lake/option_feed (gitignored).
+Frame record: int64 receive time (ns, UTC epoch), uint8 kind (0 binary, 1 text),
+uint32 length, payload -- little-endian, zstd-compressed stream.
+
+SAFETY. Read-only market data: one WebSocket and two public files. No order,
+portfolio or account endpoint exists in this module. The token comes from
+`collectors._token` (env or the encrypted vault) and is never written. The engine
+is untouched (two-plane rule); agents read ClickHouse, never the engine.
+
+    .venv/bin/python research/data/research/quote_recorder.py demo
+    .venv/bin/python research/data/research/quote_recorder.py plan
+    .venv/bin/python research/data/research/quote_recorder.py record
+    .venv/bin/python research/data/research/quote_recorder.py status [--date D]
+    .venv/bin/python research/data/research/quote_recorder.py replay --date D
+    .venv/bin/python research/data/research/quote_recorder.py correct --key K --from T1 --to T2 --reason R
+    .venv/bin/python research/data/research/quote_recorder.py spreads --from D1 --to D2 [--lots 1 5 13]
+    .venv/bin/python research/data/research/quote_recorder.py sql "SELECT ..."
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import hashlib
+import io
+import json
+import os
+import shutil
+import struct
+import sys
+import time
+import urllib.error
+import urllib.request
+import uuid
+import zipfile
+from collections import defaultdict
+from dataclasses import asdict, dataclass
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Any, Iterator
+
+import pyarrow as pa
+
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+
+from data.research import upstox_feed_v3_pb2 as pb  # noqa: E402
+from data.research.collectors import IST  # noqa: E402
+
+DATA_ROOT = Path(os.environ.get("VOID_OPTION_FEED_ROOT", "research/data/lake/option_feed"))
+RUNTIME = Path("runtime/quote_recorder")
+MASTER_ROOT = Path("research/data/lake/reference/instruments")
+FO_ROOT = Path("research/data/lake/reference/fo_bhavcopy")
+MASTER_URL = "https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz"
+AUTHORIZE_URL = "https://api.upstox.com/v3/feed/market-data-feed/authorize"
+# Upstox's Cloudflare edge refuses urllib's default agent (error 1010); same agent as collectors.py.
+USER_AGENT = "Mozilla/5.0 VOID SYSTEMS-Research/1.0"
+
+START, STOP = "09:14:30", "15:40:30"        # NFO trades to 15:40 since 2026-08-03
+INDEXES = {"NIFTY": "NSE_INDEX|Nifty 50", "BANKNIFTY": "NSE_INDEX|Nifty Bank"}
+INDEX_WIDTH, D30_WIDTH, STOCK_WIDTH, TOP_STOCKS = 5, 3, 2, 30
+D30_LIMIT = 50                              # Upstox Plus: 50 keys in full_d30
+RECENTER_STRIKES = 2
+MIN_FREE_BYTES = 5 * 1024**3
+MAX_RECONNECTS = 20
+OPEN_STATUSES = {"NORMAL_OPEN", "PRE_OPEN_START", "PRE_OPEN_END", "CLOSING_START"}
+ROTATE_SECONDS = 300
+FRAME_HEADER = struct.Struct("<qBI")
+
+CH_DB = os.environ.get("VOID_MD_DB", "void_md")   # tests use a throwaway database
+TICK_COLUMNS = ["recv_ts", "exch_ts", "instrument_key", "underlying", "expiry", "strike", "option_type",
+                "lot_size", "mode", "ltp", "ltt", "ltq", "close_price", "atp", "volume", "oi",
+                "total_buy_qty", "total_sell_qty", "bid_px", "bid_qty", "ask_px", "ask_qty",
+                "iv", "delta", "gamma", "theta", "vega", "frame_file", "frame_offset"]
+def schema() -> list[str]:
+    """DDL for CH_DB, built at call time so tests can point CH_DB at a throwaway database."""
+    return [
+    f"CREATE DATABASE IF NOT EXISTS {CH_DB}",
+    f"""CREATE TABLE IF NOT EXISTS {CH_DB}.book_ticks (
+        recv_ts DateTime64(9, 'Asia/Kolkata'), exch_ts DateTime64(3, 'Asia/Kolkata'),
+        instrument_key LowCardinality(String), underlying LowCardinality(String),
+        expiry Nullable(Date), strike Nullable(Float64), option_type LowCardinality(String),
+        lot_size UInt32, mode LowCardinality(String),
+        ltp Float64, ltt DateTime64(3, 'Asia/Kolkata'), ltq UInt64, close_price Float64, atp Float64,
+        volume UInt64, oi Float64, total_buy_qty Float64, total_sell_qty Float64,
+        bid_px Array(Float64), bid_qty Array(UInt64), ask_px Array(Float64), ask_qty Array(UInt64),
+        iv Float64, delta Float64, gamma Float64, theta Float64, vega Float64,
+        frame_file LowCardinality(String), frame_offset UInt64
+    ) ENGINE = MergeTree PARTITION BY toYYYYMM(exch_ts) ORDER BY (instrument_key, exch_ts, recv_ts)""",
+    # Corrections never edit a tick: an `exclude` range hides ticks from book_clean.
+    f"""CREATE TABLE IF NOT EXISTS {CH_DB}.book_corrections (
+        correction_id UUID, instrument_key LowCardinality(String),
+        ts_from DateTime64(3, 'Asia/Kolkata'), ts_to DateTime64(3, 'Asia/Kolkata'),
+        action Enum8('exclude' = 1), reason String, corrected_by String,
+        corrected_at DateTime('Asia/Kolkata') DEFAULT now()
+    ) ENGINE = MergeTree ORDER BY (instrument_key, ts_from)""",
+    f"""CREATE VIEW IF NOT EXISTS {CH_DB}.book_clean AS
+        SELECT t.* FROM {CH_DB}.book_ticks AS t
+        LEFT JOIN (SELECT instrument_key, groupArray((ts_from, ts_to)) AS ranges
+                   FROM {CH_DB}.book_corrections WHERE action = 'exclude' GROUP BY instrument_key) AS c
+        ON t.instrument_key = c.instrument_key
+        WHERE NOT arrayExists(r -> t.exch_ts BETWEEN r.1 AND r.2, c.ranges)""",
+    f"""CREATE TABLE IF NOT EXISTS {CH_DB}.subscriptions (
+        day Date, instrument_key LowCardinality(String), underlying LowCardinality(String),
+        set_name LowCardinality(String), expiry Nullable(Date), strike Nullable(Float64),
+        option_type LowCardinality(String), lot_size UInt32, mode LowCardinality(String),
+        atm_offset Nullable(Int16), reason LowCardinality(String),
+        added_at DateTime64(3, 'Asia/Kolkata'), master_sha256 String
+    ) ENGINE = ReplacingMergeTree ORDER BY (day, instrument_key)""",
+    f"""CREATE TABLE IF NOT EXISTS {CH_DB}.recorder_runs (
+        day Date, at DateTime64(3, 'Asia/Kolkata'), event LowCardinality(String), detail String
+    ) ENGINE = MergeTree ORDER BY (day, at)""",
+    ]
+
+
+# ---------------------------------------------------------------- universe
+
+@dataclass(frozen=True)
+class Contract:
+    key: str
+    underlying: str            # NIFTY, BANKNIFTY, or the stock symbol
+    set_name: str              # nifty_weekly, nifty_monthly, banknifty_monthly, stock, underlying
+    option_type: str           # CE, PE, FUT, INDEX, EQ
+    lot_size: int
+    mode: str                  # full_d30 or full
+    expiry: str | None = None
+    strike: float | None = None
+    atm_offset: int | None = None
+    underlying_key: str | None = None
+
+
+def load_master(day: date, root: Path = MASTER_ROOT) -> tuple[list[dict[str, Any]], str]:
+    """The day's instrument master (downloaded once per day), and its sha256."""
+    path = root / f"date={day}" / "NSE.json.gz"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(urllib.request.Request(MASTER_URL, headers={"User-Agent": USER_AGENT}),
+                                    timeout=60) as response:
+            payload = response.read()
+        tmp = path.with_suffix(".tmp")
+        tmp.write_bytes(payload)
+        tmp.replace(path)
+    payload = path.read_bytes()
+    return json.loads(gzip.decompress(payload)), hashlib.sha256(payload).hexdigest()
+
+
+def previous_bhavcopy(day: date, root: Path = FO_ROOT) -> tuple[date, list[dict[str, str]]]:
+    """The last NSE F&O bhavcopy before `day` (UDiFF), fetched into the lake if missing."""
+    from data.research.bhavcopy_backfill import fetch
+    from data.research.fo_bhavcopy_backfill import raw_path, url_for
+
+    for back in range(1, 11):
+        session = day - timedelta(days=back)
+        if session.weekday() >= 5:
+            continue
+        path = raw_path(root, session)
+        if not path.exists():
+            payload = fetch(url_for(session))
+            if payload is None:
+                continue                       # not a session
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.with_suffix(".zip.tmp").write_bytes(payload)
+            path.with_suffix(".zip.tmp").replace(path)
+        with zipfile.ZipFile(path) as archive:
+            text = archive.read(archive.namelist()[0]).decode("utf-8-sig")
+        rows = list(csv.DictReader(io.StringIO(text)))
+        if rows and "TradDt" in rows[0]:
+            return session, rows
+    raise RuntimeError(f"no UDiFF F&O bhavcopy in the 10 days before {day}")
+
+
+def _expiry(row: dict[str, Any]) -> str:
+    return datetime.fromtimestamp(row["expiry"] / 1000, IST).date().isoformat()
+
+
+def _strike_window(strikes: list[float], spot: float, width: int) -> list[tuple[float, int]]:
+    """Strikes within `width` steps of the strike nearest `spot`, with their offset."""
+    atm = min(range(len(strikes)), key=lambda i: abs(strikes[i] - spot))
+    return [(strikes[i], i - atm) for i in range(max(0, atm - width), min(len(strikes), atm + width + 1))]
+
+
+def option_chains(master: list[dict[str, Any]], day: date) -> dict[tuple[str, str], list[dict[str, Any]]]:
+    """Live option rows by (underlying symbol, expiry), built once per session."""
+    today = day.isoformat()
+    chains: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for r in master:
+        if r.get("segment") == "NSE_FO" and r.get("instrument_type") in ("CE", "PE") and _expiry(r) >= today:
+            chains[(r["underlying_symbol"], _expiry(r))].append(r)
+    return chains
+
+
+def select_contracts(master: list[dict[str, Any]], bhav: list[dict[str, str]], day: date) -> list[Contract]:
+    """Every key to subscribe at the open. Deterministic given the two inputs."""
+    today = day.isoformat()
+    by_chain = option_chains(master, day)
+    close = {}
+    for r in bhav:
+        if r.get("FinInstrmTp") in ("IDO", "STO") and r.get("UndrlygPric"):
+            close[r["TckrSymb"]] = float(r["UndrlygPric"])
+
+    chosen: dict[str, Contract] = {}
+
+    def add(rows, symbol, set_name, width, d30_width):
+        strikes = sorted({float(r["strike_price"]) for r in rows})
+        for strike, offset in _strike_window(strikes, close[symbol], width):
+            for r in rows:
+                if float(r["strike_price"]) == strike:
+                    mode = "full_d30" if abs(offset) <= d30_width else "full"
+                    old = chosen.get(r["instrument_key"])
+                    if old is None or (old.mode == "full" and mode == "full_d30"):
+                        chosen[r["instrument_key"]] = Contract(
+                            r["instrument_key"], symbol, set_name, r["instrument_type"], int(r["lot_size"]),
+                            mode, _expiry(r), strike, offset, r.get("underlying_key"))
+
+    for symbol in ("NIFTY", "BANKNIFTY"):
+        expiries = sorted(e for (s, e) in by_chain if s == symbol)
+        monthly = [e for e in expiries if not by_chain[(symbol, e)][0].get("weekly")]
+        if symbol == "NIFTY" and expiries:
+            add(by_chain[(symbol, expiries[0])], symbol, "nifty_weekly", INDEX_WIDTH, INDEX_WIDTH)
+        if monthly:
+            add(by_chain[(symbol, monthly[0])], symbol, f"{symbol.lower()}_monthly", INDEX_WIDTH, D30_WIDTH)
+
+    turnover: dict[str, float] = defaultdict(float)
+    for r in bhav:
+        if r.get("FinInstrmTp") == "STO":
+            turnover[r["TckrSymb"]] += float(r.get("TtlTrfVal") or 0.0)
+    stocks = [s for s, _ in sorted(turnover.items(), key=lambda kv: -kv[1]) if s in close][:TOP_STOCKS]
+    for symbol in stocks:
+        expiries = sorted(e for (s, e) in by_chain if s == symbol)
+        if expiries:
+            add(by_chain[(symbol, expiries[0])], symbol, "stock", STOCK_WIDTH, -1)
+
+    underlyings = {c.underlying_key: c.underlying for c in chosen.values() if c.underlying_key}
+    for key, symbol in underlyings.items():
+        chosen.setdefault(key, Contract(key, symbol, "underlying", "INDEX" if key.startswith("NSE_INDEX") else "EQ",
+                                        1, "full"))
+    futures = sorted((r for r in master if r.get("segment") == "NSE_FO" and r.get("instrument_type") == "FUT"
+                      and r.get("underlying_symbol") in INDEXES and _expiry(r) >= today), key=_expiry)
+    for symbol in INDEXES:
+        near = next((r for r in futures if r["underlying_symbol"] == symbol), None)
+        if near:
+            chosen[near["instrument_key"]] = Contract(near["instrument_key"], symbol, "underlying", "FUT",
+                                                      int(near["lot_size"]), "full", _expiry(near))
+    d30 = sum(c.mode == "full_d30" for c in chosen.values())
+    if d30 > D30_LIMIT:
+        raise ValueError(f"{d30} full_d30 keys exceed Upstox Plus's {D30_LIMIT}")
+    return sorted(chosen.values(), key=lambda c: (c.set_name, c.underlying, c.expiry or "", c.strike or 0, c.option_type))
+
+
+def recenter(contracts: list[Contract], chains: dict[tuple[str, str], list[dict[str, Any]]],
+             spot: dict[str, float]) -> list[Contract]:
+    """New strikes for any chain whose underlying moved past RECENTER_STRIKES from
+    its covered window's centre. Only widens: nothing is ever unsubscribed."""
+    held = {c.key for c in contracts}
+    groups: dict[tuple[str, str, str], list[Contract]] = defaultdict(list)
+    for c in contracts:
+        if c.option_type in ("CE", "PE"):
+            groups[(c.underlying, c.expiry, c.set_name)].append(c)
+    added: list[Contract] = []
+    for (symbol, expiry, set_name), members in groups.items():
+        price = spot.get(symbol)
+        rows = chains.get((symbol, expiry), [])
+        if price is None or not rows:
+            continue
+        strikes = sorted({float(r["strike_price"]) for r in rows})
+        covered = sorted({c.strike for c in members})
+        centre = covered[len(covered) // 2]
+        moved = abs(strikes.index(min(strikes, key=lambda s: abs(s - price))) - strikes.index(centre))
+        if moved <= RECENTER_STRIKES:
+            continue
+        width = STOCK_WIDTH if set_name == "stock" else INDEX_WIDTH
+        for strike, offset in _strike_window(strikes, price, width):
+            for r in rows:
+                if float(r["strike_price"]) == strike and r["instrument_key"] not in held:
+                    held.add(r["instrument_key"])
+                    added.append(Contract(r["instrument_key"], symbol, set_name, r["instrument_type"],
+                                          int(r["lot_size"]), "full", expiry, strike, None, r.get("underlying_key")))
+    return added
+
+
+# ---------------------------------------------------------------- frames
+
+class FrameWriter:
+    """Every message, as received, into zstd files rotated every ROTATE_SECONDS."""
+
+    def __init__(self, day_dir: Path):
+        self.day_dir = day_dir
+        self.stream = None
+        self.name = ""
+        self.offset = 0
+        self.opened_at = 0.0
+
+    def write(self, recv_ns: int, kind: int, payload: bytes) -> tuple[str, int]:
+        if self.stream is None or time.monotonic() - self.opened_at >= ROTATE_SECONDS:
+            self.close()
+            stamp = datetime.fromtimestamp(recv_ns / 1e9, IST).strftime("%H%M%S")
+            self.name = f"frames_{stamp}.bin.zst"
+            self.day_dir.mkdir(parents=True, exist_ok=True)
+            self.stream = pa.CompressedOutputStream(str(self.day_dir / self.name), "zstd")
+            self.offset, self.opened_at = 0, time.monotonic()
+        where = (self.name, self.offset)
+        record = FRAME_HEADER.pack(recv_ns, kind, len(payload)) + payload
+        self.stream.write(record)
+        self.offset += len(record)
+        return where
+
+    def close(self) -> None:
+        if self.stream is not None:
+            self.stream.close()
+            self.stream = None
+
+
+def read_frames(path: Path) -> Iterator[tuple[int, int, int, bytes]]:
+    """(offset, recv_ns, kind, payload) for every record in one frame file."""
+    with pa.CompressedInputStream(pa.OSFile(str(path)), "zstd") as stream:
+        data = stream.read()
+    offset = 0
+    while offset + FRAME_HEADER.size <= len(data):
+        recv_ns, kind, length = FRAME_HEADER.unpack_from(data, offset)
+        end = offset + FRAME_HEADER.size + length
+        if end > len(data):
+            break                                # a torn final record (crash mid-write)
+        yield offset, recv_ns, kind, data[offset + FRAME_HEADER.size:end]
+        offset = end
+
+
+# ---------------------------------------------------------------- decode
+
+def _ms(value: int) -> datetime:
+    return datetime.fromtimestamp(value / 1000, IST)
+
+
+def decode(payload: bytes, recv_ns: int, meta: dict[str, Contract], where: tuple[str, int]
+           ) -> tuple[str, int, list[list[Any]], dict[str, str]]:
+    """(message type, exchange ms, tick rows in TICK_COLUMNS order, segment status)."""
+    message = pb.FeedResponse()
+    message.ParseFromString(payload)
+    kind = pb.Type.Name(message.type)
+    segments = {k: pb.MarketStatus.Name(v) for k, v in message.marketInfo.segmentStatus.items()}
+    rows: list[list[Any]] = []
+    recv = datetime.fromtimestamp(recv_ns / 1e9, IST)
+    exch = _ms(message.currentTs) if message.currentTs else recv
+    for key, feed in message.feeds.items():
+        c = meta.get(key) or Contract(key, "", "unknown", "", 0, "")
+        bid_px, bid_qty, ask_px, ask_qty = [], [], [], []
+        atp = volume = oi = iv = tbq = tsq = 0.0
+        greeks = pb.OptionGreeks()
+        if feed.HasField("fullFeed") and feed.fullFeed.HasField("marketFF"):
+            m = feed.fullFeed.marketFF
+            ltpc = m.ltpc
+            for q in m.marketLevel.bidAskQuote:
+                bid_px.append(q.bidP); bid_qty.append(q.bidQ); ask_px.append(q.askP); ask_qty.append(q.askQ)
+            greeks, atp, volume, oi, iv, tbq, tsq = m.optionGreeks, m.atp, m.vtt, m.oi, m.iv, m.tbq, m.tsq
+        elif feed.HasField("fullFeed"):
+            ltpc = feed.fullFeed.indexFF.ltpc
+        elif feed.HasField("firstLevelWithGreeks"):
+            f = feed.firstLevelWithGreeks
+            ltpc, greeks, volume, oi, iv = f.ltpc, f.optionGreeks, f.vtt, f.oi, f.iv
+            q = f.firstDepth
+            bid_px, bid_qty, ask_px, ask_qty = [q.bidP], [q.bidQ], [q.askP], [q.askQ]
+        else:
+            ltpc = feed.ltpc
+        rows.append([recv, exch, key, c.underlying, date.fromisoformat(c.expiry) if c.expiry else None,
+                     c.strike, c.option_type, c.lot_size, pb.RequestMode.Name(feed.requestMode),
+                     ltpc.ltp, _ms(ltpc.ltt) if ltpc.ltt else exch, max(ltpc.ltq, 0), ltpc.cp, atp,
+                     int(max(volume, 0)), oi, tbq, tsq, bid_px, bid_qty, ask_px, ask_qty,
+                     iv, greeks.delta, greeks.gamma, greeks.theta, greeks.vega, where[0], where[1]])
+    return kind, message.currentTs, rows, segments
+
+
+def fill_cost_bps(px: list[float], qty: list[int], want: float, mid: float) -> float | None:
+    """Cost of taking `want` units through these levels, in bps of `mid` (None if too thin)."""
+    if want <= 0 or mid <= 0:
+        return None
+    left, spent = want, 0.0
+    for p, q in zip(px, qty):
+        if p <= 0 or q <= 0:
+            continue
+        take = min(left, q)
+        spent += take * p
+        left -= take
+        if left <= 0:
+            return (spent / want - mid) / mid * 1e4
+    return None
+
+
+# ---------------------------------------------------------------- clickhouse
+
+def clickhouse():
+    import clickhouse_connect
+    return clickhouse_connect.get_client(host="127.0.0.1", port=8123, username="default", password="")
+
+
+def ensure_schema(client) -> None:
+    for statement in schema():
+        client.command(statement)
+
+
+def subscription_rows(contracts: list[Contract], day: date, reason: str, sha: str) -> list[list[Any]]:
+    now = datetime.now(IST)
+    return [[day, c.key, c.underlying, c.set_name, date.fromisoformat(c.expiry) if c.expiry else None, c.strike,
+             c.option_type, c.lot_size, c.mode, c.atm_offset, reason, now, sha] for c in contracts]
+
+
+SUBSCRIPTION_COLUMNS = ["day", "instrument_key", "underlying", "set_name", "expiry", "strike", "option_type",
+                        "lot_size", "mode", "atm_offset", "reason", "added_at", "master_sha256"]
+
+
+# ---------------------------------------------------------------- record
+
+class Recorder:
+    def __init__(self, day: date, contracts: list[Contract], master: list[dict[str, Any]], sha: str):
+        self.day, self.contracts, self.sha = day, list(contracts), sha
+        self.chains = option_chains(master, day)
+        self.meta = {c.key: c for c in contracts}
+        self.day_dir = DATA_ROOT / "raw" / f"date={day}"
+        self.writer = FrameWriter(self.day_dir)
+        self.pending: list[list[Any]] = []
+        self.client = None
+        self.frames = self.rows = self.reconnects = self.db_errors = 0
+        self.last_tick = ""
+        self.segments: dict[str, str] = {}
+        self.spot: dict[str, float] = {}
+        self.last_flush = self.last_status = self.last_recenter = time.monotonic()
+        RUNTIME.mkdir(parents=True, exist_ok=True)
+        self.log_path = RUNTIME / f"{day}.log"
+
+    def log(self, event: str, detail: str = "") -> None:
+        stamp = datetime.now(IST)
+        with self.log_path.open("a", encoding="utf-8") as handle:
+            handle.write(f"{stamp.isoformat(timespec='milliseconds')} {event} {detail}\n")
+        self._db(lambda c: c.insert(f"{CH_DB}.recorder_runs", [[self.day, stamp, event, detail]],
+                                    column_names=["day", "at", "event", "detail"]))
+
+    def _db(self, action) -> bool:
+        """ClickHouse is the serving layer: if it is down, raw frames still record."""
+        try:
+            if self.client is None:
+                self.client = clickhouse()
+                ensure_schema(self.client)
+            action(self.client)
+            return True
+        except Exception as error:  # noqa: BLE001 -- any DB failure must not stop recording
+            self.db_errors += 1
+            self.client = None
+            with self.log_path.open("a", encoding="utf-8") as handle:
+                handle.write(f"{datetime.now(IST).isoformat()} db_error {type(error).__name__}: {error}\n")
+            return False
+
+    def subscribe_record(self, contracts: list[Contract], reason: str) -> None:
+        self.day_dir.mkdir(parents=True, exist_ok=True)
+        with (self.day_dir / "subscriptions.jsonl").open("a", encoding="utf-8") as handle:
+            for c in contracts:
+                handle.write(json.dumps({**asdict(c), "reason": reason, "master_sha256": self.sha}) + "\n")
+        rows = subscription_rows(contracts, self.day, reason, self.sha)
+        self._db(lambda c: c.insert(f"{CH_DB}.subscriptions", rows, column_names=SUBSCRIPTION_COLUMNS))
+
+    def flush(self) -> None:
+        if self.pending:
+            batch, self.pending = self.pending, []
+            if not self._db(lambda c: c.insert(f"{CH_DB}.book_ticks", batch, column_names=TICK_COLUMNS)):
+                self.log("db_backlog_dropped", f"{len(batch)} rows; raw frames hold them, run replay")
+        self.last_flush = time.monotonic()
+
+    def status(self, state: str) -> None:
+        free = shutil.disk_usage(DATA_ROOT if DATA_ROOT.exists() else Path(".")).free
+        payload = {"day": str(self.day), "state": state, "updated": datetime.now(IST).isoformat(),
+                   "frames": self.frames, "rows": self.rows, "reconnects": self.reconnects,
+                   "db_errors": self.db_errors, "last_tick": self.last_tick, "segments": self.segments,
+                   "subscribed": len(self.meta), "free_gb": round(free / 1024**3, 2)}
+        tmp = RUNTIME / "status.json.tmp"
+        tmp.write_text(json.dumps(payload, indent=1, sort_keys=True))
+        tmp.replace(RUNTIME / "status.json")
+        self.last_status = time.monotonic()
+
+    def handle(self, recv_ns: int, kind: int, payload: bytes) -> None:
+        where = self.writer.write(recv_ns, kind, payload)
+        self.frames += 1
+        if kind != 0:
+            self.log("text_message", payload[:300].decode("utf-8", "replace"))
+            return
+        _, current, rows, segments = decode(payload, recv_ns, self.meta, where)
+        if segments:
+            self.segments = segments
+        for row in rows:
+            c = self.meta.get(row[2])
+            if c and c.option_type in ("INDEX", "EQ") and row[9] > 0:
+                self.spot[c.underlying] = row[9]
+        self.pending.extend(rows)
+        self.rows += len(rows)
+        if current:
+            self.last_tick = _ms(current).isoformat()
+
+    def subscribe(self, ws, contracts: list[Contract]) -> None:
+        import websocket
+        for mode in ("full_d30", "full"):
+            keys = [c.key for c in contracts if c.mode == mode]
+            for start in range(0, len(keys), 200):
+                request = {"guid": uuid.uuid4().hex, "method": "sub",
+                           "data": {"mode": mode, "instrumentKeys": keys[start:start + 200]}}
+                ws.send(json.dumps(request).encode(), opcode=websocket.ABNF.OPCODE_BINARY)
+
+    def run(self, token: str, stop_at: datetime) -> int:
+        import websocket
+        self.subscribe_record(self.contracts, "open")
+        self.log("start", f"{len(self.contracts)} keys, {sum(c.mode == 'full_d30' for c in self.contracts)} full_d30")
+        reason = "stop_time"
+        while datetime.now(IST) < stop_at:
+            try:
+                url = authorize(token)
+                ws = websocket.create_connection(url, timeout=30, enable_multithread=False,
+                                                 header=[f"User-Agent: {USER_AGENT}"])
+                self.log("connect", f"attempt {self.reconnects}")
+                self.subscribe(ws, self.contracts)
+                while datetime.now(IST) < stop_at:
+                    try:
+                        opcode, data = ws.recv_data()
+                    except websocket.WebSocketTimeoutException:
+                        opcode, data = None, b""
+                    if opcode in (websocket.ABNF.OPCODE_BINARY, websocket.ABNF.OPCODE_TEXT):
+                        self.handle(time.time_ns(), 0 if opcode == websocket.ABNF.OPCODE_BINARY else 1, data)
+                    elif opcode == websocket.ABNF.OPCODE_CLOSE:
+                        raise ConnectionError("server closed the feed")
+                    now = time.monotonic()
+                    if now - self.last_flush >= 1.0 or len(self.pending) >= 20000:
+                        self.flush()
+                    if now - self.last_status >= 5.0:
+                        self.status("recording")
+                        if shutil.disk_usage(self.day_dir).free < MIN_FREE_BYTES:
+                            reason = "disk_below_5GB"
+                            raise StopIteration
+                        if (datetime.now(IST) >= _at(self.day, "09:30:00") and self.segments
+                                and self.segments.get("NSE_FO") not in OPEN_STATUSES):
+                            reason = f"market_closed:{self.segments.get('NSE_FO')}"
+                            raise StopIteration
+                    if now - self.last_recenter >= 60.0:
+                        self.last_recenter = now
+                        added = recenter(self.contracts, self.chains, self.spot)
+                        if added:
+                            self.contracts += added
+                            self.meta.update({c.key: c for c in added})
+                            self.subscribe_record(added, "recenter")
+                            self.subscribe(ws, added)
+                            self.log("recenter", f"+{len(added)} keys")
+                ws.close()
+                break
+            except StopIteration:
+                break
+            except urllib.error.HTTPError as error:
+                # 401/403 is a refusal (expired token, edge block), not a blip: retrying cannot help.
+                if error.code in (401, 403):
+                    reason = f"auth_refused:{error.code}"
+                    self.log("auth_refused", f"HTTP {error.code}: {error.read()[:200]!r}")
+                    break
+                self.reconnects += 1
+                self.log("disconnect", f"HTTPError {error.code}")
+                time.sleep(min(60, 2 ** min(self.reconnects, 6)))
+            except Exception as error:  # noqa: BLE001 -- any feed failure is a reconnect
+                self.reconnects += 1
+                message = f"{type(error).__name__}: {str(error)[:200]}"
+                self.log("disconnect", message)
+                if "limit" in message.lower() or self.reconnects > MAX_RECONNECTS:
+                    reason = "connection_limit" if "limit" in message.lower() else "too_many_reconnects"
+                    break
+                self.flush()
+                time.sleep(min(60, 2 ** min(self.reconnects, 6)))
+        self.flush()
+        self.writer.close()
+        if reason == "stop_time" and self.frames == 0:
+            reason = "no_frames"
+        self.status(f"stopped:{reason}")
+        self.log("stop", reason)
+        return 0 if reason == "stop_time" else 1
+
+
+def authorize(token: str) -> str:
+    request = urllib.request.Request(AUTHORIZE_URL, headers={"Authorization": f"Bearer {token}",
+                                                             "Accept": "application/json", "User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)["data"]["authorized_redirect_uri"]
+
+
+# ---------------------------------------------------------------- commands
+
+def _at(day: date, hhmmss: str) -> datetime:
+    return datetime.combine(day, datetime.strptime(hhmmss, "%H:%M:%S").time(), IST)
+
+
+def cmd_plan(args) -> int:
+    day = args.date or datetime.now(IST).date()
+    master, sha = load_master(day)
+    session, bhav = previous_bhavcopy(day)
+    contracts = select_contracts(master, bhav, day)
+    counts: dict[tuple[str, str], int] = defaultdict(int)
+    for c in contracts:
+        counts[(c.set_name, c.mode)] += 1
+    print(f"plan for {day}: master sha256 {sha[:12]}, previous session {session}, {len(contracts)} keys, "
+          f"{sum(c.mode == 'full_d30' for c in contracts)}/{D30_LIMIT} full_d30")
+    for (set_name, mode), n in sorted(counts.items()):
+        print(f"  {set_name:20s} {mode:9s} {n:4d}")
+    if args.verbose:
+        for c in contracts:
+            print(f"  {c.key:22s} {c.set_name:18s} {c.underlying:12s} {c.option_type:5s} {c.expiry or '':10s} "
+                  f"{c.strike or '':>9} {c.atm_offset if c.atm_offset is not None else '':>3} {c.mode}")
+    return 0
+
+
+def cmd_record(args) -> int:
+    from data.research.collectors import _token
+    day = datetime.now(IST).date()
+    if day.weekday() >= 5:
+        print("not a weekday; nothing to record")
+        return 0
+    master, sha = load_master(day)
+    _, bhav = previous_bhavcopy(day)
+    contracts = select_contracts(master, bhav, day)
+    start = _at(day, START)
+    if datetime.now(IST) < start:
+        time.sleep((start - datetime.now(IST)).total_seconds())
+    return Recorder(day, contracts, master, sha).run(_token(), _at(day, args.until))
+
+
+def cmd_status(args) -> int:
+    day = args.date or datetime.now(IST).date()
+    status_path = RUNTIME / "status.json"
+    if status_path.exists():
+        print(status_path.read_text())
+    raw = DATA_ROOT / "raw" / f"date={day}"
+    files = sorted(raw.glob("frames_*.bin.zst"))
+    print(f"raw {raw}: {len(files)} files, {sum(f.stat().st_size for f in files) / 1e6:.1f} MB")
+    try:
+        client = clickhouse()
+        ensure_schema(client)
+        result = client.query(f"""SELECT count(), uniqExact(instrument_key), min(exch_ts), max(exch_ts)
+                                  FROM {CH_DB}.book_ticks WHERE toDate(exch_ts) = %(d)s""", parameters={"d": day})
+        count, keys, first, last = result.result_rows[0]
+        print(f"clickhouse: {count} ticks over {keys} keys" + (f", {first} -> {last}" if count else ""))
+        gaps = client.query(f"""
+            WITH minutes AS (SELECT toStartOfMinute(toDateTime(%(d)s, 'Asia/Kolkata') + INTERVAL 555 MINUTE)
+                                    + INTERVAL number MINUTE AS m FROM numbers(386))
+            SELECT m FROM minutes LEFT JOIN (SELECT toStartOfMinute(exch_ts) AS m, count() AS n
+                FROM {CH_DB}.book_ticks WHERE toDate(exch_ts) = %(d)s GROUP BY m) AS t USING m
+            WHERE n = 0 ORDER BY m""", parameters={"d": str(day)}).result_rows
+        print(f"minutes 09:15-15:40 with no ticks: {len(gaps)}" + (f" (first {gaps[0][0]})" if gaps else ""))
+        events = client.query(f"SELECT at, event, detail FROM {CH_DB}.recorder_runs WHERE day = %(d)s ORDER BY at",
+                              parameters={"d": day}).result_rows
+        for at, event, detail in events[-15:]:
+            print(f"  {at} {event} {detail}")
+    except Exception as error:  # noqa: BLE001
+        print(f"clickhouse unavailable: {type(error).__name__}: {error}")
+    return 0
+
+
+def cmd_replay(args) -> int:
+    day = args.date
+    raw = DATA_ROOT / "raw" / f"date={day}"
+    meta: dict[str, Contract] = {}
+    for line in (raw / "subscriptions.jsonl").read_text().splitlines():
+        record = json.loads(line)
+        meta[record["key"]] = Contract(**{k: record[k] for k in Contract.__dataclass_fields__})
+    client = clickhouse()
+    ensure_schema(client)
+    client.command(f"ALTER TABLE {CH_DB}.book_ticks DELETE WHERE toDate(exch_ts) = '{day}' "
+                   "SETTINGS mutations_sync = 1")
+    total = 0
+    for path in sorted(raw.glob("frames_*.bin.zst")):
+        batch: list[list[Any]] = []
+        for offset, recv_ns, kind, payload in read_frames(path):
+            if kind == 0:
+                batch.extend(decode(payload, recv_ns, meta, (path.name, offset))[2])
+        if batch:
+            client.insert(f"{CH_DB}.book_ticks", batch, column_names=TICK_COLUMNS)
+        total += len(batch)
+        print(f"  {path.name}: {len(batch)} rows")
+    print(f"replayed {day}: {total} rows")
+    return 0
+
+
+def cmd_correct(args) -> int:
+    client = clickhouse()
+    ensure_schema(client)
+    cid = uuid.uuid4()
+    client.insert(f"{CH_DB}.book_corrections",
+                  [[cid, args.key, datetime.fromisoformat(args.ts_from).replace(tzinfo=IST),
+                    datetime.fromisoformat(args.ts_to).replace(tzinfo=IST), "exclude", args.reason,
+                    args.by]],
+                  column_names=["correction_id", "instrument_key", "ts_from", "ts_to", "action", "reason",
+                                "corrected_by"])
+    print(f"correction {cid}: exclude {args.key} {args.ts_from} -> {args.ts_to}")
+    return 0
+
+
+def spreads_sql(lots: list[int]) -> str:
+    """Per contract-minute (last book of each minute, so busy minutes are not
+    overweighted): quoted half-spread and the cost of buying N lots, in bps of mid."""
+    fills = ", ".join(
+        f"quantilesIf(0.25, 0.5, 0.75)(fill{n}, fill{n} IS NOT NULL) AS buy_{n}_lots_bps" for n in lots)
+    fill_cols = ", ".join(
+        f"""if(arraySum(a_qty) >= {n} * lot, (arraySum(arrayMap((p, c, q) -> p * greatest(0, least(toInt64(q), {n} * toInt64(lot) - (toInt64(c) - toInt64(q)))),
+             a_px, arrayCumSum(a_qty), a_qty)) / ({n} * lot) - mid) / mid * 1e4, NULL) AS fill{n}""" for n in lots)
+    return f"""
+    WITH books AS (
+        SELECT b.instrument_key AS k, toDate(b.exch_ts) AS d, toHour(b.exch_ts) AS hour,
+               argMax(b.bid_px, b.exch_ts) AS b_px, argMax(b.ask_px, b.exch_ts) AS a_px,
+               argMax(b.ask_qty, b.exch_ts) AS a_qty, any(b.lot_size) AS lot
+        FROM {CH_DB}.book_clean AS b
+        WHERE b.option_type IN ('CE', 'PE') AND toDate(b.exch_ts) BETWEEN %(d1)s AND %(d2)s
+        GROUP BY k, d, hour, toStartOfMinute(b.exch_ts))
+    SELECT s.set_name, abs(s.atm_offset) AS strikes_from_atm, hour, count() AS minutes,
+           quantiles(0.25, 0.5, 0.75)(half_spread_bps) AS half_spread_bps, {fills}
+    FROM (SELECT *, (a_px[1] + b_px[1]) / 2 AS mid, (a_px[1] - b_px[1]) / 2 / mid * 1e4 AS half_spread_bps,
+                 {fill_cols}
+          FROM books WHERE length(b_px) > 0 AND b_px[1] > 0 AND a_px[1] > b_px[1]) AS x
+    JOIN (SELECT day, instrument_key, any(set_name) AS set_name, any(atm_offset) AS atm_offset
+          FROM {CH_DB}.subscriptions GROUP BY day, instrument_key) AS s
+      ON s.day = x.d AND s.instrument_key = x.k
+    GROUP BY s.set_name, strikes_from_atm, hour ORDER BY s.set_name, strikes_from_atm, hour"""
+
+
+def cmd_spreads(args) -> int:
+    result = clickhouse().query(spreads_sql(args.lots), parameters={"d1": args.date_from, "d2": args.date_to})
+    print("\t".join(result.column_names))
+    for row in result.result_rows:
+        print("\t".join(str(v) for v in row))
+    return 0
+
+
+def cmd_sql(args) -> int:
+    result = clickhouse().query(args.query, settings={"readonly": 2})   # read-only: corrections use `correct`
+    print("\t".join(result.column_names))
+    for row in result.result_rows:
+        print("\t".join(str(v) for v in row))
+    return 0
+
+
+# ---------------------------------------------------------------- self-check
+
+def demo() -> None:
+    import tempfile
+    day = date(2026, 10, 6)
+    expiry_ms = lambda d: int(datetime.combine(date.fromisoformat(d), datetime.max.time(), IST).timestamp() * 1000)  # noqa: E731
+    master: list[dict[str, Any]] = [
+        {"segment": "NSE_INDEX", "instrument_type": "INDEX", "instrument_key": INDEXES["NIFTY"]}]
+    token = iter(range(1, 10_000))
+    for symbol, step, expiries, lot, ukey in (
+            ("NIFTY", 50.0, (("2026-10-06", True), ("2026-10-27", False)), 65, INDEXES["NIFTY"]),
+            ("BANKNIFTY", 100.0, (("2026-10-27", False),), 30, INDEXES["BANKNIFTY"]),
+            ("RELIANCE", 10.0, (("2026-10-27", False),), 500, "NSE_EQ|INE002A01018")):
+        centre = {"NIFTY": 25000.0, "BANKNIFTY": 56000.0, "RELIANCE": 1400.0}[symbol]
+        for e, weekly in expiries:
+            for i in range(-12, 13):
+                for kind in ("CE", "PE"):
+                    master.append({"segment": "NSE_FO", "instrument_type": kind, "underlying_symbol": symbol,
+                                   "instrument_key": f"NSE_FO|{next(token)}", "strike_price": centre + i * step,
+                                   "expiry": expiry_ms(e), "weekly": weekly, "lot_size": lot,
+                                   "underlying_key": ukey})
+        master.append({"segment": "NSE_FO", "instrument_type": "FUT", "underlying_symbol": symbol,
+                       "instrument_key": f"NSE_FO|F{symbol}", "expiry": expiry_ms("2026-10-27"), "lot_size": lot})
+    bhav = [{"FinInstrmTp": "IDO", "TckrSymb": "NIFTY", "UndrlygPric": "25012"},
+            {"FinInstrmTp": "IDO", "TckrSymb": "BANKNIFTY", "UndrlygPric": "56040"},
+            {"FinInstrmTp": "STO", "TckrSymb": "RELIANCE", "UndrlygPric": "1403", "TtlTrfVal": "9e9"}]
+    contracts = select_contracts(master, bhav, day)
+    by_set = defaultdict(list)
+    for c in contracts:
+        by_set[c.set_name].append(c)
+    assert len(by_set["nifty_weekly"]) == 22 and all(c.mode == "full_d30" for c in by_set["nifty_weekly"])
+    assert len(by_set["nifty_monthly"]) == 22 and sum(c.mode == "full_d30" for c in by_set["nifty_monthly"]) == 14
+    assert len(by_set["stock"]) == 10 and all(c.mode == "full" for c in by_set["stock"])
+    assert {c.strike for c in by_set["nifty_weekly"]} == {25000.0 + 50 * i for i in range(-5, 6)}
+    assert sum(c.mode == "full_d30" for c in contracts) == 22 + 14 + 14 <= D30_LIMIT
+    assert any(c.option_type == "FUT" for c in contracts) and any(c.key == INDEXES["NIFTY"] for c in contracts)
+    assert recenter(contracts, option_chains(master, day), {"NIFTY": 25090.0}) == [], "moved <= 2 strikes: nothing added"
+    added = recenter(contracts, option_chains(master, day), {"NIFTY": 25300.0})
+    assert added and all(c.strike > 25250 for c in added) and all(c.mode == "full" for c in added)
+
+    meta = {c.key: c for c in contracts}
+    key = by_set["nifty_weekly"][0].key
+    message = pb.FeedResponse(type=pb.live_feed, currentTs=1_791_200_000_123)
+    feed = message.feeds[key]
+    feed.requestMode = pb.full_d30
+    m = feed.fullFeed.marketFF
+    m.ltpc.ltp, m.ltpc.ltt, m.ltpc.ltq, m.ltpc.cp = 101.0, 1_791_200_000_000, 65, 99.0
+    for i in range(30):
+        q = m.marketLevel.bidAskQuote.add()
+        q.bidP, q.bidQ, q.askP, q.askQ = 100.5 - 0.05 * i, 65 * (i + 1), 101.5 + 0.05 * i, 65 * (i + 1)
+    m.optionGreeks.delta, m.iv, m.vtt, m.oi = 0.5, 0.13, 1_000_000, 2_500_000
+    payload = message.SerializeToString()
+    with tempfile.TemporaryDirectory() as tmp:
+        writer = FrameWriter(Path(tmp))
+        where = writer.write(1_791_200_000_200_000_000, 0, payload)
+        writer.write(1_791_200_000_300_000_000, 1, b'{"error":"x"}')
+        writer.close()
+        frames = list(read_frames(Path(tmp) / where[0]))
+        assert [(f[2], f[3]) for f in frames] == [(0, payload), (1, b'{"error":"x"}')] and frames[0][0] == where[1]
+    kind, current, rows, _ = decode(payload, 1_791_200_000_200_000_000, meta, where)
+    row = dict(zip(TICK_COLUMNS, rows[0]))
+    assert kind == "live_feed" and row["mode"] == "full_d30" and len(row["bid_px"]) == 30
+    assert row["ask_px"][0] == 101.5 and row["bid_qty"][1] == 130 and row["underlying"] == "NIFTY"
+    assert row["lot_size"] == 65 and row["iv"] == 0.13 and row["frame_file"] == where[0]
+    mid = (101.5 + 100.5) / 2
+    assert abs(fill_cost_bps(row["ask_px"], row["ask_qty"], 65, mid) - (101.5 - mid) / mid * 1e4) < 1e-9
+    two = fill_cost_bps(row["ask_px"], row["ask_qty"], 130, mid)
+    assert abs(two - ((65 * 101.5 + 65 * 101.55) / 130 - mid) / mid * 1e4) < 1e-9
+    assert fill_cost_bps([101.5], [65], 130, mid) is None, "too thin returns None"
+    print("quote_recorder demo: selection, recentering, frame round trip, decode and fill cost all passed")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    day = lambda s: date.fromisoformat(s)  # noqa: E731
+    p = sub.add_parser("plan", help="today's contracts and modes; no WebSocket")
+    p.add_argument("--date", type=day)
+    p.add_argument("--verbose", action="store_true")
+    p = sub.add_parser("record", help="stream until --until, writing raw frames and ClickHouse")
+    p.add_argument("--until", default=STOP)
+    p = sub.add_parser("status", help="heartbeat, raw files, ClickHouse counts, gaps, events")
+    p.add_argument("--date", type=day)
+    p = sub.add_parser("replay", help="rebuild one day in ClickHouse from its raw frames")
+    p.add_argument("--date", type=day, required=True)
+    p = sub.add_parser("correct", help="exclude a key's ticks over a time range (ticks are never edited)")
+    p.add_argument("--key", required=True)
+    p.add_argument("--from", dest="ts_from", required=True, help="IST, e.g. 2026-10-06T09:15:00")
+    p.add_argument("--to", dest="ts_to", required=True)
+    p.add_argument("--reason", required=True)
+    p.add_argument("--by", default=os.environ.get("USER", "unknown"))
+    p = sub.add_parser("spreads", help="half-spread and N-lot fill cost, bps of mid")
+    p.add_argument("--from", dest="date_from", type=day, required=True)
+    p.add_argument("--to", dest="date_to", type=day, required=True)
+    p.add_argument("--lots", type=int, nargs="+", default=[1, 5, 13])
+    p = sub.add_parser("sql", help="read-only SQL against ClickHouse")
+    p.add_argument("query")
+    sub.add_parser("demo", help="offline self-check")
+    args = parser.parse_args(argv)
+    if args.command == "demo":
+        demo()
+        return 0
+    return {"plan": cmd_plan, "record": cmd_record, "status": cmd_status, "replay": cmd_replay,
+            "correct": cmd_correct, "spreads": cmd_spreads, "sql": cmd_sql}[args.command](args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

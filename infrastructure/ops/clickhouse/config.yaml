@@ -1,0 +1,20 @@
+# MFT-223: single-user ClickHouse for the option order-book recorder.
+# Started by infrastructure/ops/systemd/user/void-clickhouse.service, which
+# passes the absolute data, tmp and log paths on the command line, so this file
+# carries no machine-specific path. Loopback only: nothing off this host can
+# reach it, and the `default` user has no password for that reason.
+listen_host: 127.0.0.1
+http_port: 8123
+tcp_port: 9000
+interserver_http_port: 9009
+max_server_memory_usage: 2147483648   # 2 GB, beside a paper session
+max_concurrent_queries: 20
+mark_cache_size: 268435456
+uncompressed_cache_size: 0
+logger:
+  level: information
+  size: 100M
+  count: 5
+users_config: users.yaml
+default_profile: default
+timezone: Asia/Kolkata

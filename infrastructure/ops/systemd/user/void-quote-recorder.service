@@ -1,0 +1,14 @@
+[Unit]
+Description=VOID SYSTEMS option order-book recorder, 09:14:30-15:40:30 IST (MFT-223; read-only market data)
+Wants=void-clickhouse.service
+After=void-clickhouse.service network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/void-systems
+ExecStart=%h/void-systems/.venv/bin/python research/data/research/quote_recorder.py record
+MemoryMax=1536M
+# One run per day: a failure is a recorded gap, never a retry storm against the
+# shared WebSocket connection budget.
+Restart=no
+TimeoutStopSec=60

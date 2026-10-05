@@ -64,6 +64,17 @@ duckdb==1.5.5
 # than an error. Needed for pandas' to_parquet()/read_parquet() engine, not
 # imported directly anywhere by name.
 pyarrow==25.0.1
+# MFT-223 option order-book recorder (research/data/research/quote_recorder.py),
+# approved by the Head of Trading 2026-10-05. protobuf decodes Upstox's Market
+# Data Feed V3 (5.29.6 is the first release without PYSEC-2026-1805 and still
+# reads the protoc 3.21 gencode in upstox_feed_v3_pb2.py); websocket-client
+# carries the feed; clickhouse-connect (with its lz4/backports-zstd) writes the
+# ClickHouse serving layer.
+protobuf==5.29.6
+websocket-client==1.9.2
+clickhouse-connect==1.9.0
+lz4==4.4.5
+backports-zstd==1.7.0
 # Consolidated here from CI's own separate `pip install ... pytest` line so
 # there is exactly one file naming every pinned dependency.
 pytest==9.0.3

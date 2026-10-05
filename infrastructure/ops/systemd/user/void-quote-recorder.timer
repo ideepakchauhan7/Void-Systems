@@ -1,0 +1,12 @@
+[Unit]
+Description=Weekday 09:14 IST start of the option order-book recorder (MFT-223)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 09:14:00 Asia/Kolkata
+# Not Persistent: a session missed while the machine was off is a gap, not a
+# late start that would record a partial day as if it were whole.
+Persistent=false
+Unit=void-quote-recorder.service
+
+[Install]
+WantedBy=timers.target

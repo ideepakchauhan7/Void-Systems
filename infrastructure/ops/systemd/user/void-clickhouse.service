@@ -1,0 +1,18 @@
+[Unit]
+Description=VOID SYSTEMS ClickHouse 25.8 LTS for the option order-book recorder (MFT-223, localhost)
+
+[Service]
+Type=simple
+WorkingDirectory=%h/void-systems/infrastructure/ops/clickhouse
+# Data root: research/data/lake/clickhouse until /data exists (MFT-223); move by
+# changing the --path, --tmp_path and log paths here.
+ExecStartPre=/usr/bin/mkdir -p %h/void-systems/research/data/lake/clickhouse/data %h/void-systems/research/data/lake/clickhouse/tmp %h/void-systems/research/data/lake/clickhouse/user_files %h/void-systems/runtime/clickhouse/log
+ExecStart=%h/void-systems/runtime/clickhouse/bin/clickhouse server --config-file=%h/void-systems/infrastructure/ops/clickhouse/config.yaml -- --path=%h/void-systems/research/data/lake/clickhouse/data/ --tmp_path=%h/void-systems/research/data/lake/clickhouse/tmp/ --user_files_path=%h/void-systems/research/data/lake/clickhouse/user_files/ --logger.log=%h/void-systems/runtime/clickhouse/log/clickhouse-server.log --logger.errorlog=%h/void-systems/runtime/clickhouse/log/clickhouse-server.err.log
+MemoryMax=2560M
+CPUQuota=400%
+Restart=on-failure
+RestartSec=10
+LimitNOFILE=262144
+
+[Install]
+WantedBy=default.target

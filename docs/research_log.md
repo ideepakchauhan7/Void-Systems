@@ -3368,3 +3368,18 @@ Record: `docs/mft_readiness/evidence/mft-222-2026-10-05.md`. **The Head of Tradi
   - Power at n 48 and IR 0.65 is **6.2% / 11.0%**, against 35.2% with nothing counted.
   - At IR 1.0 it is 19.9% / 29.7%.
 - **Not registered (MFT-193):** with the family counted, it passes the 20% floor only if its true IR is about 1.0 or higher, against about 0.65 in the screen. No folder, approval line or document was created.
+
+## 142 · MFT-223: option order-book recorder built (raw frames + ClickHouse); live verification waits on a token refresh
+
+*2026-10-05 · Data & infrastructure · Options · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-223-2026-10-05.md`. **The Head of Trading (Deepak Chauhan) approved the design point by point in session chat.**
+- **Why:** every option result on this desk used an assumed spread (102.7 bps of premium a side). This measures it.
+- **What:**
+  - `quote_recorder.py` streams Upstox V3 for about 400 keys: NIFTY weekly and monthly, BANKNIFTY monthly, the top-30 stocks' options and the underlyings. 50 keys get 30 levels (`full_d30`), the rest 5.
+  - Raw zstd frames are the permanent truth; ClickHouse 25.8 LTS (`void_md`, loopback) can be rebuilt from them.
+  - Corrections are an overlay table.
+- **Runs:** weekdays 09:14 by `void-quote-recorder.timer`. It needs that morning's token.
+- **Verified:** offline demo, tests, a live `plan`, and ClickHouse SQL on synthetic books.
+- **Not yet verified:** real frames. The live smoke test was blocked by an expired token (401) after a Cloudflare 1010 fix.
+- Not evidence for any study until a day has recorded and been checked.

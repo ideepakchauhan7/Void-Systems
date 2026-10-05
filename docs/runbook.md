@@ -645,6 +645,53 @@ capacity) to know which pipeline is the source before investigating further. See
 `docs/mft_readiness/evidence/mft-058-2026-09-14.md` for how this was found and confirmed
 to be a burst-volume ceiling rather than an instrument-count one.
 
+## Option Order-Book Recorder (MFT-223)
+
+Separate from the engine's own tick recording above. A Python research recorder
+(`research/data/research/quote_recorder.py`) streams Upstox Market Data Feed V3 for
+about 400 option, future and underlying keys. 50 of them are in `full_d30` (30 levels,
+Upstox Plus) and the rest in `full` (5 levels). It writes raw frames as the permanent
+truth and ClickHouse as the serving layer. It is read-only market data: no order
+endpoint exists in it, and the engine is untouched.
+
+| Piece | Where |
+|---|---|
+| Raw frames | `research/data/lake/option_feed/raw/date=D/frames_HHMMSS.bin.zst` + `subscriptions.jsonl` (`VOID_OPTION_FEED_ROOT` overrides) |
+| ClickHouse 25.8 LTS | binary `runtime/clickhouse/bin/clickhouse` (sha256 `6a96266c…`), config `infrastructure/ops/clickhouse/`, data `research/data/lake/clickhouse/`, 127.0.0.1:8123/9000 only |
+| Tables | `void_md.book_ticks`, `book_corrections`, view `book_clean`, `subscriptions`, `recorder_runs` |
+| Heartbeat, log | `runtime/quote_recorder/status.json`, `runtime/quote_recorder/D.log` |
+| Units | `void-clickhouse.service` (enabled at login), `void-quote-recorder.timer` (weekdays 09:14, not Persistent) |
+
+**Before 09:14 each weekday: refresh the Upstox token** (MFT-067). On an expired token,
+the authorize call returns 401 `UDAPI100050`. The recorder then logs `auth_refused:401`
+and exits 1 without retrying, and that day is a gap. A missed start (machine asleep) is
+also a gap: the timer does not catch up.
+
+```bash
+.venv/bin/python research/data/research/quote_recorder.py plan --verbose
+.venv/bin/python research/data/research/quote_recorder.py status
+systemctl --user status void-quote-recorder void-clickhouse
+.venv/bin/python research/data/research/quote_recorder.py replay --date D
+.venv/bin/python research/data/research/quote_recorder.py correct --key K --from T1 --to T2 --reason R
+.venv/bin/python research/data/research/quote_recorder.py spreads --from D1 --to D2 --lots 1 5 13
+.venv/bin/python research/data/research/quote_recorder.py sql "SELECT ..."
+```
+
+- `plan --verbose` shows today's contracts without connecting.
+- `status` shows the heartbeat, raw files, tick counts, minutes with no ticks, and events.
+- `replay` rebuilds a day in ClickHouse from its raw frames; run it whenever `db_errors` > 0.
+- `correct` hides a key's ticks over a range from `book_clean`. Ticks themselves are never edited.
+- `sql` is read-only.
+
+Stops on its own:
+- at 15:40:30;
+- when free disk falls below 5 GB;
+- after 09:30 if NSE_FO is not open (a holiday);
+- on a 401/403;
+- after 20 reconnects.
+
+If ClickHouse is down, raw frames still record; run `replay` once it is back.
+
 ## Daily Operations Scripts
 
 Morning startup:
