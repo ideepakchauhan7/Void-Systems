@@ -1339,7 +1339,7 @@
   "upstox_instrument_cache_dir": "runtime/reference_data/upstox",
   "upstox_is_amo": false,
   "upstox_market_data_mode": "full_d30",
-  "upstox_market_protection": 0,
+  "upstox_market_protection": -1,
   "upstox_min_available_margin": 0.0,
   "upstox_order_base_url": "https://api-hft.upstox.com/v3",
   "upstox_product": "I",
