@@ -1970,7 +1970,13 @@ class LiveDashboard:
             await asyncio.sleep(0.05)
 
     async def render_loop(self, live: Live) -> None:
+        size = None
         while self.running:
+            # A resize leaves the old, wider frame's right-hand part on screen (Live only
+            # overwrites what the new frame covers): clear once whenever the size changes.
+            if self.console.size != size:
+                size = self.console.size
+                self.console.clear()
             try:
                 self.update_layout()
             except Exception as exc:
