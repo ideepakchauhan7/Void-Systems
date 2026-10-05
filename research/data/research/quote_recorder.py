@@ -70,6 +70,7 @@ import pyarrow as pa
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from data.research import upstox_feed_v3_pb2 as pb  # noqa: E402
+from data.research.book_math import fill_cost_bps  # noqa: E402,F401  (shared with the desk terminal)
 from data.research.collectors import IST  # noqa: E402
 
 DATA_ROOT = Path(os.environ.get("VOID_OPTION_FEED_ROOT", "research/data/lake/option_feed"))
@@ -160,6 +161,15 @@ def schema() -> list[str]:
                           argMax(set_name, added_at) AS set_name
                    FROM {CH_DB}.subscriptions GROUP BY day, instrument_key) AS s
           ON s.day = toDate(o.exch_ts) AND s.instrument_key = o.instrument_key""",
+    # One row per day x set x call/put x delta bucket, written once after the close
+    # (`summarize`), so the terminal can show cross-day distributions with a tiny
+    # read instead of scanning weeks of ticks under its 2-second query limit.
+    f"""CREATE TABLE IF NOT EXISTS {CH_DB}.spread_daily (
+        day Date, set_name LowCardinality(String), option_type LowCardinality(String),
+        moneyness LowCardinality(String), minutes UInt32,
+        half_spread Array(Float64), buy_1_lots Array(Float64), buy_5_lots Array(Float64),
+        buy_13_lots Array(Float64), summarized_at DateTime('Asia/Kolkata') DEFAULT now()
+    ) ENGINE = ReplacingMergeTree(summarized_at) ORDER BY (day, set_name, option_type, moneyness)""",
     f"""CREATE TABLE IF NOT EXISTS {CH_DB}.recorder_runs (
         day Date, at DateTime64(3, 'Asia/Kolkata'), event LowCardinality(String), detail String
     ) ENGINE = MergeTree ORDER BY (day, at)""",
@@ -446,22 +456,6 @@ def decode(payload: bytes, recv_ns: int, meta: dict[str, Contract], where: tuple
     return kind, message.currentTs, rows, segments
 
 
-def fill_cost_bps(px: list[float], qty: list[int], want: float, mid: float) -> float | None:
-    """Cost of taking `want` units through these levels, in bps of `mid` (None if too thin)."""
-    if want <= 0 or mid <= 0:
-        return None
-    left, spent = want, 0.0
-    for p, q in zip(px, qty):
-        if p <= 0 or q <= 0:
-            continue
-        take = min(left, q)
-        spent += take * p
-        left -= take
-        if left <= 0:
-            return (spent / want - mid) / mid * 1e4
-    return None
-
-
 # ---------------------------------------------------------------- clickhouse
 
 def clickhouse():
@@ -699,6 +693,8 @@ class Recorder:
         self.writer.close()
         if reason == "stop_time" and self.frames == 0:
             reason = "no_frames"
+        if reason == "stop_time":
+            self._db(lambda c: self.log("summarized", f"{summarize_day(c, self.day)} spread_daily rows"))
         self.status(f"stopped:{reason}")
         self.log("stop", reason)
         return 0 if reason == "stop_time" else 1
@@ -884,6 +880,28 @@ def spreads_sql(lots: list[int], by: str = "delta", by_hour: bool = False) -> st
                            AND spot_age_ms BETWEEN 0 AND 5000) AS x
     GROUP BY set_name, option_type, moneyness{", hour" if by_hour else ""}
     ORDER BY set_name, option_type, moneyness{", hour" if by_hour else ""}"""
+
+
+def summarize_day(client, day: date) -> int:
+    """Write `day`'s spread summary (by delta bucket) into spread_daily. Idempotent:
+    ReplacingMergeTree keeps the newest summary per (day, set, type, bucket)."""
+    result = client.query(spreads_sql([1, 5, 13], "delta"), parameters={"d1": day, "d2": day})
+    rows = [[day, *row] for row in result.result_rows]
+    if rows:
+        client.insert(f"{CH_DB}.spread_daily", rows,
+                      column_names=["day", "set_name", "option_type", "moneyness", "minutes", "half_spread",
+                                    "buy_1_lots", "buy_5_lots", "buy_13_lots"])
+    return len(rows)
+
+
+def cmd_summarize(args) -> int:
+    client = clickhouse()
+    ensure_schema(client)
+    days = [args.date] if args.date else [r[0] for r in client.query(
+        f"SELECT DISTINCT toDate(exch_ts) FROM {CH_DB}.book_ticks ORDER BY 1").result_rows]
+    for day in days:
+        print(f"{day}: {summarize_day(client, day)} summary rows")
+    return 0
 
 
 def cmd_spreads(args) -> int:
@@ -1112,6 +1130,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--by", choices=["both", "delta", "steps"], default="both")
     p.add_argument("--by-hour", action="store_true")
     p.add_argument("--tsv", action="store_true")
+    p = sub.add_parser("summarize", help="write a day's spread summary to spread_daily (all days if no --date)")
+    p.add_argument("--date", type=day)
     p = sub.add_parser("sql", help="read-only SQL against ClickHouse")
     p.add_argument("query")
     p.add_argument("--tsv", action="store_true")
@@ -1125,7 +1145,8 @@ def main(argv: list[str] | None = None) -> int:
         demo()
         return 0
     return {"plan": cmd_plan, "record": cmd_record, "status": cmd_status, "replay": cmd_replay,
-            "correct": cmd_correct, "spreads": cmd_spreads, "sql": cmd_sql, "watch": cmd_watch}[args.command](args)
+            "correct": cmd_correct, "spreads": cmd_spreads, "sql": cmd_sql, "watch": cmd_watch,
+            "summarize": cmd_summarize}[args.command](args)
 
 
 if __name__ == "__main__":

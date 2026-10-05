@@ -720,6 +720,35 @@ records only the opening ATM. `spreads` reports by delta bucket, then by strike 
 
   Use `#refresh=60` during the session. It is provisioned by `infrastructure/ops/scripts/metabase_option_book.py`, which is idempotent and uses an API key saved alone in `runtime/metabase/api_key`. `--check` runs every card's SQL against ClickHouse only. Metabase connects as the ClickHouse user `metabase` (`readonly=2`), so no dashboard query can write or drop anything.
 
+**In the desk terminal (MFT-225).** `monitoring_main.py --dashboard-only` now has two more views. They read ClickHouse as the read-only, quota-capped user `terminal`, on their own poller (`market_data.py`), so the engine views can never go STALE behind a slow query.
+
+- **8 CHAIN** shows one option chain:
+  - calls left, strike in the centre, puts right;
+  - per side: OI, IV, Δ, bid, ask and half-spread (HS) in bps of premium, plus ΔOI, VOL and size at ≥ 234 columns;
+  - the ATM row highlighted from **live** spot, and `•` marking strikes recorded at 30 levels;
+  - a futures-basis line, DTE and an IV-smile sparkline (Upstox IV);
+  - the 30-level LADDER beside it at ≥ 170 columns, or on Enter. The ladder shows cumulative lots, ◆1/◆5/◆13 where those sizes complete, the buy and sell fill cost for 1–30 lots, and top-5 imbalance (descriptive only).
+- **9 LIQUIDITY** shows:
+  - recorder health;
+  - the ATM books now, with buy/sell cost for 1/5/13 lots;
+  - today's ATM half-spread in 5-minute sparklines;
+  - the **cross-day distribution** from `spread_daily`, captioned **NOT EVIDENCE until the MFT-223 checks pass** with its session count.
+- **Keys:**
+  - `8`/`9` switch views; `[`/`]` cycle the 33 chains;
+  - `j`/`k` move along the strikes (the ladder follows); `h`/`l` or ←/→ pick the call or put side;
+  - Enter opens the full-screen ladder or distribution; Esc goes back.
+- **`:` line:** navigation only, e.g. `:CHAIN BANKNIFTY`, `:CHAIN NIFTY M`, `:LADDER NIFTY 22500 CE`, `:LIQ`, `:VIEW 3`. Words like BUY, SELL or KILL are audited and refused, like the disabled keys.
+- **The REC chip** on the desk line (every view) reads the recorder heartbeat:
+  - green while recording;
+  - **red "REC DOWN"** if it is silent for 15 s during the session;
+  - yellow on rising database errors or less than 10 GB of free disk;
+  - grey once stopped.
+- **Failure behaviour:**
+  - an old book keeps its values, greyed, with its age and a STALE label;
+  - N/A means no tick this session;
+  - the terminal pauses its queries for 5 min if the recorder's database errors rise.
+- **After each full session** the recorder writes `void_md.spread_daily` itself. Back-fill a day with `quote_recorder.py summarize --date D`.
+
 **Coverage follows spot.**
 - The 5-level strike set widens when spot moves more than 2 strikes, and nothing is unsubscribed.
 - Each index chain's 30-level window (NIFTY weekly ±5, NIFTY and BANKNIFTY monthly ±3) moves to the live ATM through `change_mode` when spot is more than 2 strikes from its centre, at most every 15 min per chain. It drops the far strikes to 5 levels first, so the 50-key Plus budget is never exceeded.

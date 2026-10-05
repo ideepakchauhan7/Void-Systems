@@ -9,6 +9,16 @@ profiles:
     max_threads: 2
     max_memory_usage: 1000000000
     max_execution_time: 120
+  # The desk terminal (MFT-225): small, bounded reads on its own budget, so it
+  # can never starve the recorder's inserts. readonly=1 also stops it raising
+  # these limits from the client.
+  terminal:
+    readonly: 1
+    max_threads: 1
+    max_memory_usage: 200000000
+    max_execution_time: 2
+    max_result_rows: 20000
+    max_concurrent_queries_for_user: 1
 users:
   default:
     password: ""
@@ -23,5 +33,16 @@ users:
       ip: ["127.0.0.1", "::1"]
     profile: readonly
     quota: default
+  terminal:
+    password: ""
+    networks:
+      ip: ["127.0.0.1", "::1"]
+    profile: terminal
+    quota: terminal
 quotas:
   default: {}
+  terminal:
+    interval:
+      duration: 60
+      queries: 200
+      execution_time: 20

@@ -24,7 +24,7 @@ Read the relevant entries before starting research on any family, and before cha
 | Research pipeline (Jenkins) | `Jenkinsfile.research`, `infrastructure/ops/scripts/jenkins_research.py`, `docs/jenkins_research.md`. Review-only: reruns the frozen corpus and A2 diagnostic, never creates families, promotes or trades |
 | Operations | `docs/runbook.md`, `AGENTS.md`; SEBI registration `docs/sebi_algo_registration.md` |
 | Browsing the lake (SQL, charts) | DuckDB warehouse built by `research/data/research/lake_warehouse.py` into `research/data/lake/warehouse/lake.duckdb`; Metabase on `127.0.0.1:3000` reads it, started with `runtime/metabase/start.sh`. Both are for humans only, and neither is in git (`runtime/` and `lake/` are ignored) |
-| Option order-book recording | `research/data/research/quote_recorder.py` (MFT-223): Upstox WebSocket V3, about 400 keys (50 at 30 levels), raw frames under `research/data/lake/option_feed/` plus ClickHouse `void_md` on 127.0.0.1:8123 (`void-clickhouse.service`, `void-quote-recorder.timer` weekdays 09:14). Read-only market data; the engine never reads it. Runbook § Option Order-Book Recorder |
+| Option order-book recording | `research/data/research/quote_recorder.py` (MFT-223): Upstox WebSocket V3, about 400 keys (50 at 30 levels), raw frames under `research/data/lake/option_feed/` plus ClickHouse `void_md` on 127.0.0.1:8123 (`void-clickhouse.service`, `void-quote-recorder.timer` weekdays 09:14). Read-only market data; the engine never reads it. The desk terminal shows it in views 8 CHAIN and 9 LIQUIDITY (MFT-225, `market_data.py`/`md_views.py`, ClickHouse user `terminal`). Runbook § Option Order-Book Recorder |
 | Code navigation | graphify (see the last section) |
 
 ## This is a mid-frequency desk, not an HFT desk

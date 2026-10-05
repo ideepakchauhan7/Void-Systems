@@ -9,6 +9,10 @@ UI-to-engine boundary (see docs/runbook.md for the engine side):
          ▼                                         poller at 1 Hz, never more)
     DashboardDataFetcher.data   <- replaced wholesale, never mutated in place
          │
+    md poller thread, ~4 Hz ──HTTP──> ClickHouse void_md as read-only user `terminal`
+         (market_data.py: views 8 CHAIN, 9 LIQUIDITY; never the engine, never a market-data
+          WebSocket; its own cadences and quota, so a slow query cannot age the engine snapshot)
+
     render loop, 4 Hz: formatting only. No network, no disk, no locks.
     key loop: cbreak terminal, restored on exit. Control keys are DISABLED and
     audited; this process never calls a POST route.
@@ -41,7 +45,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 sys.path.append(str(Path(__file__).resolve().parents[3] / "intelligence"))
 
 from agents.shared.firm_management import log_agent, safe_float, safe_int  # noqa: E402
-from ops.monitoring import desk_book  # noqa: E402
+from ops.monitoring import desk_book, market_data, md_views  # noqa: E402
 from rich import box  # noqa: E402
 from rich.console import Console, Group  # noqa: E402
 from rich.layout import Layout  # noqa: E402
@@ -65,7 +69,12 @@ ENGINE_STALE_S = 3.0
 RENDER_HZ = 4
 MIN_W, MIN_H = 100, 24
 SIDE_BY_SIDE_MIN_W = 170
-VIEWS = {1: "MARKET", 2: "EXECUTION", 3: "RISK", 4: "LOGS", 5: "RESEARCH", 6: "BOOK", 7: "DESK"}
+VIEWS = {1: "MARKET", 2: "EXECUTION", 3: "RISK", 4: "LOGS", 5: "RESEARCH", 6: "BOOK", 7: "DESK",
+         8: "CHAIN", 9: "LIQUIDITY"}   # 8-9: option order book from the MFT-223 recorder (MFT-225)
+COMPACT_H = 40          # below this height: 4-row header, 4-row status (spec § 2)
+# The ':' line is NAVIGATION ONLY. Anything that reads like an action is audited
+# and refused, exactly like the disabled keys.
+ACTION_WORDS = {"BUY", "SELL", "KILL", "PAUSE", "RESUME", "CANCEL", "FLATTEN", "ORDER", "SEND", "RELOAD"}
 COUNTING_MANIFEST = Path("runtime/upstox_paper_validation_sessions.jsonl")   # upstox_paper_validation.sh default
 REHEARSAL_MANIFEST = Path("runtime/basket_replay_rehearsal/manifest.jsonl")  # basket_replay_session.sh --rehearsal
 ALERT_ACKS = Path("runtime/dashboard_alert_acks.json")  # the console's own file; never read by the engine
@@ -220,6 +229,16 @@ def split_keys(data: str) -> list[str]:
             keys.append("up"); i += 3
         elif data.startswith("\x1b[B", i):
             keys.append("down"); i += 3
+        elif data.startswith("\x1b[C", i):
+            keys.append("right"); i += 3
+        elif data.startswith("\x1b[D", i):
+            keys.append("left"); i += 3
+        elif data[i] == "\x1b":
+            keys.append("esc"); i += 1
+        elif data[i] in "\r\n":
+            keys.append("enter"); i += 1
+        elif data[i] in "\x7f\x08":
+            keys.append("backspace"); i += 1
         else:
             keys.append(data[i]); i += 1
     return keys
@@ -676,7 +695,9 @@ class DashboardDataFetcher:
             data["alerts"] = read_alerts()
             trades = log_dir / "trades.log"
             data["position_costs"] = position_costs_from_trades(trades) if trades.exists() else {}
-            data["ranked"] = _json(ROOT / "intelligence/agents/proposals/ranked_candidates.json", None)
+            ranked_path = ROOT / "intelligence/agents/proposals/ranked_candidates.json"
+            data["ranked"] = _json(ranked_path, None)
+            data["ranked_mtime"] = ranked_path.stat().st_mtime if ranked_path.exists() else None
             data["relative_stops"] = relative_stops(data["ranked"])
             data["data_quality"] = _json(ROOT / "intelligence/agents/signals/research_historical_data_quality.json", None)
             data["pit_quality"] = _json(ROOT / "intelligence/agents/signals/research_candidate_pit_quality.json", None)
@@ -715,6 +736,13 @@ class LiveDashboard:
         self._quit_armed_at = 0.0
         self._refresh_now: asyncio.Event | None = None
         self.holidays, self.holidays_end = desk_book.load_holidays(ROOT / "research/data/universe/nse_holidays.json")
+        # Views 8-9 (MFT-225): a second poller that only reads ClickHouse, never the engine.
+        self.md = market_data.MarketDataFetcher()
+        self.chain_index = 0
+        self.chain_sel: int | None = None    # None = follow the live ATM
+        self.side = "CE"
+        self.full_panel = False              # Enter: ladder / distribution full-body on small terminals
+        self.command: str | None = None      # ':' line buffer while typing
 
     def build_layout(self) -> Layout:
         layout = Layout()
@@ -792,7 +820,18 @@ class LiveDashboard:
         return kind, "cyan" if kind != "paper" else "green"
 
     # ── header ──
-    def render_header(self) -> Panel:
+    def view_tabs(self, width: int) -> Text:
+        tabs = Text(no_wrap=True, overflow="ellipsis")
+        if width < 170:
+            tabs.append(f"[{self.view}]{VIEWS[self.view]}", style="bold black on cyan")
+            tabs.append(" (1-9)", style="grey62")
+            return tabs
+        for key, name in VIEWS.items():
+            tabs.append(f"[{key}]{name}", style="bold black on cyan" if key == self.view else "grey62")
+            tabs.append(" ")
+        return tabs
+
+    def render_header(self, compact: bool = False) -> Panel:
         d = self.fetcher.data
         health, risk, system = as_dict(d.get("health")), as_dict(d.get("risk")), as_dict(d.get("system"))
         mode_label, mode_style = self.engine_mode()
@@ -830,11 +869,17 @@ class LiveDashboard:
             line2.append("TRIGGERED" if locked else "not triggered", style="bold white on red3" if locked else "green")
         else:
             line2.append(NA, style="grey50")
+        width = self.console.size[0]
+        for line in (line1, line2):
+            line.no_wrap, line.overflow = True, "ellipsis"
+        if compact:   # 4 rows: the view tab LEADS line 1 (its end is what a narrow terminal cuts)
+            first = self.view_tabs(width)
+            first.append(" ")
+            first.append_text(line1)
+            first.no_wrap, first.overflow = True, "ellipsis"
+            return Panel(Group(first, self.render_desk_line()), style=PANEL, border_style="grey35", box=box.SQUARE)
         line2.append("   ")
-        for key, name in VIEWS.items():
-            style = "bold black on cyan" if key == self.view else "grey62"
-            line2.append(f"[{key}]{name}", style=style)
-            line2.append(" ")
+        line2.append_text(self.view_tabs(width))
         return Panel(Group(line1, line2, self.render_desk_line()), style=PANEL, border_style="grey35", box=box.SQUARE)
 
     def render_desk_line(self, now: datetime | None = None) -> Text:
@@ -846,6 +891,10 @@ class LiveDashboard:
         phase = clock["phase"]
         line.append(phase, style={"OPEN": "bold green", "PRE-OPEN": "yellow", "PRE-OPEN MATCH": "yellow",
                                   "CLOSING": "yellow"}.get(phase, "grey62"))
+        # The recorder chip right after the phase: on a 100-column terminal the end of this line is cut.
+        line.append("  ")
+        label, style = market_data.heartbeat_state(self.md.data.get("heartbeat"), phase in {"OPEN", "CLOSING"})
+        line.append(label, style=style)
         line.append(f"  next {clock['next_event']} {clock['next_at']:%a %H:%M} in "
                     f"{desk_book.fmt_duration(clock['seconds_to_next'])}", style="white")
         if self.holidays_end and now.strftime("%Y-%m-%d") > self.holidays_end:
@@ -866,6 +915,7 @@ class LiveDashboard:
         line.append("  ALERTS ", style="grey62")
         line.append(f"{len(unacked)} unacked (7, a)" if unacked else "none new",
                     style="bold yellow" if unacked else "green")
+        line.no_wrap, line.overflow = True, "ellipsis"
         return line
 
     @staticmethod
@@ -1292,7 +1342,11 @@ class LiveDashboard:
                      Text("Holds ranked rows only; the full per-gate corpus view is N/A until the ranker writes it. "
                           "PAPER_TRADE and PILOT_ELIGIBLE are the ranker's recommendations, not decisions "
                           "(MFT-022, MFT-153: each stage needs the Head of Trading's sign-off).", style="grey50"))
-        return self.split(self.panel(left, "RANKED CANDIDATES"), self.panel(self.render_data_quality(), "DATA QUALITY"))
+        mtime = d.get("ranked_mtime")
+        written = (f" · written {datetime.fromtimestamp(mtime, IST):%Y-%m-%d %H:%M} ({age_label(time.time() - mtime)} ago)"
+                   if mtime else "")
+        return self.split(self.panel(left, f"RANKED CANDIDATES{written}"),
+                          self.panel(self.render_data_quality(), "DATA QUALITY"))
 
     @staticmethod
     def pilot_cell(pilot: dict[str, Any]) -> Text:
@@ -1580,7 +1634,7 @@ class LiveDashboard:
             pass
 
     # ── status bar / footer ──
-    def render_status(self) -> Panel:
+    def render_status(self, compact: bool = False) -> Panel:
         d = self.fetcher.data
         rates, agents = as_dict(d.get("rates")), as_dict(d.get("agent_health"))
         latency = as_dict(as_dict(as_dict(d.get("health")).get("latency")).get("end_to_end"))
@@ -1636,7 +1690,7 @@ class LiveDashboard:
                 lines.append(Text(" PAUSED: reason unavailable in session log tail", style="yellow"))
         lines.extend(Text(f" {e}", style="cyan") for e in list(self.events)[:2])
         for alert in alerts:
-            if len(lines) >= 5:
+            if len(lines) >= (2 if compact else 5):
                 break
             level = str(alert.get("level") or "INFO").upper()
             engine = bool(alert.get("_log"))
@@ -1649,13 +1703,18 @@ class LiveDashboard:
             lines.append(Text(f" {age_label(age):>6} ago {level:<8} {source} {' '.join(detail.split())}", style=style))
         for row in lines:
             row.no_wrap, row.overflow = True, "ellipsis"
+        if compact:
+            lines = lines[:2]
         return Panel(Group(*lines), title="STATUS · EVENTS", title_align="left", style=PANEL, border_style="grey35", box=box.SQUARE)
 
     @staticmethod
-    def render_footer() -> Text:
-        text = Text(" READ-ONLY · p/s/c/x/K disabled | q quit  1-7 views  j/k select  [ ] symbol  f filter  a ack  r refresh  ? help",
+    def render_footer(command: str | None = None) -> Text:
+        if command is not None:
+            text = Text(f" :{command}", style="bold white", no_wrap=True, overflow="ellipsis")
+            text.append("█  enter run · esc cancel · navigation only (CHAIN, LADDER, LIQ, VIEW, HELP)", style="grey62")
+            return text
+        return Text(" READ-ONLY · p/s/c/x/K disabled | q quit 1-9 views j/k [ ] h/l ⏎ : cmd f a r ? help",
                     style="grey62", no_wrap=True, overflow="ellipsis")
-        return text
 
     def render_help(self) -> Any:
         table = Table(box=box.SIMPLE_HEAD, header_style="grey62", style=PANEL)
@@ -1665,6 +1724,11 @@ class LiveDashboard:
                             ("6 7", "book (rebalance, execution quality, benchmark) / desk (campaign, controls, alerts)"),
                             ("a", "acknowledge the alerts shown (the console's own file; nothing reaches the engine)"),
                             ("j k ↑ ↓", "move selection"), ("[ ]", "previous / next symbol in the depth ladder"),
+                            ("8 9", "option CHAIN with its 30-level ladder / LIQUIDITY: recorder, ATM cost now, today, distribution"),
+                            ("[ ] (8-9)", "previous / next option chain (NIFTY weekly, monthlies, then the 30 stocks)"),
+                            ("j k (8)", "move along the strikes (the ladder follows); h l ← →: call / put side"),
+                            ("⏎ / esc", "full-screen ladder (8) or distribution (9) on small terminals / back"),
+                            (":", "navigation line: CHAIN BANKNIFTY · CHAIN NIFTY M · LADDER NIFTY 22500 CE · LIQ · VIEW 3"),
                             ("f", "logs view: cycle filter ALL / WARN+ / ERROR"), ("r", "refresh now"), ("?", "toggle this help"),
                             ("q", "quit (press twice within 3 s when the engine reports LIVE)")]:
             table.add_row(key, action)
@@ -1672,11 +1736,52 @@ class LiveDashboard:
             table.add_row(Text(key, style="grey50"), Text(f"{action}: DISABLED (read-only, audited)", style="grey50"))
         return self.panel(table, "HELP")
 
-    def update_layout(self) -> None:
-        self.layout["header"].update(self.render_header())
-        self.layout["status"].update(self.render_status())
-        self.layout["footer"].update(self.render_footer())
+    def chain_view(self) -> Any:
         width, height = self.console.size
+        wide = width >= 170
+        body_h = height - self.layout["header"].size - self.layout["status"].size - 1
+        md, errors = self.md.data, self.md.errors
+        if self.full_panel and not wide:
+            body, title = md_views.render_ladder(md, max(3, body_h - 12))   # the facts wrap to 3 lines here
+            return self.panel(body, md_views.source_title(title, md, errors, "ladder"))
+        # Extra columns only when the CHAIN PANEL itself is wide (3/5 of the row beside the ladder).
+        chain_w = width * 3 // 5 if wide else width
+        chain, title = md_views.render_chain(md, errors, self.chain_sel, self.side, chain_w >= 140, max(3, body_h - 7))
+        left = self.panel(chain, md_views.source_title(title, md, errors, "chain"))
+        if not wide:
+            return left
+        ladder, ltitle = md_views.render_ladder(md, max(3, body_h - 10))
+        layout = Layout()
+        layout.split_row(Layout(left, ratio=3), Layout(self.panel(ladder, md_views.source_title(ltitle, md, errors, "ladder")), ratio=2))
+        return layout
+
+    def liquidity_view(self) -> Any:
+        width, height = self.console.size
+        body_h = height - self.layout["header"].size - self.layout["status"].size - 1
+        md, errors = self.md.data, self.md.errors
+        compact = height < COMPACT_H
+        if self.full_panel and compact:
+            dist, dtitle = md_views.render_distribution(md, max(1, body_h - 7))
+            return self.panel(dist, dtitle)
+        left = self.panel(Group(md_views.render_recorder(md, errors), md_views.render_atm_now(md),
+                                md_views.render_spark(md, compact), md_views.banner(md)),
+                          md_views.source_title("RECORDER · ATM NOW (buy/sell cost, bps of mid) · TODAY", md, errors, "atm"))
+        if compact:
+            return left
+        top = 18   # recorder 2 + ATM table 8 + today 4 + banner 1 + border 2 (+1)
+        dist, dtitle = md_views.render_distribution(md, max(1, body_h - top - 7))
+        layout = Layout()
+        layout.split_column(Layout(left, size=top), Layout(self.panel(dist, dtitle)))
+        return layout
+
+    def update_layout(self) -> None:
+        width, height = self.console.size
+        compact = height < COMPACT_H
+        self.layout["header"].size = 4 if compact else 5
+        self.layout["status"].size = 4 if compact else 7
+        self.layout["header"].update(self.render_header(compact))
+        self.layout["status"].update(self.render_status(compact))
+        self.layout["footer"].update(self.render_footer(self.command))
         if width < MIN_W or height < MIN_H:
             body: Any = self.panel(Text(f"Terminal is {width}x{height}; the console needs {MIN_W}x{MIN_H}. "
                                         "Header and status stay live; enlarge the window for panels.", style="yellow"), "SIZE")
@@ -1694,6 +1799,10 @@ class LiveDashboard:
             body = self.render_book()
         elif self.view == 7:
             body = self.render_desk()
+        elif self.view == 8:
+            body = self.chain_view()
+        elif self.view == 9:
+            body = self.liquidity_view()
         else:
             body = self.render_research()
         self.layout["body"].update(body)
@@ -1717,13 +1826,95 @@ class LiveDashboard:
             return len(d.get("ranked") or []) if isinstance(d.get("ranked"), list) else 0
         if self.view == 6:
             return len(as_dict(as_dict(d.get("desk")).get("rebalance")).get("legs") or [])
+        if self.view == 8:
+            return len(as_dict(self.md.data.get("chain")).get("rows") or [])
         return 0
 
+    def ladder_focus(self) -> None:
+        """The ladder follows the selected strike and side; None follows the live ATM."""
+        rows = as_dict(self.md.data.get("chain")).get("rows") or []
+        if self.chain_sel is None or not rows:
+            self.md.focus["ladder_key"] = None
+        else:
+            row = rows[min(self.chain_sel, len(rows) - 1)]
+            self.md.focus["ladder_key"] = row["ce_key"] if self.side == "CE" else row["pe_key"]
+        self.md.focus.update({"side": self.side, "chain": self.chain_index})
+
+    def run_command(self, text: str) -> None:
+        """Navigation only. Action words are audited and refused like the disabled keys."""
+        words = text.upper().split()
+        if not words:
+            return
+        if words[0] in ACTION_WORDS:
+            self.audit(f":{text}", f"command '{words[0]}'")
+            return
+        chains = self.md.data.get("chains") or []
+        if words[0] in {"CHAIN", "LADDER"} and len(words) >= 2:
+            target = words[1]
+            kind = {"W": "weekly", "WEEKLY": "weekly", "M": "monthly", "MONTHLY": "monthly"}.get(words[2] if len(words) > 2 and words[0] == "CHAIN" else "", "")
+            match = [i for i, (set_name, underlying, _) in enumerate(chains)
+                     if underlying == target and (not kind or kind in set_name)]
+            if not match:
+                self.events.appendleft(f"{datetime.now(IST):%H:%M:%S} :{text}: no chain for {target} in today's subscriptions")
+                return
+            self.view, self.chain_index, self.chain_sel, self.full_panel = 8, match[0], None, False
+            if words[0] == "LADDER" and len(words) >= 4:
+                rows = as_dict(self.md.data.get("chain")).get("rows") or []
+                self.side = "PE" if words[3].startswith("P") else "CE"
+                try:
+                    strike = float(words[2])
+                except ValueError:
+                    strike = None
+                index = next((i for i, r in enumerate(rows) if r["strike"] == strike), None)
+                if index is not None and as_dict(self.md.data.get("chain")).get("underlying") == target:
+                    self.chain_sel = index
+            self.ladder_focus()
+        elif words[0] in {"LIQ", "LIQUIDITY"}:
+            self.view, self.full_panel = 9, False
+        elif words[0] == "VIEW" and len(words) == 2 and words[1].isdigit() and int(words[1]) in VIEWS:
+            self.view, self.selected, self.full_panel = int(words[1]), 0, False
+        elif words[0] == "HELP":
+            self.show_help = True
+        else:
+            self.events.appendleft(f"{datetime.now(IST):%H:%M:%S} :{text}: unknown (navigation only: CHAIN, LADDER, LIQ, VIEW, HELP)")
+
     def handle_key(self, key: str) -> None:
-        if key in DISABLED_ACTIONS:
+        if self.command is not None:   # typing a ':' line: keys are text, not navigation
+            if key == "enter":
+                text, self.command = self.command, None
+                self.run_command(text)
+            elif key == "esc":
+                self.command = None
+            elif key == "backspace":
+                self.command = self.command[:-1]
+            elif len(key) == 1 and key.isprintable():
+                self.command += key
+            return
+        if key == ":":
+            self.command = ""
+        elif self.view in (8, 9) and key in {"[", "]"}:
+            count = max(1, len(self.md.data.get("chains") or []))
+            self.chain_index = (self.chain_index + (1 if key == "]" else -1)) % count
+            self.chain_sel = None
+            self.ladder_focus()
+        elif self.view == 8 and key in {"j", "down", "k", "up"}:
+            rows = self.row_count()
+            if rows:
+                atm = next((i for i, r in enumerate(as_dict(self.md.data.get("chain")).get("rows") or []) if r["atm"]), 0)
+                current = atm if self.chain_sel is None else self.chain_sel
+                self.chain_sel = max(0, min(rows - 1, current + (1 if key in {"j", "down"} else -1)))
+                self.ladder_focus()
+        elif self.view == 8 and key in {"h", "l", "left", "right"}:
+            self.side = "CE" if key in {"h", "left"} else "PE"
+            self.ladder_focus()
+        elif self.view in (8, 9) and key == "enter":
+            self.full_panel = not self.full_panel
+        elif key == "esc":
+            self.full_panel, self.show_help = False, False
+        elif key in DISABLED_ACTIONS:
             self.audit(key, DISABLED_ACTIONS[key])
         elif key.isdigit() and int(key) in VIEWS:
-            self.view, self.selected, self.show_help = int(key), 0, False
+            self.view, self.selected, self.show_help, self.full_panel = int(key), 0, False, False
         elif key in {"j", "down"}:
             self.selected = min(self.selected + 1, max(0, self.row_count() - 1))
         elif key in {"k", "up"}:
@@ -1760,6 +1951,17 @@ class LiveDashboard:
                 await asyncio.wait_for(self._refresh_now.wait(), timeout=1.0)
             self._refresh_now.clear()
 
+    async def md_poll_loop(self) -> None:
+        """Views 8-9: ClickHouse only, on its own thread and cadences, so the engine
+        snapshot can never age behind a slow query."""
+        while self.running:
+            self.md.focus["view"] = self.view
+            try:
+                await asyncio.to_thread(self.md.refresh_sync)
+            except Exception as exc:
+                self.md.errors = {**self.md.errors, "md_poller": f"{type(exc).__name__}: {exc}"[:120]}
+            await asyncio.sleep(0.25)
+
     async def keyboard_loop(self, fd: int | None) -> None:
         while self.running:
             if fd is not None and select.select([fd], [], [], 0)[0]:
@@ -1782,7 +1984,7 @@ class LiveDashboard:
             asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, self.stop)
         fd = sys.stdin.fileno() if sys.stdin.isatty() else None
         with raw_terminal(fd), Live(self.layout, console=self.console, auto_refresh=False, screen=True) as live:
-            await asyncio.gather(self.poll_loop(), self.keyboard_loop(fd), self.render_loop(live))
+            await asyncio.gather(self.poll_loop(), self.md_poll_loop(), self.keyboard_loop(fd), self.render_loop(live))
 
 
 async def _test(mode: str) -> int:
