@@ -3383,3 +3383,20 @@ Record: `docs/mft_readiness/evidence/mft-223-2026-10-05.md`. **The Head of Tradi
 - **Verified:** offline demo, tests, a live `plan`, and ClickHouse SQL on synthetic books.
 - **Not yet verified:** real frames. The live smoke test was blocked by an expired token (401) after a Cloudflare 1010 fix.
 - Not evidence for any study until a day has recorded and been checked.
+
+## 143 · MFT-223: recorder verified live; first spread glimpse (90 seconds, not evidence)
+
+*2026-10-05 · Measurement · Options · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-223-2026-10-05.md` § Live verification.
+- **The 90-second live run, into scratch storage, passed every check:**
+  - 400/400 keys ticked;
+  - the 50 `full_d30` keys carried 30 levels (Upstox Plus confirmed);
+  - median latency 48 ms;
+  - 0 reconnects;
+  - the database rebuilt from raw frames is identical to the live ingest.
+- **Storage is about 2.7 GB a session**, so `/data` is needed within about 6–8 sessions.
+- **First glimpse** of the median ATM half-spread, bps of premium:
+  - NIFTY weekly 12.9, NIFTY monthly 14.6, BANKNIFTY monthly 16.0, stocks 43.6;
+  - every option study so far assumed 102.7.
+- **Not evidence:** 90 seconds at midday on one day. No study is re-costed until whole sessions over weeks are measured and checked.
