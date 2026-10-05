@@ -1,21 +1,21 @@
 {
   "activation_allowed": false,
   "alpha_name": "a2mom_12m1_quintile_longonly",
-  "complete_post_cutoff_decisions": 0,
+  "complete_post_cutoff_decisions": 1,
   "cutoff": "2026-09-17",
-  "generated_at": "2026-10-04T16:09:45.148991+05:30",
-  "latest_panel_date": "2026-09-30",
-  "new_decisions_recorded": 0,
+  "generated_at": "2026-10-05T20:47:17.891223+05:30",
+  "latest_panel_date": "2026-10-05",
+  "new_decisions_recorded": 1,
   "next_action": "Refresh the official NSE PIT panel; rerun this observer after a complete post-cutoff month.",
   "orders_emitted": 0,
   "panel_sha256": {
-    "research/data/lake/reference/pit_panel/adjusted_close.npz": "a773190cb883c5ce84b476ca2e01f823cd3b15f00a3477638433562c1fad516c",
-    "research/data/lake/reference/pit_panel/entities.jsonl": "65a5069bf0fd4fc5cf7f438d03985c08722eac8455c85d44337a9ab4d482ad91",
-    "research/data/lake/reference/pit_panel/turnover.npz": "6df9ab2d840165cbb383c9b58f81c3a7c7f7f5af676318dd49d1661dccf49ee7"
+    "research/data/lake/reference/pit_panel/adjusted_close.npz": "cccf6fc056eec95717e92d34cff4ef417fe74a3bd1ed1d17e7933669c190934b",
+    "research/data/lake/reference/pit_panel/entities.jsonl": "bdf6046291352633f6de1460e207ee0efbd2a71c0a21247f972b4e8bc3fafa1b",
+    "research/data/lake/reference/pit_panel/turnover.npz": "7ab0513245126b58e589d17b009218b164763cb5ffdbcc48469a13d33f1bd4b9"
   },
-  "post_cutoff_sessions": 8,
+  "post_cutoff_sessions": 9,
   "previously_recorded_decisions": 0,
   "promotion_allowed": false,
   "source_hashes_verified": true,
-  "status": "ACCUMULATING_FIRST_COMPLETE_MONTH"
+  "status": "ACTIVE_ADVISORY_FORWARD_HOLDOUT"
 }
