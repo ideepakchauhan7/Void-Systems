@@ -1076,11 +1076,16 @@ def pilot_assessment(evidence: CandidateEvidence, deflated: dict, failed_gates: 
     stop = read_json(str(holdout / "relative_stop.json"), {}) if holdout else {}
     fresh = False
     if status.get("source_hashes_verified") is True and status.get("generated_at"):
-        stamped = datetime.fromisoformat(status["generated_at"])
-        if stamped.tzinfo is None:
-            stamped = stamped.replace(tzinfo=timezone.utc)
-        age = (now or datetime.now(timezone.utc)) - stamped
-        fresh = age.days <= FORWARD_STATUS_MAX_AGE_DAYS
+        # MFT-232: a malformed or future stamp fails this one check, not the whole ranking.
+        try:
+            stamped = datetime.fromisoformat(str(status["generated_at"]))
+        except ValueError:
+            stamped = None
+        if stamped is not None:
+            if stamped.tzinfo is None:
+                stamped = stamped.replace(tzinfo=timezone.utc)
+            age = (now or datetime.now(timezone.utc)) - stamped
+            fresh = timedelta(0) <= age <= timedelta(days=FORWARD_STATUS_MAX_AGE_DAYS)
     checks = {
         "every_gate_but_deflated_sharpe": set(failed_gates) <= {"deflated_sharpe"},
         "deflated_probability_at_least_0_90_per_observation": probability >= PILOT_MIN_PROBABILITY and str(
@@ -1630,6 +1635,10 @@ def rank_candidates(*, report_path: str | Path | None = None, emit_log: bool = T
                 "global_platform_quality_remains_binding":
                     scoped_quality.get("global_platform_quality_remains_binding") is True,
             },
+            # MFT-232: a manifest cell is judged on its own route, so its own
+            # reason is the cause -- never the platform-wide verdict above.
+            "cell_routes": {name: scoped_assessments[name] for name in sorted(manifests)
+                            if name in scoped_assessments},
             "blockers": [
                 "Require global RESEARCH_CLEAN quality or an exact, current candidate-scoped PIT assessment.",
                 "Require alpha_allowed=true from the applicable data-quality gate.",
@@ -1874,10 +1883,12 @@ async def _notify(rows: list[dict]) -> None:
     payload = read_json("intelligence/agents/proposals/ranked_candidates.json", {})
     if isinstance(payload, dict) and payload.get("status") == "BLOCKED_DATA_QUALITY":
         quality = payload.get("data_quality", {})
+        cells = "".join(f" {name}: {row.get('reason', row.get('classification', 'blocked'))}."
+                        for name, row in (payload.get("cell_routes") or {}).items())
         await telegram_send(
             "Research Pipeline blocked: data quality "
-            f"{quality.get('classification', 'UNKNOWN')} alpha_allowed={quality.get('alpha_allowed', False)}. "
-            "Review intelligence/agents/proposals/ranked_candidates.json",
+            f"{quality.get('classification', 'UNKNOWN')} alpha_allowed={quality.get('alpha_allowed', False)}."
+            f"{cells} Review intelligence/agents/proposals/ranked_candidates.json",
             "WARNING",
         )
         return

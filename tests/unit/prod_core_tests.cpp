@@ -6064,6 +6064,9 @@ static void test_backtester_analytics_and_optimizer() {
     cfg.max_order_value_paise = rupees_to_paise(1000000.0);
     cfg.max_gross_exposure_paise = rupees_to_paise(1000000.0);
     cfg.backtest_slippage_bps = 0;
+    // MFT-232: unset means the canonical class rate, never a both-sides pin.
+    assert(ProdConfig{}.backtest_stt_bps < 0.0 && ProdConfig{}.backtest_exchange_bps < 0.0 &&
+           ProdConfig{}.backtest_sebi_bps < 0.0);
     cfg.backtest_stt_bps = 0.0;
     cfg.backtest_exchange_bps = 0.0;
     cfg.backtest_sebi_bps = 0.0;

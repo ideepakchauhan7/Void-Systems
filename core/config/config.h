@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <initializer_list>
 #include <mutex>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
@@ -93,9 +94,12 @@ struct ProdConfig {
     bool stat_arb_paper_single_symbol_validation = false;
     bool stat_arb_replay_fill_validation = false;
     int backtest_slippage_bps = 2;
-    double backtest_stt_bps = 2.5;
-    double backtest_exchange_bps = 0.35;
-    double backtest_sebi_bps = 0.01;
+    // Negative = the canonical rate for the backtest's instrument class
+    // (india_transaction_costs.h). A pin applies to both sides, so a fixed STT
+    // pin charges intraday buys a tax they never pay (MFT-232).
+    double backtest_stt_bps = -1.0;
+    double backtest_exchange_bps = -1.0;
+    double backtest_sebi_bps = -1.0;
     std::filesystem::path backtest_output_dir = "research/data/analytics/backtests";
     std::filesystem::path optimizer_grid_path = "research/backtesting/optimizer/default_grid.json";
     std::filesystem::path optimizer_output_dir = "research/data/analytics/optimizer";
@@ -453,9 +457,9 @@ inline ProdConfig load_config(const std::filesystem::path& path) {
     cfg.stat_arb_exit_z = std::clamp(cfg.stat_arb_exit_z, 0.0, cfg.stat_arb_entry_z);
     cfg.stat_arb_stop_z = std::max(cfg.stat_arb_entry_z, cfg.stat_arb_stop_z);
     cfg.backtest_slippage_bps = std::clamp(cfg.backtest_slippage_bps, 0, 1000);
-    cfg.backtest_stt_bps = std::max(0.0, cfg.backtest_stt_bps);
-    cfg.backtest_exchange_bps = std::max(0.0, cfg.backtest_exchange_bps);
-    cfg.backtest_sebi_bps = std::max(0.0, cfg.backtest_sebi_bps);
+    for (double* bps : {&cfg.backtest_stt_bps, &cfg.backtest_exchange_bps, &cfg.backtest_sebi_bps}) {
+        if (*bps < 0.0) *bps = -1.0;  // canonical rate, not a zero-cost pin
+    }
     cfg.heartbeat_timeout_ms = std::max(1000, cfg.heartbeat_timeout_ms);
     cfg.feed_staleness_timeout_ms = std::max<uint64_t>(100, cfg.feed_staleness_timeout_ms);
     cfg.max_reconnect_attempts = std::max(1, cfg.max_reconnect_attempts);

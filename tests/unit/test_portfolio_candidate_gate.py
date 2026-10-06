@@ -84,7 +84,7 @@ def test_declared_portfolio_uses_strategy_union_and_requires_forward_reconciled_
         "portfolio_correlation"))
     assert "a_trial|b" in record["pairwise_correlation"]
 
-    monkeypatch.setattr(ranker, "load_deduped_evidence_corpus", lambda: (list(corpus.values()), 0))
+    monkeypatch.setattr(ranker, "load_deduped_evidence_corpus", lambda **_: (list(corpus.values()), 0))
     monkeypatch.setattr(ranker, "current_data_quality",
                         lambda: {"classification": "RESEARCH_CLEAN", "alpha_allowed": True})
     rows = ranker.rank_candidates(report_path=tmp_path / "ranked.json", emit_log=False)

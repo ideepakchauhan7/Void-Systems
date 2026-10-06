@@ -1264,3 +1264,57 @@ def test_a_failed_guard_falls_back_to_the_notional_rule() -> None:
     for why, gate in cases.items():
         assert not gate.passed, why                                  # 5M / 17L = 2.9 lots
         assert "margined-book rule not applied" in gate.detail, why
+
+
+# MFT-232: reporting hygiene.
+def test_a_malformed_or_future_holdout_stamp_fails_the_check_not_the_ranking(tmp_path) -> None:
+    from datetime import datetime, timezone
+
+    from agents.research.alpha_candidate_ranker import pilot_assessment
+
+    now = datetime(2026, 9, 27, tzinfo=timezone.utc)
+    for stamp in ("not-a-date", "2026-09-29T00:00:00+00:00"):
+        root = tmp_path / stamp.replace(":", "")
+        root.mkdir()
+        ev = _pilot_setup(root, stop={"status": "WITHIN_LIMIT"}, generated_at=stamp)
+        result = pilot_assessment(ev, _deflated(0.95), ["deflated_sharpe"], root=root, now=now)
+        assert result["checks"]["frozen_forward_holdout_running"] is False
+        assert result["status"] == "NOT_ELIGIBLE"
+
+
+def test_a_blocked_report_names_each_manifest_cells_own_reason(tmp_path, monkeypatch) -> None:
+    import json as _json
+
+    from agents.research import alpha_candidate_ranker as ranker
+    from strategies import cell_manifests
+
+    monkeypatch.setattr(ranker, "current_data_quality",
+                        lambda: {"classification": "PARTIAL", "alpha_allowed": False})
+    monkeypatch.setattr(ranker, "current_candidate_data_quality", lambda: {})
+    report = tmp_path / "ranked.json"
+    assert ranker.rank_candidates(report_path=report, emit_log=False) == []
+    payload = _json.loads(report.read_text())
+    assert payload["status"] == "BLOCKED_DATA_QUALITY"
+    corpus = {e.name for e in load_deduped_evidence_corpus()[0]}
+    expected = {name for name in cell_manifests() if name in corpus}
+    assert expected and set(payload["cell_routes"]) == expected
+    assert all(row.get("reason") for row in payload["cell_routes"].values())
+
+
+def test_the_document_kept_per_alpha_is_the_newest_and_dated_in_its_name() -> None:
+    import json as _json
+    import re
+    from pathlib import Path
+
+    kept, _ = load_deduped_evidence_corpus()
+    stamps: dict[str, list[tuple[str, str]]] = {}
+    for path in sorted(Path("research/data/analytics").glob("backtest_*.json")):
+        data = _json.loads(path.read_text())
+        name = data.get("alpha_name") or path.stem
+        stamps.setdefault(name, []).append((str(data.get("generated_at") or ""), str(path)))
+    for evidence in kept:
+        source = Path(evidence.source)
+        assert re.fullmatch(rf"backtest_{re.escape(evidence.name)}_\d{{8}}\.json", source.name), source
+        dated = [stamp for stamp in stamps[evidence.name] if stamp[0]]
+        if dated:  # four legacy winners carry no generated_at
+            assert max(dated)[1] == str(source), (evidence.name, max(dated)[1], source)
