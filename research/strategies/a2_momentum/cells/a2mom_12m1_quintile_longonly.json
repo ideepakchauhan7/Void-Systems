@@ -7,7 +7,7 @@
     "report": "intelligence/agents/signals/research_candidate_pit_quality.json"
   },
   "cost_class": "equity_delivery",
-  "forward_ledger": "intelligence/agents/reports/momentum_forward_holdout_20260918/",
-  "deployment_route": "MFT-153 pilot tier (slow book, MFT-181 decision 1)",
+  "forward_ledger": "intelligence/agents/reports/forward_ledgers/a2mom_12m1_quintile_longonly/",
+  "deployment_route": "MFT-181 shadow forward test from 2026-10-07 (MFT-233); the MFT-153 pilot route ended at MFT-202",
   "engine_budget": null
 }
