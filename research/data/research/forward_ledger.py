@@ -29,6 +29,10 @@ COST_SOURCES = ("research/data/research/india_costs.py",
 # MFT-203: slow books are judged at looks of (decisions, futility below, efficacy at or above).
 SLOW_CALENDARS = {"monthly", "quarterly", "annual"}
 SEQUENTIAL_LOOKS = ((12, -1.0, None), (24, 0.0, None), (36, 0.5, 2.7), (60, None, 2.0))
+# MFT-233: a delivery account rebalances what it owns. Fixed-capital targets need
+# cash it does not have after any loss larger than the reserve, which blocked the
+# ledger long before the 25% drawdown stop could act.
+SIZINGS = {"fixed_capital_target_weights", "equity_target_weights"}
 
 
 def digest(path: Path) -> str:
@@ -108,8 +112,10 @@ def load_protocol(out: Path) -> dict:
     rule = protocol["frozen_rule"]
     if any(not rule.get(key) for key in ("signal", "universe", "sizing", "rebalance_calendar", "cost_basis", "calendar_root")):
         raise ValueError("The complete rule must be frozen")
-    if rule["sizing"] != "fixed_capital_target_weights" or rule["cost_basis"] != "next_close_delta_one_order_per_name":
+    if rule["sizing"] not in SIZINGS or rule["cost_basis"] != "next_close_delta_one_order_per_name":
         raise ValueError("Unsupported sizing or execution accounting rule")
+    if rule["sizing"] == "equity_target_weights" and not 0 <= number(rule.get("cash_reserve_fraction", -1)) < 1:
+        raise ValueError("Equity sizing must freeze a cash reserve fraction in [0, 1)")
     if protocol.get("activation_allowed") is not False or number(protocol["capital_inr"]) <= 0:
         raise ValueError("Shadow protocol must prohibit activation and specify positive capital")
     if protocol["book_class"] not in {"relative", "absolute"} or protocol["product"] not in {"delivery", "intraday"}:
@@ -226,7 +232,9 @@ def replay(out: Path, protocol: dict) -> tuple[list[dict], pd.DataFrame]:
 
     A captured decision enters at the first mark strictly after its arrival.
     Entry earns no price return; the held quantities earn the next bar. Rebalances
-    trade only the quantity delta, at fixed tested capital and fractional units.
+    trade only the quantity delta in fractional units, sized on fixed tested capital
+    or, for `equity_target_weights`, on the marked book net of the frozen cash
+    reserve; returns are then measured on that base (MFT-233).
     """
     decisions = list(read_rows(out / "decisions.jsonl", "decision_at").values())
     marks = list(read_rows(out / "marks.jsonl", "mark_at").values())
@@ -242,6 +250,9 @@ def replay(out: Path, protocol: dict) -> tuple[list[dict], pd.DataFrame]:
             if json.loads(Path(path).read_text()) != {k: row[k] for k in fields}:
                 raise ValueError("Captured row differs from its immutable input snapshot")
     capital = number(protocol["capital_inr"])
+    rule = protocol["frozen_rule"]
+    equity_sized = rule["sizing"] == "equity_target_weights"
+    reserve = number(rule["cash_reserve_fraction"]) if equity_sized else 0.0
     held, benchmark, previous = {}, {}, {}
     cash, equity, active, position, completed, daily = capital, capital, None, 0, [], []
     observed_sessions, first_held_day = set(), None
@@ -262,9 +273,10 @@ def replay(out: Path, protocol: dict) -> tuple[list[dict], pd.DataFrame]:
         pnl = sum(q * (prices[n] - previous[n]) for n, q in held.items())
         control = sum(q * (prices[n] - previous[n]) for n, q in benchmark.items())
         if active:
-            active["net_return"] += pnl / capital
-            active["benchmark_return"] += control / capital
+            active["net_return"] += pnl / active["base"]
+            active["benchmark_return"] += control / active["base"]
         before = cash + sum(q * prices[n] for n, q in held.items())
+        scale = equity if equity_sized else capital  # the day's return base
         cost = 0.0
         pending = []
         while position < len(decisions) and timestamp(decisions[position]["recorded_at"]) < when:
@@ -280,7 +292,8 @@ def replay(out: Path, protocol: dict) -> tuple[list[dict], pd.DataFrame]:
             names = set(weights) | set(row["universe"])
             if not names <= prices.keys():
                 raise ValueError("Unpriced entry or decision universe")
-            target = {n: number(w) * capital / prices[n] for n, w in weights.items()}
+            base = before * (1.0 - reserve) if equity_sized else capital
+            target = {n: number(w) * base / prices[n] for n, w in weights.items()}
             for n in set(held) | set(target):
                 delta = target.get(n, 0.0) - held.get(n, 0.0)
                 notional = abs(delta) * prices[n]
@@ -291,12 +304,12 @@ def replay(out: Path, protocol: dict) -> tuple[list[dict], pd.DataFrame]:
             held = target
             first_held_day = (first_held_day or day) if held else None
             gross = sum(number(w) for w in weights.values())
-            benchmark = ({n: gross * capital / len(row["universe"]) / prices[n] for n in row["universe"]}
+            benchmark = ({n: gross * base / len(row["universe"]) / prices[n] for n in row["universe"]}
                          if protocol["book_class"] == "relative" and weights else {})
-            active = ({"decision_at": row["decision_at"], "entered_at": when.isoformat(),
-                       "net_return": -cost / capital, "benchmark_return": 0.0} if weights else None)
+            active = ({"decision_at": row["decision_at"], "entered_at": when.isoformat(), "base": base,
+                       "net_return": -cost / base, "benchmark_return": 0.0} if weights else None)
             if not weights and completed:
-                completed[-1]["net_return"] -= cost / capital  # explicit terminal liquidation
+                completed[-1]["net_return"] -= cost / completed[-1]["base"]  # explicit terminal liquidation
         marked = cash + sum(q * prices[n] for n, q in held.items())
         if not math.isclose(marked, before - cost, abs_tol=1e-6, rel_tol=1e-10):
             raise ValueError("Cash and holdings fail to reconcile")
@@ -305,8 +318,8 @@ def replay(out: Path, protocol: dict) -> tuple[list[dict], pd.DataFrame]:
         if cash < -1e-6 and protocol["product"] == "delivery":
             raise ValueError("Delivery shadow book has negative cash; sizing must reserve costs")
         equity, previous = marked, prices
-        daily.append({"date": when, "book": (pnl - cost) / capital,
-                      "universe": control / capital, "cost_inr": cost, "cash_inr": cash,
+        daily.append({"date": when, "book": (pnl - cost) / scale,
+                      "universe": control / scale, "cost_inr": cost, "cash_inr": cash,
                       "equity_inr": equity})
     return completed, pd.DataFrame(daily).set_index("date") if daily else pd.DataFrame()
 

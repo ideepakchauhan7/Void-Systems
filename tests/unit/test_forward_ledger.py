@@ -12,7 +12,7 @@ from data.research import forward_ledger as forward
 from data.research.india_costs import InstrumentClass, one_side
 
 
-def protocol(tmp_path, calendar="weekly"):
+def protocol(tmp_path, calendar="weekly", sizing=None):
     """Weekly books keep the MFT-181 fixed horizon; monthly ones take MFT-203's looks."""
     evidence = {
         "alpha_name": "synthetic_forward", "generated_at": "2026-09-01T00:00:00Z",
@@ -36,7 +36,7 @@ def protocol(tmp_path, calendar="weekly"):
         "product": "delivery", "cost_class": "equity_delivery",
         "frozen_rule": {"signal": source, "universe": "synthetic A/B", "sizing": "fixed_capital_target_weights",
                         "rebalance_calendar": calendar, "cost_basis": "next_close_delta_one_order_per_name",
-                        "calendar_root": str(tmp_path / "calendars")},
+                        "calendar_root": str(tmp_path / "calendars"), **(sizing or {})},
         "frozen_source_sha256": {p: forward.digest(Path(p)) for p in (*forward.COST_SOURCES, source)},
         "backtest": {"path": str(backtest), "sha256": forward.digest(backtest),
                      "deflated_sharpe": {"deflated_probability": .2, "benchmark_sharpe_from_selection_bias": 0.}},
@@ -319,3 +319,40 @@ def test_sequential_looks_end_at_60_and_need_the_horizon():
     assert forward.sequential_look(strong, completed, early)[:2] == (36, "efficacy")
     # Before the six-month horizon no look can pass, however strong.
     assert forward.sequential_look(strong, completed, late)[:2] == (60, "final_look")
+
+
+EQUITY = {"sizing": "equity_target_weights", "cash_reserve_fraction": .005}
+
+
+def _drawdown_then_rebalance(root, weight):
+    capture(root, "decision", "2027-01-04T12:00:00Z", weights={"A": weight}, universe=["A", "B"])
+    capture(root, "mark", "2027-01-05T12:00:00Z", prices={"A": 100., "B": 100.})
+    capture(root, "mark", "2027-01-06T12:00:00Z", prices={"A": 85., "B": 100.})
+    capture(root, "decision", "2027-01-06T13:00:00Z", weights={"A": weight}, universe=["A", "B"])
+    capture(root, "mark", "2027-01-07T12:00:00Z", prices={"A": 85., "B": 100.})
+
+
+def test_fixed_capital_sizing_breaks_a_delivery_ledger_after_a_loss_beyond_its_reserve(tmp_path):
+    rule, _ = protocol(tmp_path, calendar="monthly")
+    _drawdown_then_rebalance(tmp_path, .9)
+    with pytest.raises(ValueError, match="negative cash"):
+        forward.replay(tmp_path, rule)
+
+
+def test_equity_sizing_rebalances_what_the_book_owns_and_measures_on_that_base(tmp_path):
+    rule, _ = protocol(tmp_path, calendar="monthly", sizing=EQUITY)
+    _drawdown_then_rebalance(tmp_path, 1.0)
+    completed, daily = forward.replay(tmp_path, rule)
+    assert daily.cash_inr.min() >= 0
+    first = completed[0]
+    entry_cost = one_side(100_000 * .995, False, InstrumentClass.EQUITY_DELIVERY,
+                          slippage=100_000 * .995 * forward.DEFAULT_SLIPPAGE_BPS / 1e4).total
+    assert first["base"] == pytest.approx(100_000 * .995)
+    assert first["net_return"] == pytest.approx(-.15 - entry_cost / first["base"])
+    assert first["benchmark_return"] == pytest.approx(-.075)  # equal-weight A and B
+
+
+def test_equity_sizing_must_freeze_its_cash_reserve(tmp_path):
+    protocol(tmp_path, sizing={"sizing": "equity_target_weights"})
+    with pytest.raises(ValueError, match="cash reserve"):
+        forward.load_protocol(tmp_path)

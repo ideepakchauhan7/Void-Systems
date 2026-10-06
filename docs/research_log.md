@@ -3496,3 +3496,40 @@ This is above the 20% floor.
 2. Gross selection excess is positive, with `universe_benchmark` t ≥ 2.0 (55%).
 3. Daily churn is the risk. Net selection excess is −4 to +6 %/yr (central +1), deflated P 0.2 to 0.9, and **`deflated_sharpe` fails (60%)**.
 4. REJECT or MORE_RESEARCH is most likely. A pass would still need the MFT-181 forward screen and a separate approval.
+
+## 149 · Research-gate audit (2026-10-06); the forward-ledger route built (MFT-232, 233, 235); delivery shadow books sized on equity
+
+*2026-10-06 · Decision · Research tooling · status: Current*
+
+**Audit.** A multi-agent read-only audit of every gate, the cost model and the ranker plumbing, requested by the Head of Trading, with a skeptic pass over each claim.
+- **Correct:** the deflated-Sharpe maths (Bailey & López de Prado 2012/2014) and the statutory rates against NSE/Flattrade primary sources.
+- **Confirmed measurement defects, filed for approval as MFT-234:**
+  - a2mom's book is constant-notional while its benchmark is buy-and-hold. This understates out-of-sample excess by about 6.9 bps a period; corrected P is 0.892 and stressed 0.858, so **the MFT-202 kill stands**;
+  - hedged and futures books are judged by the intraday worst-session limit;
+  - signal half-life passes by construction for A8/A15;
+  - plus the debatable rules (walk-forward ratio, era-split confirmations, mixed-basis pools).
+- Nothing in MFT-234 is applied.
+
+**MFT-232 (commit 98550c2ed), reporting only:**
+- the blocked report and alert name each manifest cell's own data-quality reason;
+- holdout freshness fails closed;
+- a test pins the newest-document choice;
+- the C++ backtester's cost overrides default to canonical rates.
+
+**MFT-233, the MFT-181 route end to end.** No cell could reach `PAPER_TRADE`: no protocol, no producer, no installed timer.
+- `forward_producer.py` captures the marks and the month-end decision from the frozen rule. Its 2026-09-30 a2mom decision equals the legacy observer's exactly (106 names, zero weight difference).
+- The calendar is NSE's announced holidays, independent of the price data.
+- Prices are split-continuous (PIT-adjusted close over its first forward close), so a split moves nothing. A corrected history stops the name.
+- `sign_forward_protocol.py` is run by the Head of Trading only.
+- The unit runs the producer, then the assessment, after the panel refresh.
+
+**Decision, Head of Trading (Deepak Chauhan), in session chat 2026-10-06:**
+1. **Delivery shadow books may be sized on equity** (`equity_target_weights`, frozen `cash_reserve_fraction`). Under fixed-capital targets, any loss larger than the cash reserve made the next rebalance fail on "negative cash" and blocked the ledger before the 25% drawdown stop could act. Per-decision returns are measured on the equity at entry. Fixed-capital sizing remains available.
+2. **a2mom is drafted as a forward-only cell**: `promotion_evidence_pack/evidence/a2mom_mft181_protocol_draft_20261006.json`, screen document 2026-10-01, registration power 38% at the 0.90 floor. It is unsigned: no forward_start, no capture, no timer.
+
+**MFT-235 (urgent): the bhavcopy backfill treated any archive 404 as a permanent holiday.**
+- `20260929.none` was written at 13:03 during that session, and `20261001.none` at 00:44 before it opened. Both sessions are missing from the PIT panel.
+- A 404 now marks a holiday only when NSE announced one, or when the day is at least 7 days old and outside the announced horizon.
+- The two markers were moved to `runtime/mft235_premature_holiday_markers/`; the nightly refresh refetches the sessions.
+
+Records: `docs/mft_readiness/evidence/mft-232-2026-10-06.md`, `mft-233-2026-10-06.md`, `mft-235-2026-10-06.md`.

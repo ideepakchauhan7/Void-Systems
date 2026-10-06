@@ -1,0 +1,82 @@
+{
+  "activation_allowed": false,
+  "alpha_name": "a2mom_12m1_quintile_longonly",
+  "approval": {
+    "approved_at": null,
+    "name": null,
+    "record": null,
+    "record_sha256": null,
+    "role": "Head of Trading",
+    "rule_sha256": null
+  },
+  "backtest": {
+    "deflated_sharpe": {
+      "annualised_sharpe": 1.3490267809201006,
+      "base_probability": 0.95,
+      "benchmark_sharpe_from_selection_bias": 0.1925,
+      "deflated_probability": 0.8723,
+      "kurtosis": 3.6758,
+      "n_documents_superseded": 125,
+      "n_observations": 68,
+      "n_trials_all_strategies": 29,
+      "n_trials_screened": 29,
+      "observed_sharpe": 0.3296,
+      "required_probability": 0.95,
+      "sharpe_basis": "per observation, measured directly on net selection excess over an equal-weighted hold of the book's own universe, per rebalance period, out of sample (gate defects #16/#17)",
+      "skewness": 0.3034,
+      "strategy": "A2 cross-sectional momentum, monthly rebalance"
+    },
+    "path": "research/data/analytics/backtest_a2mom_12m1_quintile_longonly_20261001.json",
+    "sha256": "f890b041b83b4f05401b712f47126b811910087e0b24def49c73685fb2dc14c9"
+  },
+  "book_class": "relative",
+  "capital_inr": 5000000,
+  "cost_class": "equity_delivery",
+  "forward_ledger": "intelligence/agents/reports/forward_ledgers/a2mom_12m1_quintile_longonly",
+  "forward_start": null,
+  "frozen_rule": {
+    "calendar_root": "intelligence/agents/reports/forward_ledgers/a2mom_12m1_quintile_longonly/calendars",
+    "cash_reserve_fraction": 0.005,
+    "cost_basis": "next_close_delta_one_order_per_name",
+    "params": {
+      "construction": "quintile",
+      "formation_months": 12,
+      "leg": "longonly",
+      "skip_months": 1,
+      "universe_size": 500
+    },
+    "rebalance_calendar": "monthly",
+    "signal": "research/data/research/momentum_signal.py",
+    "sizing": "equity_target_weights",
+    "universe": "liquid-500 point-in-time (select_universe, target 500, NSE bhavcopy turnover), resolved at each decision"
+  },
+  "frozen_source_sha256": {
+    "markets/strategies/costs/india_transaction_costs.h": "e0d21514053203d9262ce7ad7bdb1e9d4e2d7b6c5ca31a4f80b36c6d3cb99177",
+    "research/data/research/bar_backtester.py": "efaa0055b327fb272d7d2dc89651b53ad9fe2076424ed443396ad08b36e87134",
+    "research/data/research/forward_ledger.py": "d7b063aaf507169d23835a81a22f42eb910d9b97410e56a4a9f1518193c07493",
+    "research/data/research/forward_producer.py": "41e00a82dd0eff4c765e074e78de14ee134b864516b79a5fe357d6b0f2fe0606",
+    "research/data/research/india_costs.py": "0c4e279951d6fd849991317e4287374e3c0f752ef8e3418d4130a33d07a5d4f5",
+    "research/data/research/liquid_universe.py": "2a1f24d3d113a1ed711d88dd68566ebe4b243f7e30de4d331492c650b9e6bcda",
+    "research/data/research/momentum_signal.py": "72ca223a6ce3b8eabaea9088087eab0736a6c9b6191f63ec494913b48aeae58f",
+    "research/data/research/momentum_study.py": "28b3f1e792620cd722c3925cfcb9a11d822792825f8e3e1603e47a444f3e8b5f",
+    "research/data/research/pit_panel.py": "9e6b7f508a284a4768f520d5242aad8b81ff0d3c62f07788b3a3236cbbd24ed7"
+  },
+  "gate_power": {
+    "benchmark_sharpe": 0.1925,
+    "n_observations": 68,
+    "note": "Plausible IR is the MFT-193 review assumption, not an approval. Shape is the current screen document's.",
+    "observations_per_year": 12.142857142857144,
+    "plausible_net_ir": 1.1,
+    "power_at_pilot_floor": 0.3800423109020764
+  },
+  "leg": "longonly",
+  "product": "delivery",
+  "schema": "MFT-181/v1",
+  "status": "DRAFT_NOT_APPROVED",
+  "supersedes_draft": "docs/mft_readiness/promotion_evidence_pack/evidence/a2mom_mft181_protocol_draft_20260930.json",
+  "unresolved_before_approval": [
+    "MFT-234 item 1 (book-vs-benchmark convention) edits momentum_signal.py, which this draft pins: decide it before signing, or re-draft after",
+    "forward_start: a future session open, chosen at signing; nothing before it can count",
+    "a held name with an unadjustable structural event (demerger, rights, suspension, delisting) stops the ledger until a new protocol; the producer never invents an adjustment"
+  ]
+}

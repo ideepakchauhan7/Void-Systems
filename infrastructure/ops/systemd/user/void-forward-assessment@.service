@@ -1,11 +1,16 @@
 [Unit]
-Description=VOID SYSTEMS %i shadow forward assessment (MFT-182, no orders)
+Description=VOID SYSTEMS %i shadow forward capture and assessment (MFT-182/233, no orders)
+# Boot catch-up fires both persistent timers at once; never read a half-built panel.
+After=void-momentum-forward-refresh.service
 
 [Service]
 Type=oneshot
 WorkingDirectory=%h/void-systems
 Environment=PYTHONPATH=research:intelligence
 Environment=AGENT_TEST_MODE=true
+# MFT-233: capture the night's marks and any due decision first; a failure stops
+# the unit before assessment, so a gap is never judged as a quiet day.
+ExecStartPre=%h/void-systems/.venv/bin/python -m data.research.forward_producer --cell %i
 ExecStart=%h/void-systems/.venv/bin/python -m data.research.forward_ledger --cell %i --write
 Nice=15
 NoNewPrivileges=true
