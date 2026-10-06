@@ -82,6 +82,7 @@ AUTHORIZE_URL = "https://api.upstox.com/v3/feed/market-data-feed/authorize"
 # Upstox's Cloudflare edge refuses urllib's default agent (error 1010); same agent as collectors.py.
 USER_AGENT = "Mozilla/5.0 VOID SYSTEMS-Research/1.0"
 
+STALL_SECONDS = 30                     # no frame for this long while connected = reconnect
 START, STOP = "09:14:30", "15:40:30"        # NFO trades to 15:40 since 2026-08-03
 INDEXES = {"NIFTY": "NSE_INDEX|Nifty 50", "BANKNIFTY": "NSE_INDEX|Nifty Bank"}
 INDEX_WIDTH, D30_WIDTH, STOCK_WIDTH, TOP_STOCKS = 5, 3, 2, 30
@@ -629,6 +630,7 @@ class Recorder:
         self.subscribe_record(self.contracts, "open")
         self.log("start", f"{len(self.contracts)} keys, {sum(c.mode == 'full_d30' for c in self.contracts)} full_d30")
         reason = "stop_time"
+        streak = 0      # consecutive failed connections; a connection that delivers frames resets it
         # A run that misses the open is test data: never a counted session, never in spread_daily.
         late = datetime.now(IST) > _at(self.day, "09:15:00")
         if late:
@@ -640,6 +642,7 @@ class Recorder:
                                                  header=[f"User-Agent: {USER_AGENT}"])
                 self.log("connect", f"attempt {self.reconnects}")
                 self.subscribe(ws, self.contracts)
+                last_frame = time.monotonic()
                 while datetime.now(IST) < stop_at:
                     try:
                         opcode, data = ws.recv_data()
@@ -647,9 +650,14 @@ class Recorder:
                         opcode, data = None, b""
                     if opcode in (websocket.ABNF.OPCODE_BINARY, websocket.ABNF.OPCODE_TEXT):
                         self.handle(time.time_ns(), 0 if opcode == websocket.ABNF.OPCODE_BINARY else 1, data)
+                        last_frame, streak = time.monotonic(), 0
                     elif opcode == websocket.ABNF.OPCODE_CLOSE:
                         raise ConnectionError("server closed the feed")
                     now = time.monotonic()
+                    # 400 keys in session never go quiet for this long: an open socket that delivers
+                    # nothing is a stalled feed (lossy line, 2026-10-06: 16 min dead before the server closed).
+                    if now - last_frame > STALL_SECONDS:
+                        raise ConnectionError(f"no frames for {STALL_SECONDS}s")
                     if now - self.last_flush >= 1.0 or len(self.pending) >= 20000:
                         self.flush()
                     if now - self.last_status >= 5.0:
@@ -682,17 +690,22 @@ class Recorder:
                     self.log("auth_refused", f"HTTP {error.code}: {error.read()[:200]!r}")
                     break
                 self.reconnects += 1
+                streak += 1
                 self.log("disconnect", f"HTTPError {error.code}")
-                time.sleep(min(60, 2 ** min(self.reconnects, 6)))
+                if streak > MAX_RECONNECTS:
+                    reason = "too_many_reconnects"
+                    break
+                time.sleep(min(60, 2 ** min(streak, 6)))
             except Exception as error:  # noqa: BLE001 -- any feed failure is a reconnect
                 self.reconnects += 1
+                streak += 1
                 message = f"{type(error).__name__}: {str(error)[:200]}"
                 self.log("disconnect", message)
-                if "limit" in message.lower() or self.reconnects > MAX_RECONNECTS:
+                if "limit" in message.lower() or streak > MAX_RECONNECTS:
                     reason = "connection_limit" if "limit" in message.lower() else "too_many_reconnects"
                     break
                 self.flush()
-                time.sleep(min(60, 2 ** min(self.reconnects, 6)))
+                time.sleep(min(60, 2 ** min(streak, 6)))
         self.flush()
         self.writer.close()
         if reason == "stop_time" and self.frames == 0:
