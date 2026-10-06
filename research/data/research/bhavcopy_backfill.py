@@ -235,17 +235,40 @@ def parse(payload: bytes, day: date, series: tuple[str, ...] = DEFAULT_SERIES) -
     return out
 
 
+# MFT-235: an archive 404 also means "not published yet". Marking it a holiday is
+# permanent (the day is never refetched), which silently dropped 2026-09-29
+# (marked 13:03 that day) and 2026-10-01 (marked at 00:44, before the session).
+CONFIRM_AFTER_DAYS = 7
+
+
+def confirmed_closed(day: date, today: date, path: Path | None = None) -> bool:
+    """A 404 proves a holiday only for an announced one, or for a weekday at least
+    CONFIRM_AFTER_DAYS old outside the announced horizon. Anything else is retried."""
+    try:
+        announced = json.loads((path or ANNOUNCED_HOLIDAYS).read_text(encoding="utf-8"))
+        holidays = set(announced.get("holidays", []))
+        first = date(int(min(holidays)[:4]), 1, 1)
+        horizon = date.fromisoformat(announced["announced_through"])
+    except (OSError, ValueError, KeyError, json.JSONDecodeError):
+        holidays, first, horizon = set(), date.max, date.min
+    if day.isoformat() in holidays:
+        return True
+    return not first <= day <= horizon and day <= today - timedelta(days=CONFIRM_AFTER_DAYS)
+
+
 def backfill(
     days: list[date],
     *,
     root: Path = DEFAULT_ROOT,
     rps: float = 2.0,
     refetch: bool = False,
+    today: date | None = None,
 ) -> tuple[int, int, int]:
     """Fetch each day once, cached to its own file so a rerun resumes.
 
-    Returns (fetched, cached, holidays).
+    Returns (fetched, cached, holidays). An unconfirmed 404 is left unmarked.
     """
+    today = today or date.today()
     pause = 1.0 / rps if rps > 0 else 0.0
     fetched = cached = holidays = 0
     for day in days:
@@ -258,7 +281,9 @@ def backfill(
             continue
 
         payload = fetch(url_for(day))
-        if payload is None:
+        if payload is None and not confirmed_closed(day, today):
+            print(f"{day}: not published (no announced holiday); retried next run", file=sys.stderr)
+        elif payload is None:
             marker.parent.mkdir(parents=True, exist_ok=True)
             marker.write_text("", encoding="utf-8")
             holidays += 1

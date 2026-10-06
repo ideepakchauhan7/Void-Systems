@@ -323,3 +323,22 @@ def test_each_row_names_its_series_and_the_panel_prefers_eq_on_a_double_print(tm
     every = load_frame(tmp_path, TRADABLE_SERIES).set_index("isin")
     assert sorted(every.index) == ["INE002A01018", "INE999Z01011"]
     assert every.loc["INE002A01018", "series"] == "EQ" and every.loc["INE002A01018", "close"] == 1005.0
+
+
+def test_a_404_marks_a_holiday_only_when_announced_or_long_past(tmp_path, monkeypatch) -> None:
+    """MFT-235: an unpublished session must stay fetchable, never become a holiday."""
+    import json as _json
+    from datetime import date
+
+    from data.research import bhavcopy_backfill as bb
+
+    announced = tmp_path / "announced.json"
+    # 2026-10-01 announced here (not in NSE's real list) proves the patched file is read.
+    announced.write_text(_json.dumps({"holidays": ["2026-10-01"], "announced_through": "2026-12-31"}))
+    monkeypatch.setattr(bb, "ANNOUNCED_HOLIDAYS", announced)
+    monkeypatch.setattr(bb, "fetch", lambda url, **_: None)
+    days = [date(2026, 9, 29), date(2026, 10, 1), date(2026, 10, 2)]
+    bb.backfill(days, root=tmp_path, rps=0, today=date(2026, 10, 1))
+    assert [d for d in days if bb.holiday_path(tmp_path, d).exists()] == [date(2026, 10, 1)]
+    assert bb.confirmed_closed(date(2015, 9, 17), date(2026, 10, 6), announced)  # pre-horizon, long past
+    assert not bb.confirmed_closed(date(2026, 9, 29), date(2027, 1, 30), announced)  # inside, unannounced
