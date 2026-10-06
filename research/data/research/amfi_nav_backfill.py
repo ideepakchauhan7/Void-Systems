@@ -87,7 +87,13 @@ def backfill(days: list[date], root: Path = DEFAULT_ROOT, rps: float = 1.0) -> t
             cached += 1
             continue
         listed = listed_isins(day)
-        rows = [r for r in parse(fetch_text(day)) if r["isin"] in listed]
+        try:
+            text = fetch_text(day)
+        except OSError as exc:  # one dead day must not end a 2,800-day run; a rerun retries it
+            print(f"{day}: {type(exc).__name__}: {exc}", flush=True)
+            empty.append(day)
+            continue
+        rows = [r for r in parse(text) if r["isin"] in listed]
         if rows:
             buffer = io.StringIO()
             writer = csv.DictWriter(buffer, FIELDS)
