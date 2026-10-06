@@ -3597,3 +3597,30 @@ Exploratory scoping, no strategy registered, no document emitted. Data and scrip
   - Total buy/sell quantities move, and the 5-level book is the crossed auction book (orders at the band edges, plus market orders).
   - (BSE − NSE) buy/sell imbalance at 15:23 vs the final gap (199 names): corr −0.06, right direction 58% of the time, mean −2.3 bps net. No signal.
 - **Verdict:** the gap is real ex post, but on Upstox data it can't be predicted beforehand, and trading it carries short-delivery risk (no BSE auction trade on 5.2% of name-days). Parked. **The 43 sessions are now seen:** any future cell on this effect must be judged on forward data only.
+
+## 153 · MFT-236: SLB borrow constraints; the A2 dollar-neutral short leg is 5% implementable and loses money even in theory
+
+*2026-10-06 · Measurement · A2 Momentum · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-236-2026-10-06.md`. Module `research/data/research/slb_borrow.py` (commit `6020b95ac`; pinned backtester untouched). Data: NSE SLB bhavcopy, 2,801 of 2,803 sessions 2015-06 → 2026-10. Report: `intelligence/agents/reports/slb_borrow_20261006/`.
+
+- **Rule:** a short decided on day d opens only if, on the previous session's data:
+  - the stock is SLB-eligible;
+  - borrow was executed in a series covering 31 days;
+  - the quantity covers the position;
+  - the fee is at most 12%/yr;
+  - the short is at most 10% of ADV.
+
+  Otherwise it is rejected and logged. Expiry forces a rollover or an exit. There are no naked shorts. Realistic mode is the official result; theoretical, conservative and optimistic are reported alongside.
+- **A2 dollar-neutral 12-1 quintile, ₹5M, 11.3 years** (net %/yr of capital):
+
+  | Leg | Net %/yr |
+  |---|---|
+  | Long leg | **+10.36** |
+  | Short leg, theoretical | **−2.61** |
+  | Short leg, realistic | −0.29 |
+  | Short leg, conservative | −0.08 |
+
+  Realistic: 93.4% of 9,334 borrow attempts rejected or UNKNOWN; 5.0% of short exposure implemented; average fee 3.77%/yr; 398 forced exits.
+- **Reading:** the neutral cell's short leg cannot be held at this desk, and it lost money even unconstrained. All capturable alpha is in the long leg, which supports a2mom's long-only shape. The neutral cell's P 0.9176 is not a deployable figure.
+- **Not applied:** making borrow feasibility binding in the ranker would move the A2 pool benchmark (and a2mom's P). It needs that effect computed first and a named approval.

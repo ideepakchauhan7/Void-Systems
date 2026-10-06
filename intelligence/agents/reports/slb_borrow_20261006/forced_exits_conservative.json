@@ -1,0 +1,1580 @@
+[
+ {
+  "date": "2016-09-01",
+  "symbol": "NSE_EQ_INE062A01020",
+  "shares": 100,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2016-11-03",
+  "symbol": "NSE_EQ_INE018A01030",
+  "shares": 23,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2016-11-03",
+  "symbol": "NSE_EQ_INE326A01037",
+  "shares": 15,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2016-11-03",
+  "symbol": "NSE_EQ_INE044A01036",
+  "shares": 30,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2016-11-03",
+  "symbol": "NSE_EQ_INE075A01022",
+  "shares": 253,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2016-12-01",
+  "symbol": "NSE_EQ_INE397D01024",
+  "shares": 79,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2016-12-01",
+  "symbol": "NSE_EQ_INE298A01020",
+  "shares": 27,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2016-12-01",
+  "symbol": "NSE_EQ_INE089A01023",
+  "shares": 34,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2016-12-01",
+  "symbol": "NSE_EQ_INE049B01025",
+  "shares": 28,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2017-01-05",
+  "symbol": "NSE_EQ_INE326A01037",
+  "shares": 15,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2017-01-05",
+  "symbol": "NSE_EQ_INE854D01024",
+  "shares": 60,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2017-01-05",
+  "symbol": "NSE_EQ_INE075A01022",
+  "shares": 265,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2017-04-06",
+  "symbol": "NSE_EQ_INE009A01021",
+  "shares": 46,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2017-04-06",
+  "symbol": "NSE_EQ_INE075A01022",
+  "shares": 254,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2017-06-01",
+  "symbol": "NSE_EQ_INE009A01021",
+  "shares": 50,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2017-09-07",
+  "symbol": "NSE_EQ_INE326A01037",
+  "shares": 22,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2017-11-02",
+  "symbol": "NSE_EQ_INE101A01026",
+  "shares": 36,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2017-11-02",
+  "symbol": "NSE_EQ_IN9155A01020",
+  "shares": 102,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2017-11-02",
+  "symbol": "NSE_EQ_INE155A01022",
+  "shares": 94,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2018-02-01",
+  "symbol": "NSE_EQ_INE028A01039",
+  "shares": 141,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2018-06-07",
+  "symbol": "NSE_EQ_INE020B01018",
+  "shares": 244,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2018-06-07",
+  "symbol": "NSE_EQ_IN9155A01020",
+  "shares": 122,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2018-07-05",
+  "symbol": "NSE_EQ_INE477A01012",
+  "shares": 61,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2018-09-06",
+  "symbol": "NSE_EQ_INE115A01026",
+  "shares": 44,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2018-12-06",
+  "symbol": "NSE_EQ_INE202B01012",
+  "shares": 101,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2018-12-06",
+  "symbol": "NSE_EQ_INE094A01015",
+  "shares": 153,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2019-04-04",
+  "symbol": "NSE_EQ_INE155A01022",
+  "shares": 217,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-02-06",
+  "symbol": "NSE_EQ_INE406A01037",
+  "shares": 48,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-02-06",
+  "symbol": "NSE_EQ_INE274G01010",
+  "shares": 107,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-03-05",
+  "symbol": "NSE_EQ_INE935A01035",
+  "shares": 74,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-03-05",
+  "symbol": "NSE_EQ_INE976G01028",
+  "shares": 81,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-04-03",
+  "symbol": "NSE_EQ_INE148I01020",
+  "shares": 94,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-04-03",
+  "symbol": "NSE_EQ_INE256A01028",
+  "shares": 98,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-06-04",
+  "symbol": "NSE_EQ_INE095A01012",
+  "shares": 50,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-08-06",
+  "symbol": "NSE_EQ_INE171A01029",
+  "shares": 458,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-08-06",
+  "symbol": "NSE_EQ_INE095A01012",
+  "shares": 49,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-09-03",
+  "symbol": "NSE_EQ_INE238A01034",
+  "shares": 54,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-11-05",
+  "symbol": "NSE_EQ_INE545U01014",
+  "shares": 79,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-11-05",
+  "symbol": "NSE_EQ_INE095A01012",
+  "shares": 39,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-11-05",
+  "symbol": "NSE_EQ_INE976G01028",
+  "shares": 132,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2020-12-03",
+  "symbol": "NSE_EQ_INE774D01024",
+  "shares": 193,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-01-07",
+  "symbol": "NSE_EQ_INE029A01011",
+  "shares": 124,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-04-05",
+  "symbol": "NSE_EQ_INE522F01014",
+  "shares": 150,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-04-05",
+  "symbol": "NSE_EQ_INE242A01010",
+  "shares": 350,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-04-05",
+  "symbol": "NSE_EQ_INE976G01028",
+  "shares": 97,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-04-05",
+  "symbol": "NSE_EQ_INE334L01012",
+  "shares": 94,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-05-06",
+  "symbol": "NSE_EQ_INE528G01019",
+  "shares": 1483,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-06-03",
+  "symbol": "NSE_EQ_INE376G01013",
+  "shares": 60,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-06-03",
+  "symbol": "NSE_EQ_INE259A01022",
+  "shares": 15,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-06-03",
+  "symbol": "NSE_EQ_INE016A01026",
+  "shares": 43,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-08-05",
+  "symbol": "NSE_EQ_INE545U01014",
+  "shares": 70,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-08-05",
+  "symbol": "NSE_EQ_INE102D01028",
+  "shares": 23,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-08-05",
+  "symbol": "NSE_EQ_INE158A01026",
+  "shares": 8,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-08-05",
+  "symbol": "NSE_EQ_INE030A01027",
+  "shares": 9,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-08-05",
+  "symbol": "NSE_EQ_INE765G01017",
+  "shares": 14,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-09-02",
+  "symbol": "NSE_EQ_INE176A01010",
+  "shares": 13,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-09-02",
+  "symbol": "NSE_EQ_INE397D01024",
+  "shares": 36,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-09-02",
+  "symbol": "NSE_EQ_INE376G01013",
+  "shares": 59,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-09-02",
+  "symbol": "NSE_EQ_INE002S01010",
+  "shares": 19,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-09-02",
+  "symbol": "NSE_EQ_INE002A01018",
+  "shares": 20,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-10-07",
+  "symbol": "NSE_EQ_INE406A01037",
+  "shares": 32,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-10-07",
+  "symbol": "NSE_EQ_INE216A01022",
+  "shares": 5,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-11-08",
+  "symbol": "NSE_EQ_INE585B01010",
+  "shares": 3,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-11-08",
+  "symbol": "NSE_EQ_INE002A01018",
+  "shares": 18,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-12-02",
+  "symbol": "NSE_EQ_INE917I01010",
+  "shares": 6,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-12-02",
+  "symbol": "NSE_EQ_INE029A01011",
+  "shares": 112,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2021-12-02",
+  "symbol": "NSE_EQ_INE182A01018",
+  "shares": 4,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-01-06",
+  "symbol": "NSE_EQ_INE066A01013",
+  "shares": 9,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-01-06",
+  "symbol": "NSE_EQ_INE030A01027",
+  "shares": 10,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-02-03",
+  "symbol": "NSE_EQ_INE545U01014",
+  "shares": 94,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-02-03",
+  "symbol": "NSE_EQ_INE095A01012",
+  "shares": 26,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-02-03",
+  "symbol": "NSE_EQ_INE585B01010",
+  "shares": 3,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-02-03",
+  "symbol": "NSE_EQ_INE976G01028",
+  "shares": 187,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-02-03",
+  "symbol": "NSE_EQ_INE716A01013",
+  "shares": 13,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE438A01022",
+  "shares": 123,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE885A01032",
+  "shares": 42,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE029A01011",
+  "shares": 131,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE259A01022",
+  "shares": 15,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE089A01023",
+  "shares": 27,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE001A01036",
+  "shares": 9,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE040A01026",
+  "shares": 32,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE795G01014",
+  "shares": 43,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE158A01026",
+  "shares": 9,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE765G01017",
+  "shares": 17,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE115A01026",
+  "shares": 65,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE326A01037",
+  "shares": 31,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE347G01014",
+  "shares": 111,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-04-07",
+  "symbol": "NSE_EQ_INE716A01013",
+  "shares": 14,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-05-05",
+  "symbol": "NSE_EQ_INE545U01014",
+  "shares": 69,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-05-05",
+  "symbol": "NSE_EQ_INE127D01025",
+  "shares": 22,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-06-02",
+  "symbol": "NSE_EQ_INE933S01016",
+  "shares": 9,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-07-07",
+  "symbol": "NSE_EQ_INE326A01037",
+  "shares": 38,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-07-07",
+  "symbol": "NSE_EQ_INE331A01037",
+  "shares": 37,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-07-07",
+  "symbol": "NSE_EQ_INE114A01011",
+  "shares": 310,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-08-04",
+  "symbol": "NSE_EQ_INE406A01037",
+  "shares": 46,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-08-04",
+  "symbol": "NSE_EQ_INE070A01015",
+  "shares": 1,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-09-01",
+  "symbol": "NSE_EQ_INE180A01020",
+  "shares": 27,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-10-06",
+  "symbol": "NSE_EQ_INE483C01032",
+  "shares": 29,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-11-03",
+  "symbol": "NSE_EQ_INE885A01032",
+  "shares": 48,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-11-03",
+  "symbol": "NSE_EQ_INE029A01011",
+  "shares": 154,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-11-03",
+  "symbol": "NSE_EQ_INE836A01035",
+  "shares": 83,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-11-03",
+  "symbol": "NSE_EQ_INE591G01017",
+  "shares": 35,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-11-03",
+  "symbol": "NSE_EQ_INE180A01020",
+  "shares": 30,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-11-03",
+  "symbol": "NSE_EQ_INE669C01036",
+  "shares": 23,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2022-11-03",
+  "symbol": "NSE_EQ_INE010B01027",
+  "shares": 60,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-01-05",
+  "symbol": "NSE_EQ_INE010V01017",
+  "shares": 6,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-01-05",
+  "symbol": "NSE_EQ_INE522D01027",
+  "shares": 201,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-02-02",
+  "symbol": "NSE_EQ_INE769A01020",
+  "shares": 38,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-02-02",
+  "symbol": "NSE_EQ_INE406A01037",
+  "shares": 53,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-02-02",
+  "symbol": "NSE_EQ_INE844O01030",
+  "shares": 54,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-02-02",
+  "symbol": "NSE_EQ_INE022Q01012",
+  "shares": 165,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-02-02",
+  "symbol": "NSE_EQ_INE797F01012",
+  "shares": 45,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-02-02",
+  "symbol": "NSE_EQ_INE947Q01010",
+  "shares": 62,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-02-02",
+  "symbol": "NSE_EQ_INE214T01019",
+  "shares": 5,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-02-02",
+  "symbol": "NSE_EQ_INE356A01018",
+  "shares": 11,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-02-02",
+  "symbol": "NSE_EQ_INE881D01027",
+  "shares": 7,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-02-02",
+  "symbol": "NSE_EQ_INE226A01021",
+  "shares": 28,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-04-06",
+  "symbol": "NSE_EQ_INE797F01012",
+  "shares": 52,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-04-06",
+  "symbol": "NSE_EQ_INE947Q01010",
+  "shares": 73,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-04-06",
+  "symbol": "NSE_EQ_INE356A01018",
+  "shares": 11,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-04-06",
+  "symbol": "NSE_EQ_INE226A01021",
+  "shares": 28,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-05-04",
+  "symbol": "NSE_EQ_INE100A01010",
+  "shares": 3,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-05-04",
+  "symbol": "NSE_EQ_INE545U01014",
+  "shares": 101,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-05-04",
+  "symbol": "NSE_EQ_INE361B01024",
+  "shares": 7,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-05-04",
+  "symbol": "NSE_EQ_INE669C01036",
+  "shares": 20,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-06-01",
+  "symbol": "NSE_EQ_INE947Q01010",
+  "shares": 69,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-07-06",
+  "symbol": "NSE_EQ_INE100A01010",
+  "shares": 3,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-07-06",
+  "symbol": "NSE_EQ_INE356A01018",
+  "shares": 11,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-08-03",
+  "symbol": "NSE_EQ_INE376G01013",
+  "shares": 85,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-08-03",
+  "symbol": "NSE_EQ_INE180A01020",
+  "shares": 28,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-08-03",
+  "symbol": "NSE_EQ_INE226A01021",
+  "shares": 29,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-09-07",
+  "symbol": "NSE_EQ_INE169A01031",
+  "shares": 21,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-09-07",
+  "symbol": "NSE_EQ_INE113A01013",
+  "shares": 37,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-09-07",
+  "symbol": "NSE_EQ_INE306R01017",
+  "shares": 31,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-09-07",
+  "symbol": "NSE_EQ_INE140A01024",
+  "shares": 21,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-10-05",
+  "symbol": "NSE_EQ_INE030A01027",
+  "shares": 9,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-10-05",
+  "symbol": "NSE_EQ_INE226A01021",
+  "shares": 26,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-11-02",
+  "symbol": "NSE_EQ_INE021A01026",
+  "shares": 7,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-11-02",
+  "symbol": "NSE_EQ_INE066A01013",
+  "shares": 6,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-11-02",
+  "symbol": "NSE_EQ_INE237A01028",
+  "shares": 65,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-11-02",
+  "symbol": "NSE_EQ_INE318A01026",
+  "shares": 18,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-12-07",
+  "symbol": "NSE_EQ_INE918I01018",
+  "shares": 13,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-12-07",
+  "symbol": "NSE_EQ_INE176A01010",
+  "shares": 14,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-12-07",
+  "symbol": "NSE_EQ_INE666D01022",
+  "shares": 52,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-12-07",
+  "symbol": "NSE_EQ_INE227W01023",
+  "shares": 16,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-12-07",
+  "symbol": "NSE_EQ_INE686Y01026",
+  "shares": 5,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-12-07",
+  "symbol": "NSE_EQ_INE09N301011",
+  "shares": 8,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-12-07",
+  "symbol": "NSE_EQ_INE388Y01029",
+  "shares": 131,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-12-07",
+  "symbol": "NSE_EQ_INE002A01018",
+  "shares": 19,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-12-07",
+  "symbol": "NSE_EQ_INE258G01013",
+  "shares": 56,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2023-12-07",
+  "symbol": "NSE_EQ_INE092A01019",
+  "shares": 23,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-01-04",
+  "symbol": "NSE_EQ_INE100A01010",
+  "shares": 3,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-01-04",
+  "symbol": "NSE_EQ_INE844O01030",
+  "shares": 56,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-01-04",
+  "symbol": "NSE_EQ_INE018E01016",
+  "shares": 30,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-02-01",
+  "symbol": "NSE_EQ_INE176A01010",
+  "shares": 13,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-02-01",
+  "symbol": "NSE_EQ_INE040A01026",
+  "shares": 26,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-02-01",
+  "symbol": "NSE_EQ_INE237A01028",
+  "shares": 60,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-02-01",
+  "symbol": "NSE_EQ_INE048G01018",
+  "shares": 5,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-02-01",
+  "symbol": "NSE_EQ_INE686F01025",
+  "shares": 12,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-04-04",
+  "symbol": "NSE_EQ_INE021A01026",
+  "shares": 8,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-04-04",
+  "symbol": "NSE_EQ_INE100A01010",
+  "shares": 3,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-04-04",
+  "symbol": "NSE_EQ_INE038A01020",
+  "shares": 41,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-04-04",
+  "symbol": "NSE_EQ_INE009A01021",
+  "shares": 13,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-04-04",
+  "symbol": "NSE_EQ_INE196A01026",
+  "shares": 43,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-05-02",
+  "symbol": "NSE_EQ_INE176A01010",
+  "shares": 17,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-05-02",
+  "symbol": "NSE_EQ_INE040A01026",
+  "shares": 30,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-06-06",
+  "symbol": "NSE_EQ_INE018E01016",
+  "shares": 32,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-06-06",
+  "symbol": "NSE_EQ_INE467B01029",
+  "shares": 6,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-07-04",
+  "symbol": "NSE_EQ_INE918I01018",
+  "shares": 14,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-08-01",
+  "symbol": "NSE_EQ_INE296A01016",
+  "shares": 33,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-08-01",
+  "symbol": "NSE_EQ_INE119A01028",
+  "shares": 48,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-08-01",
+  "symbol": "NSE_EQ_INE092T01019",
+  "shares": 287,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-08-01",
+  "symbol": "NSE_EQ_INE154A01025",
+  "shares": 47,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-09-05",
+  "symbol": "NSE_EQ_INE006I01046",
+  "shares": 10,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-09-05",
+  "symbol": "NSE_EQ_INE216A01022",
+  "shares": 4,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-09-05",
+  "symbol": "NSE_EQ_INE214T01019",
+  "shares": 4,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-09-05",
+  "symbol": "NSE_EQ_INE018E01016",
+  "shares": 32,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-09-05",
+  "symbol": "NSE_EQ_INE092A01019",
+  "shares": 20,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-09-05",
+  "symbol": "NSE_EQ_INE280A01028",
+  "shares": 6,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-10-03",
+  "symbol": "NSE_EQ_INE040A01026",
+  "shares": 27,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-10-03",
+  "symbol": "NSE_EQ_INE002A01018",
+  "shares": 16,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-11-07",
+  "symbol": "NSE_EQ_INE702C01019",
+  "shares": 15,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-11-07",
+  "symbol": "NSE_EQ_INE021A01026",
+  "shares": 8,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-11-07",
+  "symbol": "NSE_EQ_INE006I01046",
+  "shares": 11,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-11-07",
+  "symbol": "NSE_EQ_INE463A01038",
+  "shares": 38,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-11-07",
+  "symbol": "NSE_EQ_INE666D01022",
+  "shares": 48,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-11-07",
+  "symbol": "NSE_EQ_INE872J01023",
+  "shares": 121,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-11-07",
+  "symbol": "NSE_EQ_INE419U01012",
+  "shares": 29,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-11-07",
+  "symbol": "NSE_EQ_INE864I01014",
+  "shares": 13,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-11-07",
+  "symbol": "NSE_EQ_INE089C01029",
+  "shares": 252,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-11-07",
+  "symbol": "NSE_EQ_INE0DYJ01015",
+  "shares": 45,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-11-07",
+  "symbol": "NSE_EQ_INE670A01012",
+  "shares": 3,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-11-07",
+  "symbol": "NSE_EQ_INE054A01027",
+  "shares": 44,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2024-12-05",
+  "symbol": "NSE_EQ_INE092T01019",
+  "shares": 364,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-01-02",
+  "symbol": "NSE_EQ_INE021A01026",
+  "shares": 10,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-01-02",
+  "symbol": "NSE_EQ_INE030A01027",
+  "shares": 9,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-01-02",
+  "symbol": "NSE_EQ_INE237A01028",
+  "shares": 64,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-01-02",
+  "symbol": "NSE_EQ_INE239A01016",
+  "shares": 21,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-01-02",
+  "symbol": "NSE_EQ_INE280A01028",
+  "shares": 7,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-02-06",
+  "symbol": "NSE_EQ_INE545U01014",
+  "shares": 145,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-02-06",
+  "symbol": "NSE_EQ_INE00LO01017",
+  "shares": 4,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-02-06",
+  "symbol": "NSE_EQ_INE670A01012",
+  "shares": 3,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-02-06",
+  "symbol": "NSE_EQ_INE551W01018",
+  "shares": 684,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-03-06",
+  "symbol": "NSE_EQ_INE012A01025",
+  "shares": 11,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-03-06",
+  "symbol": "NSE_EQ_INE238A01034",
+  "shares": 23,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-03-06",
+  "symbol": "NSE_EQ_INE111A01017",
+  "shares": 37,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-03-06",
+  "symbol": "NSE_EQ_INE335Y01012",
+  "shares": 28,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-05-02",
+  "symbol": "NSE_EQ_INE844O01030",
+  "shares": 57,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-06-05",
+  "symbol": "NSE_EQ_INE399L01023",
+  "shares": 34,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-06-05",
+  "symbol": "NSE_EQ_INE136B01020",
+  "shares": 17,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-06-05",
+  "symbol": "NSE_EQ_INE511C01022",
+  "shares": 57,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-07-03",
+  "symbol": "NSE_EQ_INE160A01022",
+  "shares": 220,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-07-03",
+  "symbol": "NSE_EQ_INE002L01015",
+  "shares": 242,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-07-03",
+  "symbol": "NSE_EQ_INE142M01025",
+  "shares": 30,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-07-03",
+  "symbol": "NSE_EQ_INE155A01022",
+  "shares": 54,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-08-07",
+  "symbol": "NSE_EQ_INE844O01030",
+  "shares": 55,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-10-03",
+  "symbol": "NSE_EQ_INE117A01022",
+  "shares": 4,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-12-02",
+  "symbol": "NSE_EQ_INE259A01022",
+  "shares": 10,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-12-02",
+  "symbol": "NSE_EQ_INE288B01029",
+  "shares": 15,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-12-02",
+  "symbol": "NSE_EQ_INE202E01016",
+  "shares": 153,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-12-02",
+  "symbol": "NSE_EQ_INE980O01024",
+  "shares": 23,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-12-02",
+  "symbol": "NSE_EQ_INE870H01013",
+  "shares": 487,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-12-02",
+  "symbol": "NSE_EQ_INE074A01025",
+  "shares": 75,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-12-02",
+  "symbol": "NSE_EQ_INE399G01015",
+  "shares": 43,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-12-02",
+  "symbol": "NSE_EQ_INE002L01015",
+  "shares": 305,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2025-12-02",
+  "symbol": "NSE_EQ_INE670A01012",
+  "shares": 4,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-01-06",
+  "symbol": "NSE_EQ_INE006I01046",
+  "shares": 16,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-01-06",
+  "symbol": "NSE_EQ_INE377Y01014",
+  "shares": 226,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-01-06",
+  "symbol": "NSE_EQ_INE483S01020",
+  "shares": 1235,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-01-06",
+  "symbol": "NSE_EQ_INE010V01017",
+  "shares": 5,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-02-03",
+  "symbol": "NSE_EQ_INE670A01012",
+  "shares": 4,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE242C01024",
+  "shares": 44,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE03QK01018",
+  "shares": 61,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE288B01029",
+  "shares": 14,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE069I01010",
+  "shares": 352,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE548A01028",
+  "shares": 344,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE0Q9301021",
+  "shares": 71,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE209L01016",
+  "shares": 88,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE980O01024",
+  "shares": 28,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE918Z01012",
+  "shares": 6,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE074A01025",
+  "shares": 74,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE002L01015",
+  "shares": 322,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE152A01029",
+  "shares": 7,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE615H01020",
+  "shares": 33,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-03-04",
+  "symbol": "NSE_EQ_INE691A01018",
+  "shares": 796,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-04-07",
+  "symbol": "NSE_EQ_INE136B01020",
+  "shares": 25,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-04-07",
+  "symbol": "NSE_EQ_INE154A01025",
+  "shares": 79,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-04-07",
+  "symbol": "NSE_EQ_INE0LXG01040",
+  "shares": 935,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-04-07",
+  "symbol": "NSE_EQ_INE0DK501011",
+  "shares": 151,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-04-07",
+  "symbol": "NSE_EQ_INE399G01015",
+  "shares": 42,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-04-07",
+  "symbol": "NSE_EQ_INE010J01012",
+  "shares": 54,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-05-05",
+  "symbol": "NSE_EQ_INE075A01022",
+  "shares": 116,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-06-02",
+  "symbol": "NSE_EQ_INE053F01010",
+  "shares": 224,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-06-02",
+  "symbol": "NSE_EQ_INE0LXG01040",
+  "shares": 639,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-06-02",
+  "symbol": "NSE_EQ_INE467B01029",
+  "shares": 9,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-07-07",
+  "symbol": "NSE_EQ_INE260B01028",
+  "shares": 10,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-07-07",
+  "symbol": "NSE_EQ_INE603J01030",
+  "shares": 8,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-07-07",
+  "symbol": "NSE_EQ_INE670A01012",
+  "shares": 5,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-08-04",
+  "symbol": "NSE_EQ_INE053F01010",
+  "shares": 260,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-08-04",
+  "symbol": "NSE_EQ_INE154A01025",
+  "shares": 82,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-08-04",
+  "symbol": "NSE_EQ_INE209L01016",
+  "shares": 88,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-08-04",
+  "symbol": "NSE_EQ_INE467B01029",
+  "shares": 11,
+  "reason": "borrow_expired_no_rollover"
+ },
+ {
+  "date": "2026-08-04",
+  "symbol": "NSE_EQ_INE849A01012",
+  "shares": 7,
+  "reason": "borrow_expired_no_rollover"
+ }
+]
