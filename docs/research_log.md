@@ -3572,3 +3572,28 @@ Record: `docs/mft_readiness/evidence/mft-230-2026-10-06.md`. The one cell regist
   - The gates were read in a scratch run that bypassed only data-quality eligibility, because platform data quality is `PARTIAL`.
 - **Against the prediction:** items 2–4 held (gross t ≥ 2, deflated_sharpe fails, REJECT). Item 1 missed: the universe is too thin before 2020, not 2015–17.
 - **Reading:** the inefficiency is real gross, but it lives in thin units, the same wall as A2c/A8b/A15b. No variant is to be run. A20 is closed.
+
+## 152 · NSE/BSE closing-auction gap: real ex post, not tradable on what Upstox shows; cash-and-carry re-costed and still closed (exploratory)
+
+*2026-10-06 · Measurement · Cross-exchange (A15 idea) / A10 · status: Current*
+
+Exploratory scoping, no strategy registered, no document emitted. Data and scripts: `research/data/lake/reference/bse_minutes/` (NSE + BSE 1-minute candles, 211 stock-futures names, 2026-08-03 → 2026-10-05, deliberately outside the default lake root) and `research/data/lake/reference/cas_auction_feed/` (code, the live auction recording, `summary_2026-10-06.csv`).
+
+- **Cost correction.** A same-day buy on one exchange and sell on the other nets under clearing interoperability and pays **intraday rates: 3.55 bps** round trip at ₹10L (Flattrade), not the delivery stack. Millisecond NSE/BSE arbitrage stays out (research_status #23): gaps are under 1 bps, and colocated desks take them.
+- **A10 cash-and-carry re-costed at Flattrade rates.** Round trip 28.1 bps (unwinding both legs) or 27.7 bps (physical settlement). At 5 / 6.5 / 7.5 %/yr implied carry it nets 1.6–4.2 %/yr, below gate 1's 6.5 %/yr hurdle. It stays closed: it's a financing trade.
+- **Closing-auction gap, ex post (43 sessions, 2026-08-03 → 10-01).** The prediction was written before the pull (sha256 `1be10127…`) and **failed on every item**:
+
+  | Measure | Predicted | Actual |
+  |---|---|---|
+  | Median \|BSE − NSE\| auction gap | ≤ 1 tick | **16.2 bps** (tick 0.45 bps) |
+  | Name-days > 5 bps | < 10% | **80.6%** |
+  | Tradable value (BSE auction) | < ₹1L | ₹2.9L median |
+  | Ex-post ceiling | < ₹5k/session | ₹3.3L median at 100% of the BSE auction |
+
+  Mechanism: corr(gap, −NSE auction move) is 0.64. NSE's auction moves a median 23 bps from the 15:14 price, and the thin, separate BSE auction doesn't follow. The top 3 sessions carry 43% of the ceiling.
+  - Continuous-session minute gaps lasting into the next minute: 4.3% of name-minutes (3.8% with a 2-tick floor, a post-hoc check), netting a median 3.6 bps. These are last-trade prints, so it reads as spread and stale prints. Closed.
+- **Live recording, 2026-10-06** (15:00 → 15:23:19; power was lost before the freeze):
+  - Upstox streams **no indicative auction price**: the last-traded price stays frozen during order entry.
+  - Total buy/sell quantities move, and the 5-level book is the crossed auction book (orders at the band edges, plus market orders).
+  - (BSE − NSE) buy/sell imbalance at 15:23 vs the final gap (199 names): corr −0.06, right direction 58% of the time, mean −2.3 bps net. No signal.
+- **Verdict:** the gap is real ex post, but on Upstox data it can't be predicted beforehand, and trading it carries short-delivery risk (no BSE auction trade on 5.2% of name-days). Parked. **The 43 sessions are now seen:** any future cell on this effect must be judged on forward data only.
