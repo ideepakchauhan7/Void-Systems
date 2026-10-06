@@ -3548,7 +3548,7 @@ Records: `docs/mft_readiness/evidence/mft-232-2026-10-06.md`, `mft-233-2026-10-0
 
 `bar_backtester.py` is untouched, because the a2mom forward protocol pins it. Record: `docs/mft_readiness/evidence/mft-234-item2-2026-10-06.md`.
 
-## 149 · A20 ETF discount to NAV: REJECT 6/12; the discount closes gross (t 2.82) but daily churn and ₹28k capacity per leg kill it
+## 151 · A20 ETF discount to NAV: REJECT 6/12; the discount closes gross (t 2.82) but daily churn and ₹28k capacity per leg kill it
 
 *2026-10-06 · Study · Research tooling · status: Current*
 
