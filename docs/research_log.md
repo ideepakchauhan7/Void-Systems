@@ -3547,3 +3547,28 @@ Records: `docs/mft_readiness/evidence/mft-232-2026-10-06.md`, `mft-233-2026-10-0
 **Effect.** Re-scoring all 121 cells changes nothing; the change binds from A20's run.
 
 `bar_backtester.py` is untouched, because the a2mom forward protocol pins it. Record: `docs/mft_readiness/evidence/mft-234-item2-2026-10-06.md`.
+
+## 149 · A20 ETF discount to NAV: REJECT 6/12; the discount closes gross (t 2.82) but daily churn and ₹28k capacity per leg kill it
+
+*2026-10-06 · Study · Research tooling · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-230-2026-10-06.md`. The one cell registered in log 148, run once with the default `--end-date 2026-09-16`.
+
+- **Data:** AMFI NAV for 2,796 of 2,800 days. The 4 missing dates are probably Muhurat sessions, for which AMFI publishes no NAV. At least 10 units are eligible only from 2020-03-24; 115 units are ever eligible.
+- **Result:**
+
+  | Measure | Reading |
+  |---|---|
+  | Gross selection excess | +9.33 %/yr, t 2.82 |
+  | Eras | t 2.19 / 2.06 |
+  | OOS **net** excess per observation | **−0.0155** (n 1,292) |
+  | Deflated P | **0.2884** |
+  | Net edge | 8.98 bps |
+  | Capacity | **₹27,679 per leg** (3 legs) |
+  | Worst 12-month excess | −14.6% |
+  | Edge at 10 bps per side | −7.06 bps |
+
+- **Verdict: REJECT 6/12.** Failed gates: net_edge, deflated_sharpe, signal_half_life, capacity, drawdown, cost_stress.
+  - The gates were read in a scratch run that bypassed only data-quality eligibility, because platform data quality is `PARTIAL`.
+- **Against the prediction:** items 2–4 held (gross t ≥ 2, deflated_sharpe fails, REJECT). Item 1 missed: the universe is too thin before 2020, not 2015–17.
+- **Reading:** the inefficiency is real gross, but it lives in thin units, the same wall as A2c/A8b/A15b. No variant is to be run. A20 is closed.
