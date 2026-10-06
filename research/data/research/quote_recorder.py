@@ -629,6 +629,10 @@ class Recorder:
         self.subscribe_record(self.contracts, "open")
         self.log("start", f"{len(self.contracts)} keys, {sum(c.mode == 'full_d30' for c in self.contracts)} full_d30")
         reason = "stop_time"
+        # A run that misses the open is test data: never a counted session, never in spread_daily.
+        late = datetime.now(IST) > _at(self.day, "09:15:00")
+        if late:
+            self.log("late_start", "missed the open; test data only, not a session")
         while datetime.now(IST) < stop_at:
             try:
                 url = authorize(token)
@@ -693,11 +697,13 @@ class Recorder:
         self.writer.close()
         if reason == "stop_time" and self.frames == 0:
             reason = "no_frames"
+        if reason == "stop_time" and late:
+            reason = "late_start"
         if reason == "stop_time":
             self._db(lambda c: self.log("summarized", f"{summarize_day(c, self.day)} spread_daily rows"))
         self.status(f"stopped:{reason}")
         self.log("stop", reason)
-        return 0 if reason == "stop_time" else 1
+        return 0 if reason in ("stop_time", "late_start") else 1
 
 
 def authorize(token: str) -> str:
@@ -897,8 +903,15 @@ def summarize_day(client, day: date) -> int:
 def cmd_summarize(args) -> int:
     client = clickhouse()
     ensure_schema(client)
-    days = [args.date] if args.date else [r[0] for r in client.query(
-        f"SELECT DISTINCT toDate(exch_ts) FROM {CH_DB}.book_ticks ORDER BY 1").result_rows]
+    # Only complete sessions (stopped on time after a run that caught the open) are summarised.
+    days = [r[0] for r in client.query(
+        f"SELECT DISTINCT day FROM {CH_DB}.recorder_runs WHERE event = 'stop' AND detail = 'stop_time' ORDER BY 1"
+    ).result_rows]
+    if args.date:
+        if args.date not in days:
+            print(f"{args.date}: not a complete session; not summarised")
+            return 1
+        days = [args.date]
     for day in days:
         print(f"{day}: {summarize_day(client, day)} summary rows")
     return 0
