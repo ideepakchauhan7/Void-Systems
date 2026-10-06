@@ -17,6 +17,10 @@ from agents.research.alpha_statistics import deflated_sharpe_ratio
 
 ADOPTION_DATE = date(2026, 10, 1)
 STRESS_BPS = 10.0
+# MFT-234 item 2 (approved 2026-10-06): the emitter calls any book that is not
+# plain equity delivery "intraday", so an ETF delivery book drew the intraday
+# day-loss limit (Rs 15,000 on Rs 5M, -0.3%). The cost class decides the product.
+DELIVERY_CLASSES = {"equity_delivery", "equity_etf_delivery"}
 
 
 def _number(value):
@@ -84,6 +88,9 @@ def evaluate_risk_cost_gates(evidence, deflated: dict) -> list:
             gates.append(Gate("drawdown", ok, f"worst trailing-252-session selection excess {worst}; required > -0.125"))
         else:
             drawdown, worst = _number(risk.get("max_drawdown_frac")), _number(risk.get("worst_session_frac"))
+            classes = (evidence.cost_sensitivity or {}).get("instrument_class")
+            if isinstance(classes, list) and classes and set(classes) <= DELIVERY_CLASSES:
+                product = "delivery"
             limit = .07 if product == "delivery" else 15000.0 / capital
             ok = (drawdown is not None and 0 <= drawdown < .25 and worst is not None and worst > -limit)
             gates.append(Gate("drawdown", ok, f"absolute drawdown {drawdown}, required < 0.25; worst session {worst}, required > {-limit}"))

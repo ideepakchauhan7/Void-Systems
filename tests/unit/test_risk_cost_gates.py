@@ -87,3 +87,24 @@ def test_cost_stress_charges_edge_and_significance() -> None:
     assert not _gate(evaluate_risk_cost_gates(_evidence(risk=risk, cost_sensitivity=heavy), deflated), "cost_stress").passed
     # 8 bps x 2 fills eats a 20 bps edge against the 10 bps hurdle.
     assert not _gate(evaluate_risk_cost_gates(_evidence(risk=risk, cost_sensitivity=cheap, net_edge_bps=20.0), deflated), "cost_stress").passed
+
+
+def test_the_cost_class_not_the_emitters_label_decides_a_delivery_book() -> None:
+    """MFT-234 item 2: an ETF delivery book was labelled intraday and judged by Rs 15,000 a day."""
+    days = pd.bdate_range("2020-01-01", periods=300)
+    net = "net book return per session, out of sample"
+    series = {"basis": net, "sharpe": 0.1, "n": 300, "skewness": 0.0, "kurtosis": 3.0,
+              "std_per_observation": 0.01}
+    deflated = {"deflated_probability": 0.5, "required_probability": 0.95,
+                "benchmark_sharpe_from_selection_bias": 0.0}
+    session = risk_block(pd.Series([-100_000.0] + [1_000.0] * 299, index=days), 5e6, net, "intraday")  # -2%
+
+    def drawdown(classes):
+        cost = {"instrument_class": classes, "slippage_bps_per_side": 2.0,
+                "fill_per_entry_notional": 2.0, "fill_turnover_per_observation": 0.1}
+        evidence = _evidence(risk=session, deflation_series=series, cost_sensitivity=cost)
+        return _gate(evaluate_risk_cost_gates(evidence, deflated), "drawdown").passed
+
+    assert drawdown(["equity_etf_delivery"])
+    assert drawdown(["equity_delivery", "equity_etf_delivery"])
+    assert not drawdown(["equity_delivery", "equity_futures"])  # a hedged book keeps its label

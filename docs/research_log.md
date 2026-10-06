@@ -3533,3 +3533,17 @@ This is above the 20% floor.
 - The two markers were moved to `runtime/mft235_premature_holiday_markers/`; the nightly refresh refetches the sessions.
 
 Records: `docs/mft_readiness/evidence/mft-232-2026-10-06.md`, `mft-233-2026-10-06.md`, `mft-235-2026-10-06.md`.
+
+## 150 · MFT-234 item 2: the drawdown gate takes delivery from the cost class, before A20 runs
+
+*2026-10-06 · Gate change · Gates · status: Current*
+
+**Approved by the Head of Trading (Deepak Chauhan) in session chat, 2026-10-06** ("Gate reads cost class"), before any A20 document exists.
+
+**The defect.** The emitter labelled an ETF delivery book `intraday`, so its drawdown gate allowed a worst session of only −0.3% (₹15,000 on ₹5M) instead of −7%.
+
+**The change.** `risk_cost_gates.py` now judges a book as delivery when its cost classes are all equity or ETF delivery. Books with derivative legs keep their label.
+
+**Effect.** Re-scoring all 121 cells changes nothing; the change binds from A20's run.
+
+`bar_backtester.py` is untouched, because the a2mom forward protocol pins it. Record: `docs/mft_readiness/evidence/mft-234-item2-2026-10-06.md`.
