@@ -51,7 +51,7 @@ struct ProdConfig {
     size_t order_book_depth = kBookDepth;
     int quote_spread_ticks = 2;
     int inventory_skew_ticks = 1;
-    std::string active_strategy = "obi_momentum";
+    std::string active_strategy = "observe_only";
     // MFT-143: basket file for the paper-only basket_replay diagnostic (restart-only).
     std::filesystem::path basket_replay_path;
     // MFT-152 (ADR 0002): strategy name -> "intraday" | "portfolio". Absent or

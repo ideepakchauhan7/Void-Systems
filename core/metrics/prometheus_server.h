@@ -82,10 +82,10 @@ public:
 
         std::ostringstream out;
         emit_counter(out, "void_systems_messages_total", "Normalized market-data events processed", snapshot.metrics.messages);
-        emit_counter(out, "void_systems_orders_total", "Orders submitted", snapshot.metrics.orders, R"({strategy="obi_momentum"})");
-        emit_counter(out, "void_systems_fills_total", "Execution fills", snapshot.metrics.fills, R"({strategy="obi_momentum"})");
-        emit_counter(out, "void_systems_cancels_total", "Order cancels", snapshot.metrics.cancels, R"({strategy="obi_momentum"})");
-        emit_counter(out, "void_systems_amends_total", "Order amends", snapshot.metrics.amends, R"({strategy="obi_momentum"})");
+        emit_counter(out, "void_systems_orders_total", "Orders submitted", snapshot.metrics.orders);
+        emit_counter(out, "void_systems_fills_total", "Execution fills", snapshot.metrics.fills);
+        emit_counter(out, "void_systems_cancels_total", "Order cancels", snapshot.metrics.cancels);
+        emit_counter(out, "void_systems_amends_total", "Order amends", snapshot.metrics.amends);
         emit_counter(out, "void_systems_dropped_messages_total", "Dropped market-data or log messages", snapshot.metrics.dropped_messages);
         emit_counter(out, "void_systems_reconnects_total", "Feed reconnect events", snapshot.metrics.reconnects);
         emit_counter(out, "void_systems_book_gaps_total", "Detected order-book sequence gaps", snapshot.metrics.book_gaps);

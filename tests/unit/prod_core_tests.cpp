@@ -1677,7 +1677,7 @@ static void test_prometheus_metrics_endpoint() {
     PrometheusMetricsServer server;
     server.publish(metrics, pnl, false);
     const std::string rendered = server.render_prometheus();
-    assert(rendered.find("void_systems_orders_total{strategy=\"obi_momentum\"} 3") != std::string::npos);
+    assert(rendered.find("void_systems_orders_total 3") != std::string::npos);
     assert(rendered.find("void_systems_position_qty{symbol=\"SIM_METRICS\"} 25") != std::string::npos);
     assert(rendered.find("void_systems_unrealized_pnl_paise") != std::string::npos);
 
