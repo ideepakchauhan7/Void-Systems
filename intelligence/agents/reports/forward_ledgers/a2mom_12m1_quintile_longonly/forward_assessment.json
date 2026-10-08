@@ -5,7 +5,7 @@
   "completed_decisions": 0,
   "forward_rule": "group_sequential_MFT-203",
   "horizon_not_before": "2027-04-07T03:45:00+00:00",
-  "latest_mark_at": null,
+  "latest_mark_at": "2026-10-08T10:00:00+00:00",
   "orders_emitted": 0,
   "paper_eligible": false,
   "protocol_sha256": "ba1b4c651dfa24fef766a5afab87e310a50437e189537b59fb1ca9a75e6aee4c",
