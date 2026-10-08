@@ -18,7 +18,7 @@ option(HFT_ENABLE_PGO_USE "Build with profile-guided optimization data" OFF)
 
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
-find_package(Boost 1.70 REQUIRED COMPONENTS system thread)
+find_package(Boost 1.70 REQUIRED COMPONENTS thread)  # Boost.System is header-only since 1.69; its CMake package is gone from 1.89
 find_package(OpenSSL REQUIRED)
 find_package(ZLIB REQUIRED)
 find_package(CURL REQUIRED)
