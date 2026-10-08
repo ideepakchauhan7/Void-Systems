@@ -3624,3 +3624,14 @@ Record: `docs/mft_readiness/evidence/mft-236-2026-10-06.md`. Module `research/da
   Realistic: 93.4% of 9,334 borrow attempts rejected or UNKNOWN; 5.0% of short exposure implemented; average fee 3.77%/yr; 398 forced exits.
 - **Reading:** the neutral cell's short leg cannot be held at this desk, and it lost money even unconstrained. All capturable alpha is in the long leg, which supports a2mom's long-only shape. The neutral cell's P 0.9176 is not a deployable figure.
 - **Not applied:** making borrow feasibility binding in the ranker would move the A2 pool benchmark (and a2mom's P). It needs that effect computed first and a named approval.
+
+## 154 · MFT-237: a2mom forward holdout's 2026-09-30 decision was made on a panel missing two sessions; amended, and the observer now refuses gappy panels
+
+*2026-10-08 · Approval · A2 Momentum · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-237-2026-10-08.md`. Approved by Head of Trading (Deepak Chauhan), in session chat: "Approved option A, amend the holdout and add the guard".
+
+- **Defect:** the 2026-09-30 decision (106 names) was recorded on 2026-10-05 from a PIT panel lacking 2026-09-29 and 2026-10-01 (MFT-235's premature holiday markers). Once MFT-235 restored them, the decision recomputes to 107 names (−TATAGOLD, +DIVISLAB, +NYKAA), and the observer failed closed from 2026-10-06 20:49. MFT-235's "holdout unaffected" was wrong.
+- **Reproduced:** removing the two sessions from the corrected panel gives back the recorded 106 exactly. Truncating at 2026-09-30 gives the 107, so there is no lookahead. The mechanism is 3 names of trailing-turnover universe membership at 2026-09-30.
+- **Amendment 11** (the first with a recorded decision) replaces the record: original payload `218c9a8e…` kept in `runtime/mft237_holdout_amendment_20261008/`; replacement `901992cb…`. No return had completed.
+- **Guard:** `momentum_forward_holdout.missing_sessions()`. The observer records nothing while the panel lacks a weekday after the cutoff that NSE has not confirmed closed (the MFT-235 `confirmed_closed` rule). Not a pinned file; no signal code changed.

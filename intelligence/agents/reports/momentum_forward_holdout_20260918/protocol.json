@@ -225,6 +225,37 @@
       "reason": {
         "research/data/research/pit_panel.py": "MFT-226 (2026-10-05): commit 6e01d3fb7 changed abbreviated_splits() to also re-read 'split' rows that carry no factor, so the 14 'Fv Splt Frm' splits approved by MFT-211 (2026-10-01) actually apply; the pinned code matched 0 rows. Hash-only for the holdout: the production panel it reads (sha256 a773190c..., its last status.json) equals a full rebuild with this code to the cell (0 of 2799 x 3630 differ) and differs from the pinned code in exactly those 14 entities. No observer, signal, selection, cost or decision code changed."
       }
+    },
+    {
+      "date": "2026-10-08",
+      "approved_by": {
+        "name": "Deepak Chauhan",
+        "role": "Head of Trading",
+        "record": "docs/mft_readiness/evidence/mft-237-2026-10-08.md"
+      },
+      "decisions_recorded_at_amendment": 1,
+      "source_hash_changes": {},
+      "decision_replaced": {
+        "decision_date": "2026-09-30",
+        "original_recorded_at": "2026-10-05T20:47:17.889431+05:30",
+        "original_payload_sha256": "218c9a8eeac86ad5648058db93aaf71a6f28a1f5c8396896e5f4f21f90102aae",
+        "original_holdings_count": 106,
+        "original_record_backup": "runtime/mft237_holdout_amendment_20261008/decisions.jsonl",
+        "names_removed": [
+          "NSE_EQ_INF277KA1976 (TATAGOLD)"
+        ],
+        "names_added": [
+          "NSE_EQ_INE361B01024 (DIVISLAB)",
+          "NSE_EQ_INE388Y01029 (NYKAA)"
+        ],
+        "replacement_holdings_count": 107,
+        "replacement_recorded_at": "2026-10-08T21:00:14.009102+05:30",
+        "replacement_payload_sha256": "901992cbc33255c6e165173fe7aa8dc1d50dc082607866c08bd089bc9053d597"
+      },
+      "reason": {
+        "decisions.jsonl": "MFT-237 (2026-10-08): the 2026-09-30 decision was recorded 2026-10-05 from a PIT panel missing the 2026-09-29 and 2026-10-01 sessions, which bhavcopy_backfill had marked as holidays on a not-yet-published 404 (MFT-235). MFT-235 restored both on 2026-10-06; on the corrected panel the trailing-turnover top-500 universe at 2026-09-30 differs by 3 names, moving the quintile boundary (106 -> 107 names). Dropping the two sessions from the corrected panel reproduces the original record exactly; truncating the corrected panel at 2026-09-30 gives the replacement, so no post-decision data enters it. The replacement is a mechanical data correction: no return for the decision had completed or been scored. The observer has failed closed on every refresh since 2026-10-06 20:49 and records nothing in the meantime.",
+        "research/data/research/momentum_forward_holdout.py": "Not pinned. MFT-237 adds missing_sessions(): the observer raises, recording nothing, when the panel lacks a weekday after the cutoff that NSE has not confirmed closed (bhavcopy_backfill.confirmed_closed, the MFT-235 rule). No signal, universe, selection or cost code changed; the pinned hashes are unchanged."
+      }
     }
   ]
 }

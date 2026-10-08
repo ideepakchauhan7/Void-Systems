@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from agents.shared.utils import read_json, write_json
+from data.research.bhavcopy_backfill import confirmed_closed
 from data.research.liquid_universe import UniverseParams, rebalance_dates, select_universe
 from data.research.momentum_signal import MomentumParams, momentum_positions
 from data.research.momentum_study import PIT_PANEL_ROOT, load_closes_pit, pit_notional_panel
@@ -34,6 +35,16 @@ def complete_forward_decisions(index: pd.DatetimeIndex, cutoff: pd.Timestamp) ->
     decisions = rebalance_dates(index)
     decisions = decisions[decisions.to_period("M") < index[-1].to_period("M")]
     return decisions[decisions > cutoff]
+
+
+def missing_sessions(index: pd.DatetimeIndex, cutoff: pd.Timestamp, today: date) -> list[str]:
+    """Weekdays after cutoff and before the panel's last session that the panel lacks
+    and NSE has not confirmed closed. MFT-237: a decision recorded on such a panel
+    (2026-09-29 was missing, MFT-235) changed once the session arrived."""
+    if index.empty:
+        return []
+    weekdays = pd.bdate_range(cutoff + pd.Timedelta(days=1), index[-1])
+    return [str(day.date()) for day in weekdays.difference(index) if not confirmed_closed(day.date(), today)]
 
 
 def _record_hash(record: dict) -> str:
@@ -63,6 +74,9 @@ def run(out_dir: Path = DEFAULT_OUT) -> dict:
     turnover = pit_notional_panel().reindex_like(closes)
     membership = select_universe(turnover, UniverseParams(target_size=500))
     cutoff = pd.Timestamp(protocol["cutoff"])
+    gaps = missing_sessions(closes.index, cutoff, datetime.now(IST).date())
+    if gaps:
+        raise ValueError(f"PIT panel lacks unconfirmed session(s) {gaps}; nothing is recorded until the refetch fills them")
     decisions = complete_forward_decisions(closes.index, cutoff)
     ledger_path = out_dir / "decisions.jsonl"
     existing = _load_ledger(ledger_path)
