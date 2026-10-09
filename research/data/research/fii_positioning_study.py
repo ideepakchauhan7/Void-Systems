@@ -68,6 +68,16 @@ positive, but on the test slots it will not reach t = 2.0 and the full model
 will not beat the controls out of sample: the specification closes. The
 tradable cell REJECTs, failing at least point_in_time, position_granularity,
 deflated_sharpe and universe_benchmark.
+
+MFT-250 RE-RUN AS A MARGINED BOOK (prediction written before the run, 2026-10-09)
+
+Same cell, sized on margin (MFT-221 P4): 10 lots on INR 5M of margin, 2.9x
+exposure (Head of Trading, 2026-10-09), drawdown on margin capital per 5-session
+slot (worst "session" is a worst slot, conservative). The edge is unchanged
+and negative, so this cannot rescue it: position_granularity may pass on margin
+if the sample spans the 2020 crash, but net_edge_bps, deflated_sharpe,
+walk-forward, point_in_time, universe_benchmark and era_stability still fail,
+and drawdown at 2.9x on a losing book fails harder. Still REJECT.
 """
 
 from __future__ import annotations
@@ -91,6 +101,7 @@ from data.research.bar_backtester import (  # noqa: E402
     TRADING_DAYS_PER_YEAR,
     TRADING_MINUTES_PER_DAY,
     capacity_inr,
+    deflation_block,
     execution_days,
     load_bars,
     sample_kurtosis,
@@ -99,6 +110,7 @@ from data.research.bar_backtester import (  # noqa: E402
 )
 from data.research.benchmarks import selection_excess  # noqa: E402
 from data.research.india_costs import InstrumentClass, round_trip_bps  # noqa: E402
+from data.research.margined_futures import leverage, margined_blocks  # noqa: E402
 from data.research.momentum_signal import ic_half_life_sessions  # noqa: E402
 
 FAMILY = "A16 delayed FII index-futures positioning"
@@ -356,7 +368,12 @@ def build_document(slots: pd.DataFrame, futures: pd.DataFrame, *, slippage_bps: 
 
     trips = test_book[test_book["position"] != 0]
     net_bps = trips["net"] * 1e4
-    return {
+    # MFT-250: rupee P&L on margin capital at the declared lots, one entry per
+    # 5-session slot (slots abut, never overlap) on its exit date, every slot.
+    exposure = leverage(CAPITAL) * CAPITAL
+    path = book["net"] * exposure
+    basis = "net return per traded slot on notional, out of sample"
+    document = {
         "alpha_name": ALPHA_NAME,
         "engine": "data.research.fii_positioning_study",
         "sharpe_ratio": sharpe(test_book["net"]),
@@ -366,8 +383,8 @@ def build_document(slots: pd.DataFrame, futures: pd.DataFrame, *, slippage_bps: 
         "test_span_years": round(years, 2),
         "round_trips": len(trips),
         "rebalances": len(test_book),
-        "total_pnl": float(test_book["net"].sum() * CAPITAL),
-        "max_drawdown": float((test_book["net"].cumsum() - test_book["net"].cumsum().cummax()).min() * -CAPITAL),
+        "total_pnl": float(test_book["net"].sum() * exposure),
+        "max_drawdown": float((test_book["net"].cumsum() - test_book["net"].cumsum().cummax()).min() * -exposure),
         "profit_factor": (float(trips.loc[trips["net"] > 0, "net"].sum() / -trips.loc[trips["net"] < 0, "net"].sum())
                           if (trips["net"] < 0).any() else float("inf")),
         "return_skewness": sample_skewness(net_bps.to_numpy()),
@@ -421,6 +438,13 @@ def build_document(slots: pd.DataFrame, futures: pd.DataFrame, *, slippage_bps: 
             "input_sha256": input_hashes,
         },
     }
+    document["deflation_series"] = deflation_block(trips["net"], basis)
+    document.update(margined_blocks(
+        path, capital=CAPITAL, basis=basis, net_edge_bps=float(net_bps.mean()),
+        statutory_bps=round_trip_bps(CAPITAL, InstrumentClass.EQUITY_FUTURES),
+        slippage_bps_per_side=slippage_bps,
+        session_note="one entry per 5-session slot on its exit date (worst slot, conservative)"))
+    return document
 
 
 def approval_recorded(claude_md: Path = Path("CLAUDE.md")) -> bool:

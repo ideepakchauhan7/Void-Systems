@@ -73,6 +73,20 @@ grosses more than that, around +25 to +35 bps, so the net edge may clear its
 10.32 bps hurdle. But the excess over the matched control is not significant on
 the test windows (t < 2), and the eras differ. The cell REJECTs, failing at
 least position_granularity, universe_benchmark and deflated_sharpe.
+
+MFT-250 RE-RUN AS A MARGINED BOOK (prediction written before the run, 2026-10-09)
+
+The 2026-09-26 document sized the book as unlevered cash, so INR 5M bought ~3
+lots. A future costs its margin (INR 1.64 lakh a lot, Upstox, 2026-10-09), not
+its ~INR 14.5 lakh contract value. Declared: 10 lots on INR 5M of margin, 2.9x
+exposure (Head of Trading, 2026-10-09), drawdown on margin capital over every
+window since 2015 (spans the 2020 crash). Signal, window, costs per rupee of
+notional and the deflation series are unchanged, so net edge, Sharpe and
+deflated P do not move. Prediction: position_granularity now passes (~30 lots
+by margin); era_stability still fails (the effect lives in 2021-26) and
+signal_half_life is still absent. The new gates may bite: a -3% NIFTY session
+is ~-8.7% of margin capital, so worst session > -7% likely FAILS, and the
+2020 windows at 2.9x may approach the 25% drawdown limit. Still REJECT.
 """
 
 from __future__ import annotations
@@ -94,6 +108,7 @@ from data.research.bar_backtester import (  # noqa: E402
     DEFAULT_SLIPPAGE_BPS,
     TRADING_MINUTES_PER_DAY,
     capacity_inr,
+    deflation_block,
     execution_days,
     sample_kurtosis,
     sample_skewness,
@@ -102,6 +117,7 @@ from data.research.bar_backtester import (  # noqa: E402
 from data.research.benchmarks import selection_excess  # noqa: E402
 from data.research.fii_positioning_study import FO_PANEL, futures_panel, index_frame  # noqa: E402
 from data.research.india_costs import InstrumentClass, round_trip_bps  # noqa: E402
+from data.research.margined_futures import leverage, margined_blocks  # noqa: E402
 from data.research.momentum_signal import ic_half_life_sessions  # noqa: E402
 
 FAMILY = "A17 NIFTY turn-of-month"
@@ -242,7 +258,25 @@ def build_document(events: pd.DataFrame, sessions: pd.DatetimeIndex, close: pd.S
     net_bps = test["net"] * 1e4
     cum = test["net"].cumsum()
 
-    return {
+    # MFT-250: rupee P&L on margin capital at the declared lots, session by
+    # session over every window since 2015 (the 2020 crash included). Exposure
+    # is held at leverage(CAPITAL) x CAPITAL; half the round trip is charged on
+    # the first held session and half on the exit.
+    exposure = leverage(CAPITAL) * CAPITAL
+    daily = close.pct_change(fill_method=None)
+    parts = []
+    for row in events.itertuples():
+        held = daily.loc[(daily.index > row.entry_date) & (daily.index <= row.exit_date)].dropna()
+        if held.empty:
+            continue
+        pnl = held * exposure
+        pnl.iloc[0] -= cost / 2.0 * exposure
+        pnl.iloc[-1] -= cost / 2.0 * exposure
+        parts.append(pnl)
+    path = pd.concat(parts).groupby(level=0).sum()
+    basis = "net return per window on notional, out of sample"
+
+    document = {
         "alpha_name": ALPHA_NAME,
         "engine": "data.research.turn_of_month_study",
         "sharpe_ratio": sharpe(test["net"]),
@@ -252,8 +286,8 @@ def build_document(events: pd.DataFrame, sessions: pd.DatetimeIndex, close: pd.S
         "test_span_years": round(years, 2),
         "round_trips": len(test),
         "rebalances": len(test),
-        "total_pnl": float(test["net"].sum() * CAPITAL),
-        "max_drawdown": float((cum.cummax() - cum).max() * CAPITAL),
+        "total_pnl": float(test["net"].sum() * exposure),
+        "max_drawdown": float((cum.cummax() - cum).max() * exposure),
         "profit_factor": (float(test.loc[test["net"] > 0, "net"].sum() / -test.loc[test["net"] < 0, "net"].sum())
                           if (test["net"] < 0).any() else float("inf")),
         "return_skewness": sample_skewness(net_bps.to_numpy()),
@@ -320,6 +354,13 @@ def build_document(events: pd.DataFrame, sessions: pd.DatetimeIndex, close: pd.S
             "input_sha256": input_hashes,
         },
     }
+    document["deflation_series"] = deflation_block(test["net"], basis)
+    document.update(margined_blocks(
+        path, capital=CAPITAL, basis=basis, net_edge_bps=float(net_bps.mean()),
+        statutory_bps=round_trip_bps(CAPITAL, InstrumentClass.EQUITY_FUTURES),
+        slippage_bps_per_side=slippage_bps,
+        session_note="daily index close-to-close inside each window, every window since 2015"))
+    return document
 
 
 def approval_recorded(claude_md: Path = Path("CLAUDE.md")) -> bool:

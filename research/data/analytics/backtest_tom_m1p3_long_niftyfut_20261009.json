@@ -1,0 +1,262 @@
+{
+  "alpha_name": "tom_m1p3_long_niftyfut",
+  "capacity_execution_days": 1,
+  "capacity_inr": 1408447030.0,
+  "capacity_legs_measured": 1,
+  "cost_sensitivity": {
+    "fill_per_entry_notional": 2.0,
+    "fill_turnover_per_observation": 2.0,
+    "instrument_class": [
+      "equity_futures"
+    ],
+    "net_edge_bps_at_base": 46.35205888561566,
+    "slippage_bps_per_round_trip": 4.0,
+    "slippage_bps_per_side": 2.0,
+    "statutory_bps_per_round_trip": 5.63188
+  },
+  "deflation_series": {
+    "basis": "net return per window on notional, out of sample",
+    "kurtosis": 4.126767696052089,
+    "mean_bps": 46.352,
+    "n": 69,
+    "periods": {
+      "2021-02-03": 0.06941108240249544,
+      "2021-03-03": 0.008856416102706769,
+      "2021-04-06": -0.011848934812079433,
+      "2021-05-05": -0.01956351428617847,
+      "2021-06-03": 0.01553757484445423,
+      "2021-07-05": 0.004491317046528446,
+      "2021-08-04": 0.029480233248601554,
+      "2021-09-03": 0.022221434335885807,
+      "2021-10-05": 0.005303997356241489,
+      "2021-11-03": -0.0025339785752565534,
+      "2021-12-03": 0.007407306812052431,
+      "2022-01-05": 0.04096323006096842,
+      "2022-02-03": 0.02583200202219055,
+      "2022-03-04": -0.025758486468040184,
+      "2022-04-05": 0.02527657883382634,
+      "2022-05-05": -0.03357544485051638,
+      "2022-06-03": -0.005590650278079975,
+      "2022-07-05": -0.0002194747505110358,
+      "2022-08-03": 0.026122508058973818,
+      "2022-09-05": 0.0194204565656127,
+      "2022-10-06": 0.029581284919057597,
+      "2022-11-03": 0.013986100236220104,
+      "2022-12-05": 0.003494851375767164,
+      "2023-01-04": -0.00910182798680664,
+      "2023-02-03": 0.01065789994007577,
+      "2023-03-03": 0.010630756585946758,
+      "2023-04-06": 0.02938978348243332,
+      "2023-05-04": 0.018057132903374577,
+      "2023-06-05": -0.0031098189968148914,
+      "2023-07-05": 0.021511920185177284,
+      "2023-08-03": -0.014421364071016737,
+      "2023-09-05": 0.010792883213519181,
+      "2023-10-05": 0.00017390028568581664,
+      "2023-11-03": 0.003723112017240352,
+      "2023-12-05": 0.03677951474573799,
+      "2024-01-03": -0.012963445131968506,
+      "2024-02-05": 0.01063419329643495,
+      "2024-03-05": 0.017493703780157303,
+      "2024-04-03": 0.013094166912051067,
+      "2024-05-06": -0.009826697896923638,
+      "2024-06-05": 0.004893099505030089,
+      "2024-07-03": 0.009101483754455245,
+      "2024-08-05": -0.03321528295802039,
+      "2024-09-04": 0.0008955148043550724,
+      "2024-10-04": -0.04543976173576874,
+      "2024-11-06": 0.004919926188699245,
+      "2024-12-04": 0.022173741391176286,
+      "2025-01-03": 0.014255738703009838,
+      "2025-02-04": 0.02010178113912137,
+      "2025-03-05": -0.010178071089636139,
+      "2025-04-03": -0.015453300093320074,
+      "2025-05-06": 0.0008304547384177555,
+      "2025-06-04": -0.00955638431467037,
+      "2025-07-03": -0.010031828835017017,
+      "2025-08-05": -0.00923112550163446,
+      "2025-09-03": 0.007777307247113289,
+      "2025-10-06": 0.017009281951166747,
+      "2025-11-06": -0.015189640352107955,
+      "2025-12-03": -0.009719441444997309,
+      "2026-01-05": 0.011043897896252212,
+      "2026-02-03": 0.011179351606355917,
+      "2026-03-05": -0.029620006275413665,
+      "2026-04-06": 0.005550948969973272,
+      "2026-05-06": 0.005377378597663466,
+      "2026-06-03": -0.02194226748040656,
+      "2026-07-03": 0.012592170354648383,
+      "2026-08-05": 0.01168220835606976,
+      "2026-09-03": -0.013463368967212948,
+      "2026-10-06": 0.001673696690220942
+    },
+    "sharpe_per_observation": 0.24195480182308843,
+    "skewness": 0.13509793403957351,
+    "std_per_observation": 0.019157321341159897
+  },
+  "engine": "data.research.turn_of_month_study",
+  "era_stability": {
+    "applicable": true,
+    "early": {
+      "first": "2015-11-04",
+      "last": "2021-04-06",
+      "mean_bps": 17.228,
+      "n_periods": 66,
+      "t_stat": 0.615
+    },
+    "late": {
+      "first": "2021-05-05",
+      "last": "2026-10-06",
+      "mean_bps": 38.396,
+      "n_periods": 66,
+      "t_stat": 1.759
+    },
+    "statistic": "net window return, chronological halves of every dev+test window"
+  },
+  "gross_notional": 5000000.0,
+  "holding_period_minutes": 1500.0,
+  "independent_observations": 69,
+  "instruments_held": 1,
+  "margined_book": {
+    "instrument_class": "equity_futures",
+    "leverage": 2.8958,
+    "lots_per_leg": 10,
+    "margin_per_lot_inr": 164258.0,
+    "margin_source": "Upstox /v2/charges/margin, product D, 2026-10-09: 1 lot (65) front NIFTY future at 22,275",
+    "notional_per_lot_inr": 1447875.0,
+    "sample_end": "2026-10-06",
+    "sample_start": "2015-10-30"
+  },
+  "max_drawdown": 1280816.096320967,
+  "min_position_basis": "one NIFTY futures lot (65) at the last panel close",
+  "min_position_inr": 1709259.5,
+  "n_observations": 69,
+  "net_edge_bps": 46.35205888561566,
+  "observation_basis": "rebalances",
+  "point_in_time_data": true,
+  "profit_factor": 1.8607876794958669,
+  "rebalances": 69,
+  "return_kurtosis": 4.12676769605209,
+  "return_skewness": 0.13509793403957357,
+  "risk": {
+    "book_class": "absolute",
+    "book_lock_events": 13,
+    "capital_basis": "margin",
+    "capital_inr": 5000000.0,
+    "cvar_5pct": -0.07188399792122004,
+    "leverage": 2.8958,
+    "longest_underwater_sessions": 153,
+    "max_drawdown_frac": 0.6919581258983266,
+    "product": "delivery",
+    "series_basis": "net return per window on notional, out of sample",
+    "session_basis": "daily index close-to-close inside each window, every window since 2015",
+    "worst_session_frac": -0.17169939477043847,
+    "worst_trailing_252_frac": 0.12383081730093348
+  },
+  "round_trips": 69,
+  "sharpe_ratio": 0.8381560197856959,
+  "study": {
+    "control_mean_bps": {
+      "dev": 17.82,
+      "test": 4.31
+    },
+    "first_entry": "2015-10-29",
+    "futures_replay": {
+      "correlation": 0.9942,
+      "mean_future_bps": 52.65,
+      "mean_index_bps": 62.48,
+      "windows": 83
+    },
+    "grid_cells_declared": 1,
+    "gross_mean_bps": {
+      "dev": 14.9,
+      "test": 55.98
+    },
+    "half_life_basis": "decay of the matched window excess as the window is shifted later",
+    "half_life_is_lower_bound": false,
+    "half_life_sessions": null,
+    "hypothesis_family": "A17 NIFTY turn-of-month",
+    "input_sha256": {
+      "NSE_INDEX_Nifty_50 lake files": "eaf82e8216da0c891eba48d07b139dfd2cada704148bae634813ca46520bc872",
+      "research/data/analytics/fo_index_futures_contract_panel.csv": "84a05c1d9d0eb7e1f4d50c9b8aaafe0459181eee7d44e9290e87ce617f2eb364"
+    },
+    "instrument_class": "equity_futures",
+    "last_exit": "2026-10-06",
+    "matched_excess_t": {
+      "dev": -0.08,
+      "test": 2.039
+    },
+    "mft": "MFT-147",
+    "point_in_time_basis": "index returns on a calendar fixed in advance",
+    "price_source": "NSE_INDEX|Nifty 50 daily lake, as a proxy for the front future",
+    "round_trip_cost_bps": 9.632,
+    "short_sessions_excluded": [
+      "2015-11-11",
+      "2016-10-30",
+      "2017-10-19",
+      "2018-11-07",
+      "2019-10-27",
+      "2020-11-14",
+      "2021-11-04",
+      "2022-10-24",
+      "2023-11-12",
+      "2024-11-01",
+      "2025-10-21",
+      "2024-03-02",
+      "2024-05-18"
+    ],
+    "slippage_bps": 2.0,
+    "study": "A17 NIFTY turn-of-month",
+    "window": "close of day -2 to close of day +3",
+    "window_shift_excess": {
+      "0": {
+        "mean_bps": 25.76,
+        "n": 132,
+        "t_stat": 1.191
+      },
+      "12": {
+        "mean_bps": -31.77,
+        "n": 131,
+        "t_stat": -1.782
+      },
+      "2": {
+        "mean_bps": 11.93,
+        "n": 131,
+        "t_stat": 0.524
+      },
+      "4": {
+        "mean_bps": -7.57,
+        "n": 131,
+        "t_stat": -0.434
+      },
+      "8": {
+        "mean_bps": -5.15,
+        "n": 131,
+        "t_stat": -0.288
+      }
+    },
+    "windows_dev": 62,
+    "windows_test": 69,
+    "windows_total": 132
+  },
+  "test_span_years": 5.69,
+  "total_pnl": 4630727.120871743,
+  "universe_benchmark": {
+    "applicable": true,
+    "basis": "gross, test windows only, against each window's matched same-month control (index from the previous window's exit to this entry, compounded to 4 sessions)",
+    "benchmark_annual_pct": 0.48,
+    "book_annual_pct": 6.78,
+    "excess_annual_bps": 629.5,
+    "n_periods": 69,
+    "reason": null,
+    "t_stat": 2.039
+  },
+  "walk_forward": {
+    "embargo_bars": 5,
+    "n_splits": 1,
+    "overfit": false,
+    "purged": true,
+    "test_sharpe": 0.8381560197856959,
+    "train_sharpe": 0.08430656513666095
+  }
+}
