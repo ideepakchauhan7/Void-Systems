@@ -1,0 +1,17 @@
+[Unit]
+Description=VOID SYSTEMS daily Upstox margin snapshot for NIFTY structures (MFT-250, read-only margin calculator, no orders)
+# A missed or 401 run (the token is refreshed each morning) retries every 30 min, four times.
+StartLimitIntervalSec=3h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/void-systems
+Environment=PYTHONPATH=intelligence:research:infrastructure
+# Upstox API jobs share one quota (2,000 requests / 30 min): the lock runs them one at a time.
+ExecStart=/usr/bin/flock %h/void-systems/runtime/upstox_api.lock %h/void-systems/.venv/bin/python research/data/research/margin_snapshot.py
+StandardOutput=append:%h/void-systems/runtime/margin_snapshot.log
+StandardError=append:%h/void-systems/runtime/margin_snapshot.log
+Nice=10
+Restart=on-failure
+RestartSec=30min

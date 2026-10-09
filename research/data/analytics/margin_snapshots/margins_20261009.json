@@ -1,0 +1,356 @@
+{
+  "date": "2026-10-09",
+  "fetched_at": "2026-10-09T12:32:25.582294+05:30",
+  "front_future": {
+    "instrument_key": "NSE_FO|48704",
+    "lot_size": 65,
+    "notional_per_lot_inr": 1465100.0,
+    "price": 22540.0,
+    "trading_symbol": "NIFTY FUT 27 OCT 26"
+  },
+  "instrument_master_sha256": "04a4b07f1ea2cc2b3693b04274b8695335f33c1040d79e8091b0de082f68d0f5",
+  "product": "D",
+  "spot": 22471.05,
+  "spot_key": "NSE_INDEX|Nifty 50",
+  "structures": {
+    "long_call_atm_monthly": {
+      "final_margin_inr": 21268.0,
+      "legs": [
+        {
+          "expiry": "2026-10-27",
+          "instrument_key": "NSE_FO|51328",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22450 CE 27 OCT 26",
+          "transaction_type": "BUY"
+        }
+      ],
+      "required_margin_inr": 21268.0,
+      "response": {
+        "final_margin": 21268.0,
+        "margins": [
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 0.0,
+            "net_buy_premium": 21268.0,
+            "span_margin": 0.0,
+            "tender_margin": 0.0,
+            "total_margin": 21268.0
+          }
+        ],
+        "required_margin": 21268.0
+      }
+    },
+    "long_call_atm_weekly": {
+      "final_margin_inr": 9360.0,
+      "legs": [
+        {
+          "expiry": "2026-10-13",
+          "instrument_key": "NSE_FO|44608",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22450 CE 13 OCT 26",
+          "transaction_type": "BUY"
+        }
+      ],
+      "required_margin_inr": 9360.0,
+      "response": {
+        "final_margin": 9360.0,
+        "margins": [
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 0.0,
+            "net_buy_premium": 9360.0,
+            "span_margin": 0.0,
+            "tender_margin": 0.0,
+            "total_margin": 9360.0
+          }
+        ],
+        "required_margin": 9360.0
+      }
+    },
+    "long_future_front": {
+      "final_margin_inr": 164602.75,
+      "legs": [
+        {
+          "expiry": "2026-10-27",
+          "instrument_key": "NSE_FO|48704",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY FUT 27 OCT 26",
+          "transaction_type": "BUY"
+        }
+      ],
+      "required_margin_inr": 164602.75,
+      "response": {
+        "final_margin": 164602.75,
+        "margins": [
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 29302.0,
+            "net_buy_premium": 0.0,
+            "span_margin": 135300.75,
+            "tender_margin": 0.0,
+            "total_margin": 164602.75
+          }
+        ],
+        "required_margin": 164602.75
+      }
+    },
+    "short_iron_fly_150_monthly": {
+      "final_margin_inr": 60342.100000000006,
+      "legs": [
+        {
+          "expiry": "2026-10-27",
+          "instrument_key": "NSE_FO|51328",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22450 CE 27 OCT 26",
+          "transaction_type": "SELL"
+        },
+        {
+          "expiry": "2026-10-27",
+          "instrument_key": "NSE_FO|51329",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22450 PE 27 OCT 26",
+          "transaction_type": "SELL"
+        },
+        {
+          "expiry": "2026-10-27",
+          "instrument_key": "NSE_FO|51334",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22600 CE 27 OCT 26",
+          "transaction_type": "BUY"
+        },
+        {
+          "expiry": "2026-10-27",
+          "instrument_key": "NSE_FO|51321",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22300 PE 27 OCT 26",
+          "transaction_type": "BUY"
+        }
+      ],
+      "required_margin_inr": 229003.45,
+      "response": {
+        "final_margin": 60342.100000000006,
+        "margins": [
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 29636.23,
+            "net_buy_premium": 0.0,
+            "span_margin": 122848.05,
+            "tender_margin": 0.0,
+            "total_margin": 152484.28
+          },
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 29510.52,
+            "net_buy_premium": 0.0,
+            "span_margin": 19487.65,
+            "tender_margin": 0.0,
+            "total_margin": 48998.17
+          },
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 0.0,
+            "net_buy_premium": 15895.75,
+            "span_margin": 0.0,
+            "tender_margin": 0.0,
+            "total_margin": 15895.75
+          },
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 0.0,
+            "net_buy_premium": 11625.25,
+            "span_margin": 0.0,
+            "tender_margin": 0.0,
+            "total_margin": 11625.25
+          }
+        ],
+        "required_margin": 229003.45
+      }
+    },
+    "short_iron_fly_150_weekly": {
+      "final_margin_inr": 60768.69500000001,
+      "legs": [
+        {
+          "expiry": "2026-10-13",
+          "instrument_key": "NSE_FO|44608",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22450 CE 13 OCT 26",
+          "transaction_type": "SELL"
+        },
+        {
+          "expiry": "2026-10-13",
+          "instrument_key": "NSE_FO|44611",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22450 PE 13 OCT 26",
+          "transaction_type": "SELL"
+        },
+        {
+          "expiry": "2026-10-13",
+          "instrument_key": "NSE_FO|44616",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22600 CE 13 OCT 26",
+          "transaction_type": "BUY"
+        },
+        {
+          "expiry": "2026-10-13",
+          "instrument_key": "NSE_FO|44599",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22300 PE 13 OCT 26",
+          "transaction_type": "BUY"
+        }
+      ],
+      "required_margin_inr": 213366.59500000003,
+      "response": {
+        "final_margin": 60768.69500000001,
+        "margins": [
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 29399.31,
+            "net_buy_premium": 0.0,
+            "span_margin": 119299.7,
+            "tender_margin": 0.0,
+            "total_margin": 148699.01
+          },
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 29349.19,
+            "net_buy_premium": 0.0,
+            "span_margin": 26926.9,
+            "tender_margin": 0.0,
+            "total_margin": 56276.09
+          },
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 0.0,
+            "net_buy_premium": 4693.0,
+            "span_margin": 0.0,
+            "tender_margin": 0.0,
+            "total_margin": 4693.0
+          },
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 0.0,
+            "net_buy_premium": 3698.5,
+            "span_margin": 0.0,
+            "tender_margin": 0.0,
+            "total_margin": 3698.5
+          }
+        ],
+        "required_margin": 213366.59500000003
+      }
+    },
+    "short_straddle_atm_monthly": {
+      "final_margin_inr": 165234.03000000003,
+      "legs": [
+        {
+          "expiry": "2026-10-27",
+          "instrument_key": "NSE_FO|51328",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22450 CE 27 OCT 26",
+          "transaction_type": "SELL"
+        },
+        {
+          "expiry": "2026-10-27",
+          "instrument_key": "NSE_FO|51329",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22450 PE 27 OCT 26",
+          "transaction_type": "SELL"
+        }
+      ],
+      "required_margin_inr": 201484.53000000003,
+      "response": {
+        "final_margin": 165234.03000000003,
+        "margins": [
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 29637.27,
+            "net_buy_premium": 0.0,
+            "span_margin": 122848.05,
+            "tender_margin": 0.0,
+            "total_margin": 152485.32
+          },
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 29511.56,
+            "net_buy_premium": 0.0,
+            "span_margin": 19487.65,
+            "tender_margin": 0.0,
+            "total_margin": 48999.21
+          }
+        ],
+        "required_margin": 201484.53000000003
+      }
+    },
+    "short_straddle_atm_weekly": {
+      "final_margin_inr": 188758.245,
+      "legs": [
+        {
+          "expiry": "2026-10-13",
+          "instrument_key": "NSE_FO|44608",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22450 CE 13 OCT 26",
+          "transaction_type": "SELL"
+        },
+        {
+          "expiry": "2026-10-13",
+          "instrument_key": "NSE_FO|44611",
+          "product": "D",
+          "quantity": 65,
+          "trading_symbol": "NIFTY 22450 PE 13 OCT 26",
+          "transaction_type": "SELL"
+        }
+      ],
+      "required_margin_inr": 204972.495,
+      "response": {
+        "final_margin": 188758.245,
+        "margins": [
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 29398.01,
+            "net_buy_premium": 0.0,
+            "span_margin": 119299.7,
+            "tender_margin": 0.0,
+            "total_margin": 148697.71
+          },
+          {
+            "additional_margin": 0.0,
+            "equity_margin": 0.0,
+            "exposure_margin": 29347.89,
+            "net_buy_premium": 0.0,
+            "span_margin": 26926.9,
+            "tender_margin": 0.0,
+            "total_margin": 56274.79
+          }
+        ],
+        "required_margin": 204972.495
+      }
+    }
+  }
+}

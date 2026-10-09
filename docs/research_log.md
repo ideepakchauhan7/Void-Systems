@@ -3656,3 +3656,4 @@ Record: `docs/mft_readiness/evidence/mft-250-2026-10-09.md`. Head of Trading (De
 - **A17** `tom_m1p3_long_niftyfut`: REJECT 8/12. Granularity PASS on margin (30.4 lots a leg, 10 held); deflated P 0.976, universe benchmark +629.5 bps/yr t 2.04, net edge 46.35 bps pass. Fails era_stability (early t 0.61), signal_half_life, **drawdown on margin 69.2%, worst session −17.2% (2024-06-04)**, cost_stress (stressed P 0.9045).
 - **A16** `fiipos_x5_sign_niftyfut`: REJECT 3/12; edge −23.2 bps, unchanged.
 - **Rule added to CLAUDE.md:** a futures or short-option position costs its margin; never size it as unlevered cash.
+- **Addendum (same day):** daily read-only margin snapshot `margin_snapshot.py` (weekday 14:30 timer `void-margin-snapshot`), output `research/data/analytics/margin_snapshots/`. First reading: future ₹1,64,600 a lot at 22,538.1 (contract ₹14.65L); `margined_futures` now reads the newest snapshot. MFT-250 done.
