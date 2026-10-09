@@ -25,6 +25,7 @@ Read the relevant entries before starting research on any family, and before cha
 | Operations | `docs/runbook.md`, `AGENTS.md`; SEBI registration `docs/sebi_algo_registration.md` |
 | Browsing the lake (SQL, charts) | DuckDB warehouse built by `research/data/research/lake_warehouse.py` into `research/data/lake/warehouse/lake.duckdb`; Metabase on `127.0.0.1:3000` reads it, started with `runtime/metabase/start.sh`. Both are for humans only, and neither is in git (`runtime/` and `lake/` are ignored) |
 | Option order-book recording | `research/data/research/quote_recorder.py` (MFT-223): Upstox WebSocket V3, about 400 keys (50 at 30 levels), raw frames under `research/data/lake/option_feed/` plus ClickHouse `void_md` on 127.0.0.1:8123 (`void-clickhouse.service`, `void-quote-recorder.timer` weekdays 09:14). Read-only market data; the engine never reads it. The desk terminal shows it in views 8 CHAIN and 9 LIQUIDITY (MFT-225, `market_data.py`/`md_views.py`, ClickHouse user `terminal`). Runbook § Option Order-Book Recorder |
+| Mutual fund NAVs and returns (any Indian scheme) | `research/data/research/mf_data.py`: `search "<name>"` for scheme codes, `stats <code...>` for 1/3/5/10-year CAGR, max drawdown with dates, volatility, calendar years. History from api.mfapi.in (AMFI mirror), latest NAV cross-checked against AMFI `NAVAll.txt`; cache in the gitignored lake. **Quote fund returns from this, never from memory or articles.** Not used by any study |
 | Code navigation | graphify (see the last section) |
 
 ## This is a mid-frequency desk, not an HFT desk
