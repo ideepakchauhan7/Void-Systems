@@ -754,6 +754,30 @@ records only the opening ATM. `spreads` reports by delta bucket, then by strike 
 - Each index chain's 30-level window (NIFTY weekly ±5, NIFTY and BANKNIFTY monthly ±3) moves to the live ATM through `change_mode` when spot is more than 2 strikes from its centre, at most every 15 min per chain. It drops the far strikes to 5 levels first, so the 50-key Plus budget is never exceeded.
 - Every move is logged (`depth_follow` in `recorder_runs`), and every tick records its own `mode`.
 
+## Pre-open Auction Recorder
+
+A second read-only research recorder (`research/data/research/preopen_recorder.py`) records the NSE
+pre-open call auction for the ~500 most liquid EQ stocks (median turnover over the last 126 bhavcopy
+sessions, printed on >= 80% of them), in `full` mode: LTP, 5-level depth, total buy/sell quantity.
+It exists for the A1 morning-auction study (research log 159). No order endpoint exists in it.
+
+| Piece | Where |
+|---|---|
+| Raw frames | `research/data/lake/preopen_feed/raw/date=D/frames_HHMMSS.bin.zst` + `keys.json` (same frame format as the option recorder) |
+| Decoded | `research/data/lake/preopen_feed/decoded/D.parquet` (from `decode`) |
+| Log | `runtime/preopen_recorder/D.log` |
+| Units | `void-preopen-recorder.timer` (weekdays 08:58, not Persistent) -> `void-preopen-recorder.service` |
+
+It runs 08:58 -> 09:14:00 and stops before the option recorder connects at 09:14:30, so the two never
+hold WebSocket connections at once. **Refresh the Upstox token before ~09:05**: on a 401 the recorder
+re-reads the token every 30 s until 09:07, then gives up for the day (logged `auth_refused`).
+
+```bash
+.venv/bin/python research/data/research/preopen_recorder.py plan            # the 500 keys, self-check
+.venv/bin/python research/data/research/preopen_recorder.py decode --date D  # frames -> parquet, per-minute summary
+systemctl --user status void-preopen-recorder.timer
+```
+
 ## Daily Operations Scripts
 
 Morning startup:

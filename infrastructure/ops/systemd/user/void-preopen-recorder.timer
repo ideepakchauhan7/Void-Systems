@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekday 08:58 IST start of the NSE pre-open auction recorder (A1 morning exploration)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 08:58:00 Asia/Kolkata
+# Not Persistent: a pre-open missed while the machine was off is a gap, not a late start.
+Persistent=false
+Unit=void-preopen-recorder.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=VOID SYSTEMS NSE pre-open recorder, liquid-500 equities 08:58-09:14 IST (read-only market data)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/void-systems
+ExecStart=%h/void-systems/.venv/bin/python research/data/research/preopen_recorder.py record
+MemoryMax=768M
+# One run per day: stops at 09:14:00, before the option recorder (MFT-223) connects at 09:14:30.
+Restart=no
+TimeoutStopSec=60
