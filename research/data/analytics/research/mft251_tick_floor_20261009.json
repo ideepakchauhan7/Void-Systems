@@ -1,0 +1,201 @@
+{
+  "date": "2026-10-09",
+  "price_reference_session": "2026-10-08",
+  "premium_source": "official NSE F&O bhavcopy settlement (not executable quote)",
+  "assumed_option_tick_rupees": 0.05,
+  "method": "two-leg straddle; one tick per leg for a full entry/exit round trip divided by call+put premium",
+  "underlyings": {
+    "BANKNIFTY": {
+      "call_settlement": 916.85,
+      "put_settlement": 689.2,
+      "straddle_settlement": 1606.05,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 0.6226
+    },
+    "FINNIFTY": {
+      "call_settlement": 435.25,
+      "put_settlement": 353.55,
+      "straddle_settlement": 788.8,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 1.2677
+    },
+    "KOTAKBANK": {
+      "call_settlement": 9.45,
+      "put_settlement": 8.5,
+      "straddle_settlement": 17.95,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 55.7103
+    },
+    "AXISBANK": {
+      "call_settlement": 26.45,
+      "put_settlement": 29.15,
+      "straddle_settlement": 55.6,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 17.9856
+    },
+    "POLICYBZR": {
+      "call_settlement": 43.95,
+      "put_settlement": 40.0,
+      "straddle_settlement": 83.95,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 11.9119
+    },
+    "RELIANCE": {
+      "call_settlement": 25.6,
+      "put_settlement": 24.25,
+      "straddle_settlement": 49.85,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 20.0602
+    },
+    "ADANIENT": {
+      "call_settlement": 87.35,
+      "put_settlement": 95.45,
+      "straddle_settlement": 182.8,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 5.4705
+    },
+    "APOLLOHOSP": {
+      "call_settlement": 157.1,
+      "put_settlement": 188.1,
+      "straddle_settlement": 345.2,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 2.8969
+    },
+    "BAJAJ-AUTO": {
+      "call_settlement": 247.8,
+      "put_settlement": 166.95,
+      "straddle_settlement": 414.75,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 2.4111
+    },
+    "BAJFINANCE": {
+      "call_settlement": 25.6,
+      "put_settlement": 27.9,
+      "straddle_settlement": 53.5,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 18.6916
+    },
+    "BHARTIARTL": {
+      "call_settlement": 26.2,
+      "put_settlement": 23.6,
+      "straddle_settlement": 49.8,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 20.0803
+    },
+    "BSE": {
+      "call_settlement": 108.0,
+      "put_settlement": 119.75,
+      "straddle_settlement": 227.75,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 4.3908
+    },
+    "COFORGE": {
+      "call_settlement": 72.4,
+      "put_settlement": 69.1,
+      "straddle_settlement": 141.5,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 7.0671
+    },
+    "DMART": {
+      "call_settlement": 83.7,
+      "put_settlement": 114.9,
+      "straddle_settlement": 198.6,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 5.0352
+    },
+    "ETERNAL": {
+      "call_settlement": 10.25,
+      "put_settlement": 9.95,
+      "straddle_settlement": 20.2,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 49.505
+    },
+    "HCLTECH": {
+      "call_settlement": 36.05,
+      "put_settlement": 43.65,
+      "straddle_settlement": 79.7,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 12.5471
+    },
+    "HDFCBANK": {
+      "call_settlement": 17.45,
+      "put_settlement": 12.9,
+      "straddle_settlement": 30.35,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 32.9489
+    },
+    "HEROMOTOCO": {
+      "call_settlement": 130.55,
+      "put_settlement": 107.9,
+      "straddle_settlement": 238.45,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 4.1938
+    },
+    "ICICIBANK": {
+      "call_settlement": 27.05,
+      "put_settlement": 25.35,
+      "straddle_settlement": 52.4,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 19.084
+    },
+    "INFY": {
+      "call_settlement": 36.4,
+      "put_settlement": 32.0,
+      "straddle_settlement": 68.4,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 14.6199
+    },
+    "ITC": {
+      "call_settlement": 5.0,
+      "put_settlement": 4.5,
+      "straddle_settlement": 9.5,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 105.2632
+    },
+    "KALYANKJIL": {
+      "call_settlement": 22.75,
+      "put_settlement": 16.05,
+      "straddle_settlement": 38.8,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 25.7732
+    },
+    "M&M": {
+      "call_settlement": 65.35,
+      "put_settlement": 57.25,
+      "straddle_settlement": 122.6,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 8.1566
+    },
+    "MARUTI": {
+      "call_settlement": 270.7,
+      "put_settlement": 225.05,
+      "straddle_settlement": 495.75,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 2.0171
+    },
+    "MCX": {
+      "call_settlement": 118.55,
+      "put_settlement": 111.65,
+      "straddle_settlement": 230.2,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 4.344
+    },
+    "NYKAA": {
+      "call_settlement": 10.4,
+      "put_settlement": 6.55,
+      "straddle_settlement": 16.95,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 58.9971
+    },
+    "PERSISTENT": {
+      "call_settlement": 184.65,
+      "put_settlement": 220.5,
+      "straddle_settlement": 405.15,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 2.4682
+    },
+    "SBIN": {
+      "call_settlement": 19.85,
+      "put_settlement": 16.85,
+      "straddle_settlement": 36.7,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 27.248
+    },
+    "TATASTEEL": {
+      "call_settlement": 4.44,
+      "put_settlement": 5.12,
+      "straddle_settlement": 9.56,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 104.6025
+    },
+    "TCS": {
+      "call_settlement": 57.75,
+      "put_settlement": 60.75,
+      "straddle_settlement": 118.5,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 8.4388
+    },
+    "TITAN": {
+      "call_settlement": 101.7,
+      "put_settlement": 62.15,
+      "straddle_settlement": 163.85,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 6.1031
+    },
+    "TMPV": {
+      "call_settlement": 7.5,
+      "put_settlement": 7.8,
+      "straddle_settlement": 15.3,
+      "one_tick_spread_floor_round_trip_bps_of_premium": 65.3595
+    }
+  }
+}

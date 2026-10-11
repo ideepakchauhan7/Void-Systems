@@ -1,0 +1,124 @@
+{
+  "announcement_link_method": "Exact symbol+ISIN; latest desc=Dividend announcement before ex-date within 120 days. Candidate link only: payout amount, revisions and event identity not validated. Not a PIT signal.",
+  "announcement_source": "NSE normalized corporate announcements raw, 3954 parquet windows, sort_date timestamp; collected in 2026 backfill",
+  "as_of": "2026-10-10",
+  "limitations": [
+    "caBroadcastDate absent; exdate cannot serve as pre-event publication time",
+    "PIT liquidity proxy, not SSF membership or 10-lot capacity",
+    "overlapping or revised corporate action records can make counts incomplete or stale",
+    "2026 partial through June; 2015 liquid proxy starts after the first 60 panel sessions"
+  ],
+  "method": "Dedup symbol+ISIN+exdate; liquid proxy = top 500 columns by mean rupee turnover in prior 60 PIT panel sessions. No prices or returns read. Identity match exact symbol:ISIN.",
+  "source": "NSE corporate-actions ex-date JSONL 2015-06 to 2026-06",
+  "source_files": 45,
+  "years": {
+    "2015": {
+      "broadcast_present": 0,
+      "candidate_announcement_within_120d": 84,
+      "dividend_exdate_rows": 436,
+      "liquid_top500_proxy_distinct_exdates": 44,
+      "liquid_top500_proxy_events": 165,
+      "multiple_candidate_announcements": 1,
+      "panel_identity_match": 388
+    },
+    "2016": {
+      "broadcast_present": 0,
+      "candidate_announcement_within_120d": 1038,
+      "dividend_exdate_rows": 1114,
+      "liquid_top500_proxy_distinct_exdates": 140,
+      "liquid_top500_proxy_events": 440,
+      "multiple_candidate_announcements": 123,
+      "panel_identity_match": 961
+    },
+    "2017": {
+      "broadcast_present": 0,
+      "candidate_announcement_within_120d": 1059,
+      "dividend_exdate_rows": 1123,
+      "liquid_top500_proxy_distinct_exdates": 140,
+      "liquid_top500_proxy_events": 448,
+      "multiple_candidate_announcements": 93,
+      "panel_identity_match": 977
+    },
+    "2018": {
+      "broadcast_present": 0,
+      "candidate_announcement_within_120d": 1060,
+      "dividend_exdate_rows": 1146,
+      "liquid_top500_proxy_distinct_exdates": 141,
+      "liquid_top500_proxy_events": 438,
+      "multiple_candidate_announcements": 99,
+      "panel_identity_match": 1002
+    },
+    "2019": {
+      "broadcast_present": 0,
+      "candidate_announcement_within_120d": 1071,
+      "dividend_exdate_rows": 1171,
+      "liquid_top500_proxy_distinct_exdates": 139,
+      "liquid_top500_proxy_events": 461,
+      "multiple_candidate_announcements": 119,
+      "panel_identity_match": 1033
+    },
+    "2020": {
+      "broadcast_present": 0,
+      "candidate_announcement_within_120d": 825,
+      "dividend_exdate_rows": 1013,
+      "liquid_top500_proxy_distinct_exdates": 143,
+      "liquid_top500_proxy_events": 434,
+      "multiple_candidate_announcements": 90,
+      "panel_identity_match": 896
+    },
+    "2021": {
+      "broadcast_present": 0,
+      "candidate_announcement_within_120d": 866,
+      "dividend_exdate_rows": 1229,
+      "liquid_top500_proxy_distinct_exdates": 149,
+      "liquid_top500_proxy_events": 466,
+      "multiple_candidate_announcements": 78,
+      "panel_identity_match": 1082
+    },
+    "2022": {
+      "broadcast_present": 0,
+      "candidate_announcement_within_120d": 1122,
+      "dividend_exdate_rows": 1361,
+      "liquid_top500_proxy_distinct_exdates": 152,
+      "liquid_top500_proxy_events": 482,
+      "multiple_candidate_announcements": 139,
+      "panel_identity_match": 1210
+    },
+    "2023": {
+      "broadcast_present": 0,
+      "candidate_announcement_within_120d": 1195,
+      "dividend_exdate_rows": 1460,
+      "liquid_top500_proxy_distinct_exdates": 150,
+      "liquid_top500_proxy_events": 500,
+      "multiple_candidate_announcements": 124,
+      "panel_identity_match": 1299
+    },
+    "2024": {
+      "broadcast_present": 0,
+      "candidate_announcement_within_120d": 1236,
+      "dividend_exdate_rows": 1524,
+      "liquid_top500_proxy_distinct_exdates": 147,
+      "liquid_top500_proxy_events": 498,
+      "multiple_candidate_announcements": 144,
+      "panel_identity_match": 1354
+    },
+    "2025": {
+      "broadcast_present": 0,
+      "candidate_announcement_within_120d": 1318,
+      "dividend_exdate_rows": 1620,
+      "liquid_top500_proxy_distinct_exdates": 152,
+      "liquid_top500_proxy_events": 526,
+      "multiple_candidate_announcements": 178,
+      "panel_identity_match": 1430
+    },
+    "2026": {
+      "broadcast_present": 0,
+      "candidate_announcement_within_120d": 394,
+      "dividend_exdate_rows": 477,
+      "liquid_top500_proxy_distinct_exdates": 63,
+      "liquid_top500_proxy_events": 190,
+      "multiple_candidate_announcements": 77,
+      "panel_identity_match": 402
+    }
+  }
+}

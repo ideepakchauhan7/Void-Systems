@@ -1,0 +1,245 @@
+{
+  "date": "2026-10-09",
+  "source": "Upstox expired-instruments expiry-list API; no candles or returns read",
+  "local_option_lake": "NIFTY only, 100 expiry files from 2024-10-03 through 2026-09-01",
+  "underlyings": {
+    "BANKNIFTY": {
+      "underlying_key": "NSE_INDEX|Nifty Bank",
+      "local_option_history": false,
+      "available_expiries": 30,
+      "first_expiry": "2024-10-01",
+      "last_expiry": "2026-09-29"
+    },
+    "FINNIFTY": {
+      "underlying_key": "NSE_INDEX|Nifty Fin Service",
+      "local_option_history": false,
+      "available_expiries": 31,
+      "first_expiry": "2024-10-01",
+      "last_expiry": "2026-09-29"
+    },
+    "KOTAKBANK": {
+      "underlying_key": "NSE_EQ|INE237A01036",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "AXISBANK": {
+      "underlying_key": "NSE_EQ|INE238A01034",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "POLICYBZR": {
+      "underlying_key": "NSE_EQ|INE417T01026",
+      "local_option_history": false,
+      "available_expiries": 22,
+      "first_expiry": "2024-12-26",
+      "last_expiry": "2026-09-29"
+    },
+    "RELIANCE": {
+      "underlying_key": "NSE_EQ|INE002A01018",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "ADANIENT": {
+      "underlying_key": "NSE_EQ|INE423A01024",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "APOLLOHOSP": {
+      "underlying_key": "NSE_EQ|INE437A01024",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "BAJAJ-AUTO": {
+      "underlying_key": "NSE_EQ|INE917I01010",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "BAJFINANCE": {
+      "underlying_key": "NSE_EQ|INE296A01032",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "BHARTIARTL": {
+      "underlying_key": "NSE_EQ|INE397D01024",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "BSE": {
+      "underlying_key": "NSE_EQ|INE118H01025",
+      "local_option_history": false,
+      "available_expiries": 22,
+      "first_expiry": "2024-12-26",
+      "last_expiry": "2026-09-29"
+    },
+    "COFORGE": {
+      "underlying_key": "NSE_EQ|INE591G01025",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "DMART": {
+      "underlying_key": "NSE_EQ|INE192R01011",
+      "local_option_history": false,
+      "available_expiries": 22,
+      "first_expiry": "2024-12-26",
+      "last_expiry": "2026-09-29"
+    },
+    "ETERNAL": {
+      "underlying_key": "NSE_EQ|INE758T01015",
+      "local_option_history": false,
+      "available_expiries": 22,
+      "first_expiry": "2024-12-26",
+      "last_expiry": "2026-09-29"
+    },
+    "HCLTECH": {
+      "underlying_key": "NSE_EQ|INE860A01027",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "HDFCBANK": {
+      "underlying_key": "NSE_EQ|INE040A01034",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "HEROMOTOCO": {
+      "underlying_key": "NSE_EQ|INE158A01026",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "ICICIBANK": {
+      "underlying_key": "NSE_EQ|INE090A01021",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "INFY": {
+      "underlying_key": "NSE_EQ|INE009A01021",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "ITC": {
+      "underlying_key": "NSE_EQ|INE154A01025",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "KALYANKJIL": {
+      "underlying_key": "NSE_EQ|INE303R01014",
+      "local_option_history": false,
+      "available_expiries": 22,
+      "first_expiry": "2024-12-26",
+      "last_expiry": "2026-09-29"
+    },
+    "M&M": {
+      "underlying_key": "NSE_EQ|INE101A01026",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "MARUTI": {
+      "underlying_key": "NSE_EQ|INE585B01010",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "MCX": {
+      "underlying_key": "NSE_EQ|INE745G01043",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "NYKAA": {
+      "underlying_key": "NSE_EQ|INE388Y01029",
+      "local_option_history": false,
+      "available_expiries": 22,
+      "first_expiry": "2024-12-26",
+      "last_expiry": "2026-09-29"
+    },
+    "PERSISTENT": {
+      "underlying_key": "NSE_EQ|INE262H01021",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "SBIN": {
+      "underlying_key": "NSE_EQ|INE062A01020",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "TATASTEEL": {
+      "underlying_key": "NSE_EQ|INE081A01020",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "TCS": {
+      "underlying_key": "NSE_EQ|INE467B01029",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "TITAN": {
+      "underlying_key": "NSE_EQ|INE280A01028",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "TMPV": {
+      "underlying_key": "NSE_EQ|INE155A01022",
+      "local_option_history": false,
+      "available_expiries": 24,
+      "first_expiry": "2024-10-31",
+      "last_expiry": "2026-09-29"
+    },
+    "SENSEX": {
+      "underlying_key": "BSE_INDEX|SENSEX",
+      "local_option_history": false,
+      "available_expiries": 105,
+      "first_expiry": "2024-10-04",
+      "last_expiry": "2026-10-08"
+    },
+    "BANKEX": {
+      "underlying_key": "BSE_INDEX|BANKEX",
+      "local_option_history": false,
+      "available_expiries": 31,
+      "first_expiry": "2024-09-30",
+      "last_expiry": "2026-09-24"
+    }
+  }
+}

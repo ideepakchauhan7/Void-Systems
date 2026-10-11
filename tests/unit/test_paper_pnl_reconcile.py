@@ -97,8 +97,8 @@ def test_a_campaign_session_reconciles_from_its_restored_lots(tmp_path) -> None:
         {"event": "shutdown", "ts_ns": 10_000_000_000, "ts_wall_ns": 200,
          "realized_paise": realized, "unrealized_paise": 0}]), encoding="utf-8")
     result = reconcile(config)
-    assert result["pnl_reconciled"] is True and result["daily_pnl_reconciled"] is False
-    assert result["status"] == "incomplete"
+    assert result["pnl_reconciled"] is True and result["total_pnl_reconciled"] is True
+    assert result["status"] == "clean"  # the carried lot was fully closed; no final mark is needed
     assert result["fills_match"] and result["recomputed_realized_paise"] == realized
     assert result["journal_fills"] == 1 and result["restored_positions"] == 1
 

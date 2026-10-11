@@ -1,0 +1,79 @@
+{
+  "date": "2026-10-09",
+  "observed_at": "2026-10-09T19:43:57.038951+05:30",
+  "master_sha256": "4c3820c86b7805eac872ffa4a2cf35c3e007dfb3c2a327fc69df4cba1f546302",
+  "segment": "BSE_FO",
+  "endpoint": "Upstox read-only quote and margin calculator",
+  "underlyings": {
+    "SENSEX": {
+      "index_ltp": 72472.33,
+      "listed_expiries": [
+        "2026-10-15",
+        "2026-10-22",
+        "2026-10-29",
+        "2026-11-05",
+        "2026-11-12",
+        "2026-11-19",
+        "2026-11-26",
+        "2026-12-31",
+        "2027-03-25",
+        "2027-06-24",
+        "2027-09-30",
+        "2027-12-30",
+        "2028-06-29",
+        "2028-12-28",
+        "2029-06-28",
+        "2029-12-27",
+        "2030-06-27",
+        "2030-12-26",
+        "2031-06-26"
+      ],
+      "weekly_expiries": [
+        "2026-10-15",
+        "2026-10-22",
+        "2026-11-05",
+        "2026-11-12",
+        "2026-11-19"
+      ],
+      "expiry": "2026-10-15",
+      "strike": 72500.0,
+      "lot_size": 20,
+      "notional_per_lot_inr": 1449446.6,
+      "short_straddle_final_margin_inr": 172393.904,
+      "short_straddle_required_margin_inr": 191695.904,
+      "long_future_final_margin_inr": 163998.72,
+      "long_future_required_margin_inr": 163998.72,
+      "ten_lot_straddle_plus_future_margin_inr": 3363926.24,
+      "ten_lot_hedged_within_5m": true,
+      "atm_option_ltps": {
+        "CE": 540.65,
+        "PE": 424.45
+      },
+      "one_tick_spread_floor_round_trip_bps_of_premium": 1.0362
+    },
+    "BANKEX": {
+      "index_ltp": 62159.19,
+      "listed_expiries": [
+        "2026-10-29",
+        "2026-11-26",
+        "2026-12-31"
+      ],
+      "weekly_expiries": [],
+      "expiry": "2026-10-29",
+      "strike": 62200.0,
+      "lot_size": 30,
+      "notional_per_lot_inr": 1864775.7,
+      "short_straddle_final_margin_inr": 200358.40800000002,
+      "short_straddle_required_margin_inr": 249537.40800000005,
+      "long_future_final_margin_inr": 211027.19999999998,
+      "long_future_required_margin_inr": 211027.19999999998,
+      "ten_lot_straddle_plus_future_margin_inr": 4113856.08,
+      "ten_lot_hedged_within_5m": true,
+      "atm_option_ltps": {
+        "CE": 659.1,
+        "PE": 980.2
+      },
+      "one_tick_spread_floor_round_trip_bps_of_premium": 0.61
+    }
+  }
+}

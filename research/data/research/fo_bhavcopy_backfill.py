@@ -63,6 +63,14 @@ def _number(value: Any) -> float:
     return float(str(value).strip())
 
 
+def parse_legacy_date(value: str) -> date:
+    """NSE's legacy files use both four- and two-digit years, sometimes within a month."""
+    year_text = value.rsplit("-", 1)[-1]
+    if len(year_text) not in (2, 4):
+        raise ValueError(f"Invalid legacy F&O date: {value}")
+    return datetime.strptime(value, "%d-%b-%y" if len(year_text) == 2 else "%d-%b-%Y").date()
+
+
 def parse_index_futures(payload: bytes, expected_day: date) -> list[dict[str, Any]]:
     """Normalize only NIFTY and BANKNIFTY futures from either NSE layout."""
     if not zipfile.is_zipfile(io.BytesIO(payload)):
@@ -83,8 +91,8 @@ def parse_index_futures(payload: bytes, expected_day: date) -> list[dict[str, An
         instrument = (row.get("FinInstrmTp") if udiff else row.get("INSTRUMENT") or "").strip()
         if symbol not in SYMBOLS or instrument != ("IDF" if udiff else "FUTIDX"):
             continue
-        traded = date.fromisoformat(row["TradDt"]) if udiff else datetime.strptime(row["TIMESTAMP"], "%d-%b-%Y").date()
-        expiry = date.fromisoformat(row["XpryDt"]) if udiff else datetime.strptime(row["EXPIRY_DT"], "%d-%b-%Y").date()
+        traded = date.fromisoformat(row["TradDt"]) if udiff else parse_legacy_date(row["TIMESTAMP"])
+        expiry = date.fromisoformat(row["XpryDt"]) if udiff else parse_legacy_date(row["EXPIRY_DT"])
         if traded != expected_day:
             raise ValueError(f"Internal trade date {traded} does not match {expected_day}")
         record = {

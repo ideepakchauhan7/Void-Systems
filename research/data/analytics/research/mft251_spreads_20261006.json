@@ -1,0 +1,240 @@
+{
+  "session": "2026-10-06",
+  "first_tick": "11:36:29 IST",
+  "last_tick": "14:33:10 IST",
+  "complete_session": false,
+  "method": "last book per contract-minute, ATM delta bucket, spot age <=5 s, valid top of book",
+  "rows": [
+    {
+      "underlying": "ADANIENT",
+      "set_name": "stock",
+      "book_minutes": 835,
+      "median_half_spread_bps": 47.05,
+      "ask_depth_10_lots_share": 0.081
+    },
+    {
+      "underlying": "APOLLOHOSP",
+      "set_name": "stock",
+      "book_minutes": 914,
+      "median_half_spread_bps": 33.33,
+      "ask_depth_10_lots_share": 0.026
+    },
+    {
+      "underlying": "AXISBANK",
+      "set_name": "stock",
+      "book_minutes": 1072,
+      "median_half_spread_bps": 47.13,
+      "ask_depth_10_lots_share": 0.801
+    },
+    {
+      "underlying": "BAJAJ-AUTO",
+      "set_name": "stock",
+      "book_minutes": 1105,
+      "median_half_spread_bps": 47.09,
+      "ask_depth_10_lots_share": 0.024
+    },
+    {
+      "underlying": "BAJFINANCE",
+      "set_name": "stock",
+      "book_minutes": 1393,
+      "median_half_spread_bps": 36.99,
+      "ask_depth_10_lots_share": 0.692
+    },
+    {
+      "underlying": "BANKNIFTY",
+      "set_name": "banknifty_monthly",
+      "book_minutes": 3098,
+      "median_half_spread_bps": 14.47,
+      "ask_depth_10_lots_share": 0.836
+    },
+    {
+      "underlying": "BHARTIARTL",
+      "set_name": "stock",
+      "book_minutes": 745,
+      "median_half_spread_bps": 39.79,
+      "ask_depth_10_lots_share": 0.647
+    },
+    {
+      "underlying": "BSE",
+      "set_name": "stock",
+      "book_minutes": 679,
+      "median_half_spread_bps": 26.63,
+      "ask_depth_10_lots_share": 0.32
+    },
+    {
+      "underlying": "COFORGE",
+      "set_name": "stock",
+      "book_minutes": 1404,
+      "median_half_spread_bps": 42.24,
+      "ask_depth_10_lots_share": 0.086
+    },
+    {
+      "underlying": "DMART",
+      "set_name": "stock",
+      "book_minutes": 910,
+      "median_half_spread_bps": 44.5,
+      "ask_depth_10_lots_share": 0.038
+    },
+    {
+      "underlying": "ETERNAL",
+      "set_name": "stock",
+      "book_minutes": 700,
+      "median_half_spread_bps": 53.33,
+      "ask_depth_10_lots_share": 1.0
+    },
+    {
+      "underlying": "HCLTECH",
+      "set_name": "stock",
+      "book_minutes": 1448,
+      "median_half_spread_bps": 36.97,
+      "ask_depth_10_lots_share": 0.258
+    },
+    {
+      "underlying": "HDFCBANK",
+      "set_name": "stock",
+      "book_minutes": 703,
+      "median_half_spread_bps": 32.72,
+      "ask_depth_10_lots_share": 1.0
+    },
+    {
+      "underlying": "HEROMOTOCO",
+      "set_name": "stock",
+      "book_minutes": 1247,
+      "median_half_spread_bps": 39.63,
+      "ask_depth_10_lots_share": 0.018
+    },
+    {
+      "underlying": "ICICIBANK",
+      "set_name": "stock",
+      "book_minutes": 1029,
+      "median_half_spread_bps": 35.34,
+      "ask_depth_10_lots_share": 0.96
+    },
+    {
+      "underlying": "INFY",
+      "set_name": "stock",
+      "book_minutes": 912,
+      "median_half_spread_bps": 24.43,
+      "ask_depth_10_lots_share": 0.986
+    },
+    {
+      "underlying": "ITC",
+      "set_name": "stock",
+      "book_minutes": 897,
+      "median_half_spread_bps": 89.29,
+      "ask_depth_10_lots_share": 1.0
+    },
+    {
+      "underlying": "KALYANKJIL",
+      "set_name": "stock",
+      "book_minutes": 1227,
+      "median_half_spread_bps": 43.9,
+      "ask_depth_10_lots_share": 0.859
+    },
+    {
+      "underlying": "KOTAKBANK",
+      "set_name": "stock",
+      "book_minutes": 935,
+      "median_half_spread_bps": 58.82,
+      "ask_depth_10_lots_share": 0.999
+    },
+    {
+      "underlying": "M&M",
+      "set_name": "stock",
+      "book_minutes": 609,
+      "median_half_spread_bps": 37.99,
+      "ask_depth_10_lots_share": 0.2
+    },
+    {
+      "underlying": "MARUTI",
+      "set_name": "stock",
+      "book_minutes": 1016,
+      "median_half_spread_bps": 38.02,
+      "ask_depth_10_lots_share": 0.032
+    },
+    {
+      "underlying": "MCX",
+      "set_name": "stock",
+      "book_minutes": 747,
+      "median_half_spread_bps": 36.06,
+      "ask_depth_10_lots_share": 0.076
+    },
+    {
+      "underlying": "NIFTY",
+      "set_name": "nifty_monthly",
+      "book_minutes": 2669,
+      "median_half_spread_bps": 16.46,
+      "ask_depth_10_lots_share": 0.953
+    },
+    {
+      "underlying": "NIFTY",
+      "set_name": "nifty_weekly",
+      "book_minutes": 470,
+      "median_half_spread_bps": 13.49,
+      "ask_depth_10_lots_share": 1.0
+    },
+    {
+      "underlying": "NYKAA",
+      "set_name": "stock",
+      "book_minutes": 908,
+      "median_half_spread_bps": 117.65,
+      "ask_depth_10_lots_share": 0.914
+    },
+    {
+      "underlying": "PERSISTENT",
+      "set_name": "stock",
+      "book_minutes": 1009,
+      "median_half_spread_bps": 41.47,
+      "ask_depth_10_lots_share": 0.107
+    },
+    {
+      "underlying": "POLICYBZR",
+      "set_name": "stock",
+      "book_minutes": 1182,
+      "median_half_spread_bps": 46.21,
+      "ask_depth_10_lots_share": 0.38
+    },
+    {
+      "underlying": "RELIANCE",
+      "set_name": "stock",
+      "book_minutes": 1286,
+      "median_half_spread_bps": 28.96,
+      "ask_depth_10_lots_share": 0.989
+    },
+    {
+      "underlying": "SBIN",
+      "set_name": "stock",
+      "book_minutes": 996,
+      "median_half_spread_bps": 33.17,
+      "ask_depth_10_lots_share": 0.988
+    },
+    {
+      "underlying": "TATASTEEL",
+      "set_name": "stock",
+      "book_minutes": 940,
+      "median_half_spread_bps": 41.38,
+      "ask_depth_10_lots_share": 0.869
+    },
+    {
+      "underlying": "TCS",
+      "set_name": "stock",
+      "book_minutes": 1148,
+      "median_half_spread_bps": 26.06,
+      "ask_depth_10_lots_share": 0.632
+    },
+    {
+      "underlying": "TITAN",
+      "set_name": "stock",
+      "book_minutes": 1100,
+      "median_half_spread_bps": 34.58,
+      "ask_depth_10_lots_share": 0.124
+    },
+    {
+      "underlying": "TMPV",
+      "set_name": "stock",
+      "book_minutes": 862,
+      "median_half_spread_bps": 59.64,
+      "ask_depth_10_lots_share": 0.997
+    }
+  ]
+}

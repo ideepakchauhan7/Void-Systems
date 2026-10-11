@@ -77,6 +77,29 @@ set -e
 stop_pid_file "paper engine" "${EOD_PID_FILE}"
 SESSION_ENDED_EPOCH="$(date +%s)"
 
+PAPER_CONFIG="$("${PYTHON_BIN}" - "${MANIFEST}" <<'PY'
+import json
+import sys
+from pathlib import Path
+try:
+    print(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["config"])
+except (OSError, ValueError, KeyError):
+    pass
+PY
+)"
+pnl_attribution_rc=2
+if [[ -n "${PAPER_CONFIG}" && -f "${PAPER_CONFIG}" ]]; then
+  set +e
+  "${PYTHON_BIN}" infrastructure/ops/scripts/paper_pnl_reconcile.py \
+    --config "${PAPER_CONFIG}" --eod-dir "${REPORT_DIR}" \
+    > "${REPORT_DIR}/independent_daily_pnl.out" 2>&1
+  pnl_attribution_rc=$?
+  set -e
+else
+  printf '{"status":"incomplete","error":"paper_session_config_missing"}\n' > "${REPORT_DIR}/independent_daily_pnl.out"
+fi
+log_info "independent daily P&L attribution rc=${pnl_attribution_rc}"
+
 ANALYTICS_EOD="research/data/analytics/eod/eod_${SESSION_DATE}.json"
 SESSION_EOD="${REPORT_DIR}/eod_${SESSION_DATE}.json"
 if [[ -s "${ANALYTICS_EOD}" ]]; then
@@ -131,7 +154,7 @@ else:
 PY
 )"
 
-"${PYTHON_BIN}" - "${EOD_REPORT}" "${REPORT_DIR}" "${MANIFEST}" "${status_rc}" "${status_effective_rc}" "${eod_rc}" <<'PY'
+"${PYTHON_BIN}" - "${EOD_REPORT}" "${REPORT_DIR}" "${MANIFEST}" "${status_rc}" "${status_effective_rc}" "${eod_rc}" "${pnl_attribution_rc}" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -143,6 +166,7 @@ manifest_path = Path(sys.argv[3])
 status_rc = int(sys.argv[4])
 status_effective_rc = int(sys.argv[5])
 eod_rc = int(sys.argv[6])
+pnl_attribution_rc = int(sys.argv[7])
 
 def read_json(path: Path) -> dict:
     try:
@@ -180,6 +204,7 @@ lines = [
     f"- Status check exit code: {status_rc}",
     f"- Status effective exit code: {status_effective_rc}",
     f"- EOD shutdown exit code: {eod_rc}",
+    f"- Independent daily P&L exit code: {pnl_attribution_rc}",
     f"- Failed checks: {', '.join(failed) if failed else 'none'}",
     f"- Status normalization: {'expected post-shutdown offline state' if status_effective_rc != status_rc else 'none'}",
     "",
@@ -209,6 +234,7 @@ lines.extend([
     "",
     f"- Manifest: {manifest_path}",
     f"- Report directory: {report_dir}",
+    f"- Independent daily P&L output: {report_dir / 'independent_daily_pnl.out'}",
     f"- Latest status snapshot: {sorted(report_dir.glob('status_*.json'))[-1] if list(report_dir.glob('status_*.json')) else 'none'}",
 ])
 report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -279,8 +305,8 @@ set +e
 openclaw_review_rc=$?
 set -e
 
-if [[ "${status_effective_rc}" -ne 0 || "${eod_rc}" -ne 0 || "${pack_rc}" -ne 0 || "${today_tests_rc}" -ne 0 || "${hermes_report_rc}" -ne 0 || "${openclaw_review_rc}" -ne 0 ]]; then
-  log_info "full-stack EOD completed with warnings status_rc=${status_rc} status_effective_rc=${status_effective_rc} eod_rc=${eod_rc} pack_rc=${pack_rc} today_tests_rc=${today_tests_rc} hermes_report_rc=${hermes_report_rc} openclaw_review_rc=${openclaw_review_rc}"
+if [[ "${status_effective_rc}" -ne 0 || "${eod_rc}" -ne 0 || "${pnl_attribution_rc}" -ne 0 || "${pack_rc}" -ne 0 || "${today_tests_rc}" -ne 0 || "${hermes_report_rc}" -ne 0 || "${openclaw_review_rc}" -ne 0 ]]; then
+  log_info "full-stack EOD completed with warnings status_rc=${status_rc} status_effective_rc=${status_effective_rc} eod_rc=${eod_rc} pnl_attribution_rc=${pnl_attribution_rc} pack_rc=${pack_rc} today_tests_rc=${today_tests_rc} hermes_report_rc=${hermes_report_rc} openclaw_review_rc=${openclaw_review_rc}"
   exit 12
 fi
 

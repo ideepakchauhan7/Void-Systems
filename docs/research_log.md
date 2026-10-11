@@ -3658,6 +3658,26 @@ Record: `docs/mft_readiness/evidence/mft-250-2026-10-09.md`. Head of Trading (De
 - **Rule added to CLAUDE.md:** a futures or short-option position costs its margin; never size it as unlevered cash.
 - **Addendum (same day):** daily read-only margin snapshot `margin_snapshot.py` (weekday 14:30 timer `void-margin-snapshot`), output `research/data/analytics/margin_snapshots/`. First reading: future ₹1,64,600 a lot at 22,538.1 (contract ₹14.65L); `margined_futures` now reads the newest snapshot. MFT-250 done.
 
+## 157 · MFT-249: scoped NSE option bhavcopy history back to 2008; longer history does not clear straddle-family power
+
+*2026-10-09 · Data scope · Options · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-249-2026-10-09.md`; manifest: `research/data/analytics/research/fo_option_bhavcopy_scope.json`.
+
+- Parsed `OPTIDX`/`OPTSTK` and UDiFF `IDO`/`STO` into yearly normalized CSVs: 4,626 F&O source sessions, 168,181,480 option contract-day rows, 2008-01-01–2026-10-08. Source covers all locally known cash sessions from 2015-06-01 onward except 2021-03-30; 2008-11-28 is quarantined for expired contracts with reported trading. Earlier calendar completeness is unverified. Status `PARTIAL_SOURCE`, promotion blocked.
+- 2020 is present (250 sessions, 8,980,589 rows), but daily marks cannot establish executable straddle fills. Older strikes are especially illiquid: 2008 all-option zero-volume share 96.47%. No returns or strategies generated.
+- MFT-193 screen at family SR0 0.1645 and 0.95 gate: hypothetical weekly n 350 yields 0.126% power at true IR 0.65; n 900 yields 0.0063%. Weekly/daily frequency and independence assumptions are not validated. More history alone does not clear the family benchmark; no registration.
+
+## 158 · MFT-251: options beyond NIFTY scope; capital fits, source and power gates do not
+
+*2026-10-10 · Data scope · Options · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-251-2026-10-10.md`; per-underlying inventory: `research/data/analytics/research/mft251_scope_20261010.json`. **No returns, P&L, candidate or registration request.**
+
+- Scoped BANKNIFTY, FINNIFTY, SENSEX, BANKEX and 30 stock options. NSE bhavcopy has 2020 option rows for 22 of 32 sampled names; FINNIFTY begins 2021. Local expired-option lake remains NIFTY-only; BSE has current instruments and broker expiry lists but no local historical option/quote series. NSE source remains `PARTIAL_SOURCE` (MFT-249).
+- Current broker one-lot ATM short straddle plus long future required margin, multiplied by ten, fits the ₹5M capital screen in all 34 names (largest NYKAA ₹48.70L, only ₹1.30L headroom). Lot × price remains the risk exposure. NSE option charge is 23.59068 bps of premium round trip and one futures hedge round trip 5.63188 bps of notional; BSE-specific charge model unresolved. One incomplete MFT-223 book session covers BANKNIFTY and 30 stocks, not FINNIFTY or BSE; it is diagnostic only.
+- Weekly BANKNIFTY/FINNIFTY ended in November 2024; SENSEX weekly and BANKEX monthly are the current BSE structure. Reused the 22-cell NIFTY straddle-family SR0 0.1645 lower bound. Optimistic n=84 monthly BANKNIFTY power at the 0.95 gate is 7.07% / 14.12% / 29.05% if true IR is 0.65 / 0.8 / 1.0. No measured IR supports the 1.0 scenario; BSE broker-list counts are not executable observations. **No MFT-193 registration request.**
+
 ## 159 · A1 overnight stock selection and the morning-auction gap reversal (strategy 2): two sealed holdouts, both pass the screen; strategy 2 leads
 
 *2026-10-10 · Study (exploration) · A1 Overnight / A3 gap idea in the pre-open auction · status: Current*
@@ -3671,3 +3691,29 @@ Exploration, not ranker evidence: no `backtest_*.json` emitted, no pool changed,
 - **Data added to the platform lake:** NSE corporate announcements 2015-09 → 2026-10 (1.33M rows) and board meetings 2015-09 → 2026-10, under `normalized/corporate/` via backfill.py's own write path (catalog + backfill state); FRED Brent / USD-INR / US10y / S&P 500 in `reference/fred/`. Platform readers using `load_latest_lake_records()` see only the newest window.
 - **New recorder:** `research/data/research/preopen_recorder.py`, timer `void-preopen-recorder` (weekdays 08:58 → 09:14:00, liquid-500 EQ in `full` mode, raw frames in `research/data/lake/preopen_feed/`); first run 2026-10-12. Runbook § Pre-open Auction Recorder.
 - **Next:** measure real auction impact from the recordings (2-4 weeks); broker answers on pre-open MIS shorts, the 15:00 square-off and circuit handling; then registration and ≥ 6 months of paper trading (MFT-181) before any capital. Every effect measured here (overnight drift, opening reversal) is weaker in 2026.
+
+## 160 · MFT-241: flow-driven events source scope; dividend ex-dates abundant but announcement and cost gates unproven
+
+*2026-10-10 · Data scope · Flow events · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-241-2026-10-10.md`; dividend counts: `research/data/analytics/research/mft241_dividend_scope_20261010.json`. **No returns, P&L, candidate, order or registration request in this scope.**
+
+- Index reconstitution: NIFTY 50/Next 50/Midcap 150/Smallcap 250 share two semiannual cycle dates a year. The 2015–2025 cycle ceiling is 22, below the ranker's 30-observation minimum; extra constituent names do not create independent cycles. Official announcements exist, but no complete local versioned membership-change registry.
+- Dividends: 2016–2025 NSE corporate-action ex-date files contain 4,693 events in a prior-60-session PIT liquid-500 proxy across 1,453 distinct ex-dates. All corresponding ex-date rows lack `caBroadcastDate`. A separate timestamped announcement archive exists, but the preliminary symbol+ISIN/120-day match is not a validated same-payout PIT signal. No source-backed ≥49.22 bps gross prior covers the present cash round-trip cost screen; event-date power is an optimistic ceiling only.
+- ASM/GSM/F&O-ban exits and IPO lock-in releases have no local dated, versioned event ledger for annual liquid-name counts or power. Low-vol monthly has 120 calendar slots over 2016–2025, but an A14 low-beta pool relationship and turnover/cost prior are unresolved. Zero registration recommendations; the cleanest next read-only work is to validate dividend announcement-to-ex-date identity and timing.
+
+## 161 · MFT-241: dividend announcement-to-ex-date identity and public-time audit
+
+*2026-10-11 · Read-only PIT source audit · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-241-dividend-pit-2026-10-11.md`; event ledger: `research/data/analytics/research/mft241_dividend_pit_audit_20261011.json`; reproducible read-only script: `docs/mft_readiness/evidence/mft-241-dividend-pit-2026-10-11/audit.py`.
+
+- Exact symbol+ISIN, explicit per-share amount/type, source timestamps, preceding 60-session liquid-500 proxy, and conservative revision exclusions leave 700 stock events on 314 distinct announcement dates and 363 ex-dates in complete timestamp-coverage years 2021–2025. Earlier 2016–2019 dividend filings lack exchange dissemination timestamps; 2020 is mostly missing them. The 314 dates are still an independence ceiling, not validated trades.
+- MFT-193 with n=314, 62.8 dates/year and required P=.95 gives 29.75% / 55.46% power at true net IR .5 / .8 under optimistic SR0=0. Illustrative SR0=.05 gives 7.78% / 22.66%, and SR0=.1 gives 1.04% / 5.06%. Family SR0 is not frozen for this idea.
+- No source-backed gross announcement-to-ex-date edge clears the current 24.60812 bps cash round trip or MFT-239's proposed 49.21624 bps 2× prior before spread/impact. Historical exchange timestamp metadata is not proof of contemporaneous system retrieval. No returns, P&L, candidate, registration, or order; the no-registration decision stands.
+
+## 162 · MFT-054: independent economic daily P&L attribution prepared for paper EOD
+
+*2026-10-11 · Python ops integration · status: Preparation only*
+
+Record: `docs/mft_readiness/evidence/mft-054-2026-10-11.md`. The paper P&L reconciler now computes prior-close-to-EOD book-value change from archived marks, journal fills and canonical fees; it compares that with the change in archived engine total P&L at a one-paisa tolerance. Full-stack paper EOD records the result and a breach/incomplete condition in its report and local alert log. Direct arithmetic and syntax self-checks passed. No current EOD snapshot pair exists, so there is no real-session acceptance evidence; COD-58 remains In Progress. No trading control or session was run.

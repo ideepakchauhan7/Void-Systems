@@ -1,0 +1,30 @@
+{
+  "blockers": [
+    "Require global RESEARCH_CLEAN quality or an exact, current candidate-scoped PIT assessment.",
+    "Require alpha_allowed=true from the applicable data-quality gate."
+  ],
+  "candidate_scoped_data_quality": {
+    "approval": {
+      "date": "2026-09-30",
+      "name": "Deepak Chauhan",
+      "record": "docs/mft_readiness/evidence/mft-179-2026-09-30.md",
+      "role": "Head of Trading"
+    },
+    "assessed": 2,
+    "eligible_candidates": [],
+    "global_platform_quality_remains_binding": true,
+    "path": "intelligence/agents/signals/research_candidate_pit_quality.json",
+    "research_clean": 1
+  },
+  "cell_routes": {},
+  "data_quality": {
+    "alpha_allowed": false,
+    "classification": "PARTIAL",
+    "date": null,
+    "reason": "Lake is usable for exploratory research but fails clean backtest thresholds."
+  },
+  "promotion_allowed": false,
+  "ranked_candidates": [],
+  "requires_your_approval": true,
+  "status": "BLOCKED_DATA_QUALITY"
+}
