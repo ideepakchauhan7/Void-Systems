@@ -3717,3 +3717,13 @@ Record: `docs/mft_readiness/evidence/mft-241-dividend-pit-2026-10-11.md`; event 
 *2026-10-11 · Python ops integration · status: Preparation only*
 
 Record: `docs/mft_readiness/evidence/mft-054-2026-10-11.md`. The paper P&L reconciler now computes prior-close-to-EOD book-value change from archived marks, journal fills and canonical fees; it compares that with the change in archived engine total P&L at a one-paisa tolerance. Full-stack paper EOD records the result and a breach/incomplete condition in its report and local alert log. Direct arithmetic and syntax self-checks passed. No current EOD snapshot pair exists, so there is no real-session acceptance evidence; COD-58 remains In Progress. No trading control or session was run.
+
+## 163 · MFT-253: cross-asset ETF trend proposed and recommended for decline; international ETFs trade at large NAV premiums
+
+*2026-10-11 · Study · A21 ETF Trend (proposed) · status: Current*
+
+Record: `docs/mft_readiness/evidence/mft-253-etf-trend-proposal-2026-10-11.md`. Asked for by the Head of Trading (Deepak Chauhan), in session chat, after a review of `github.com/paperswithbacktest/awesome-systematic-trading`. **Nothing is registered, run or emitted; no ETF return was looked at.**
+- **Source review:** the repo is a link list in front of a paid service. Its strategy table is the top 61 of 1,687 replications by t-stat, gross of costs, so it is not evidence. Of its 61 coded strategies, about a dozen are already closed here, three were judged A2 variants in log 128, about ten need fundamentals, and the rest do not apply. Asset-class trend following (Faber 2007) is the one new, buildable idea.
+- **Cell declared:** `a21etf_trend10m_ew4_longonly`. NIFTYBEES, JUNIORBEES, GOLDBEES and LTGILTBEES get 25% each when the close is above the 10-month-end mean, otherwise LIQUIDBEES; monthly; 2017-04 → 2026-09; benchmark is the equal-weighted hold of the four.
+- **Power:** at n 100, 12/yr, a realistic excess IR of 0.1–0.3 passes 0.95 at 8.6–21.4%, at or below the MFT-193 20% bar. **Recommendation: decline**; Head of Trading to decide.
+- **Data fact:** close ÷ AMFI NAV − 1, 2026 medians: MON100 +17.5% (max +27.7%, 2026-06-05), HNGSNGBEES +13.3%. Domestic ETFs stay within ±0.5% at the 95th percentile. a2mom's universe keeps ETF/MF units (MFT-210); its exposure to these two was not checked.
