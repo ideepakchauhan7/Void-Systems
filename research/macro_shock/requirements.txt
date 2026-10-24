@@ -60,7 +60,7 @@ nvidia-nvtx-cu12==12.6.77
 packaging==26.3
 pandas==3.0.6
 patsy==1.0.3
-pillow==12.3.0
+pillow==13.0.0
 plotly==7.1.0
 pluggy==1.6.0
 pyarrow==25.0.1
