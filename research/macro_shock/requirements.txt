@@ -16,7 +16,7 @@ cuda-toolkit==12.6.3
 cycler==0.12.1
 feedparser==6.0.14
 feedparser-sgmllib==2.1.0
-filelock==3.32.3
+filelock==4.3.0
 fonttools==4.66.0
 formulaic==1.2.2
 fsspec==2026.7.0
