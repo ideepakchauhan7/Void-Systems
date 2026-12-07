@@ -32,7 +32,7 @@ uvloop==0.22.1; platform_system == "Linux"
 apscheduler==3.11.3
 python-telegram-bot==22.8
 pyyaml==6.0.3
-filelock==3.29.0
+filelock==4.3.0
 pandas==3.0.5
 numpy==2.4.4
 statsmodels==0.14.6
