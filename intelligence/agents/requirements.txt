@@ -27,7 +27,7 @@
 httpx==0.28.1
 rich==15.0.0
 prometheus-client==0.25.0
-msgpack==1.2.1
+msgpack==1.2.3
 uvloop==0.22.1; platform_system == "Linux"
 apscheduler==3.11.3
 python-telegram-bot==22.8
