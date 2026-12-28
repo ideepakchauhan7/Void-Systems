@@ -222,9 +222,11 @@ def positions_map(payload: Any) -> dict[str, dict[str, Any]]:
     return {}
 
 
-def split_keys(data: str) -> list[str]:
+def split_keys(data: str) -> tuple[list[str], str]:
     keys, i = [], 0
     while i < len(data):
+        if data[i] == "\x1b" and (i + 1 == len(data) or data[i:i + 2] == "\x1b[" and i + 2 == len(data)):
+            return keys, data[i:]
         if data.startswith("\x1b[A", i):
             keys.append("up"); i += 3
         elif data.startswith("\x1b[B", i):
@@ -241,7 +243,7 @@ def split_keys(data: str) -> list[str]:
             keys.append("backspace"); i += 1
         else:
             keys.append(data[i]); i += 1
-    return keys
+    return keys, ""
 
 
 @contextlib.contextmanager
@@ -1441,13 +1443,13 @@ class LiveDashboard:
         top = conc.get("top") or []
         grid.add_row("Top weights", ", ".join(f"{short_symbol(k)} {w:.1%}" for k, w in top) or NA)
         sectors = conc.get("sector") or []
-        grid.add_row("Top sectors", Text(", ".join(f"{s} {w:.1%}" for s, w in sectors[:5]) or NA))
+        grid.add_row("Top industries", Text(", ".join(f"{s} {w:.1%}" for s, w in sectors[:5]) or NA))
         unmapped = conc.get("sector_unmapped")
         unmapped_weight = num(conc.get("sector_unmapped_weight"))
         grid.add_row("Unmapped names", Text(str(unmapped) if unmapped is not None else NA,
                                              style="yellow" if unmapped else "grey70"))
         grid.add_row("Unmapped weight", f"{unmapped_weight:.1%}" if unmapped_weight is not None else NA)
-        grid.add_row("Sector map", Text(
+        grid.add_row("Industry map", Text(
             f"{conc.get('sector_map_date') or NA} · display only, not PIT"
             if conc.get("sector_map_available") else f"{NA}: map missing or invalid", style="grey50"))
         return grid
@@ -1834,9 +1836,11 @@ class LiveDashboard:
         """The ladder follows the selected strike and side; None follows the live ATM."""
         rows = as_dict(self.md.data.get("chain")).get("rows") or []
         if self.chain_sel is None or not rows:
+            self.md.focus["strike"] = None
             self.md.focus["ladder_key"] = None
         else:
             row = rows[min(self.chain_sel, len(rows) - 1)]
+            self.md.focus["strike"] = row["strike"]
             self.md.focus["ladder_key"] = row["ce_key"] if self.side == "CE" else row["pe_key"]
         self.md.focus.update({"side": self.side, "chain": self.chain_index})
 
@@ -1857,18 +1861,28 @@ class LiveDashboard:
             if not match:
                 self.events.appendleft(f"{datetime.now(IST):%H:%M:%S} :{text}: no chain for {target} in today's subscriptions")
                 return
-            self.view, self.chain_index, self.chain_sel, self.full_panel = 8, match[0], None, False
+            contract = None
             if words[0] == "LADDER" and len(words) >= 4:
-                rows = as_dict(self.md.data.get("chain")).get("rows") or []
-                self.side = "PE" if words[3].startswith("P") else "CE"
                 try:
                     strike = float(words[2])
                 except ValueError:
                     strike = None
-                index = next((i for i, r in enumerate(rows) if r["strike"] == strike), None)
-                if index is not None and as_dict(self.md.data.get("chain")).get("underlying") == target:
-                    self.chain_sel = index
-            self.ladder_focus()
+                side = "PE" if words[3].startswith("P") else "CE"
+                set_name, _, expiry = chains[match[0]]
+                contract = next((s for s in self.md.data.get("subs", [])
+                                 if s["set_name"] == set_name and s["underlying"] == target
+                                 and s["expiry"] == expiry and s["strike"] == strike
+                                 and s["option_type"] == side), None)
+                if contract is None:
+                    self.events.appendleft(f"{datetime.now(IST):%H:%M:%S} :{text}: strike not subscribed")
+                    return
+            self.view, self.chain_index, self.chain_sel, self.full_panel = 8, match[0], None, False
+            if contract is None:
+                self.ladder_focus()
+            else:
+                self.side = side
+                self.md.focus.update({"view": 8, "chain": self.chain_index, "side": self.side,
+                                      "strike": strike, "ladder_key": contract["instrument_key"]})
         elif words[0] in {"LIQ", "LIQUIDITY"}:
             self.view, self.full_panel = 9, False
         elif words[0] == "VIEW" and len(words) == 2 and words[1].isdigit() and int(words[1]) in VIEWS:
@@ -1958,15 +1972,29 @@ class LiveDashboard:
             self.md.focus["view"] = self.view
             try:
                 await asyncio.to_thread(self.md.refresh_sync)
+                chain = as_dict(self.md.data.get("chain"))
+                if (self.view == 8 and chain.get("position") == self.chain_index
+                        and self.md.focus.get("strike") is not None):
+                    self.chain_sel = next((i for i, row in enumerate(chain.get("rows") or [])
+                                           if row["strike"] == self.md.focus["strike"]), None)
             except Exception as exc:
                 self.md.errors = {**self.md.errors, "md_poller": f"{type(exc).__name__}: {exc}"[:120]}
             await asyncio.sleep(0.25)
 
     async def keyboard_loop(self, fd: int | None) -> None:
+        pending = ""
+        pending_at = 0.0
         while self.running:
             if fd is not None and select.select([fd], [], [], 0)[0]:
-                for key in split_keys(os.read(fd, 64).decode("utf-8", errors="ignore")):
+                keys, pending = split_keys(pending + os.read(fd, 64).decode("utf-8", errors="ignore"))
+                pending_at = time.monotonic()
+                for key in keys:
                     self.handle_key(key)
+            elif pending and time.monotonic() - pending_at >= 0.1:
+                self.handle_key("esc")
+                if pending == "\x1b[":
+                    self.handle_key("[")
+                pending = ""
             await asyncio.sleep(0.05)
 
     async def render_loop(self, live: Live) -> None:

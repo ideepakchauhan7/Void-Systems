@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 
 IST = ZoneInfo("Asia/Kolkata")
-REPO_ROOT = Path(__file__).resolve().parents[4]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def append_log(path: Path, message: str) -> None:
@@ -39,7 +39,7 @@ def update_manifest(path: Path, **updates: object) -> None:
         publish_signal = False
     if not publish_signal:
         return
-    Path("intelligence/agents/signals/stat_arb_paper_session.json").write_text(
+    (REPO_ROOT / "intelligence/agents/signals/stat_arb_paper_session.json").write_text(
         json.dumps(data, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )

@@ -1,0 +1,19 @@
+{
+  "result_count": 1,
+  "results": [
+    {
+      "dataset": "market_data/intraday_days_1/NSE_INDEX_Nifty_50",
+      "path": "",
+      "reason": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+      "rows": 0,
+      "status": "BLOCKED",
+      "window_end": "2026-11-04",
+      "window_start": "2026-10-21"
+    }
+  ],
+  "status_counts": {
+    "BLOCKED": 1
+  },
+  "ts_ist": "2026-11-04T03:08:05.961377+05:30",
+  "ts_ns": 1793741885961375714
+}

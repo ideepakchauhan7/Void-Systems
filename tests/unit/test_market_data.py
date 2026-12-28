@@ -94,6 +94,21 @@ def fetched(tmp_path, view: int, beat: dict | None = None) -> md.MarketDataFetch
     return fetcher
 
 
+def test_requested_strike_outside_atm_window_clears_previous_ladder(tmp_path) -> None:
+    fetcher = fetched(tmp_path, 8)
+    assert fetcher.data.get("ladder")
+    fetcher.data["subs"].append({"instrument_key": "NSE_FO|far", "underlying": "NIFTY",
+                                 "set_name": "nifty_weekly", "expiry": "2026-10-06",
+                                 "strike": 26000.0, "option_type": "CE", "day": DAY,
+                                 "mode": "full_d30", "strike_step": 50.0})
+    fetcher.focus.update({"strike": 26000.0, "ladder_key": "NSE_FO|far"})
+    fetcher._due.clear()
+    fetcher._due["subs"] = time.monotonic() + 60  # keep the added subscription for this poll
+    fetcher.refresh_sync()
+    assert any(row["strike"] == 26000.0 for row in fetcher.data["chain"]["rows"])
+    assert "ladder" not in fetcher.data  # no tick for the new contract; never show the old one
+
+
 def test_chain_follows_live_spot_and_never_shows_missing_as_zero(tmp_path):
     chain = fetched(tmp_path, 8).data["chain"]
     assert chain["atm"] == 25000.0 and chain["spot"] == 25010.0 and chain["fut"] == 25060.0

@@ -8,7 +8,7 @@ StartLimitBurst=4
 Type=oneshot
 WorkingDirectory=%h/void-systems
 # Upstox API jobs share one quota (2,000 requests / 30 min): the lock runs them one at a time.
-ExecStart=/usr/bin/flock %h/void-systems/runtime/upstox_api.lock %h/void-systems/.venv/bin/python research/data/research/upstox_market_info.py --fundamentals
+ExecStart=/usr/bin/flock %h/void-systems/runtime/upstox_api.lock %h/void-systems/infrastructure/ops/scripts/market_info_warehouse_refresh.sh --fundamentals
 StandardOutput=append:%h/void-systems/runtime/upstox_market_info.log
 StandardError=append:%h/void-systems/runtime/upstox_market_info.log
 Nice=10

@@ -15,7 +15,7 @@ from typing import Any
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "intelligence"))
 
 from agents.shared.hermes.review_report import HermesReviewReport
 from agents.shared.hermes.skill_registry import HermesSkillRegistry

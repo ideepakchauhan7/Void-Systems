@@ -2,11 +2,42 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import subprocess
+import sys
 from pathlib import Path
 
+from ops.scripts import stat_arb_paper_supervisor as supervisor
 from ops.scripts.prepare_stat_arb_paper_config import build_strategy_instrument_keys
-from ops.scripts.stat_arb_paper_supervisor import snapshot_child_metrics
+from ops.scripts.stat_arb_paper_supervisor import REPO_ROOT, load_metrics_path, snapshot_child_metrics
+
+
+def test_stat_arb_entry_paths_resolve_from_repo_root(tmp_path: Path) -> None:
+    assert REPO_ROOT == Path(__file__).resolve().parents[2]
+    config = tmp_path / "config.json"
+    config.write_text('{"metrics_path":"runtime/stat_arb_paper/metrics.csv"}', encoding="utf-8")
+    assert load_metrics_path(config) == REPO_ROOT / "runtime/stat_arb_paper/metrics.csv"
+
+    env = dict(os.environ)
+    env.pop("PYTHONPATH", None)
+    result = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "intelligence/agents/research/stat_arb_capture_quality_gate.py"), "--help"],
+        cwd=REPO_ROOT, env=env, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_supervisor_publishes_signal_under_repo_root(tmp_path: Path, monkeypatch) -> None:
+    root = tmp_path / "repo"
+    manifest = root / "runtime/stat_arb_paper/manifest.json"
+    signal = root / "intelligence/agents/signals/stat_arb_paper_session.json"
+    manifest.parent.mkdir(parents=True)
+    signal.parent.mkdir(parents=True)
+    manifest.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(supervisor, "REPO_ROOT", root)
+    monkeypatch.chdir(tmp_path)
+    supervisor.update_manifest(manifest, status="COMPLETED")
+    assert json.loads(signal.read_text(encoding="utf-8"))["status"] == "COMPLETED"
 
 
 def test_stat_arb_strategy_instrument_scope_is_specific() -> None:
