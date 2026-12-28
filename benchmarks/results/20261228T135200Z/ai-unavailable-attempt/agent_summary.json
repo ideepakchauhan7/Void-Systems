@@ -1,0 +1,32 @@
+{
+  "agent": "HermesUniverseReviewSubAgent",
+  "available_models": [],
+  "correct_fallbacks": 60,
+  "correct_results": 0,
+  "fallbacks": 60,
+  "limitations": [
+    "Synthetic rubric, not investment or production accuracy.",
+    "Fallbacks never count toward model accuracy.",
+    "Fresh private memory store; model routes not replaced."
+  ],
+  "p50_ns": 2336073,
+  "p95_ns": 3181684,
+  "p99_ns": 10356190,
+  "real_model_outputs": 0,
+  "requested_route": {
+    "max_output_tokens": 768,
+    "memory_types": [
+      "short",
+      "long",
+      "episodic"
+    ],
+    "model": "qwen2.5:14b",
+    "provider": "ollama",
+    "thinking": false,
+    "use_memory": true
+  },
+  "scenarios": 60,
+  "schema": "void-agent-evaluation-v1",
+  "status": "BLOCKED_NO_MODEL_OUTPUT",
+  "structured_output_valid": 0
+}

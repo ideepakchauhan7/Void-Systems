@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "/home/deepak/void-systems/.venv/bin/python",
+    "/home/deepak/void-systems/runtime/benchmark_workspaces/20261228T135200Z/benchmarks/evaluate_agents.py",
+    "/home/deepak/void-systems/benchmarks/results/20261228T135200Z"
+  ],
+  "cwd": "/home/deepak/void-systems/runtime/benchmark_workspaces/20261228T135200Z",
+  "elapsed_ns": 415513622,
+  "exit_code": 3,
+  "timeout_seconds": 900
+}

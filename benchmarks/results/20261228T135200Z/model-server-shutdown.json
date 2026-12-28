@@ -1,0 +1,8 @@
+{
+  "loopback_endpoint_stopped": true,
+  "pids": [
+    995510
+  ],
+  "port": 11439,
+  "terminated_benchmark_server": true
+}

@@ -251,3 +251,14 @@ foreach(test_target prod_core_tests test_fair_value_calc test_regime_filter
 endforeach()
 
 install(TARGETS trading_engine trading_firm backtest_runner optimizer_runner RUNTIME DESTINATION bin)
+
+# Offline benchmark evidence: identical engine headers and link flags, synthetic input only.
+add_executable(benchmark_paper_replay benchmarks/paper_replay.cpp
+    markets/connectivity/gateway/UpstoxOrderGateway.cpp
+    markets/connectivity/gateway/FastOrderGateway.cpp
+    markets/connectivity/upstox/UpstoxAuth.cpp
+    markets/connectivity/upstox/UpstoxHttpClient.cpp
+    research/data/reference_data/UpstoxInstrumentMaster.cpp)
+target_link_libraries(benchmark_paper_replay void_systems_common ${OPENSSL_LIBRARIES} CURL::libcurl Threads::Threads)
+add_executable(benchmark_risk_oms benchmarks/risk_oms.cpp)
+target_link_libraries(benchmark_risk_oms void_systems_common Threads::Threads)

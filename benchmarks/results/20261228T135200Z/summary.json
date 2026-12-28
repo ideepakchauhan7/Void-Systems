@@ -1,0 +1,113 @@
+{
+  "agent": {
+    "agent": "HermesUniverseReviewSubAgent",
+    "available_models": [
+      "qwen2.5:1.5b"
+    ],
+    "correct_fallbacks": 60,
+    "correct_results": 0,
+    "evaluation_model_override": "qwen2.5:1.5b",
+    "fallbacks": 60,
+    "limitations": [
+      "Synthetic rubric, not investment or production accuracy.",
+      "Fallbacks never count toward model accuracy.",
+      "Fresh private memory store; model routes not replaced."
+    ],
+    "p50_ns": 456953623,
+    "p95_ns": 543976394,
+    "p99_ns": 552823767,
+    "production_route": {
+      "max_output_tokens": 768,
+      "memory_types": [
+        "short",
+        "long",
+        "episodic"
+      ],
+      "model": "qwen2.5:14b",
+      "provider": "ollama",
+      "thinking": false,
+      "use_memory": true
+    },
+    "real_model_outputs": 60,
+    "requested_route": {
+      "max_output_tokens": 768,
+      "memory_types": [
+        "short",
+        "long",
+        "episodic"
+      ],
+      "model": "qwen2.5:1.5b",
+      "provider": "ollama",
+      "thinking": false,
+      "use_memory": true
+    },
+    "scenarios": 60,
+    "schema": "void-agent-evaluation-v1",
+    "status": "MEASURED",
+    "structured_output_valid": 1
+  },
+  "cpp_tests_passed": 142,
+  "python_tests_passed": 1394,
+  "replay_median_completed_ticks_per_sec": 370152.2462321501,
+  "risk_latency": {
+    "completed_events": 100,
+    "completed_events_per_sec": 127653.59919322925,
+    "elapsed_ns": 783370,
+    "p50_ns": 6551,
+    "p95_ns": 13527,
+    "p99_ns": 20292,
+    "reporting_cpu": 3,
+    "run": 0,
+    "samples": 100,
+    "schema": "void-benchmark-v1",
+    "stage": "kill_switch_cancel_flatten"
+  },
+  "soak": {
+    "book_gaps": 0,
+    "completed_events_per_sec": 999.9996991350905,
+    "correct": true,
+    "dropped_messages": 0,
+    "duration_verified": true,
+    "elapsed_ns": 1800000541557,
+    "fills": 8,
+    "kill_switches": 0,
+    "max_rss_kib": 39348,
+    "orders": 8,
+    "paper_only": true,
+    "schema": "void-paper-replay-v1",
+    "soak_requested_seconds": 1800,
+    "symbols": 8,
+    "ticks_completed": 1800000,
+    "ticks_requested": 1800000
+  },
+  "verification": {
+    "checks": {
+      "ai": {
+        "correct_results": 0,
+        "fallbacks": 60,
+        "real_model_outputs": 60,
+        "structured_output_valid": 1
+      },
+      "cpp_passed": {
+        "prod_core_tests": 130,
+        "test_fair_value_calc": 1,
+        "test_india_transaction_costs": 9,
+        "test_regime_filter": 1,
+        "test_slippage_model": 1
+      },
+      "micro_run_records": 55,
+      "python_passed": {
+        "ci-python-agents": 274,
+        "ci-python-ops": 193,
+        "ci-python-research": 927
+      },
+      "replay_normalized_sha256": "8dca346e131f87b0a10c533013c068e401c1e708639f2b20b88b0d4aa83bc4bc",
+      "risk_checks": 134,
+      "soak_heartbeat_observations": 46,
+      "soak_seconds": 1800.000541557
+    },
+    "complete": true,
+    "pending": [],
+    "schema": "void-evidence-verification-v1"
+  }
+}

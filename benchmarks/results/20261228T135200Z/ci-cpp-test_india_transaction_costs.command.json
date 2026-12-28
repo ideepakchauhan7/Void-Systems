@@ -1,0 +1,9 @@
+{
+  "argv": [
+    "/home/deepak/void-systems/runtime/benchmark_workspaces/20261228T135200Z/build/test_india_transaction_costs"
+  ],
+  "cwd": "/home/deepak/void-systems/runtime/benchmark_workspaces/20261228T135200Z",
+  "elapsed_ns": 3738750,
+  "exit_code": 0,
+  "timeout_seconds": 600
+}

@@ -424,3 +424,19 @@ Services:
 Live deployment should run from AWS Mumbai `ap-south-1` or Azure Central India, with `cpu_core` pinned, `pre_resolve_dns=true`, and `socket_busy_poll_us` tuned by host kernel policy. Do not place the live engine outside India-region hosting for latency-sensitive NSE/Upstox execution tests.
 
 Operational procedures are in `void-systems/docs/runbook.md`. Public interfaces are in `void-systems/docs/api.md`. System design details are in `void-systems/docs/architecture.md`.
+
+<!-- BEGIN BENCHMARK RESULTS -->
+## Measured benchmark results
+
+The local 1.5B AI model failed all 60 complete-review checks; these results support a fail-closed validation claim, not an AI-accuracy claim.
+
+| Check | Observed result |
+|---|---|
+| Deterministic paper replay | Five 1M-tick / eight-symbol runs; identical normalized orders, fills, positions and P&L; median 370,152 completed synthetic ticks/sec |
+| Risk/OMS | 134/134 oracle assertions; 100 kill/cancel/flatten trials below 100 ms |
+| Paper soak | 1800.001s; 1,800,000 ticks; zero reported drops |
+| Real local AI | 60 responses; 0 complete correct reviews; 1 field/type-valid output; 60 safe fallbacks |
+| Local CI | 142 C++ tests and 1,394 Python tests passed |
+
+These are local synthetic measurements with eight initial fills, not production capacity or live-readiness evidence. Hardware, compiler flags, five-run p50/p95/p99 tables, limitations, commands, raw JSON, failed attempts and XYZ bullets are in [benchmarks/README.md](benchmarks/README.md).
+<!-- END BENCHMARK RESULTS -->

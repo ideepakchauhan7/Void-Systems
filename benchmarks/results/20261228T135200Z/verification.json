@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "ai": {
+      "correct_results": 0,
+      "fallbacks": 60,
+      "real_model_outputs": 60,
+      "structured_output_valid": 1
+    },
+    "cpp_passed": {
+      "prod_core_tests": 130,
+      "test_fair_value_calc": 1,
+      "test_india_transaction_costs": 9,
+      "test_regime_filter": 1,
+      "test_slippage_model": 1
+    },
+    "micro_run_records": 55,
+    "python_passed": {
+      "ci-python-agents": 274,
+      "ci-python-ops": 193,
+      "ci-python-research": 927
+    },
+    "replay_normalized_sha256": "8dca346e131f87b0a10c533013c068e401c1e708639f2b20b88b0d4aa83bc4bc",
+    "risk_checks": 134,
+    "soak_heartbeat_observations": 46,
+    "soak_seconds": 1800.000541557
+  },
+  "complete": true,
+  "pending": [],
+  "schema": "void-evidence-verification-v1"
+}

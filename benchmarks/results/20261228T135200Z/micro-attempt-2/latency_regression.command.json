@@ -1,0 +1,9 @@
+{
+  "argv": [
+    "/home/deepak/void-systems/build/latency_regression"
+  ],
+  "cwd": "/home/deepak/void-systems/benchmarks/results/20261228T135200Z/micro-work",
+  "elapsed_ns": 6727015442,
+  "exit_code": 0,
+  "timeout_seconds": 600
+}

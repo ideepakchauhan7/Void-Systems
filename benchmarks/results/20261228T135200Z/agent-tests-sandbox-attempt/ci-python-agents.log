@@ -1,0 +1,66 @@
+........................................................................ [ 26%]
+........................................................................ [ 52%]
+..............FFFFF..................................................... [ 79%]
+.........................................................                [100%]
+=================================== FAILURES ===================================
+_________________ test_post_sends_the_secret_header_via_httpx __________________
+tests/unit/test_internal_api_client.py:74: in test_post_sends_the_secret_header_via_httpx
+    server, port = _run_capture_server()
+                   ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_internal_api_client.py:58: in _run_capture_server
+    server = HTTPServer(("127.0.0.1", 0), _CapturingHandler)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+../../../../.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+____________ test_post_sends_the_secret_header_via_urllib_fallback _____________
+tests/unit/test_internal_api_client.py:101: in test_post_sends_the_secret_header_via_urllib_fallback
+    server, port = _run_capture_server()
+                   ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_internal_api_client.py:58: in _run_capture_server
+    server = HTTPServer(("127.0.0.1", 0), _CapturingHandler)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+../../../../.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+_______________ test_no_secret_configured_sends_no_header_at_all _______________
+tests/unit/test_internal_api_client.py:121: in test_no_secret_configured_sends_no_header_at_all
+    server, port = _run_capture_server()
+                   ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_internal_api_client.py:58: in _run_capture_server
+    server = HTTPServer(("127.0.0.1", 0), _CapturingHandler)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+../../../../.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+___________ test_get_requests_also_carry_the_header_when_configured ____________
+tests/unit/test_internal_api_client.py:138: in test_get_requests_also_carry_the_header_when_configured
+    server, port = _run_capture_server()
+                   ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_internal_api_client.py:58: in _run_capture_server
+    server = HTTPServer(("127.0.0.1", 0), _CapturingHandler)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+../../../../.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+____________ test_secret_is_never_included_in_the_json_request_body ____________
+tests/unit/test_internal_api_client.py:158: in test_secret_is_never_included_in_the_json_request_body
+    server, port = _run_capture_server()
+                   ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_internal_api_client.py:58: in _run_capture_server
+    server = HTTPServer(("127.0.0.1", 0), _CapturingHandler)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/socketserver.py:453: in __init__
+    self.socket = socket.socket(self.address_family,
+../../../../.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/socket.py:233: in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+E   PermissionError: [Errno 1] Operation not permitted
+5 failed, 268 passed in 2.51s

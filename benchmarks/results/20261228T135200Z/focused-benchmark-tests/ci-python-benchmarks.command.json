@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "/home/deepak/void-systems/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--junitxml=/home/deepak/void-systems/benchmarks/results/20261228T135200Z/ci-python-benchmarks.xml",
+    "tests/unit/test_resume_benchmarks.py"
+  ],
+  "cwd": "/home/deepak/void-systems/runtime/benchmark_workspaces/20261228T135200Z",
+  "elapsed_ns": 264361075,
+  "exit_code": 0,
+  "timeout_seconds": 1800
+}

@@ -1,0 +1,68 @@
+{
+  "failures": [
+    {
+      "evidence": "preflight/",
+      "observed": "First 1000-tick probe returned correct=false: default LTP fills and statutory/GST fees differed from the initial benchmark expectations.",
+      "resolution": "Explicitly set touch-price fills; use independent 2361-paise/order fee expectation. Corrected probe and five full replays passed.",
+      "stage": "replay-preflight",
+      "status": "FIXED_FIXTURE"
+    },
+    {
+      "evidence": "ci-attempt-1/ci-cpp-test_kalman_filter.log",
+      "observed": "FileNotFoundError for optional test_kalman_filter; it is not a CMake target or a member of the actual CI matrix.",
+      "resolution": "Use the five actual workflow binaries; failed command no longer aborts remaining independent components.",
+      "stage": "initial-ci-launcher",
+      "status": "FIXED_HARNESS"
+    },
+    {
+      "evidence": "ci-attempt-1/",
+      "observed": "Three research collection errors: missing momentum protocol. Memory DLL assertion and frozen-source protocol assertion also failed after static fixtures were excluded.",
+      "resolution": "Copy only required tracked static protocol/rule fixtures; continue excluding dynamic operator memories and credentials.",
+      "stage": "ci-snapshot",
+      "status": "FIXED_HARNESS"
+    },
+    {
+      "evidence": "ci-attempt-1/ci-python-agents.log",
+      "observed": "Approved futures were empty because saved contracts expired relative to the current date.",
+      "resolution": "Freeze the test date and use a synthetic catalog loaded through the real catalog loader. Original approval/signal/dynamic-rule assertions remain.",
+      "stage": "date-dependent-catalog-test",
+      "status": "FIXED_TEST_FIXTURE"
+    },
+    {
+      "evidence": "ci-attempt-2/ci-python-research.log",
+      "observed": "Two research CLI tests returned unavailable (4) because the copied workspace lacked its .venv interpreter path and build/backtest_runner.",
+      "resolution": "Link the existing venv and copy the locally built diagnostic binary.",
+      "stage": "cli-snapshot-prerequisites",
+      "status": "FIXED_HARNESS"
+    },
+    {
+      "evidence": "agent-tests-sandbox-attempt/",
+      "observed": "Five socket-using tests failed with PermissionError: Operation not permitted in a sandbox-only rerun.",
+      "resolution": "Repeat the affected agents component with loopback sockets permitted; final 274 tests passed. No assertion changes.",
+      "stage": "restricted-socket-agent-tests",
+      "status": "RESOLVED_ENVIRONMENT"
+    },
+    {
+      "evidence": "ai-unavailable-attempt/",
+      "observed": "Configured local Ollama endpoint unavailable; 60 fallback results and zero real model outputs.",
+      "resolution": "After explicit operator authorization, download Qwen 2.5 1.5B, run only on a benchmark loopback endpoint, record digest and actual GPU hardware. Operational 14B route was not changed.",
+      "stage": "model-unavailable",
+      "status": "RESOLVED_WITH_OPERATOR_AUTHORIZATION"
+    },
+    {
+      "evidence": "ai-model-baseline/",
+      "observed": "Empty replies could be labeled REVIEWED. The first real-model baseline produced 60 responses, none satisfying the JSON review contract; malformed reviews were still labeled REVIEWED.",
+      "resolution": "Validate nonempty raw JSON with exact fields/types and use deterministic safe fallbacks for invalid/incomplete reviews. Preserve full valid JSON instead of truncating at 3000 characters. Regression tests cover observed empty approval notes.",
+      "stage": "unvalidated-agent-review",
+      "status": "FIXED_FAIL_CLOSED_BOUNDARY"
+    },
+    {
+      "evidence": "agent_summary.json",
+      "observed": "Final real evaluation: 60 model replies; 1 field/type-valid response with empty approval_note; 0 complete correct reviews; 60 safe fallbacks.",
+      "resolution": "No model-accuracy claim. Preserve all raw replies, the unchanged frozen grading rubric and the failed baseline. A fallback is not a model success.",
+      "stage": "small-model-quality",
+      "status": "MEASURED_FAILURE_REMAINS"
+    }
+  ],
+  "schema": "void-benchmark-failures-v1"
+}

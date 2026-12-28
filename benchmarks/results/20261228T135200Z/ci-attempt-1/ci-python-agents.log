@@ -1,0 +1,14 @@
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+.......F...............F................................................ [ 80%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+_____ test_instrument_universe_policy_generates_approved_and_signal_lists ______
+tests/unit/test_instrument_universe_agent.py:36: in test_instrument_universe_policy_generates_approved_and_signal_lists
+    assert universe["approved_trading_universe"]["index_futures"]
+E   assert []
+____________________ MemoryTests.test_procedural_rules_load ____________________
+tests/unit/test_memory.py:47: in test_procedural_rules_load
+    self.assertIn("DLL", text)
+E   AssertionError: 'DLL' not found in ''
+2 failed, 266 passed in 8.65s

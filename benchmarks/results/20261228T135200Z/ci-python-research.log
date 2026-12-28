@@ -1,0 +1,25 @@
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 38%]
+........................................................................ [ 46%]
+........................................................................ [ 54%]
+........................................................................ [ 62%]
+........................................................................ [ 69%]
+........................................................................ [ 77%]
+........................................................................ [ 85%]
+........................................................................ [ 93%]
+...............................................................          [100%]
+=============================== warnings summary ===============================
+tests/unit/test_bar_backtester.py::test_parallel_loading_is_bit_identical_to_serial
+tests/unit/test_bar_backtester.py::test_parallel_loading_is_bit_identical_to_serial
+tests/unit/test_bar_backtester.py::test_parallel_loading_is_bit_identical_to_serial
+tests/unit/test_bar_backtester.py::test_a_skipped_instrument_is_skipped_identically_on_both_paths
+tests/unit/test_bar_backtester.py::test_a_skipped_instrument_is_skipped_identically_on_both_paths
+tests/unit/test_bar_backtester.py::test_a_skipped_instrument_is_skipped_identically_on_both_paths
+  /home/deepak/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=986282) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+927 passed, 6 warnings in 14.36s

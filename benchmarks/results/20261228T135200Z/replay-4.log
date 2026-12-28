@@ -1,0 +1,2 @@
+[DEBUG] logger drain_loop started
+{"book_gaps":0,"completed_events_per_sec":369662.37273114116,"correct":true,"dropped_messages":0,"elapsed_ns":2705171188,"fills":8,"kill_switches":0,"max_rss_kib":39668,"orders":8,"paper_only":true,"schema":"void-paper-replay-v1","soak_requested_seconds":0,"symbols":8,"ticks_completed":1000000,"ticks_requested":1000000}

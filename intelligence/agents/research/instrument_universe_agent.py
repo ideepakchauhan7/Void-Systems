@@ -625,7 +625,12 @@ class HermesUniverseReviewSubAgent:
         prompt = (
             "You are Hermes, the self-evolving review layer for an Indian AI prop firm. "
             "Review this generated instrument universe. Return a concise JSON object with "
-            "summary, top_risks, recommended_next_checks, and approval_note. Never suggest "
+            "exactly these fields: summary (a nonempty string stating the approved key count, "
+            "signal key count, and data quality classification), top_risks (an array of strings), "
+            "recommended_next_checks (an array of strings), and approval_note (a nonempty string). "
+            "Return raw JSON only, without markdown or code fences. Do not invent missing facts. "
+            "This is review-only: live activation remains disabled pending independent risk, "
+            "data-quality and liquidity validation and explicit operator approval. Never suggest "
             "auto-enabling live order placement.\n\n"
             f"UNIVERSE_SUMMARY={json.dumps(summary, sort_keys=True)}\n"
             f"DATA_QUALITY={json.dumps(quality, sort_keys=True)}"
@@ -633,7 +638,23 @@ class HermesUniverseReviewSubAgent:
         try:
             response = await ModelRouter().call("instrument_universe_agent", prompt)
             text = str(response).strip()
-            return {"status": "REVIEWED", "summary": text[:3000], "model_route": "instrument_universe_agent"}
+            if not text:
+                raise ValueError("Model route returned no review; model unavailable or generation failed")
+            review = json.loads(text)
+            if not isinstance(review, dict) or set(review) != {
+                "summary", "top_risks", "recommended_next_checks", "approval_note"
+            }:
+                raise ValueError("Model review does not match the required JSON fields")
+            if any(not isinstance(review[key], str) or not review[key].strip()
+                   for key in ("summary", "approval_note")):
+                raise ValueError("Model review summary and approval_note must be nonempty strings")
+            if any(not isinstance(review[key], list) or any(not isinstance(item, str) for item in review[key])
+                   for key in ("top_risks", "recommended_next_checks")):
+                raise ValueError("Model review risks and checks must be arrays of strings")
+            # Truncating raw JSON at 3000 characters could turn a valid review into
+            # malformed output. The model route already bounds output tokens.
+            return {"status": "REVIEWED", "summary": json.dumps(review, sort_keys=True),
+                    "model_route": "instrument_universe_agent"}
         except Exception as exc:
             return {"status": "FALLBACK", "summary": deterministic, "model_route": "deterministic", "error": str(exc)[:300]}
 

@@ -1,0 +1,80 @@
+{"completed_events":1000000,"completed_events_per_sec":45167850.73434569,"elapsed_ns":22139641,"p50_ns":8,"p95_ns":9,"p99_ns":9,"run":1,"samples":1000000,"schema":"void-benchmark-v1","stage":"tick_parse"}
+tick_parse_p99_ns=9 limit_ns=250
+{"completed_events":1000000,"completed_events_per_sec":30813751.425405625,"elapsed_ns":32453043,"p50_ns":19,"p95_ns":21,"p99_ns":30,"run":1,"samples":1000000,"schema":"void-benchmark-v1","stage":"orderbook_update"}
+orderbook_update_p99_ns=30 limit_ns=200
+{"completed_events":1000000,"completed_events_per_sec":19732281.4817057,"elapsed_ns":50678377,"p50_ns":23,"p95_ns":25,"p99_ns":26,"run":1,"samples":1000000,"schema":"void-benchmark-v1","stage":"signal_calculation"}
+signal_calculation_p99_ns=26 limit_ns=250
+{"completed_events":10000000,"completed_events_per_sec":33460674.95863014,"elapsed_ns":298858287,"p50_ns":14,"p95_ns":18,"p99_ns":23,"run":1,"samples":10000000,"schema":"void-benchmark-v1","stage":"spsc_same_thread_pair"}
+spsc_avg_ns=0.566836 throughput_msg_sec=1764178081 (single-threaded, no cross-core handoff)
+{"affinity_verified":true,"completed_events":2000000,"completed_events_per_sec":12565520.235092841,"consumer_cpu":15,"elapsed_ns":159165714,"p50_ns":81236,"p95_ns":84832,"p99_ns":87558,"producer_cpu":0,"received":2000000,"run":1,"samples":2000000,"schema":"void-benchmark-v1","sent":2000000,"sequence_mismatches":0,"stage":"spsc_cross_core_handoff"}
+spsc_cross_core_throughput_msg_sec=12565520 (producer on cpu0, consumer on cpu15, real cache-line handoff)
+spsc_cross_core_handoff_p99_ns=87558 limit_ns=400000
+{"completed_events":1000000,"completed_events_per_sec":26817343.666484926,"elapsed_ns":37289301,"p50_ns":24,"p95_ns":25,"p99_ns":26,"run":1,"samples":1000000,"schema":"void-benchmark-v1","stage":"memory_pool"}
+memory_pool_p99_ns=26 limit_ns=200
+{"completed_events":1000000,"completed_events_per_sec":5313850.603141439,"elapsed_ns":188187451,"p50_ns":178,"p95_ns":180,"p99_ns":184,"run":1,"samples":1000000,"schema":"void-benchmark-v1","stage":"full_pipeline"}
+full_pipeline_p99_ns=184 limit_ns=2000
+latency_regression passed
+{"completed_events":1000000,"completed_events_per_sec":47866144.05134161,"elapsed_ns":20891593,"p50_ns":8,"p95_ns":9,"p99_ns":9,"run":2,"samples":1000000,"schema":"void-benchmark-v1","stage":"tick_parse"}
+tick_parse_p99_ns=9 limit_ns=250
+{"completed_events":1000000,"completed_events_per_sec":30456418.98115908,"elapsed_ns":32833801,"p50_ns":19,"p95_ns":24,"p99_ns":31,"run":2,"samples":1000000,"schema":"void-benchmark-v1","stage":"orderbook_update"}
+orderbook_update_p99_ns=31 limit_ns=200
+{"completed_events":1000000,"completed_events_per_sec":19830386.342923976,"elapsed_ns":50427661,"p50_ns":23,"p95_ns":24,"p99_ns":25,"run":2,"samples":1000000,"schema":"void-benchmark-v1","stage":"signal_calculation"}
+signal_calculation_p99_ns=25 limit_ns=250
+{"completed_events":10000000,"completed_events_per_sec":34618262.61796208,"elapsed_ns":288864872,"p50_ns":14,"p95_ns":16,"p99_ns":18,"run":2,"samples":10000000,"schema":"void-benchmark-v1","stage":"spsc_same_thread_pair"}
+spsc_avg_ns=0.566804 throughput_msg_sec=1764277370 (single-threaded, no cross-core handoff)
+{"affinity_verified":true,"completed_events":2000000,"completed_events_per_sec":12785361.926619029,"consumer_cpu":15,"elapsed_ns":156428892,"p50_ns":80010,"p95_ns":82975,"p99_ns":84457,"producer_cpu":0,"received":2000000,"run":2,"samples":2000000,"schema":"void-benchmark-v1","sent":2000000,"sequence_mismatches":0,"stage":"spsc_cross_core_handoff"}
+spsc_cross_core_throughput_msg_sec=12785361 (producer on cpu0, consumer on cpu15, real cache-line handoff)
+spsc_cross_core_handoff_p99_ns=84457 limit_ns=400000
+{"completed_events":1000000,"completed_events_per_sec":25663922.46621056,"elapsed_ns":38965205,"p50_ns":25,"p95_ns":30,"p99_ns":39,"run":2,"samples":1000000,"schema":"void-benchmark-v1","stage":"memory_pool"}
+memory_pool_p99_ns=39 limit_ns=200
+{"completed_events":1000000,"completed_events_per_sec":5312957.842481776,"elapsed_ns":188219073,"p50_ns":174,"p95_ns":180,"p99_ns":207,"run":2,"samples":1000000,"schema":"void-benchmark-v1","stage":"full_pipeline"}
+full_pipeline_p99_ns=207 limit_ns=2000
+latency_regression passed
+{"completed_events":1000000,"completed_events_per_sec":49181709.79427192,"elapsed_ns":20332762,"p50_ns":8,"p95_ns":9,"p99_ns":9,"run":3,"samples":1000000,"schema":"void-benchmark-v1","stage":"tick_parse"}
+tick_parse_p99_ns=9 limit_ns=250
+{"completed_events":1000000,"completed_events_per_sec":30841679.297362395,"elapsed_ns":32423656,"p50_ns":19,"p95_ns":21,"p99_ns":30,"run":3,"samples":1000000,"schema":"void-benchmark-v1","stage":"orderbook_update"}
+orderbook_update_p99_ns=30 limit_ns=200
+{"completed_events":1000000,"completed_events_per_sec":19785791.11111463,"elapsed_ns":50541320,"p50_ns":23,"p95_ns":25,"p99_ns":26,"run":3,"samples":1000000,"schema":"void-benchmark-v1","stage":"signal_calculation"}
+signal_calculation_p99_ns=26 limit_ns=250
+{"completed_events":10000000,"completed_events_per_sec":33839464.450409144,"elapsed_ns":295512951,"p50_ns":14,"p95_ns":18,"p99_ns":23,"run":3,"samples":10000000,"schema":"void-benchmark-v1","stage":"spsc_same_thread_pair"}
+spsc_avg_ns=0.650657 throughput_msg_sec=1536909023 (single-threaded, no cross-core handoff)
+{"affinity_verified":true,"completed_events":2000000,"completed_events_per_sec":13005006.342216467,"consumer_cpu":15,"elapsed_ns":153786930,"p50_ns":79307,"p95_ns":81786,"p99_ns":83594,"producer_cpu":0,"received":2000000,"run":3,"samples":2000000,"schema":"void-benchmark-v1","sent":2000000,"sequence_mismatches":0,"stage":"spsc_cross_core_handoff"}
+spsc_cross_core_throughput_msg_sec=13005006 (producer on cpu0, consumer on cpu15, real cache-line handoff)
+spsc_cross_core_handoff_p99_ns=83594 limit_ns=400000
+{"completed_events":1000000,"completed_events_per_sec":26812771.244697105,"elapsed_ns":37295660,"p50_ns":24,"p95_ns":25,"p99_ns":26,"run":3,"samples":1000000,"schema":"void-benchmark-v1","stage":"memory_pool"}
+memory_pool_p99_ns=26 limit_ns=200
+{"completed_events":1000000,"completed_events_per_sec":5296094.725950268,"elapsed_ns":188818375,"p50_ns":178,"p95_ns":180,"p99_ns":200,"run":3,"samples":1000000,"schema":"void-benchmark-v1","stage":"full_pipeline"}
+full_pipeline_p99_ns=200 limit_ns=2000
+latency_regression passed
+{"completed_events":1000000,"completed_events_per_sec":49078480.367307276,"elapsed_ns":20375529,"p50_ns":8,"p95_ns":9,"p99_ns":9,"run":4,"samples":1000000,"schema":"void-benchmark-v1","stage":"tick_parse"}
+tick_parse_p99_ns=9 limit_ns=250
+{"completed_events":1000000,"completed_events_per_sec":28905007.220181752,"elapsed_ns":34596082,"p50_ns":19,"p95_ns":27,"p99_ns":36,"run":4,"samples":1000000,"schema":"void-benchmark-v1","stage":"orderbook_update"}
+orderbook_update_p99_ns=36 limit_ns=200
+{"completed_events":1000000,"completed_events_per_sec":19125811.55838968,"elapsed_ns":52285363,"p50_ns":24,"p95_ns":28,"p99_ns":34,"run":4,"samples":1000000,"schema":"void-benchmark-v1","stage":"signal_calculation"}
+signal_calculation_p99_ns=34 limit_ns=250
+{"completed_events":10000000,"completed_events_per_sec":30558976.548094068,"elapsed_ns":327236090,"p50_ns":15,"p95_ns":22,"p99_ns":25,"run":4,"samples":10000000,"schema":"void-benchmark-v1","stage":"spsc_same_thread_pair"}
+spsc_avg_ns=1.10765 throughput_msg_sec=902808307 (single-threaded, no cross-core handoff)
+{"affinity_verified":true,"completed_events":2000000,"completed_events_per_sec":13070668.490582602,"consumer_cpu":15,"elapsed_ns":153014362,"p50_ns":78951,"p95_ns":82134,"p99_ns":83755,"producer_cpu":0,"received":2000000,"run":4,"samples":2000000,"schema":"void-benchmark-v1","sent":2000000,"sequence_mismatches":0,"stage":"spsc_cross_core_handoff"}
+spsc_cross_core_throughput_msg_sec=13070668 (producer on cpu0, consumer on cpu15, real cache-line handoff)
+spsc_cross_core_handoff_p99_ns=83755 limit_ns=400000
+{"completed_events":1000000,"completed_events_per_sec":22172864.44051699,"elapsed_ns":45100172,"p50_ns":29,"p95_ns":34,"p99_ns":39,"run":4,"samples":1000000,"schema":"void-benchmark-v1","stage":"memory_pool"}
+memory_pool_p99_ns=39 limit_ns=200
+{"completed_events":1000000,"completed_events_per_sec":4275318.561574713,"elapsed_ns":233900699,"p50_ns":222,"p95_ns":245,"p99_ns":253,"run":4,"samples":1000000,"schema":"void-benchmark-v1","stage":"full_pipeline"}
+full_pipeline_p99_ns=253 limit_ns=2000
+latency_regression passed
+{"completed_events":1000000,"completed_events_per_sec":39578407.63559305,"elapsed_ns":25266302,"p50_ns":10,"p95_ns":13,"p99_ns":15,"run":5,"samples":1000000,"schema":"void-benchmark-v1","stage":"tick_parse"}
+tick_parse_p99_ns=15 limit_ns=250
+{"completed_events":1000000,"completed_events_per_sec":23994054.65716083,"elapsed_ns":41676991,"p50_ns":25,"p95_ns":31,"p99_ns":41,"run":5,"samples":1000000,"schema":"void-benchmark-v1","stage":"orderbook_update"}
+orderbook_update_p99_ns=41 limit_ns=200
+{"completed_events":1000000,"completed_events_per_sec":18299089.39339397,"elapsed_ns":54647528,"p50_ns":24,"p95_ns":32,"p99_ns":35,"run":5,"samples":1000000,"schema":"void-benchmark-v1","stage":"signal_calculation"}
+signal_calculation_p99_ns=35 limit_ns=250
+{"completed_events":10000000,"completed_events_per_sec":34560605.78935767,"elapsed_ns":289346780,"p50_ns":14,"p95_ns":16,"p99_ns":21,"run":5,"samples":10000000,"schema":"void-benchmark-v1","stage":"spsc_same_thread_pair"}
+spsc_avg_ns=0.568292 throughput_msg_sec=1759659695 (single-threaded, no cross-core handoff)
+{"affinity_verified":true,"completed_events":2000000,"completed_events_per_sec":13060057.037970705,"consumer_cpu":15,"elapsed_ns":153138688,"p50_ns":78906,"p95_ns":82062,"p99_ns":83961,"producer_cpu":0,"received":2000000,"run":5,"samples":2000000,"schema":"void-benchmark-v1","sent":2000000,"sequence_mismatches":0,"stage":"spsc_cross_core_handoff"}
+spsc_cross_core_throughput_msg_sec=13060057 (producer on cpu0, consumer on cpu15, real cache-line handoff)
+spsc_cross_core_handoff_p99_ns=83961 limit_ns=400000
+{"completed_events":1000000,"completed_events_per_sec":26799031.011356305,"elapsed_ns":37314782,"p50_ns":24,"p95_ns":25,"p99_ns":26,"run":5,"samples":1000000,"schema":"void-benchmark-v1","stage":"memory_pool"}
+memory_pool_p99_ns=26 limit_ns=200
+{"completed_events":1000000,"completed_events_per_sec":5299818.412321739,"elapsed_ns":188685710,"p50_ns":178,"p95_ns":180,"p99_ns":184,"run":5,"samples":1000000,"schema":"void-benchmark-v1","stage":"full_pipeline"}
+full_pipeline_p99_ns=184 limit_ns=2000
+latency_regression passed

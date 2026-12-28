@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "./build/resume_paper_replay",
+    "benchmarks/results/20261228T135200Z/soak",
+    "1800000",
+    "1800"
+  ],
+  "binary_sha256": "f94de3950b34143b0216f328019ed4ad9c4e3fb5168658b4b9d848a522340dc2",
+  "cwd": "/home/deepak/void-systems",
+  "engine_elapsed_ns": 1800000541557,
+  "environment": {
+    "LANG": "C.UTF-8",
+    "PATH": "/usr/bin:/bin",
+    "TZ": "UTC"
+  },
+  "environment_cleared": true,
+  "exit_code": 0,
+  "launch_method": "foreground exec session, started before the Python runner was completed"
+}

@@ -1,0 +1,10 @@
+.......................................F................................ [ 38%]
+........................................................................ [ 77%]
+...........................................                              [100%]
+=================================== FAILURES ===================================
+____________ test_every_frozen_holdout_source_matches_its_protocol _____________
+tests/unit/test_frozen_holdout_sources.py:18: in test_every_frozen_holdout_source_matches_its_protocol
+    assert protocols, "no frozen protocol found; has the reports directory moved?"
+E   AssertionError: no frozen protocol found; has the reports directory moved?
+E   assert []
+1 failed, 186 passed in 9.52s

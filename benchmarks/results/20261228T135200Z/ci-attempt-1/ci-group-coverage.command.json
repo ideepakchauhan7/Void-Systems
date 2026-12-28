@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "/home/deepak/void-systems/.venv/bin/python",
+    "infrastructure/ops/scripts/ci_test_groups.py",
+    "--demo"
+  ],
+  "cwd": "/home/deepak/void-systems/runtime/benchmark_workspaces/20261228T135200Z",
+  "elapsed_ns": 114051288,
+  "exit_code": 0,
+  "timeout_seconds": 1800
+}

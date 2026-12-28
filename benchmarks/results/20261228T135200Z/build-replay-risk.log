@@ -1,0 +1,121 @@
+[ 14%] Building CXX object CMakeFiles/resume_paper_replay.dir/benchmarks/paper_replay.cpp.o
+In file included from /home/deepak/void-systems/apps/trading-core/engine/delivery_intent_pacer.h:17,
+                 from /home/deepak/void-systems/apps/trading-core/engine/trading_system.h:12,
+                 from /home/deepak/void-systems/benchmarks/paper_replay.cpp:2:
+/home/deepak/void-systems/apps/trading-core/oms/order_manager.h: In function ‘hft::prod::JournalReplayState hft::prod::replay_write_ahead_journal(const std::filesystem::__cxx11::path&)’:
+/home/deepak/void-systems/apps/trading-core/oms/order_manager.h:407:27: warning: ISO C++ does not support ‘__int128’ for ‘cost’ [-Wpedantic]
+  407 |                     const __int128 cost = static_cast<__int128>(pos.avg_price) * std::llabs(before) +
+      |                           ^~~~~~~~
+/home/deepak/void-systems/apps/trading-core/oms/order_manager.h:407:55: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]
+  407 |                     const __int128 cost = static_cast<__int128>(pos.avg_price) * std::llabs(before) +
+      |                                                       ^~~~~~~~
+/home/deepak/void-systems/apps/trading-core/oms/order_manager.h:408:55: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]
+  408 |                                           static_cast<__int128>(fill_price) * std::llabs(signed_qty);
+      |                                                       ^~~~~~~~
+In file included from /home/deepak/void-systems/markets/strategies/base/strategy_factory.h:31,
+                 from /home/deepak/void-systems/apps/trading-core/engine/trading_system.h:28:
+/home/deepak/void-systems/markets/strategies/diagnostics/recovery_drill_strategy.h: In member function ‘virtual void hft::prod::RecoveryDrillStrategy::on_book(const std::string&, const hft::prod::L2OrderBook&, const hft::prod::PositionPnL&, std::vector<hft::prod::OrderIntent>&)’:
+/home/deepak/void-systems/markets/strategies/diagnostics/recovery_drill_strategy.h:32:37: warning: unused parameter ‘pnl’ [-Wunused-parameter]
+   32 |                  const PositionPnL& pnl, std::vector<OrderIntent>& out_intents) override {
+      |                  ~~~~~~~~~~~~~~~~~~~^~~
+In file included from /home/deepak/void-systems/markets/risk/pretrade/risk_gate.h:12,
+                 from /home/deepak/void-systems/markets/connectivity/gateway/execution_gateway.h:13,
+                 from /home/deepak/void-systems/apps/trading-core/engine/trading_system.h:14:
+/home/deepak/void-systems/markets/connectivity/session/session_manager.h: In static member function ‘static std::string hft::prod::SessionManager::normalize_date(std::string_view)’:
+/home/deepak/void-systems/markets/connectivity/session/session_manager.h:117:56: warning: ‘%02d’ directive output may be truncated writing between 2 and 5 bytes into a region of size between 2 and 8 [-Wformat-truncation=]
+  117 |             std::snprintf(buf, sizeof(buf), "%04d-%02d-%02d", y, m, d);
+      |                                                        ^~~~
+/home/deepak/void-systems/markets/connectivity/session/session_manager.h:117:45: note: directive argument in the range [-1936, 869]
+  117 |             std::snprintf(buf, sizeof(buf), "%04d-%02d-%02d", y, m, d);
+      |                                             ^~~~~~~~~~~~~~~~
+In file included from /usr/include/stdio.h:974,
+                 from /usr/include/c++/15/cstdio:47,
+                 from /usr/include/c++/15/ext/string_conversions.h:47,
+                 from /usr/include/c++/15/bits/basic_string.h:4442,
+                 from /usr/include/c++/15/string:56,
+                 from /usr/include/c++/15/stdexcept:41,
+                 from /usr/include/boost/asio/io_context.hpp:20,
+                 from /home/deepak/void-systems/core/net/http_server.h:26,
+                 from /home/deepak/void-systems/apps/trading-core/engine/InternalAPIServer.h:16,
+                 from /home/deepak/void-systems/apps/trading-core/engine/trading_system.h:9:
+In function ‘int snprintf(char*, size_t, const char*, ...)’,
+    inlined from ‘static std::string hft::prod::SessionManager::normalize_date(std::string_view)’ at /home/deepak/void-systems/markets/connectivity/session/session_manager.h:117:26:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:68:35: note: ‘__builtin___snprintf_chk’ output between 11 and 20 bytes into a destination of size 16
+   68 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   69 |                                    __glibc_objsize (__s), __fmt,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   70 |                                    __va_arg_pack ());
+      |                                    ~~~~~~~~~~~~~~~~~
+[ 28%] Linking CXX executable resume_paper_replay
+[100%] Built target resume_paper_replay
+[ 50%] Building CXX object CMakeFiles/resume_risk_oms.dir/benchmarks/risk_oms.cpp.o
+In file included from /home/deepak/void-systems/markets/connectivity/gateway/execution_gateway.h:10,
+                 from /home/deepak/void-systems/benchmarks/risk_oms.cpp:1:
+/home/deepak/void-systems/apps/trading-core/oms/order_manager.h: In function ‘hft::prod::JournalReplayState hft::prod::replay_write_ahead_journal(const std::filesystem::__cxx11::path&)’:
+/home/deepak/void-systems/apps/trading-core/oms/order_manager.h:407:27: warning: ISO C++ does not support ‘__int128’ for ‘cost’ [-Wpedantic]
+  407 |                     const __int128 cost = static_cast<__int128>(pos.avg_price) * std::llabs(before) +
+      |                           ^~~~~~~~
+/home/deepak/void-systems/apps/trading-core/oms/order_manager.h:407:55: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]
+  407 |                     const __int128 cost = static_cast<__int128>(pos.avg_price) * std::llabs(before) +
+      |                                                       ^~~~~~~~
+/home/deepak/void-systems/apps/trading-core/oms/order_manager.h:408:55: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]
+  408 |                                           static_cast<__int128>(fill_price) * std::llabs(signed_qty);
+      |                                                       ^~~~~~~~
+In file included from /home/deepak/void-systems/markets/risk/pretrade/risk_gate.h:12,
+                 from /home/deepak/void-systems/markets/connectivity/gateway/execution_gateway.h:13:
+/home/deepak/void-systems/markets/connectivity/session/session_manager.h: In static member function ‘static std::string hft::prod::SessionManager::normalize_date(std::string_view)’:
+/home/deepak/void-systems/markets/connectivity/session/session_manager.h:117:56: warning: ‘%02d’ directive output may be truncated writing between 2 and 5 bytes into a region of size between 2 and 8 [-Wformat-truncation=]
+  117 |             std::snprintf(buf, sizeof(buf), "%04d-%02d-%02d", y, m, d);
+      |                                                        ^~~~
+/home/deepak/void-systems/markets/connectivity/session/session_manager.h:117:45: note: directive argument in the range [-1936, 869]
+  117 |             std::snprintf(buf, sizeof(buf), "%04d-%02d-%02d", y, m, d);
+      |                                             ^~~~~~~~~~~~~~~~
+In file included from /usr/include/stdio.h:974,
+                 from /usr/include/c++/15/cstdio:47,
+                 from /usr/include/c++/15/ext/string_conversions.h:47,
+                 from /usr/include/c++/15/bits/basic_string.h:4442,
+                 from /usr/include/c++/15/string:56,
+                 from /usr/include/c++/15/bits/locale_classes.h:42,
+                 from /usr/include/c++/15/bits/ios_base.h:43,
+                 from /usr/include/c++/15/ios:46,
+                 from /usr/include/c++/15/istream:42,
+                 from /usr/include/c++/15/sstream:42,
+                 from /usr/include/c++/15/chrono:51,
+                 from /home/deepak/void-systems/apps/trading-core/engine/types.h:12,
+                 from /home/deepak/void-systems/apps/trading-core/orderbook/l2_book.h:9,
+                 from /home/deepak/void-systems/markets/connectivity/gateway/execution_gateway.h:9:
+In function ‘int snprintf(char*, size_t, const char*, ...)’,
+    inlined from ‘static std::string hft::prod::SessionManager::normalize_date(std::string_view)’ at /home/deepak/void-systems/markets/connectivity/session/session_manager.h:117:26:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:68:35: note: ‘__builtin___snprintf_chk’ output between 11 and 20 bytes into a destination of size 16
+   68 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   69 |                                    __glibc_objsize (__s), __fmt,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   70 |                                    __va_arg_pack ());
+      |                                    ~~~~~~~~~~~~~~~~~
+/home/deepak/void-systems/markets/connectivity/session/session_manager.h: In static member function ‘static hft::prod::SessionStatus hft::prod::SessionManager::status_for_config(const hft::prod::ProdConfig&)’:
+/home/deepak/void-systems/markets/connectivity/session/session_manager.h:117:56: warning: ‘%02d’ directive output may be truncated writing between 2 and 5 bytes into a region of size between 2 and 8 [-Wformat-truncation=]
+  117 |             std::snprintf(buf, sizeof(buf), "%04d-%02d-%02d", y, m, d);
+      |                                                        ^~~~
+In static member function ‘static std::string hft::prod::SessionManager::normalize_date(std::string_view)’,
+    inlined from ‘static bool hft::prod::SessionManager::is_holiday(std::string_view, const std::filesystem::__cxx11::path&)’ at /home/deepak/void-systems/markets/connectivity/session/session_manager.h:180:57,
+    inlined from ‘static hft::prod::SessionStatus hft::prod::SessionManager::status_for_date_and_seconds(const std::string&, int, bool, const std::filesystem::__cxx11::path&, hft::prod::IndiaMarketSegment)’ at /home/deepak/void-systems/markets/connectivity/session/session_manager.h:225:40,
+    inlined from ‘static hft::prod::SessionStatus hft::prod::SessionManager::status_for_config(const hft::prod::ProdConfig&)’ at /home/deepak/void-systems/markets/connectivity/session/session_manager.h:256:43:
+/home/deepak/void-systems/markets/connectivity/session/session_manager.h:117:45: note: directive argument in the range [-1936, 869]
+  117 |             std::snprintf(buf, sizeof(buf), "%04d-%02d-%02d", y, m, d);
+      |                                             ^~~~~~~~~~~~~~~~
+In function ‘int snprintf(char*, size_t, const char*, ...)’,
+    inlined from ‘static std::string hft::prod::SessionManager::normalize_date(std::string_view)’ at /home/deepak/void-systems/markets/connectivity/session/session_manager.h:117:26,
+    inlined from ‘static bool hft::prod::SessionManager::is_holiday(std::string_view, const std::filesystem::__cxx11::path&)’ at /home/deepak/void-systems/markets/connectivity/session/session_manager.h:180:57,
+    inlined from ‘static hft::prod::SessionStatus hft::prod::SessionManager::status_for_date_and_seconds(const std::string&, int, bool, const std::filesystem::__cxx11::path&, hft::prod::IndiaMarketSegment)’ at /home/deepak/void-systems/markets/connectivity/session/session_manager.h:225:40,
+    inlined from ‘static hft::prod::SessionStatus hft::prod::SessionManager::status_for_config(const hft::prod::ProdConfig&)’ at /home/deepak/void-systems/markets/connectivity/session/session_manager.h:256:43:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:68:35: note: ‘__builtin___snprintf_chk’ output between 11 and 20 bytes into a destination of size 16
+   68 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   69 |                                    __glibc_objsize (__s), __fmt,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   70 |                                    __va_arg_pack ());
+      |                                    ~~~~~~~~~~~~~~~~~
+[100%] Linking CXX executable resume_risk_oms
+[100%] Built target resume_risk_oms

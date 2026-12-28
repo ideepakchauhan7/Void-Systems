@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "/home/deepak/void-systems/build/resume_risk_oms",
+    "/home/deepak/void-systems/benchmarks/results/20261228T135200Z/risk_oms.json"
+  ],
+  "cwd": "/home/deepak/void-systems/benchmarks/results/20261228T135200Z/risk-work",
+  "elapsed_ns": 32489631,
+  "exit_code": 0,
+  "timeout_seconds": 60
+}

@@ -1,0 +1,22 @@
+[  2%] Built target gtest
+[ 11%] Built target quant_components
+[ 12%] Building CXX object CMakeFiles/latency_regression.dir/tests/perf/latency_regression.cpp.o
+[ 21%] Built target perf_bench
+[ 24%] Built target latency_monitor
+[ 26%] Built target backtest_runner
+[ 29%] Built target optimizer_runner
+[ 37%] Built target resume_paper_replay
+[ 40%] Built target resume_risk_oms
+[ 55%] Built target trading_engine
+[ 70%] Built target trading_firm
+[ 73%] Built target gtest_main
+[ 88%] Built target prod_core_tests
+[ 91%] Built target test_fair_value_calc
+[ 93%] Built target test_regime_filter
+[ 96%] Built target test_slippage_model
+[ 98%] Built target test_india_transaction_costs
+/home/deepak/void-systems/tests/perf/latency_regression.cpp:206:6: warning: ‘void {anonymous}::pin_thread_to_cpu(std::thread&, int)’ defined but not used [-Wunused-function]
+  206 | void pin_thread_to_cpu(std::thread& thread, int cpu) noexcept {
+      |      ^~~~~~~~~~~~~~~~~
+[100%] Linking CXX executable latency_regression
+[100%] Built target latency_regression

@@ -1,0 +1,10 @@
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+.......F................................................................ [ 80%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+_____ test_instrument_universe_policy_generates_approved_and_signal_lists ______
+tests/unit/test_instrument_universe_agent.py:55: in test_instrument_universe_policy_generates_approved_and_signal_lists
+    assert universe["summary"]["approved_key_count"] > 0
+E   assert 0 > 0
+1 failed, 267 passed in 4.73s

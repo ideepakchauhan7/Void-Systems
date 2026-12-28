@@ -1,0 +1,374 @@
+[
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/quant_components.dir/markets/strategies/stat_arb/execution/SlippageModel.cpp.o -c /home/deepak/void-systems/markets/strategies/stat_arb/execution/SlippageModel.cpp",
+  "file": "/home/deepak/void-systems/markets/strategies/stat_arb/execution/SlippageModel.cpp",
+  "output": "CMakeFiles/quant_components.dir/markets/strategies/stat_arb/execution/SlippageModel.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/quant_components.dir/markets/strategies/stat_arb/execution/PositionSizer.cpp.o -c /home/deepak/void-systems/markets/strategies/stat_arb/execution/PositionSizer.cpp",
+  "file": "/home/deepak/void-systems/markets/strategies/stat_arb/execution/PositionSizer.cpp",
+  "output": "CMakeFiles/quant_components.dir/markets/strategies/stat_arb/execution/PositionSizer.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/quant_components.dir/markets/strategies/stat_arb/regime/RegimeFilter.cpp.o -c /home/deepak/void-systems/markets/strategies/stat_arb/regime/RegimeFilter.cpp",
+  "file": "/home/deepak/void-systems/markets/strategies/stat_arb/regime/RegimeFilter.cpp",
+  "output": "CMakeFiles/quant_components.dir/markets/strategies/stat_arb/regime/RegimeFilter.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/quant_components.dir/markets/strategies/stat_arb/basis_arb/FairValueCalculator.cpp.o -c /home/deepak/void-systems/markets/strategies/stat_arb/basis_arb/FairValueCalculator.cpp",
+  "file": "/home/deepak/void-systems/markets/strategies/stat_arb/basis_arb/FairValueCalculator.cpp",
+  "output": "CMakeFiles/quant_components.dir/markets/strategies/stat_arb/basis_arb/FairValueCalculator.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/quant_components.dir/markets/strategies/stat_arb/intraday_mr/VWAPEngine.cpp.o -c /home/deepak/void-systems/markets/strategies/stat_arb/intraday_mr/VWAPEngine.cpp",
+  "file": "/home/deepak/void-systems/markets/strategies/stat_arb/intraday_mr/VWAPEngine.cpp",
+  "output": "CMakeFiles/quant_components.dir/markets/strategies/stat_arb/intraday_mr/VWAPEngine.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/quant_components.dir/markets/strategies/stat_arb/intraday_mr/OrderFlowAnalyzer.cpp.o -c /home/deepak/void-systems/markets/strategies/stat_arb/intraday_mr/OrderFlowAnalyzer.cpp",
+  "file": "/home/deepak/void-systems/markets/strategies/stat_arb/intraday_mr/OrderFlowAnalyzer.cpp",
+  "output": "CMakeFiles/quant_components.dir/markets/strategies/stat_arb/intraday_mr/OrderFlowAnalyzer.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_engine.dir/apps/trading-core/engine/main.cpp.o -c /home/deepak/void-systems/apps/trading-core/engine/main.cpp",
+  "file": "/home/deepak/void-systems/apps/trading-core/engine/main.cpp",
+  "output": "CMakeFiles/trading_engine.dir/apps/trading-core/engine/main.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_engine.dir/apps/trading-core/startup/StartupValidator.cpp.o -c /home/deepak/void-systems/apps/trading-core/startup/StartupValidator.cpp",
+  "file": "/home/deepak/void-systems/apps/trading-core/startup/StartupValidator.cpp",
+  "output": "CMakeFiles/trading_engine.dir/apps/trading-core/startup/StartupValidator.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_engine.dir/markets/connectivity/feeds/UpstoxFeedHandler.cpp.o -c /home/deepak/void-systems/markets/connectivity/feeds/UpstoxFeedHandler.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/feeds/UpstoxFeedHandler.cpp",
+  "output": "CMakeFiles/trading_engine.dir/markets/connectivity/feeds/UpstoxFeedHandler.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_engine.dir/markets/connectivity/feeds/FastFeedHandler.cpp.o -c /home/deepak/void-systems/markets/connectivity/feeds/FastFeedHandler.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/feeds/FastFeedHandler.cpp",
+  "output": "CMakeFiles/trading_engine.dir/markets/connectivity/feeds/FastFeedHandler.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_engine.dir/markets/connectivity/feeds/upstox_live_feed.cpp.o -c /home/deepak/void-systems/markets/connectivity/feeds/upstox_live_feed.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/feeds/upstox_live_feed.cpp",
+  "output": "CMakeFiles/trading_engine.dir/markets/connectivity/feeds/upstox_live_feed.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_engine.dir/markets/connectivity/feeds/marketDataFeedv3.pb.cc.o -c /home/deepak/void-systems/markets/connectivity/feeds/marketDataFeedv3.pb.cc",
+  "file": "/home/deepak/void-systems/markets/connectivity/feeds/marketDataFeedv3.pb.cc",
+  "output": "CMakeFiles/trading_engine.dir/markets/connectivity/feeds/marketDataFeedv3.pb.cc.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_engine.dir/markets/connectivity/gateway/UpstoxOrderGateway.cpp.o -c /home/deepak/void-systems/markets/connectivity/gateway/UpstoxOrderGateway.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/gateway/UpstoxOrderGateway.cpp",
+  "output": "CMakeFiles/trading_engine.dir/markets/connectivity/gateway/UpstoxOrderGateway.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_engine.dir/markets/connectivity/gateway/FastOrderGateway.cpp.o -c /home/deepak/void-systems/markets/connectivity/gateway/FastOrderGateway.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/gateway/FastOrderGateway.cpp",
+  "output": "CMakeFiles/trading_engine.dir/markets/connectivity/gateway/FastOrderGateway.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_engine.dir/markets/connectivity/upstox/UpstoxAuth.cpp.o -c /home/deepak/void-systems/markets/connectivity/upstox/UpstoxAuth.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/upstox/UpstoxAuth.cpp",
+  "output": "CMakeFiles/trading_engine.dir/markets/connectivity/upstox/UpstoxAuth.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_engine.dir/markets/connectivity/upstox/UpstoxHttpClient.cpp.o -c /home/deepak/void-systems/markets/connectivity/upstox/UpstoxHttpClient.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/upstox/UpstoxHttpClient.cpp",
+  "output": "CMakeFiles/trading_engine.dir/markets/connectivity/upstox/UpstoxHttpClient.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_engine.dir/research/data/reference_data/UpstoxInstrumentMaster.cpp.o -c /home/deepak/void-systems/research/data/reference_data/UpstoxInstrumentMaster.cpp",
+  "file": "/home/deepak/void-systems/research/data/reference_data/UpstoxInstrumentMaster.cpp",
+  "output": "CMakeFiles/trading_engine.dir/research/data/reference_data/UpstoxInstrumentMaster.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_firm.dir/apps/trading-core/engine/main.cpp.o -c /home/deepak/void-systems/apps/trading-core/engine/main.cpp",
+  "file": "/home/deepak/void-systems/apps/trading-core/engine/main.cpp",
+  "output": "CMakeFiles/trading_firm.dir/apps/trading-core/engine/main.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_firm.dir/apps/trading-core/startup/StartupValidator.cpp.o -c /home/deepak/void-systems/apps/trading-core/startup/StartupValidator.cpp",
+  "file": "/home/deepak/void-systems/apps/trading-core/startup/StartupValidator.cpp",
+  "output": "CMakeFiles/trading_firm.dir/apps/trading-core/startup/StartupValidator.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_firm.dir/markets/connectivity/feeds/UpstoxFeedHandler.cpp.o -c /home/deepak/void-systems/markets/connectivity/feeds/UpstoxFeedHandler.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/feeds/UpstoxFeedHandler.cpp",
+  "output": "CMakeFiles/trading_firm.dir/markets/connectivity/feeds/UpstoxFeedHandler.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_firm.dir/markets/connectivity/feeds/FastFeedHandler.cpp.o -c /home/deepak/void-systems/markets/connectivity/feeds/FastFeedHandler.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/feeds/FastFeedHandler.cpp",
+  "output": "CMakeFiles/trading_firm.dir/markets/connectivity/feeds/FastFeedHandler.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_firm.dir/markets/connectivity/feeds/upstox_live_feed.cpp.o -c /home/deepak/void-systems/markets/connectivity/feeds/upstox_live_feed.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/feeds/upstox_live_feed.cpp",
+  "output": "CMakeFiles/trading_firm.dir/markets/connectivity/feeds/upstox_live_feed.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_firm.dir/markets/connectivity/feeds/marketDataFeedv3.pb.cc.o -c /home/deepak/void-systems/markets/connectivity/feeds/marketDataFeedv3.pb.cc",
+  "file": "/home/deepak/void-systems/markets/connectivity/feeds/marketDataFeedv3.pb.cc",
+  "output": "CMakeFiles/trading_firm.dir/markets/connectivity/feeds/marketDataFeedv3.pb.cc.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_firm.dir/markets/connectivity/gateway/UpstoxOrderGateway.cpp.o -c /home/deepak/void-systems/markets/connectivity/gateway/UpstoxOrderGateway.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/gateway/UpstoxOrderGateway.cpp",
+  "output": "CMakeFiles/trading_firm.dir/markets/connectivity/gateway/UpstoxOrderGateway.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_firm.dir/markets/connectivity/gateway/FastOrderGateway.cpp.o -c /home/deepak/void-systems/markets/connectivity/gateway/FastOrderGateway.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/gateway/FastOrderGateway.cpp",
+  "output": "CMakeFiles/trading_firm.dir/markets/connectivity/gateway/FastOrderGateway.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_firm.dir/markets/connectivity/upstox/UpstoxAuth.cpp.o -c /home/deepak/void-systems/markets/connectivity/upstox/UpstoxAuth.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/upstox/UpstoxAuth.cpp",
+  "output": "CMakeFiles/trading_firm.dir/markets/connectivity/upstox/UpstoxAuth.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_firm.dir/markets/connectivity/upstox/UpstoxHttpClient.cpp.o -c /home/deepak/void-systems/markets/connectivity/upstox/UpstoxHttpClient.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/upstox/UpstoxHttpClient.cpp",
+  "output": "CMakeFiles/trading_firm.dir/markets/connectivity/upstox/UpstoxHttpClient.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/trading_firm.dir/research/data/reference_data/UpstoxInstrumentMaster.cpp.o -c /home/deepak/void-systems/research/data/reference_data/UpstoxInstrumentMaster.cpp",
+  "file": "/home/deepak/void-systems/research/data/reference_data/UpstoxInstrumentMaster.cpp",
+  "output": "CMakeFiles/trading_firm.dir/research/data/reference_data/UpstoxInstrumentMaster.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/prod_core_tests.dir/tests/unit/prod_core_tests.cpp.o -c /home/deepak/void-systems/tests/unit/prod_core_tests.cpp",
+  "file": "/home/deepak/void-systems/tests/unit/prod_core_tests.cpp",
+  "output": "CMakeFiles/prod_core_tests.dir/tests/unit/prod_core_tests.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/prod_core_tests.dir/apps/trading-core/startup/StartupValidator.cpp.o -c /home/deepak/void-systems/apps/trading-core/startup/StartupValidator.cpp",
+  "file": "/home/deepak/void-systems/apps/trading-core/startup/StartupValidator.cpp",
+  "output": "CMakeFiles/prod_core_tests.dir/apps/trading-core/startup/StartupValidator.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/prod_core_tests.dir/markets/connectivity/feeds/UpstoxFeedHandler.cpp.o -c /home/deepak/void-systems/markets/connectivity/feeds/UpstoxFeedHandler.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/feeds/UpstoxFeedHandler.cpp",
+  "output": "CMakeFiles/prod_core_tests.dir/markets/connectivity/feeds/UpstoxFeedHandler.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/prod_core_tests.dir/markets/connectivity/feeds/FastFeedHandler.cpp.o -c /home/deepak/void-systems/markets/connectivity/feeds/FastFeedHandler.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/feeds/FastFeedHandler.cpp",
+  "output": "CMakeFiles/prod_core_tests.dir/markets/connectivity/feeds/FastFeedHandler.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/prod_core_tests.dir/markets/connectivity/feeds/upstox_live_feed.cpp.o -c /home/deepak/void-systems/markets/connectivity/feeds/upstox_live_feed.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/feeds/upstox_live_feed.cpp",
+  "output": "CMakeFiles/prod_core_tests.dir/markets/connectivity/feeds/upstox_live_feed.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/prod_core_tests.dir/markets/connectivity/feeds/marketDataFeedv3.pb.cc.o -c /home/deepak/void-systems/markets/connectivity/feeds/marketDataFeedv3.pb.cc",
+  "file": "/home/deepak/void-systems/markets/connectivity/feeds/marketDataFeedv3.pb.cc",
+  "output": "CMakeFiles/prod_core_tests.dir/markets/connectivity/feeds/marketDataFeedv3.pb.cc.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/prod_core_tests.dir/markets/connectivity/gateway/UpstoxOrderGateway.cpp.o -c /home/deepak/void-systems/markets/connectivity/gateway/UpstoxOrderGateway.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/gateway/UpstoxOrderGateway.cpp",
+  "output": "CMakeFiles/prod_core_tests.dir/markets/connectivity/gateway/UpstoxOrderGateway.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/prod_core_tests.dir/markets/connectivity/gateway/FastOrderGateway.cpp.o -c /home/deepak/void-systems/markets/connectivity/gateway/FastOrderGateway.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/gateway/FastOrderGateway.cpp",
+  "output": "CMakeFiles/prod_core_tests.dir/markets/connectivity/gateway/FastOrderGateway.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/prod_core_tests.dir/markets/connectivity/upstox/UpstoxAuth.cpp.o -c /home/deepak/void-systems/markets/connectivity/upstox/UpstoxAuth.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/upstox/UpstoxAuth.cpp",
+  "output": "CMakeFiles/prod_core_tests.dir/markets/connectivity/upstox/UpstoxAuth.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/prod_core_tests.dir/markets/connectivity/upstox/UpstoxHttpClient.cpp.o -c /home/deepak/void-systems/markets/connectivity/upstox/UpstoxHttpClient.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/upstox/UpstoxHttpClient.cpp",
+  "output": "CMakeFiles/prod_core_tests.dir/markets/connectivity/upstox/UpstoxHttpClient.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/prod_core_tests.dir/research/data/reference_data/UpstoxInstrumentMaster.cpp.o -c /home/deepak/void-systems/research/data/reference_data/UpstoxInstrumentMaster.cpp",
+  "file": "/home/deepak/void-systems/research/data/reference_data/UpstoxInstrumentMaster.cpp",
+  "output": "CMakeFiles/prod_core_tests.dir/research/data/reference_data/UpstoxInstrumentMaster.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/perf_bench.dir/tests/perf/perf_bench.cpp.o -c /home/deepak/void-systems/tests/perf/perf_bench.cpp",
+  "file": "/home/deepak/void-systems/tests/perf/perf_bench.cpp",
+  "output": "CMakeFiles/perf_bench.dir/tests/perf/perf_bench.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/perf_bench.dir/markets/connectivity/gateway/UpstoxOrderGateway.cpp.o -c /home/deepak/void-systems/markets/connectivity/gateway/UpstoxOrderGateway.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/gateway/UpstoxOrderGateway.cpp",
+  "output": "CMakeFiles/perf_bench.dir/markets/connectivity/gateway/UpstoxOrderGateway.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/perf_bench.dir/markets/connectivity/gateway/FastOrderGateway.cpp.o -c /home/deepak/void-systems/markets/connectivity/gateway/FastOrderGateway.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/gateway/FastOrderGateway.cpp",
+  "output": "CMakeFiles/perf_bench.dir/markets/connectivity/gateway/FastOrderGateway.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/perf_bench.dir/markets/connectivity/upstox/UpstoxAuth.cpp.o -c /home/deepak/void-systems/markets/connectivity/upstox/UpstoxAuth.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/upstox/UpstoxAuth.cpp",
+  "output": "CMakeFiles/perf_bench.dir/markets/connectivity/upstox/UpstoxAuth.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/perf_bench.dir/markets/connectivity/upstox/UpstoxHttpClient.cpp.o -c /home/deepak/void-systems/markets/connectivity/upstox/UpstoxHttpClient.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/upstox/UpstoxHttpClient.cpp",
+  "output": "CMakeFiles/perf_bench.dir/markets/connectivity/upstox/UpstoxHttpClient.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/perf_bench.dir/research/data/reference_data/UpstoxInstrumentMaster.cpp.o -c /home/deepak/void-systems/research/data/reference_data/UpstoxInstrumentMaster.cpp",
+  "file": "/home/deepak/void-systems/research/data/reference_data/UpstoxInstrumentMaster.cpp",
+  "output": "CMakeFiles/perf_bench.dir/research/data/reference_data/UpstoxInstrumentMaster.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/latency_regression.dir/tests/perf/latency_regression.cpp.o -c /home/deepak/void-systems/tests/perf/latency_regression.cpp",
+  "file": "/home/deepak/void-systems/tests/perf/latency_regression.cpp",
+  "output": "CMakeFiles/latency_regression.dir/tests/perf/latency_regression.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++ -DVOID_SYSTEMS_LATENCY_MONITOR_MAIN=1 -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/latency_monitor.dir/core/metrics/LatencyMonitor.cpp.o -c /home/deepak/void-systems/core/metrics/LatencyMonitor.cpp",
+  "file": "/home/deepak/void-systems/core/metrics/LatencyMonitor.cpp",
+  "output": "CMakeFiles/latency_monitor.dir/core/metrics/LatencyMonitor.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/backtest_runner.dir/research/backtesting/backtester/main.cpp.o -c /home/deepak/void-systems/research/backtesting/backtester/main.cpp",
+  "file": "/home/deepak/void-systems/research/backtesting/backtester/main.cpp",
+  "output": "CMakeFiles/backtest_runner.dir/research/backtesting/backtester/main.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/optimizer_runner.dir/research/backtesting/optimizer/main.cpp.o -c /home/deepak/void-systems/research/backtesting/optimizer/main.cpp",
+  "file": "/home/deepak/void-systems/research/backtesting/optimizer/main.cpp",
+  "output": "CMakeFiles/optimizer_runner.dir/research/backtesting/optimizer/main.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/test_fair_value_calc.dir/tests/unit/test_fair_value_calc.cpp.o -c /home/deepak/void-systems/tests/unit/test_fair_value_calc.cpp",
+  "file": "/home/deepak/void-systems/tests/unit/test_fair_value_calc.cpp",
+  "output": "CMakeFiles/test_fair_value_calc.dir/tests/unit/test_fair_value_calc.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/test_regime_filter.dir/tests/unit/test_regime_filter.cpp.o -c /home/deepak/void-systems/tests/unit/test_regime_filter.cpp",
+  "file": "/home/deepak/void-systems/tests/unit/test_regime_filter.cpp",
+  "output": "CMakeFiles/test_regime_filter.dir/tests/unit/test_regime_filter.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/test_slippage_model.dir/tests/unit/test_slippage_model.cpp.o -c /home/deepak/void-systems/tests/unit/test_slippage_model.cpp",
+  "file": "/home/deepak/void-systems/tests/unit/test_slippage_model.cpp",
+  "output": "CMakeFiles/test_slippage_model.dir/tests/unit/test_slippage_model.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/test_india_transaction_costs.dir/tests/unit/test_india_transaction_costs.cpp.o -c /home/deepak/void-systems/tests/unit/test_india_transaction_costs.cpp",
+  "file": "/home/deepak/void-systems/tests/unit/test_india_transaction_costs.cpp",
+  "output": "CMakeFiles/test_india_transaction_costs.dir/tests/unit/test_india_transaction_costs.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/resume_paper_replay.dir/benchmarks/paper_replay.cpp.o -c /home/deepak/void-systems/benchmarks/paper_replay.cpp",
+  "file": "/home/deepak/void-systems/benchmarks/paper_replay.cpp",
+  "output": "CMakeFiles/resume_paper_replay.dir/benchmarks/paper_replay.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/resume_paper_replay.dir/markets/connectivity/gateway/UpstoxOrderGateway.cpp.o -c /home/deepak/void-systems/markets/connectivity/gateway/UpstoxOrderGateway.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/gateway/UpstoxOrderGateway.cpp",
+  "output": "CMakeFiles/resume_paper_replay.dir/markets/connectivity/gateway/UpstoxOrderGateway.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/resume_paper_replay.dir/markets/connectivity/gateway/FastOrderGateway.cpp.o -c /home/deepak/void-systems/markets/connectivity/gateway/FastOrderGateway.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/gateway/FastOrderGateway.cpp",
+  "output": "CMakeFiles/resume_paper_replay.dir/markets/connectivity/gateway/FastOrderGateway.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/resume_paper_replay.dir/markets/connectivity/upstox/UpstoxAuth.cpp.o -c /home/deepak/void-systems/markets/connectivity/upstox/UpstoxAuth.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/upstox/UpstoxAuth.cpp",
+  "output": "CMakeFiles/resume_paper_replay.dir/markets/connectivity/upstox/UpstoxAuth.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/resume_paper_replay.dir/markets/connectivity/upstox/UpstoxHttpClient.cpp.o -c /home/deepak/void-systems/markets/connectivity/upstox/UpstoxHttpClient.cpp",
+  "file": "/home/deepak/void-systems/markets/connectivity/upstox/UpstoxHttpClient.cpp",
+  "output": "CMakeFiles/resume_paper_replay.dir/markets/connectivity/upstox/UpstoxHttpClient.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/resume_paper_replay.dir/research/data/reference_data/UpstoxInstrumentMaster.cpp.o -c /home/deepak/void-systems/research/data/reference_data/UpstoxInstrumentMaster.cpp",
+  "file": "/home/deepak/void-systems/research/data/reference_data/UpstoxInstrumentMaster.cpp",
+  "output": "CMakeFiles/resume_paper_replay.dir/research/data/reference_data/UpstoxInstrumentMaster.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems -I/home/deepak/void-systems/markets/connectivity/feeds -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -O3 -DNDEBUG -funroll-loops -fomit-frame-pointer -fdata-sections -ffunction-sections -o CMakeFiles/resume_risk_oms.dir/benchmarks/risk_oms.cpp.o -c /home/deepak/void-systems/benchmarks/risk_oms.cpp",
+  "file": "/home/deepak/void-systems/benchmarks/risk_oms.cpp",
+  "output": "CMakeFiles/resume_risk_oms.dir/benchmarks/risk_oms.cpp.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build/_deps/googletest-build/googletest",
+  "command": "/usr/bin/c++  -I/home/deepak/void-systems/build/_deps/googletest-src/googletest/include -I/home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=c++20 -Wall -Wshadow -Wundef -Wno-error=dangling-else -DGTEST_HAS_PTHREAD=1 -fexceptions -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -o CMakeFiles/gtest.dir/src/gtest-all.cc.o -c /home/deepak/void-systems/build/_deps/googletest-src/googletest/src/gtest-all.cc",
+  "file": "/home/deepak/void-systems/build/_deps/googletest-src/googletest/src/gtest-all.cc",
+  "output": "_deps/googletest-build/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.o"
+},
+{
+  "directory": "/home/deepak/void-systems/build/_deps/googletest-build/googletest",
+  "command": "/usr/bin/c++  -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest/include -isystem /home/deepak/void-systems/build/_deps/googletest-src/googletest -O3 -DNDEBUG -std=c++20 -Wall -Wshadow -Wundef -Wno-error=dangling-else -DGTEST_HAS_PTHREAD=1 -fexceptions -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -o CMakeFiles/gtest_main.dir/src/gtest_main.cc.o -c /home/deepak/void-systems/build/_deps/googletest-src/googletest/src/gtest_main.cc",
+  "file": "/home/deepak/void-systems/build/_deps/googletest-src/googletest/src/gtest_main.cc",
+  "output": "_deps/googletest-build/googletest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o"
+}
+]

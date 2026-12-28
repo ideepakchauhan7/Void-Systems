@@ -1,0 +1,6 @@
+{
+  "attempt": "write_results before full soak completion",
+  "observed_exception": "ValueError: incomplete suite: soak/result.json",
+  "published_completed_results": false,
+  "expected_refusal": true
+}

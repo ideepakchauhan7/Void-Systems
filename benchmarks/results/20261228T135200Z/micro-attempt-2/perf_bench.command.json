@@ -1,0 +1,9 @@
+{
+  "argv": [
+    "/home/deepak/void-systems/build/perf_bench"
+  ],
+  "cwd": "/home/deepak/void-systems/benchmarks/results/20261228T135200Z/micro-work",
+  "elapsed_ns": 2768720898,
+  "exit_code": 0,
+  "timeout_seconds": 600
+}

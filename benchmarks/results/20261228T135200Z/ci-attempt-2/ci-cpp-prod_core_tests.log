@@ -1,0 +1,342 @@
+Running main() from /home/deepak/void-systems/build/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 130 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 130 tests from ProdCore
+[ RUN      ] ProdCore.order_book
+[       OK ] ProdCore.order_book (0 ms)
+[ RUN      ] ProdCore.multi_symbol_book_isolation
+[       OK ] ProdCore.multi_symbol_book_isolation (0 ms)
+[ RUN      ] ProdCore.queue_overflow_detection
+[       OK ] ProdCore.queue_overflow_detection (0 ms)
+[ RUN      ] ProdCore.oms
+[       OK ] ProdCore.oms (0 ms)
+[ RUN      ] ProdCore.partial_fill_then_cancel
+[       OK ] ProdCore.partial_fill_then_cancel (0 ms)
+[ RUN      ] ProdCore.order_manager_persisted_sequence_survives_a_restart
+[       OK ] ProdCore.order_manager_persisted_sequence_survives_a_restart (0 ms)
+[ RUN      ] ProdCore.order_manager_persisted_sequence_starts_at_one_and_is_optional
+[       OK ] ProdCore.order_manager_persisted_sequence_starts_at_one_and_is_optional (1 ms)
+[ RUN      ] ProdCore.order_manager_slot_warning_and_exhaustion
+[OMS WARN] Order slots reached 75% capacity (3072/4096)
+[OMS CRITICAL] Order slot capacity exhausted (4096/4096)
+[       OK ] ProdCore.order_manager_slot_warning_and_exhaustion (0 ms)
+[ RUN      ] ProdCore.pnl_fifo
+[       OK ] ProdCore.pnl_fifo (0 ms)
+[ RUN      ] ProdCore.pnl_brokerage_once_per_order
+[       OK ] ProdCore.pnl_brokerage_once_per_order (0 ms)
+[ RUN      ] ProdCore.india_session_manager_phases
+[       OK ] ProdCore.india_session_manager_phases (0 ms)
+[ RUN      ] ProdCore.india_session_manager_segment_hours
+[       OK ] ProdCore.india_session_manager_segment_hours (0 ms)
+[ RUN      ] ProdCore.risk
+[       OK ] ProdCore.risk (0 ms)
+[ RUN      ] ProdCore.overnight_position_guard_blocks_entries_until_acknowledged
+[       OK ] ProdCore.overnight_position_guard_blocks_entries_until_acknowledged (0 ms)
+[ RUN      ] ProdCore.india_market_hours_risk_gate
+[       OK ] ProdCore.india_market_hours_risk_gate (0 ms)
+[ RUN      ] ProdCore.india_session_manager_holiday_calendar
+[       OK ] ProdCore.india_session_manager_holiday_calendar (0 ms)
+[ RUN      ] ProdCore.india_fo_lot_position_and_circuit_rules
+[       OK ] ProdCore.india_fo_lot_position_and_circuit_rules (0 ms)
+[ RUN      ] ProdCore.open_order_exposure_blocks
+[       OK ] ProdCore.open_order_exposure_blocks (0 ms)
+[ RUN      ] ProdCore.dll_kill_switch_cancels_and_flattens
+[       OK ] ProdCore.dll_kill_switch_cancels_and_flattens (0 ms)
+[ RUN      ] ProdCore.operator_kill_switch_flag_stops_running_session
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.operator_kill_switch_flag_stops_running_session (7 ms)
+[ RUN      ] ProdCore.tif_bracket_and_throttle
+[       OK ] ProdCore.tif_bracket_and_throttle (0 ms)
+[ RUN      ] ProdCore.paper_fill_crossing_semantics
+[       OK ] ProdCore.paper_fill_crossing_semantics (0 ms)
+[ RUN      ] ProdCore.paper_limit_price_through_semantics
+[       OK ] ProdCore.paper_limit_price_through_semantics (0 ms)
+[ RUN      ] ProdCore.paper_gateway_reevaluates_resting_order_against_new_book
+[       OK ] ProdCore.paper_gateway_reevaluates_resting_order_against_new_book (0 ms)
+[ RUN      ] ProdCore.passive_strategy_min_fill_rate_interaction
+[       OK ] ProdCore.passive_strategy_min_fill_rate_interaction (0 ms)
+[ RUN      ] ProdCore.paper_gateway_charges_canonical_cost_stack
+[       OK ] ProdCore.paper_gateway_charges_canonical_cost_stack (0 ms)
+[ RUN      ] ProdCore.paper_gateway_fee_model_matches_backtest_cost_model
+[       OK ] ProdCore.paper_gateway_fee_model_matches_backtest_cost_model (0 ms)
+[ RUN      ] ProdCore.paper_ltp_fill_semantics
+[       OK ] ProdCore.paper_ltp_fill_semantics (0 ms)
+[ RUN      ] ProdCore.simulated_drop_reconnect_metrics
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.simulated_drop_reconnect_metrics (4 ms)
+[ RUN      ] ProdCore.kill_switch_latency_under_100ms
+[       OK ] ProdCore.kill_switch_latency_under_100ms (0 ms)
+[ RUN      ] ProdCore.market_data_queue_overflow
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.market_data_queue_overflow (4 ms)
+[ RUN      ] ProdCore.broker_latency_non_blocking
+[       OK ] ProdCore.broker_latency_non_blocking (112 ms)
+[ RUN      ] ProdCore.feed_burst_stability
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.feed_burst_stability (31 ms)
+[ RUN      ] ProdCore.prometheus_metrics_endpoint
+[       OK ] ProdCore.prometheus_metrics_endpoint (0 ms)
+[ RUN      ] ProdCore.startup_reconciliation_matches_mismatch_and_empty_journal
+[       OK ] ProdCore.startup_reconciliation_matches_mismatch_and_empty_journal (0 ms)
+[ RUN      ] ProdCore.internal_api_server_requires_secret_on_post
+[       OK ] ProdCore.internal_api_server_requires_secret_on_post (1 ms)
+[ RUN      ] ProdCore.internal_api_server_is_loopback_bound
+[       OK ] ProdCore.internal_api_server_is_loopback_bound (0 ms)
+[ RUN      ] ProdCore.internal_api_server_captures_source_address
+[       OK ] ProdCore.internal_api_server_captures_source_address (0 ms)
+[ RUN      ] ProdCore.http_servers_read_a_request_split_across_writes
+[       OK ] ProdCore.http_servers_read_a_request_split_across_writes (150 ms)
+[ RUN      ] ProdCore.internal_api_server_is_not_blocked_by_an_idle_client
+[       OK ] ProdCore.internal_api_server_is_not_blocked_by_an_idle_client (100 ms)
+[ RUN      ] ProdCore.control_actions_log_wall_clock_source_and_reason
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.control_actions_log_wall_clock_source_and_reason (3 ms)
+[ RUN      ] ProdCore.hot_reload_safe_fields
+[       OK ] ProdCore.hot_reload_safe_fields (0 ms)
+[ RUN      ] ProdCore.load_config_throws_on_missing_file
+[       OK ] ProdCore.load_config_throws_on_missing_file (0 ms)
+[ RUN      ] ProdCore.load_config_throws_on_malformed_json
+[       OK ] ProdCore.load_config_throws_on_malformed_json (0 ms)
+[ RUN      ] ProdCore.config_hot_reload_refuses_malformed_edit_and_keeps_last_good
+[       OK ] ProdCore.config_hot_reload_refuses_malformed_edit_and_keeps_last_good (40 ms)
+[ RUN      ] ProdCore.integration_and_chaos
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.integration_and_chaos (3 ms)
+[ RUN      ] ProdCore.live_feed_disabled_paper_requires_no_credentials
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.live_feed_disabled_paper_requires_no_credentials (3 ms)
+[ RUN      ] ProdCore.replay_fidelity_fixture
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.replay_fidelity_fixture (6 ms)
+[ RUN      ] ProdCore.feed_timestamp_quality_metrics
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.feed_timestamp_quality_metrics (2 ms)
+[ RUN      ] ProdCore.index_one_level_book_and_replay
+[DEBUG] apply_snapshot: depth 1 < 5
+[DEBUG] UpstoxFeedHandler constructor called
+[DEBUG] feed_to_tick: has_fullfeed=true
+[DEBUG] feed_to_tick: has_marketff=true
+[DEBUG] apply_market_level: bidaskquote_size 1, depth 1
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.index_one_level_book_and_replay (3 ms)
+[ RUN      ] ProdCore.observe_only_strategy_emits_no_orders
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.observe_only_strategy_emits_no_orders (3 ms)
+[ RUN      ] ProdCore.paper_smoke_strategy_is_paper_only
+[       OK ] ProdCore.paper_smoke_strategy_is_paper_only (0 ms)
+[ RUN      ] ProdCore.observe_only_flag_stops_a_strategy_that_would_trade
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.observe_only_flag_stops_a_strategy_that_would_trade (3 ms)
+[ RUN      ] ProdCore.strategy_requotes_existing_order_instead_of_hitting_open_cap
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.strategy_requotes_existing_order_instead_of_hitting_open_cap (8 ms)
+[ RUN      ] ProdCore.quote_cooldown_limits_requotes
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.quote_cooldown_limits_requotes (11 ms)
+[ RUN      ] ProdCore.paper_smoke_holds_at_most_one_share
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.paper_smoke_holds_at_most_one_share (194 ms)
+[ RUN      ] ProdCore.kill_switch_api_path_is_timed_for_the_manifest
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.kill_switch_api_path_is_timed_for_the_manifest (162 ms)
+[ RUN      ] ProdCore.kill_switch_acts_on_an_idle_poll_without_a_tick
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.kill_switch_acts_on_an_idle_poll_without_a_tick (26 ms)
+[ RUN      ] ProdCore.configurable_heartbeat_path
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.configurable_heartbeat_path (5 ms)
+[ RUN      ] ProdCore.trading_system_feed_staleness_watchdog
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.trading_system_feed_staleness_watchdog (1004 ms)
+[ RUN      ] ProdCore.upstox_instrument_master_parse_and_rounding
+[       OK ] ProdCore.upstox_instrument_master_parse_and_rounding (0 ms)
+[ RUN      ] ProdCore.upstox_feed_decode_full_market_depth
+[DEBUG] UpstoxFeedHandler constructor called
+[DEBUG] feed_to_tick: has_fullfeed=true
+[DEBUG] feed_to_tick: has_marketff=true
+[DEBUG] apply_market_level: bidaskquote_size 20, depth 20
+[       OK ] ProdCore.upstox_feed_decode_full_market_depth (0 ms)
+[ RUN      ] ProdCore.upstox_feed_run_times_out_a_silent_peer
+[DEBUG] UpstoxFeedHandler constructor called
+[FEED] attempt 1 error: Connection timed out [system:110]
+[FEED] attempt 2 error: Connection timed out [system:110]
+[       OK ] ProdCore.upstox_feed_run_times_out_a_silent_peer (2063 ms)
+[ RUN      ] ProdCore.sandbox_shadow_places_then_cancels_accepted_paper_orders
+[       OK ] ProdCore.sandbox_shadow_places_then_cancels_accepted_paper_orders (527 ms)
+[ RUN      ] ProdCore.upstox_feed_decode_current_five_level_depth
+[DEBUG] UpstoxFeedHandler constructor called
+[DEBUG] feed_to_tick: has_fullfeed=true
+[DEBUG] feed_to_tick: has_marketff=true
+[DEBUG] apply_market_level: bidaskquote_size 5, depth 5
+[       OK ] ProdCore.upstox_feed_decode_current_five_level_depth (0 ms)
+[ RUN      ] ProdCore.upstox_feed_decode_market_info_frame_is_not_malformed
+[DEBUG] UpstoxFeedHandler constructor called
+[       OK ] ProdCore.upstox_feed_decode_market_info_frame_is_not_malformed (0 ms)
+[ RUN      ] ProdCore.upstox_shallow_depth_drop_is_observable
+[DEBUG] UpstoxFeedHandler constructor called
+[DEBUG] feed_to_tick: has_fullfeed=true
+[DEBUG] feed_to_tick: has_marketff=true
+[DEBUG] apply_market_level: bidaskquote_size 1, depth 1
+[DEBUG] tick_to_l2_snapshot: invalid depth 1 < 5
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.upstox_shallow_depth_drop_is_observable (5 ms)
+[ RUN      ] ProdCore.upstox_currentts_timestamp_marker
+[DEBUG] UpstoxFeedHandler constructor called
+[DEBUG] feed_to_tick: has_fullfeed=true
+[DEBUG] feed_to_tick: has_marketff=true
+[DEBUG] apply_market_level: bidaskquote_size 5, depth 5
+[       OK ] ProdCore.upstox_currentts_timestamp_marker (0 ms)
+[ RUN      ] ProdCore.upstox_order_payload_and_auth_url
+[       OK ] ProdCore.upstox_order_payload_and_auth_url (0 ms)
+[ RUN      ] ProdCore.upstox_algo_name_header
+[       OK ] ProdCore.upstox_algo_name_header (0 ms)
+[ RUN      ] ProdCore.upstox_auth_encrypted_token_vault
+[       OK ] ProdCore.upstox_auth_encrypted_token_vault (68 ms)
+[ RUN      ] ProdCore.upstox_auth_extract_bounded_error_detail
+[       OK ] ProdCore.upstox_auth_extract_bounded_error_detail (0 ms)
+[ RUN      ] ProdCore.trading_system_health_json_has_no_fictitious_placeholders
+[       OK ] ProdCore.trading_system_health_json_has_no_fictitious_placeholders (1 ms)
+[ RUN      ] ProdCore.trading_system_tick_count_per_minute_rolling_rate
+[       OK ] ProdCore.trading_system_tick_count_per_minute_rolling_rate (1 ms)
+[ RUN      ] ProdCore.trading_system_render_prometheus_metrics_emits_all_counters
+[       OK ] ProdCore.trading_system_render_prometheus_metrics_emits_all_counters (7 ms)
+[ RUN      ] ProdCore.audit_event_has_dual_clocks
+[       OK ] ProdCore.audit_event_has_dual_clocks (0 ms)
+[ RUN      ] ProdCore.audit_trail_persists_to_file
+[       OK ] ProdCore.audit_trail_persists_to_file (0 ms)
+[ RUN      ] ProdCore.audit_trail_overflow_raises_instead_of_dropping
+[       OK ] ProdCore.audit_trail_overflow_raises_instead_of_dropping (0 ms)
+[ RUN      ] ProdCore.write_ahead_journal_orders_state_updates
+[       OK ] ProdCore.write_ahead_journal_orders_state_updates (0 ms)
+[ RUN      ] ProdCore.upstox_gateway_enforces_order_throttle
+[       OK ] ProdCore.upstox_gateway_enforces_order_throttle (0 ms)
+[ RUN      ] ProdCore.upstox_gateway_reconciles_ambiguous_placement_after_a_timeout
+[       OK ] ProdCore.upstox_gateway_reconciles_ambiguous_placement_after_a_timeout (0 ms)
+[ RUN      ] ProdCore.upstox_gateway_reports_transport_failure_when_reconciliation_also_finds_nothing
+[       OK ] ProdCore.upstox_gateway_reports_transport_failure_when_reconciliation_also_finds_nothing (0 ms)
+[ RUN      ] ProdCore.upstox_gateway_reports_transport_failure_on_a_non_2xx_placement_response
+[       OK ] ProdCore.upstox_gateway_reports_transport_failure_on_a_non_2xx_placement_response (0 ms)
+[ RUN      ] ProdCore.upstox_gateway_reports_broker_rejection_on_a_2xx_response_with_no_order_id
+[       OK ] ProdCore.upstox_gateway_reports_broker_rejection_on_a_2xx_response_with_no_order_id (2 ms)
+[ RUN      ] ProdCore.upstox_gateway_reports_broker_rejection_from_polled_order_status
+[       OK ] ProdCore.upstox_gateway_reports_broker_rejection_from_polled_order_status (0 ms)
+[ RUN      ] ProdCore.upstox_gateway_update_config_refreshes_access_token
+[       OK ] ProdCore.upstox_gateway_update_config_refreshes_access_token (0 ms)
+[ RUN      ] ProdCore.upstox_gateway_prices_multi_price_fill_from_trade_endpoint
+[       OK ] ProdCore.upstox_gateway_prices_multi_price_fill_from_trade_endpoint (0 ms)
+[ RUN      ] ProdCore.upstox_gateway_ambiguous_reconciliation_is_idempotent_on_duplicate_calls
+[       OK ] ProdCore.upstox_gateway_ambiguous_reconciliation_is_idempotent_on_duplicate_calls (0 ms)
+[ RUN      ] ProdCore.upstox_gateway_cancel_divergence_broker_ok_local_fail
+[       OK ] ProdCore.upstox_gateway_cancel_divergence_broker_ok_local_fail (0 ms)
+[ RUN      ] ProdCore.upstox_gateway_cancel_divergence_ambiguous_del_reconciles_from_broker
+[       OK ] ProdCore.upstox_gateway_cancel_divergence_ambiguous_del_reconciles_from_broker (0 ms)
+[ RUN      ] ProdCore.async_gateway_submit_does_not_block_message_thread
+[       OK ] ProdCore.async_gateway_submit_does_not_block_message_thread (183 ms)
+[ RUN      ] ProdCore.async_gateway_queue_overflow_returns_reject
+[       OK ] ProdCore.async_gateway_queue_overflow_returns_reject (6 ms)
+[ RUN      ] ProdCore.async_gateway_submit_then_cancel_ordering
+[       OK ] ProdCore.async_gateway_submit_then_cancel_ordering (21 ms)
+[ RUN      ] ProdCore.risk_gate_per_symbol_notional_cap
+[       OK ] ProdCore.risk_gate_per_symbol_notional_cap (0 ms)
+[ RUN      ] ProdCore.risk_gate_position_holding_time_cap
+[       OK ] ProdCore.risk_gate_position_holding_time_cap (0 ms)
+[ RUN      ] ProdCore.dns_cache_localhost
+[       OK ] ProdCore.dns_cache_localhost (0 ms)
+[ RUN      ] ProdCore.upstox_paper_validation_report
+[       OK ] ProdCore.upstox_paper_validation_report (0 ms)
+[ RUN      ] ProdCore.risk_matrix_deterministic_replay_exercises_every_reject_reason
+[DEBUG] Case 2: id=0 reject=2
+[OMS WARN] Order slots reached 75% capacity (3072/4096)
+[       OK ] ProdCore.risk_matrix_deterministic_replay_exercises_every_reject_reason (3 ms)
+[ RUN      ] ProdCore.startup_validator_local_gates
+[       OK ] ProdCore.startup_validator_local_gates (0 ms)
+[ RUN      ] ProdCore.startup_validator_instrument_expiry
+[       OK ] ProdCore.startup_validator_instrument_expiry (0 ms)
+[ RUN      ] ProdCore.alpha_signal_components
+[       OK ] ProdCore.alpha_signal_components (0 ms)
+[ RUN      ] ProdCore.strategy_factory_is_fail_safe
+[       OK ] ProdCore.strategy_factory_is_fail_safe (0 ms)
+[ RUN      ] ProdCore.factory_constructs_only_observe_only_and_paper_smoke
+[       OK ] ProdCore.factory_constructs_only_observe_only_and_paper_smoke (0 ms)
+[ RUN      ] ProdCore.mft126_symbol_pnl_matches_totals_and_flags_unknown_average
+[       OK ] ProdCore.mft126_symbol_pnl_matches_totals_and_flags_unknown_average (0 ms)
+[ RUN      ] ProdCore.mft126_spsc_size_approx
+[       OK ] ProdCore.mft126_spsc_size_approx (0 ms)
+[ RUN      ] ProdCore.mft126_health_and_pnl_publish_engine_state
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.mft126_health_and_pnl_publish_engine_state (3 ms)
+[ RUN      ] ProdCore.mft126_hot_reload_republishes_strategy_state
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.mft126_hot_reload_republishes_strategy_state (24 ms)
+[ RUN      ] ProdCore.backtester_analytics_and_optimizer
+[       OK ] ProdCore.backtester_analytics_and_optimizer (0 ms)
+[ RUN      ] ProdCore.scheduler_timing_helpers
+[       OK ] ProdCore.scheduler_timing_helpers (0 ms)
+[ RUN      ] ProdCore.mft152_product_flows_from_intent_to_position
+[       OK ] ProdCore.mft152_product_flows_from_intent_to_position (0 ms)
+[ RUN      ] ProdCore.mft152_upstox_payload_uses_the_intent_product
+[       OK ] ProdCore.mft152_upstox_payload_uses_the_intent_product (0 ms)
+[ RUN      ] ProdCore.mft152_risk_gate_product_rules
+[       OK ] ProdCore.mft152_risk_gate_product_rules (0 ms)
+[ RUN      ] ProdCore.mft152_session_flatten_leaves_delivery_positions
+[       OK ] ProdCore.mft152_session_flatten_leaves_delivery_positions (0 ms)
+[ RUN      ] ProdCore.mft152_execution_profiles_config
+[       OK ] ProdCore.mft152_execution_profiles_config (0 ms)
+[ RUN      ] ProdCore.mft152_restart_keeps_product_and_cost
+[       OK ] ProdCore.mft152_restart_keeps_product_and_cost (0 ms)
+[ RUN      ] ProdCore.mft152_live_start_admits_only_journaled_delivery
+[       OK ] ProdCore.mft152_live_start_admits_only_journaled_delivery (0 ms)
+[ RUN      ] ProdCore.mft152_portfolio_lock_and_fail_closed
+[       OK ] ProdCore.mft152_portfolio_lock_and_fail_closed (0 ms)
+[ RUN      ] ProdCore.mft152_delivery_pnl_split
+[       OK ] ProdCore.mft152_delivery_pnl_split (0 ms)
+[ RUN      ] ProdCore.mft152_portfolio_monitor_limits
+[       OK ] ProdCore.mft152_portfolio_monitor_limits (0 ms)
+[ RUN      ] ProdCore.mft152_delivery_intent_pacer
+[       OK ] ProdCore.mft152_delivery_intent_pacer (0 ms)
+[ RUN      ] ProdCore.mft152_kill_freezes_delivery_book
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.mft152_kill_freezes_delivery_book (3 ms)
+[ RUN      ] ProdCore.mft156_flatten_waits_for_the_book_then_completes
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.mft156_flatten_waits_for_the_book_then_completes (12 ms)
+[ RUN      ] ProdCore.mft160_reload_does_not_double_brokerage
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.mft160_reload_does_not_double_brokerage (3 ms)
+[ RUN      ] ProdCore.mft161_paced_orders_released_when_idle
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.mft161_paced_orders_released_when_idle (1101 ms)
+[ RUN      ] ProdCore.mft162_api_publishes_the_delivery_book
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.mft162_api_publishes_the_delivery_book (5 ms)
+[ RUN      ] ProdCore.mft158_delivery_share_caps
+[       OK ] ProdCore.mft158_delivery_share_caps (0 ms)
+[ RUN      ] ProdCore.mft159_delivery_costs_and_attribution
+[       OK ] ProdCore.mft159_delivery_costs_and_attribution (0 ms)
+[ RUN      ] ProdCore.mft174_restart_reports_journaled_delivery_fees
+[       OK ] ProdCore.mft174_restart_reports_journaled_delivery_fees (0 ms)
+[ RUN      ] ProdCore.mft143_basket_replay_strategy
+[       OK ] ProdCore.mft143_basket_replay_strategy (0 ms)
+[ RUN      ] ProdCore.mft143_basket_replay_dry_run
+[DEBUG] logger drain_loop started
+[DEBUG] logger drain_loop started
+[       OK ] ProdCore.mft143_basket_replay_dry_run (1394 ms)
+[----------] 130 tests from ProdCore (7359 ms total)
+
+[----------] Global test environment tear-down
+[==========] 130 tests from 1 test suite ran. (7359 ms total)
+[  PASSED  ] 130 tests.

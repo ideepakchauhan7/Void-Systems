@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "/home/deepak/void-systems/build/resume_paper_replay",
+    "/home/deepak/void-systems/benchmarks/results/20261228T135200Z/replay-2",
+    "1000000",
+    "0"
+  ],
+  "cwd": "/home/deepak/void-systems",
+  "elapsed_ns": 2719042929,
+  "exit_code": 0,
+  "timeout_seconds": 600
+}

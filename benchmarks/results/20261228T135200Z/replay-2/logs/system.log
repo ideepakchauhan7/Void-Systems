@@ -1,0 +1,4 @@
+{"ts_ns":20528242544993,"ts_wall_ns":1798466083542966944,"level":"INFO","event":"journal_recovery_complete","orders":0,"positions":0}
+{"ts_ns":20528244356278,"ts_wall_ns":1798466083544778210,"level":"INFO","event":"startup","paper_trade":true,"symbol":"SIM_BENCH_0"}
+{"ts_ns":20528244418706,"ts_wall_ns":1798466083544840664,"level":"INFO","event":"session_phase_changed","phase":"NORMAL","ist_seconds":36000}
+{"ts_ns":20530943769769,"ts_wall_ns":1798466086244191720,"level":"INFO","event":"shutdown","realized_paise":-18888,"unrealized_paise":-40,"orders":8,"fills":8}

@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "/home/deepak/void-systems/.venv/bin/python",
+    "-c",
+    "import json; json.load(open('config.yaml'))"
+  ],
+  "cwd": "/home/deepak/void-systems/runtime/benchmark_workspaces/20261228T135200Z",
+  "elapsed_ns": 32312285,
+  "exit_code": 0,
+  "timeout_seconds": 1800
+}

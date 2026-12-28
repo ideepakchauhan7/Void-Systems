@@ -1,0 +1,9 @@
+{
+  "argv": [
+    "/home/deepak/void-systems/runtime/benchmark_workspaces/20261228T135200Z/build/test_fair_value_calc"
+  ],
+  "cwd": "/home/deepak/void-systems/runtime/benchmark_workspaces/20261228T135200Z",
+  "elapsed_ns": 3794068,
+  "exit_code": 0,
+  "timeout_seconds": 600
+}

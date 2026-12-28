@@ -1,0 +1,28 @@
+Running main() from /home/deepak/void-systems/build/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 9 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 9 tests from IndiaTransactionCosts
+[ RUN      ] IndiaTransactionCosts.EquityIntradayStatutoryLegs
+[       OK ] IndiaTransactionCosts.EquityIntradayStatutoryLegs (0 ms)
+[ RUN      ] IndiaTransactionCosts.OldFlatSttBugStaysFixed
+[       OK ] IndiaTransactionCosts.OldFlatSttBugStaysFixed (0 ms)
+[ RUN      ] IndiaTransactionCosts.Post2026FnoRates
+[       OK ] IndiaTransactionCosts.Post2026FnoRates (0 ms)
+[ RUN      ] IndiaTransactionCosts.DeliveryChargesSttOnBothSides
+[       OK ] IndiaTransactionCosts.DeliveryChargesSttOnBothSides (0 ms)
+[ RUN      ] IndiaTransactionCosts.RoundTripFloorAndPrintedTable
+round_trip_bps @ 10L/leg  intraday=3.54812  futures=5.63188  options=23.5907  delivery=22.4841  comm_fut=1.7192  comm_opt=15.1884  curr_fut=0.1162  curr_opt=7.3732  etf_del=2.58412
+[       OK ] IndiaTransactionCosts.RoundTripFloorAndPrintedTable (0 ms)
+[ RUN      ] IndiaTransactionCosts.FlattradeBrokerageIsNilEverywhere
+[       OK ] IndiaTransactionCosts.FlattradeBrokerageIsNilEverywhere (0 ms)
+[ RUN      ] IndiaTransactionCosts.DpChargeOnDeliverySellsOnly
+[       OK ] IndiaTransactionCosts.DpChargeOnDeliverySellsOnly (0 ms)
+[ RUN      ] IndiaTransactionCosts.DegenerateInputs
+[       OK ] IndiaTransactionCosts.DegenerateInputs (0 ms)
+[ RUN      ] IndiaTransactionCosts.SlippagePassesThroughFlooredAtZero
+[       OK ] IndiaTransactionCosts.SlippagePassesThroughFlooredAtZero (0 ms)
+[----------] 9 tests from IndiaTransactionCosts (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 9 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 9 tests.

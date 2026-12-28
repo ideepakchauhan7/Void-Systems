@@ -1,0 +1,47 @@
+{
+  "legs": [
+    {
+      "instrument_key": "SIM_BENCH_0",
+      "target_inr": 105.0
+    },
+    {
+      "instrument_key": "SIM_BENCH_1",
+      "target_inr": 105.0
+    },
+    {
+      "instrument_key": "SIM_BENCH_2",
+      "target_inr": 105.0
+    },
+    {
+      "instrument_key": "SIM_BENCH_3",
+      "target_inr": 105.0
+    },
+    {
+      "instrument_key": "SIM_BENCH_4",
+      "target_inr": 105.0
+    },
+    {
+      "instrument_key": "SIM_BENCH_5",
+      "target_inr": 105.0
+    },
+    {
+      "instrument_key": "SIM_BENCH_6",
+      "target_inr": 105.0
+    },
+    {
+      "instrument_key": "SIM_BENCH_7",
+      "target_inr": 105.0
+    }
+  ],
+  "schema": "mft-143-basket-replay-v1",
+  "scope_keys": [
+    "SIM_BENCH_0",
+    "SIM_BENCH_1",
+    "SIM_BENCH_2",
+    "SIM_BENCH_3",
+    "SIM_BENCH_4",
+    "SIM_BENCH_5",
+    "SIM_BENCH_6",
+    "SIM_BENCH_7"
+  ]
+}

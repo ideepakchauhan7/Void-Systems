@@ -1,0 +1,4 @@
+# Keep the raw private engine logs as evidence despite the repository's logs/ rule.
+!results/**/logs/
+!results/**/logs/**
+__pycache__/

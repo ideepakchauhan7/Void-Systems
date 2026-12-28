@@ -1,0 +1,34 @@
+{
+  "archived_sources": "sources/",
+  "commit": "bea30b77b0dd2a4f19e45be887ff83f03b1984fb",
+  "dirty": true,
+  "files_sha256": {
+    "CMakeLists.txt": "3efe5e2922310da52eab5a39dbd660eadd51a76d0823e43d106b80cffb74e859",
+    "README.md": "6ca3c4d0f9f1a9e30ea5974c17a09c69ce9f51ce8d97d344670c0c6ec2f30c8e",
+    "benchmarks/.gitignore": "b5bbd57810f51e5ae08721bd80547518e4ee9323887dde126865a9f9f49e4735",
+    "benchmarks/README.md": "33664046376b9c0649ec2bc1fa9e5f018a003517c7450692fb53b70eaf7fe3fd",
+    "benchmarks/__init__.py": "2bfc779b82a8649eadc9ef7c2e30530640f4891504089a2283adba86fa33b3fb",
+    "benchmarks/agent_scenarios.jsonl": "b05e61c2f0d913b36e9cb9d831a5db713b3486b7d88bda5f55c7ad1cbc9dbef3",
+    "benchmarks/evaluate_agents.py": "0e2c25df66ef2fc5386b05d64544b0996e670d296d3a0d308e8b66420ca41908",
+    "benchmarks/monitor_soak.py": "23eaddf5eef5da4bb0f7e9639250f4056ade52461a7a78efb22ab9bfb292fbc5",
+    "benchmarks/paper_replay.cpp": "4959b55e42f985fa7ea053d3e7b20bf4c8c5c0222473cb68870cadd3c77cc127",
+    "benchmarks/risk_oms.cpp": "6a4aa1d57cf4a3b083ccad0f495a53abd907ff7b90cee2ad632b635bb2e55fc7",
+    "benchmarks/run.py": "5a0ce6dddbfd958ab816043341cf1c69ee60047b8f83a474684631a66de67a51",
+    "benchmarks/verify_results.py": "0b3eca6adcf500da4c8dc8c9053082fceac52a4dcf8c1317ef6ef6d1359326fc",
+    "benchmarks/write_results.py": "25c2f64b46cbe294ae9df0b9958e4415171617159c0eb905264ada25353ee805",
+    "intelligence/agents/research/instrument_universe_agent.py": "eef849f4fe7725adfe32c17f90b7ec88b0095eb620ac06958982673037f49f95",
+    "tests/perf/benchmark_report.h": "0e0da83e79c9b3d8912522e643f8627f3f067d8eaa049cb2e2cd8eb11d9ce7ac",
+    "tests/perf/latency_regression.cpp": "0798ad55a6597f3ed3832d52075949c376455815a0fa3c473075e2d9d95ff770",
+    "tests/perf/perf_bench.cpp": "5b119a8c04b9c39fe7e3c713f2fea54bd0739456eea20411c646dd8af6df21a4",
+    "tests/unit/test_instrument_universe_agent.py": "c832f9d09d8351819fd3d187cfbc8d3126ba753b687d39af4a99b58e599d6ffd",
+    "tests/unit/test_resume_benchmarks.py": "85d55f4aafb59e92173a4d7de098a722e02e742506ad26884ec5a5e7d4a4d3b0"
+  },
+  "final_binary_sha256": {
+    "latency_regression": "f0750bcf518d7aebe24f4441e783ba3421fefc06f6d2c38c61a8bedfcaaf8196",
+    "perf_bench": "c5676da142aaf24848f97e06f8406afc921bc5543908a2fa08c978387883839f",
+    "resume_paper_replay": "f94de3950b34143b0216f328019ed4ad9c4e3fb5168658b4b9d848a522340dc2",
+    "resume_risk_oms": "34a8b7514af14930c684e6aea0dd4e519b98ca5311e7897c8c6803c66e59bd1d"
+  },
+  "schema": "void-source-manifest-v1",
+  "soak_binary_matches_starting_metadata": true
+}

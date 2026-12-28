@@ -1,0 +1,47 @@
+{
+  "agent": "HermesUniverseReviewSubAgent",
+  "available_models": [
+    "qwen2.5:1.5b"
+  ],
+  "correct_fallbacks": 60,
+  "correct_results": 0,
+  "evaluation_model_override": "qwen2.5:1.5b",
+  "fallbacks": 60,
+  "limitations": [
+    "Synthetic rubric, not investment or production accuracy.",
+    "Fallbacks never count toward model accuracy.",
+    "Fresh private memory store; model routes not replaced."
+  ],
+  "p50_ns": 456953623,
+  "p95_ns": 543976394,
+  "p99_ns": 552823767,
+  "production_route": {
+    "max_output_tokens": 768,
+    "memory_types": [
+      "short",
+      "long",
+      "episodic"
+    ],
+    "model": "qwen2.5:14b",
+    "provider": "ollama",
+    "thinking": false,
+    "use_memory": true
+  },
+  "real_model_outputs": 60,
+  "requested_route": {
+    "max_output_tokens": 768,
+    "memory_types": [
+      "short",
+      "long",
+      "episodic"
+    ],
+    "model": "qwen2.5:1.5b",
+    "provider": "ollama",
+    "thinking": false,
+    "use_memory": true
+  },
+  "scenarios": 60,
+  "schema": "void-agent-evaluation-v1",
+  "status": "MEASURED",
+  "structured_output_valid": 1
+}
