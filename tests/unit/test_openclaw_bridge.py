@@ -3,6 +3,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +14,16 @@ import ops.scripts.openclaw_bridge as bridge
 
 
 class OpenClawBridgeTests(unittest.TestCase):
+    def test_direct_cli_imports_without_pythonpath(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        env = dict(os.environ)
+        env.pop("PYTHONPATH", None)
+        result = subprocess.run(
+            [sys.executable, str(root / "infrastructure/ops/scripts/openclaw_bridge.py"), "--help"],
+            cwd=root, env=env, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_redaction_removes_secrets(self) -> None:
         text = 'Authorization: Bearer abcdefghijklmnop access_token="token-value-123" api_secret: verysecretvalue'
         redacted = bridge.redact_text(text)

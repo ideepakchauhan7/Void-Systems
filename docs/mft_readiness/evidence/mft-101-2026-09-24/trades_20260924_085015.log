@@ -1,6 +1,0 @@
-{"ts_ns":2219083767685,"ts_wall_ns":1790221502300264374,"level":"INFO","event":"order_accepted","cl_ord_id":1,"symbol":"NSE_FO|68407","side":"BUY","qty":1,"price_paise":2328135}
-{"ts_ns":2238415247304,"ts_wall_ns":1790221521631744029,"level":"INFO","event":"order_accepted","cl_ord_id":2,"symbol":"NSE_FO|68407","side":"BUY","qty":1,"price_paise":2331260}
-{"ts_ns":2238416334722,"ts_wall_ns":1790221521632831455,"level":"INFO","event":"fill","cl_ord_id":2,"symbol":"NSE_FO|68407","qty":1,"price_paise":2331260}
-{"ts_ns":2238416341854,"ts_wall_ns":1790221521632838614,"level":"INFO","event":"pnl_update","realized_paise":-2514,"unrealized_paise":0}
-{"ts_ns":2259423066187,"ts_wall_ns":1790221542639562876,"level":"INFO","event":"fill","cl_ord_id":1,"symbol":"NSE_FO|68407","qty":1,"price_paise":2328135}
-{"ts_ns":2259423077643,"ts_wall_ns":1790221542639574392,"level":"INFO","event":"pnl_update","realized_paise":-5028,"unrealized_paise":-3125}

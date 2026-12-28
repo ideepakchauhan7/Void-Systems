@@ -7,7 +7,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-sys.path.append(str(Path(__file__).resolve().parents[2]))
+REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO_ROOT / "intelligence"))
+sys.path.insert(0, str(REPO_ROOT / "research"))
 
 from agents.shared.firm_management import log_agent
 from agents.shared.utils import read_json, write_json
@@ -16,7 +18,6 @@ from data.research.data_quality_gate import audit_session_data, compact_date
 
 IST = ZoneInfo("Asia/Kolkata")
 AGENT = "stat_arb_capture_quality_gate"
-REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def default_session_date() -> str:

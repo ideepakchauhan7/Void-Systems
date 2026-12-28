@@ -3,8 +3,8 @@
   "refresh": "30s",
   "schemaVersion": 39,
   "panels": [
-    {"type": "gauge", "title": "PnL Today INR", "targets": [{"expr": "pnl_today_net_inr"}], "gridPos": {"x": 0, "y": 0, "w": 6, "h": 8}},
-    {"type": "timeseries", "title": "PnL Chart", "targets": [{"expr": "pnl_today_net_inr"}], "gridPos": {"x": 6, "y": 0, "w": 18, "h": 8}},
+    {"type": "gauge", "title": "Daily PnL INR", "targets": [{"expr": "void_systems_daily_pnl_paise / 100"}], "gridPos": {"x": 0, "y": 0, "w": 6, "h": 8}},
+    {"type": "timeseries", "title": "Daily PnL Chart", "targets": [{"expr": "void_systems_daily_pnl_paise / 100"}], "gridPos": {"x": 6, "y": 0, "w": 18, "h": 8}},
     {"type": "table", "title": "Positions Count", "targets": [{"expr": "open_positions_count"}], "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}},
     {"type": "gauge", "title": "DLL Used %", "targets": [{"expr": "dll_used_pct"}], "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}},
     {"type": "stat", "title": "Active Strategies", "targets": [{"expr": "alphas_in_paper_trade"}], "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8}},

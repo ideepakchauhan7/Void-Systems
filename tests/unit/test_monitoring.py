@@ -91,6 +91,38 @@ def test_disabled_actions_call_nothing_and_are_audited(monkeypatch) -> None:
     assert dashboard.running
 
 
+def test_ladder_command_keeps_requested_strike_across_chain_switch(monkeypatch) -> None:
+    dashboard = _dashboard(monkeypatch)
+    dashboard.md.data = {
+        "chains": [("nifty_weekly", "NIFTY", "2026-10-15"),
+                   ("banknifty_monthly", "BANKNIFTY", "2026-10-29")],
+        "subs": [{"instrument_key": "BANK-PE", "set_name": "banknifty_monthly",
+                  "underlying": "BANKNIFTY", "expiry": "2026-10-29",
+                  "strike": 50000.0, "option_type": "PE"}],
+        "chain": {"position": 0, "underlying": "NIFTY", "rows": [{"strike": 25000.0}]},
+    }
+    dashboard.run_command("LADDER BANKNIFTY 50000 PE")
+    assert dashboard.chain_index == 1 and dashboard.md.focus["ladder_key"] == "BANK-PE"
+
+    def refresh() -> None:
+        dashboard.md.data["chain"] = {"position": 1, "underlying": "BANKNIFTY",
+                                      "rows": [{"strike": 49900.0},
+                                               {"strike": 50000.0, "ce_key": "BANK-CE", "pe_key": "BANK-PE"}]}
+        dashboard.running = False
+
+    async def inline(func) -> None:
+        func()
+
+    dashboard.md.refresh_sync = refresh
+    monkeypatch.setattr(asyncio, "to_thread", inline)
+    asyncio.run(dashboard.md_poll_loop())
+    assert dashboard.chain_sel == 1
+    dashboard.handle_key("h")
+    assert dashboard.md.focus["strike"] == 50000.0 and dashboard.md.focus["ladder_key"] == "BANK-CE"
+    dashboard.handle_key("[")
+    assert dashboard.md.focus["strike"] is None and dashboard.md.focus["ladder_key"] is None
+
+
 def test_quit_needs_a_second_press_only_when_live(monkeypatch) -> None:
     live = _dashboard(monkeypatch, health={"mode": "live", "paper_trade": False})
     live.handle_key("q")
@@ -430,7 +462,11 @@ def test_an_exited_engines_session_stays_in_view(monkeypatch) -> None:
 def test_arrow_keys_are_parsed() -> None:
     from ops.monitoring.live_dashboard import split_keys
 
-    assert split_keys("j\x1b[Ak\x1b[Bq") == ["j", "up", "k", "down", "q"]
+    assert split_keys("j\x1b[Ak\x1b[Bq") == (["j", "up", "k", "down", "q"], "")
+    assert split_keys("\x1b") == ([], "\x1b")
+    first, pending = split_keys("\x1b[")
+    assert first == [] and pending == "\x1b["
+    assert split_keys(pending + "A") == (["up"], "")
 
 
 def test_pnl_panel_colors() -> None:
@@ -471,6 +507,122 @@ def test_prometheus_metrics_exported() -> None:
         "alpha_proposals_pending",
     ]:
         assert name in body
+
+
+def test_trading_metrics_preserve_unknowns_and_core_units() -> None:
+    import math
+
+    from prometheus_client import CollectorRegistry, generate_latest
+    from ops.monitoring.prometheus_exporter import MetricSink, PrometheusExporter
+
+    class API:
+        async def get_pnl(self):
+            return {"daily_pnl_paise": 12345, "unrealized_pnl_paise": 500,
+                    "weekly_pnl_paise": 12300}
+
+        async def get_positions(self):
+            return {"positions": {"A": {}, "B": {}}, "count": 2}
+
+    registry = CollectorRegistry()
+    exporter = PrometheusExporter.__new__(PrometheusExporter)
+    exporter.api = API()
+    exporter.sink = MetricSink(registry=registry)
+    asyncio.run(exporter._collect_trading())
+    values = exporter.sink.values
+    assert values["open_positions_count", ()] == 2
+    assert values["pnl_unrealized_inr", ()] == 5
+    assert values["pnl_week_inr", ()] == 123
+    assert math.isnan(values["pnl_today_net_inr", ()])
+    assert math.isnan(values["trades_total_today", ()])
+    assert b"trades_total_today NaN" in generate_latest(registry)
+    assert b"trades_total_today_total" not in generate_latest(registry)
+
+    async def failed():
+        raise ConnectionError("engine unavailable")
+
+    exporter.api.get_pnl = failed
+    exporter.api.get_positions = failed
+    asyncio.run(exporter._collect_trading())
+    assert math.isnan(values["open_positions_count", ()])
+    assert math.isnan(values["pnl_unrealized_inr", ()])
+    assert "open_positions_count NaN" in exporter.sink.render_text().decode()
+
+
+def test_daily_trade_metric_can_reset() -> None:
+    from prometheus_client import CollectorRegistry, generate_latest
+    from ops.monitoring.prometheus_exporter import MetricSink
+
+    registry = CollectorRegistry()
+    sink = MetricSink(registry=registry)
+    for count in (10, 0, 1):
+        sink.set("trades_total_today", count)
+    assert b"trades_total_today 1.0" in generate_latest(registry)
+
+
+def test_risk_metrics_convert_core_paise_to_rupees(tmp_path, monkeypatch) -> None:
+    import math
+
+    from prometheus_client import CollectorRegistry
+    from ops.monitoring import prometheus_exporter
+
+    class API:
+        async def get_risk_metrics(self):
+            return {"daily_loss_limit_paise": 100000, "gross_exposure_paise": 250000}
+
+    monkeypatch.setattr(prometheus_exporter, "ROOT", tmp_path)
+    monkeypatch.setattr(prometheus_exporter, "ALERT_PATHS", [])
+    exporter = prometheus_exporter.PrometheusExporter.__new__(prometheus_exporter.PrometheusExporter)
+    exporter.api = API()
+    exporter.sink = prometheus_exporter.MetricSink(registry=CollectorRegistry())
+    asyncio.run(exporter._collect_risk())
+    assert exporter.sink.values["dll_limit_inr", ()] == 1000
+    assert exporter.sink.values["gross_exposure_inr", ()] == 2500
+
+    async def missing():
+        return {}
+
+    exporter.api.get_risk_metrics = missing
+    asyncio.run(exporter._collect_risk())
+    assert math.isnan(exporter.sink.values["dll_limit_inr", ()])
+    assert math.isnan(exporter.sink.values["gross_exposure_inr", ()])
+
+
+def test_hermes_latency_observes_each_log_row_once(tmp_path, monkeypatch) -> None:
+    import json
+
+    from prometheus_client import CollectorRegistry, generate_latest
+    from ops.monitoring import prometheus_exporter
+
+    monkeypatch.setattr(prometheus_exporter, "ROOT", tmp_path)
+    log_dir = tmp_path / "intelligence/agents/logs"
+    log_dir.mkdir(parents=True)
+    log_path = log_dir / "orchestrator.jsonl"
+    log_path.write_text("")
+    registry = CollectorRegistry()
+    exporter = prometheus_exporter.PrometheusExporter.__new__(prometheus_exporter.PrometheusExporter)
+    exporter.sink = prometheus_exporter.MetricSink(registry=registry)
+    exporter._hermes_cursor = None
+    exporter._hermes_calls = 0
+    exporter._hermes_timeouts = 0
+    asyncio.run(exporter._collect_agents())
+    row = json.dumps({"message": "hermes completed", "duration_s": 0.2}) + "\n"
+    with log_path.open("a") as stream:
+        stream.write(row)
+    asyncio.run(exporter._collect_agents())
+    asyncio.run(exporter._collect_agents())
+    assert b"hermes_latency_seconds_count 1.0" in generate_latest(registry)
+    with log_path.open("a") as stream:
+        stream.write(row)
+    asyncio.run(exporter._collect_agents())
+    assert b"hermes_latency_seconds_count 2.0" in generate_latest(registry)
+    with log_path.open("a") as stream:
+        stream.write(row * 5000)
+    asyncio.run(exporter._collect_agents())
+    assert exporter.sink.values["hermes_calls_total", ()] == 5002
+    with log_path.open("a") as stream:
+        stream.write(json.dumps({"message": "hermes timeout"}) + "\n")
+    asyncio.run(exporter._collect_agents())
+    assert exporter.sink.values["hermes_timeouts_total", ()] == 1
 
 
 def test_telegram_commands() -> None:
@@ -680,6 +832,14 @@ def test_execution_quality_measures_slippage_against_the_decision_touch() -> Non
                        "M": {"qty": 1, "mark_price": 9e9, "product": "INTRADAY"}}, 10_000.0)
     assert c["names"] == 2 and c["invested_inr"] == 4_000.0 and c["cash_inr"] == 6_000.0
     assert c["top"][0] == ("A", 0.75) and round(c["effective_names"], 2) == 1.6
+
+    sectors = concentration({"A": {"qty": 10, "mark_price": 300.0, "product": "DELIVERY"},
+                             "B": {"qty": 10, "mark_price": 100.0, "product": "DELIVERY"},
+                             "C": {"qty": 10, "mark_price": 100.0, "product": "DELIVERY"}}, 5_000.0,
+                            {"display_only": True, "point_in_time": False,
+                             "sectors": {"A": "Financial Services", "B": "Financial Services"}})
+    assert sectors["sector"] == [("Financial Services", 0.8)]
+    assert sectors["sector_unmapped"] == 1 and sectors["sector_unmapped_weight"] == 0.2
 
 
 def test_book_and_desk_views_render_and_alerts_can_be_acknowledged(tmp_path, monkeypatch) -> None:

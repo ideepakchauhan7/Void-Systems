@@ -32,9 +32,9 @@ METRIC_DEFS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "pnl_today_costs_inr": ("gauge", "Intraday costs in INR", ()),
     "pnl_unrealized_inr": ("gauge", "Unrealized PnL in INR", ()),
     "pnl_week_inr": ("gauge", "Weekly PnL in INR", ()),
-    "trades_total_today": ("counter", "Total trades today", ()),
-    "wins_total_today": ("counter", "Winning trades today", ()),
-    "losses_total_today": ("counter", "Losing trades today", ()),
+    "trades_total_today": ("gauge", "Total trades today", ()),
+    "wins_total_today": ("gauge", "Winning trades today", ()),
+    "losses_total_today": ("gauge", "Losing trades today", ()),
     "win_rate_pct_today": ("gauge", "Win rate today", ()),
     "fill_rate_pct": ("gauge", "Fill rate by strategy", ("strategy",)),
     "pnl_by_strategy": ("gauge", "PnL by strategy", ("strategy",)),
@@ -90,9 +90,9 @@ METRIC_DEFS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "agents_healthy_count": ("gauge", "Healthy agents", ()),
     "agents_degraded_count": ("gauge", "Degraded agents", ()),
     "agents_failed_count": ("gauge", "Failed agents", ()),
-    "hermes_calls_total": ("counter", "Hermes learning calls", ()),
+    "hermes_calls_total": ("counter", "Hermes learning calls observed since exporter start", ()),
     "hermes_latency_seconds": ("histogram", "Hermes call latency", ()),
-    "hermes_timeouts_total": ("counter", "Hermes timeouts", ()),
+    "hermes_timeouts_total": ("counter", "Hermes timeouts observed since exporter start", ()),
     "cache_hit_rate_pct": ("gauge", "Model cache hit rate percent", ()),
     "cache_hits_total": ("counter", "Model cache hits", ()),
     "cache_misses_total": ("counter", "Model cache misses", ()),
@@ -242,14 +242,14 @@ class MetricSink:
             self._prom = {}
 
     def set(self, name: str, value: float, **labels: Any) -> None:
+        kind = METRIC_DEFS.get(name, ("gauge", "", ()))[0]
         if not math.isfinite(float(value)):
-            value = 0.0
+            value = math.nan if kind == "gauge" else 0.0
         label_tuple = tuple(sorted((str(k), str(v)) for k, v in labels.items()))
         self.values[(name, label_tuple)] = float(value)
         metric = self._prom.get(name)
         if metric is None:
             return
-        kind = METRIC_DEFS.get(name, ("gauge", "", ()))[0]
         try:
             handle = metric.labels(**labels) if labels else metric
             if kind == "counter":
@@ -277,11 +277,12 @@ class MetricSink:
             lines.append(f"# HELP {name} {help_text}")
             lines.append(f"# TYPE {name} {kind}")
             for label_tuple, value in rows:
+                sample = "NaN" if math.isnan(value) else f"{value:.10g}"
                 if label_tuple:
                     label_text = ",".join(f'{k}="{v}"' for k, v in label_tuple)
-                    lines.append(f"{name}{{{label_text}}} {value:.10g}")
+                    lines.append(f"{name}{{{label_text}}} {sample}")
                 else:
-                    lines.append(f"{name} {value:.10g}")
+                    lines.append(f"{name} {sample}")
         return ("\n".join(lines) + "\n").encode("utf-8")
 
 
@@ -290,6 +291,9 @@ class PrometheusExporter:
         self.api_url = discover_internal_api_url(api_url or "http://127.0.0.1:8080")
         self.api = InternalAPIClient(base_url=self.api_url, timeout=0.5)
         self.sink = MetricSink()
+        self._hermes_cursor: tuple[int, int, int] | None = None
+        self._hermes_calls = 0
+        self._hermes_timeouts = 0
 
     async def close(self) -> None:
         await self.api.close()
@@ -314,29 +318,28 @@ class PrometheusExporter:
             await asyncio.sleep(interval)
 
     async def _collect_trading(self) -> None:
-        pnl, positions, orders = await asyncio.gather(self.api.get_pnl(), self.api.get_positions(), self.api.get_orders(), return_exceptions=True)
+        pnl, positions = await asyncio.gather(self.api.get_pnl(), self.api.get_positions(), return_exceptions=True)
         pnl = pnl if isinstance(pnl, dict) else {}
         positions = positions if isinstance(positions, dict) else {}
-        orders = orders if isinstance(orders, list) else []
-        rows = positions.get("positions", positions if isinstance(positions, list) else [])
-        if not isinstance(rows, list):
-            rows = []
-        self.sink.set("open_positions_count", float(len(rows)))
-        net = _first(pnl, "pnl_today_net_inr", "net_pnl", "daily_pnl", "pnl")
-        gross = _first(pnl, "pnl_today_gross_inr", "gross_pnl", "daily_gross_pnl", default=net)
-        costs = _first(pnl, "pnl_today_costs_inr", "costs", "total_costs")
-        trades = _first(pnl, "trade_count_today", "trades", default=float(len(orders)))
-        wins = _first(pnl, "win_count_today", "wins")
-        losses = _first(pnl, "loss_count_today", "losses")
+        rows = positions.get("positions")
+        self.sink.set("open_positions_count", float(len(rows)) if isinstance(rows, (dict, list)) else math.nan)
+        net = _first(pnl, "pnl_today_net_inr", "net_pnl", default=math.nan)
+        gross = _first(pnl, "pnl_today_gross_inr", "gross_pnl", default=math.nan)
+        costs = _first(pnl, "pnl_today_costs_inr", "costs", "total_costs", default=math.nan)
+        trades = _first(pnl, "trade_count_today", default=math.nan)
+        wins = _first(pnl, "win_count_today", default=math.nan)
+        losses = _first(pnl, "loss_count_today", default=math.nan)
         self.sink.set("pnl_today_net_inr", net)
         self.sink.set("pnl_today_gross_inr", gross)
         self.sink.set("pnl_today_costs_inr", costs)
-        self.sink.set("pnl_unrealized_inr", _first(pnl, "pnl_unrealized_inr", "unrealized_pnl"))
-        self.sink.set("pnl_week_inr", _first(pnl, "pnl_week_inr", "weekly_pnl"))
+        unrealized = _first(pnl, "unrealized_pnl_paise", default=math.nan) / 100
+        weekly = _first(pnl, "weekly_pnl_paise", default=math.nan) / 100
+        self.sink.set("pnl_unrealized_inr", _first(pnl, "pnl_unrealized_inr", "unrealized_pnl", default=unrealized))
+        self.sink.set("pnl_week_inr", _first(pnl, "pnl_week_inr", "weekly_pnl", default=weekly))
         self.sink.set("trades_total_today", trades)
         self.sink.set("wins_total_today", wins)
         self.sink.set("losses_total_today", losses)
-        self.sink.set("win_rate_pct_today", _first(pnl, "win_rate_pct_today", default=(wins / trades * 100.0 if trades else 0.0)))
+        self.sink.set("win_rate_pct_today", _first(pnl, "win_rate_pct_today", default=(wins / trades * 100.0 if trades > 0 else math.nan)))
         by_strategy = pnl.get("by_strategy") if isinstance(pnl.get("by_strategy"), dict) else {}
         for strategy, row in by_strategy.items():
             row = row if isinstance(row, dict) else {"pnl": row}
@@ -347,9 +350,9 @@ class PrometheusExporter:
         risk = await self.api.get_risk_metrics()
         risk = risk if isinstance(risk, dict) else {}
         self.sink.set("dll_used_pct", _first(risk, "dll_used_pct", "daily_loss_used_pct"))
-        self.sink.set("dll_limit_inr", _first(risk, "dll_limit_inr", "daily_loss_limit"))
+        self.sink.set("dll_limit_inr", _first(risk, "daily_loss_limit_paise", default=math.nan) / 100)
         self.sink.set("position_limit_used_pct", _first(risk, "position_limit_used_pct", "position_used_pct"))
-        self.sink.set("gross_exposure_inr", _first(risk, "gross_exposure_inr", "gross_exposure"))
+        self.sink.set("gross_exposure_inr", _first(risk, "gross_exposure_paise", default=math.nan) / 100)
         self.sink.set("margin_used_pct", _first(risk, "margin_used_pct", "margin_utilization"))
         self.sink.set("margin_available_inr", _first(risk, "margin_available_inr", "available_margin"))
         self.sink.set("drawdown_from_peak_pct", _first(risk, "drawdown_from_peak_pct", "drawdown_pct"))
@@ -455,13 +458,32 @@ class PrometheusExporter:
         self.sink.set("agents_healthy_count", healthy)
         self.sink.set("agents_degraded_count", degraded)
         self.sink.set("agents_failed_count", failed)
-        orchestrator = _tail_jsonl(ROOT / "intelligence/agents/logs/orchestrator.jsonl", 5000)
-        hermes_rows = [r for r in orchestrator if "hermes" in str(r.get("message", "")).lower()]
-        self.sink.set("hermes_calls_total", float(len(hermes_rows)))
-        self.sink.set("hermes_timeouts_total", float(sum(1 for r in hermes_rows if "timeout" in str(r).lower())))
-        latencies = [safe_float(r.get("duration_s") or r.get("latency_s")) for r in hermes_rows if safe_float(r.get("duration_s") or r.get("latency_s")) > 0]
-        if latencies:
-            self.sink.set("hermes_latency_seconds", latencies[-1])
+        orchestrator_path = ROOT / "intelligence/agents/logs/orchestrator.jsonl"
+        try:
+            with orchestrator_path.open("rb") as stream:
+                stat = os.fstat(stream.fileno())
+                cursor = self._hermes_cursor
+                stream.seek(cursor[2] if cursor and cursor[:2] == (stat.st_dev, stat.st_ino)
+                            and stat.st_size >= cursor[2] else stat.st_size if cursor is None else 0)
+                while line := stream.readline():
+                    if not line.endswith(b"\n"):
+                        stream.seek(-len(line), 1)  # retry an unfinished JSONL row next poll
+                        break
+                    try:
+                        row = json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(row, dict) and "hermes" in str(row.get("message", "")).lower():
+                        self._hermes_calls += 1
+                        self._hermes_timeouts += 1 if "timeout" in str(row).lower() else 0
+                        latency = safe_float(row.get("duration_s") or row.get("latency_s"))
+                        if latency > 0:
+                            self.sink.set("hermes_latency_seconds", latency)
+                self._hermes_cursor = (stat.st_dev, stat.st_ino, stream.tell())
+        except FileNotFoundError:
+            pass
+        self.sink.set("hermes_calls_total", float(self._hermes_calls))
+        self.sink.set("hermes_timeouts_total", float(self._hermes_timeouts))
         cache_rows = _tail_jsonl(ROOT / "intelligence/agents/logs/cache_stats.jsonl", 1)
         cache = cache_rows[-1] if cache_rows else {}
         self.sink.set("cache_hit_rate_pct", _first(cache, "hit_rate_pct", "hit_rate"))

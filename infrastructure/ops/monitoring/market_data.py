@@ -365,6 +365,11 @@ class MarketDataFetcher:
             chain = chains[self.focus.get("chain", 0) % len(chains)]
             spot, spot_ts = spot_of(chain[1], subs, books)
             strikes, atm = chain_window(subs, chain, spot)
+            requested = self.focus.get("strike")
+            if requested is not None and any(s["set_name"] == chain[0] and s["underlying"] == chain[1]
+                                             and s["expiry"] == chain[2] and s["strike"] == requested
+                                             and s["option_type"] in ("CE", "PE") for s in subs):
+                strikes = sorted(set(strikes) | {requested})
             keys = [c["instrument_key"] for k in strikes for kind in ("CE", "PE")
                     if (c := contract(subs, chain[1], chain[2], k, kind))]
             if keys and (self._every("chain", 3) or data.get("chain_id") != chain):
@@ -400,6 +405,8 @@ class MarketDataFetcher:
             if focus is None and rows_out:
                 pick = next((r for r in rows_out if r["atm"]), rows_out[len(rows_out) // 2])
                 focus = pick["ce_key"] if self.focus.get("side", "CE") == "CE" else pick["pe_key"]
+            if focus != (data.get("ladder") or {}).get("key"):
+                data.pop("ladder", None)
             if focus and self._every("ladder", 1):
                 rows = self._run("ladder", Q_LAST, {"keys": [focus], "day": day}, data, last, errors)
                 for row in rows or []:

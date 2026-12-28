@@ -3,9 +3,9 @@
   "refresh": "15s",
   "schemaVersion": 39,
   "panels": [
-    {"type": "gauge", "title": "Tick-to-Trade p99 us", "targets": [{"expr": "tick_to_signal_us_p99"}], "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}},
+    {"type": "gauge", "title": "Tick-to-Trade p99 us", "targets": [{"expr": "tick_to_trade_us_p99"}], "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}},
     {"type": "gauge", "title": "Feed Staleness ms", "targets": [{"expr": "feed_staleness_ms"}], "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}},
-    {"type": "timeseries", "title": "Hermes Call Latency", "targets": [{"expr": "rate(hermes_latency_seconds_sum[5m])"}], "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}},
+    {"type": "timeseries", "title": "Hermes Call Latency", "targets": [{"expr": "rate(hermes_latency_seconds_sum[5m]) / rate(hermes_latency_seconds_count[5m])"}], "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}},
     {"type": "gauge", "title": "Cache Hit Rate", "targets": [{"expr": "cache_hit_rate_pct"}], "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}},
     {"type": "timeseries", "title": "CPU Utilization by Core", "targets": [{"expr": "cpu_usage_pct"}], "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8}},
     {"type": "gauge", "title": "GPU Memory", "targets": [{"expr": "gpu_memory_used_gb"}], "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8}},

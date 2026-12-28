@@ -13,8 +13,8 @@
       "gridPos": {"h": 8, "w": 24, "x": 0, "y": 0},
       "id": 1,
       "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single", "sort": "none"}},
-      "targets": [{"expr": "pnl_today_net_inr", "legendFormat": "Net PnL", "refId": "A"}],
-      "title": "PnL Over Time",
+      "targets": [{"expr": "void_systems_daily_pnl_paise / 100", "legendFormat": "Daily PnL", "refId": "A"}],
+      "title": "Daily PnL Over Time",
       "type": "timeseries"
     },
     {
@@ -23,8 +23,8 @@
       "gridPos": {"h": 4, "w": 6, "x": 0, "y": 8},
       "id": 2,
       "options": {"orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showThresholdLabels": true, "showThresholdMarkers": true},
-      "targets": [{"expr": "pnl_today_net_inr", "refId": "A"}],
-      "title": "Net PnL",
+      "targets": [{"expr": "void_systems_daily_pnl_paise / 100", "refId": "A"}],
+      "title": "Daily PnL",
       "type": "gauge"
     },
     {

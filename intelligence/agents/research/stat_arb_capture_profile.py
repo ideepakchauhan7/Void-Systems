@@ -446,7 +446,7 @@ def readiness(profile: dict[str, Any], batch_paths: list[str]) -> dict[str, Any]
         "recommended_start_command": (
             f"infrastructure/ops/scripts/start_stat_arb_clean_recorder.sh --date {profile['session_date']} --wait-for-market-open"
         ),
-        "post_session_gate_command": f"python3 intelligence/agents/research/stat_arb_capture_quality_gate.py --date {profile['session_date']}",
+        "post_session_gate_command": f"{REPO_ROOT / '.venv/bin/python'} intelligence/agents/research/stat_arb_capture_quality_gate.py --date {profile['session_date']}",
     }
 
 

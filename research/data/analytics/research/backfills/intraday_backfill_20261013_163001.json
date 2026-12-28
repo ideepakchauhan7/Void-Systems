@@ -1,0 +1,19 @@
+{
+  "result_count": 1,
+  "results": [
+    {
+      "dataset": "market_data/intraday_days_1/NSE_INDEX_Nifty_50",
+      "path": "research/data/lake/normalized/market_data/intraday_days_1/NSE_INDEX_Nifty_50/date=20261013/2026-09.parquet",
+      "reason": "",
+      "rows": 1,
+      "status": "OK",
+      "window_end": "2026-10-13",
+      "window_start": "2026-09-29"
+    }
+  ],
+  "status_counts": {
+    "OK": 1
+  },
+  "ts_ist": "2026-10-13T16:30:01.654599+05:30",
+  "ts_ns": 1791889201654598479
+}

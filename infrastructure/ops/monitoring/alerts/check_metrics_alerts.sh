@@ -26,6 +26,7 @@ alerts_file="$(mktemp runtime/metrics_alerts.XXXXXX)"
 set +e
 python3 - "${RULES_PATH}" "${STATE_PATH}" "${metrics_text}" > "${alerts_file}" <<'PY'
 import json
+import math
 import re
 import sys
 import time
@@ -41,7 +42,7 @@ if state_file.exists():
     except Exception:
         previous = {}
 
-def metric(name):
+def metric(name, default=0.0):
     pattern = re.compile(r"^" + re.escape(name) + r"(?:\{[^}]*\})?\s+([-+0-9.eE]+)$")
     values = []
     for line in metrics_text.splitlines():
@@ -51,7 +52,7 @@ def metric(name):
                 values.append(float(m.group(1)))
             except ValueError:
                 pass
-    return values[-1] if values else 0.0
+    return values[-1] if values else default
 
 def metric_labeled(name, label_name, label_value):
     pattern = re.compile(r"^" + re.escape(name) + r"\{([^}]*)\}\s+([-+0-9.eE]+)$")
@@ -82,8 +83,8 @@ def histogram_p99(stage):
             buckets.append((upper, count))
         except ValueError:
             continue
-    if not buckets:
-        return 0.0
+    if not buckets or not any(math.isinf(upper) for upper, _ in buckets):
+        return math.nan
     buckets.sort(key=lambda x: x[0])
     total = buckets[-1][1]
     if total <= 0:
@@ -95,6 +96,14 @@ def histogram_p99(stage):
     return buckets[-1][0]
 
 alerts = []
+required_metrics = (
+    "void_systems_max_drawdown_paise", "void_systems_risk_locked",
+    "void_systems_reconnects_total", "void_systems_book_gaps_total",
+    "void_systems_stale_feed_events_total", "void_systems_dropped_messages_total",
+)
+missing = [name for name in required_metrics if not math.isfinite(metric(name, math.nan))]
+if missing:
+    alerts.append(("CRITICAL", f"required metrics missing or invalid: {', '.join(missing)}"))
 drawdown = metric("void_systems_max_drawdown_paise")
 if drawdown > float(rules.get("max_drawdown_paise", 0)):
     alerts.append(("CRITICAL", f"drawdown {drawdown:.0f} paise exceeds limit"))
@@ -117,8 +126,13 @@ for name, limit_key, label in [
 
 latency_limit = float(rules.get("max_latency_p99_us", 0))
 latency_slos = rules.get("latency_slo_p99_us", {})
+missing_stages = []
 for stage in ("feed_to_signal", "gateway", "end_to_end", "risk"):
     p99 = histogram_p99(stage)
+    if not math.isfinite(p99):
+        missing_stages.append(stage)
+        alerts.append(("CRITICAL", f"{stage} latency metrics missing or invalid"))
+        continue
     limit = float(latency_slos.get(stage, latency_limit))
     if limit > 0 and p99 > limit:
         alerts.append(("WARN", f"{stage} p99 latency bucket {p99:.0f}us exceeds {limit:.0f}us"))
@@ -130,7 +144,8 @@ next_state = {
     "void_systems_stale_feed_events_total": metric("void_systems_stale_feed_events_total"),
     "void_systems_dropped_messages_total": metric("void_systems_dropped_messages_total"),
 }
-state_file.write_text(json.dumps(next_state, indent=2) + "\n", encoding="utf-8")
+if not missing and not missing_stages:
+    state_file.write_text(json.dumps(next_state, indent=2) + "\n", encoding="utf-8")
 
 for severity, message in alerts:
     print(json.dumps({"severity": severity, "message": message}))

@@ -1,5 +1,0 @@
-PART 1 of 2 of the 2026-09-24 MFT-101 session.
-Ran 09:15:02-12:12:21 IST; orders=2 fills=2 rejects=0; errors.log empty.
-Ended when systemd-oomd killed the Claude app cgroup (host RAM overload from other processes), which contained this engine. No manifest record was written by this part.
-Part 2: runtime/paper_smoke_session/20260924_122317 (restarted 12:24 IST as its own systemd unit). Gap 12:12:21-12:24 IST (~12 min).
-Operator decision (2026-09-24): parts 1 and 2 together are counted as one full MFT-101 session, for today only.

@@ -3,17 +3,17 @@
   "alpha_name": "a2mom_12m1_quintile_longonly",
   "complete_post_cutoff_decisions": 1,
   "cutoff": "2026-09-17",
-  "generated_at": "2026-10-08T21:09:03.926018+05:30",
-  "latest_panel_date": "2026-10-08",
+  "generated_at": "2026-10-16T02:04:23.561409+05:30",
+  "latest_panel_date": "2026-10-15",
   "new_decisions_recorded": 0,
   "next_action": "Refresh the official NSE PIT panel; rerun this observer after a complete post-cutoff month.",
   "orders_emitted": 0,
   "panel_sha256": {
-    "research/data/lake/reference/pit_panel/adjusted_close.npz": "ebb814f404cc91bdbd30a17b08e3a35686c415eca0455b9967a4a2b0febcbbe5",
-    "research/data/lake/reference/pit_panel/entities.jsonl": "8beba1ead68bed1bb9080ba60db64dfd4da70c2b73e7e56272d682ad4edbc6e5",
-    "research/data/lake/reference/pit_panel/turnover.npz": "d1a92774a445876b23faafa513b75de30a13c52b8bdd9676f760f31fc2cb296f"
+    "research/data/lake/reference/pit_panel/adjusted_close.npz": "66565837db1f725d5839f3f5144ae848a88249bfc23c24821d0f4230ee71ab0d",
+    "research/data/lake/reference/pit_panel/entities.jsonl": "e77eb3b89a7211def6aca5e864fe911cb23a6de9e5475b741833cd0c4424e8b6",
+    "research/data/lake/reference/pit_panel/turnover.npz": "ec7501cd39006f26e1cb4f5ff6a9695297d9672cf672345ac010bcdce173d301"
   },
-  "post_cutoff_sessions": 14,
+  "post_cutoff_sessions": 19,
   "previously_recorded_decisions": 1,
   "promotion_allowed": false,
   "source_hashes_verified": true,

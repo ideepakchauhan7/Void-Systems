@@ -178,7 +178,7 @@ def rebalance_progress(basket: dict[str, Any], positions: dict[str, dict[str, An
             "out_of_scope": len(basket.get("out_of_scope") or [])}
 
 
-DISPLAY_INDUSTRY_MAP = Path(__file__).resolve().parents[3] / "research/data/reference_data/industry_map_display_20260928.json"
+DISPLAY_INDUSTRY_MAP = Path(__file__).resolve().parents[3] / "research/data/reference_data/industry_map_display_20261011.json"
 
 
 def load_display_industry_map(path: Path) -> dict[str, Any]:
