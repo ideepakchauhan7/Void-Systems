@@ -63,7 +63,7 @@ duckdb==1.5.5
 # parquet files it cannot open used to return a silently-empty frame rather
 # than an error. Needed for pandas' to_parquet()/read_parquet() engine, not
 # imported directly anywhere by name.
-pyarrow==25.0.1
+pyarrow==26.0.1
 # MFT-223 option order-book recorder (research/data/research/quote_recorder.py),
 # approved by the Head of Trading 2026-10-05. protobuf decodes Upstox's Market
 # Data Feed V3 (5.29.6 is the first release without PYSEC-2026-1805 and still
